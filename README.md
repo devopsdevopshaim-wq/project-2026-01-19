@@ -6,7 +6,7 @@ Site: https://devopsdevopshaim-wq.github.io/project-2026-01-19/
 
 ## 🏙️ קמפוס דיגיטלי – מערכת ניהול תלת-ממדית
 
-**לפתוח:** https://devopsdevopshaim-wq.github.io/project-2026-01-19/campus/ (אחרי הגדרת Pages לענף `gh-pages`)
+**לפתוח:** https://devopsdevopshaim-wq.github.io/project-2026-01-19/3d/
 
 כל האתרים כבניינים בקמפוס תלת-ממדי: בניין = אתר, חדר = לשונית, ובכל חדר פעולות אמיתיות. פרטים והוראות הוספת אתר: [`campus/README.md`](campus/README.md).
 
