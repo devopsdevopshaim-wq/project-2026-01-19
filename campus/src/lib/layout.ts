@@ -28,11 +28,14 @@ export interface PlacedBuilding {
 }
 
 const HEIGHT: Record<Archetype, number> = {
-  tower: 22,
-  hall: 7,
-  dome: 9,
-  terraces: 11,
-  lab: 8,
+  spire: 40,
+  terraces: 12,
+  cantilever: 8.6,
+  solar: 7,
+  dome: 11,
+  ring: 7,
+  datacenter: 9,
+  arena: 8.5,
 };
 
 function roomGrid(count: number) {

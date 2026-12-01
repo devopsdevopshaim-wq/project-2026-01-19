@@ -1,22 +1,34 @@
 'use client';
-import { Bloom, EffectComposer, N8AO, Vignette } from '@react-three/postprocessing';
+import { Bloom, EffectComposer, N8AO, Outline, SMAA, Vignette } from '@react-three/postprocessing';
 import { useCampus } from '@/store/useCampus';
 
-/** Subtle bloom always; ambient occlusion only while the device keeps up (quality = high). */
+/**
+ * Bloom, outline (hover) and SMAA always. Ambient occlusion in full quality,
+ * dropped only while the performance monitor says the device is struggling.
+ */
 export default function Effects() {
   const quality = useCampus((s) => s.quality);
-  if (quality === 'high') {
+  const degraded = useCampus((s) => s.degraded);
+  const ao = quality === 'high' && !degraded;
+  const outline = <Outline visibleEdgeColor={0x7dd3fc} hiddenEdgeColor={0x1e3a5f} edgeStrength={6} blur xRay={false} width={1400} />;
+  const bloom = <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.25} intensity={0.85} radius={0.75} />;
+  if (ao) {
     return (
-      <EffectComposer multisampling={4}>
-        <N8AO halfRes quality="medium" aoRadius={2.2} distanceFalloff={1} intensity={1.6} color="#020617" />
-        <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.75} radius={0.72} />
-        <Vignette offset={0.3} darkness={0.55} />
+      <EffectComposer multisampling={0} key="ao">
+        <N8AO halfRes quality="medium" aoRadius={2.4} distanceFalloff={1} intensity={2} color="#01030a" />
+        {outline}
+        {bloom}
+        <SMAA />
+        <Vignette offset={0.28} darkness={0.6} />
       </EffectComposer>
     );
   }
   return (
-    <EffectComposer multisampling={0}>
-      <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.6} radius={0.65} />
+    <EffectComposer multisampling={0} key="no-ao">
+      {outline}
+      {bloom}
+      <SMAA />
+      <Vignette offset={0.28} darkness={0.6} />
     </EffectComposer>
   );
 }

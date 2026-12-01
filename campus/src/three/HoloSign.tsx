@@ -29,7 +29,7 @@ export default function HoloSign({
 }) {
   const group = useRef<THREE.Group>(null);
   const dot = useRef<THREE.Mesh>(null);
-  const top = p.height + (p.def.archetype === 'tower' ? 13 : 4.5);
+  const top = p.height + (p.def.archetype === 'spire' ? 9 : 4.5);
 
   useFrame(({ clock }, dt) => {
     const g = group.current;

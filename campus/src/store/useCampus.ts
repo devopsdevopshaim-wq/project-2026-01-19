@@ -17,7 +17,14 @@ interface CampusState {
   flying: boolean;
   /** Increments on "reset camera" so the rig re-runs even if the level did not change. */
   resetTick: number;
+  /**
+   * 'high' is the default on desktop and keeps every visual feature.
+   * 'low' (phones, or the user's own toggle) swaps glass transmission for cheaper
+   * reflective glass and uses smaller shadow maps; lighting and PBR materials stay.
+   */
   quality: 'high' | 'low';
+  /** Set by the performance monitor: only lowers resolution and drops AO, never materials. */
+  degraded: boolean;
   searchOpen: boolean;
   embed: EmbedState | null;
 
@@ -30,6 +37,7 @@ interface CampusState {
   setHoveredRoom: (id: string | null) => void;
   setFlying: (v: boolean) => void;
   setQuality: (q: 'high' | 'low') => void;
+  setDegraded: (v: boolean) => void;
   setSearchOpen: (v: boolean) => void;
   openEmbed: (e: EmbedState | null) => void;
 }
@@ -42,6 +50,7 @@ export const useCampus = create<CampusState>((set, get) => ({
   flying: false,
   resetTick: 0,
   quality: 'high',
+  degraded: false,
   searchOpen: false,
   embed: null,
 
@@ -66,6 +75,7 @@ export const useCampus = create<CampusState>((set, get) => ({
   setHoveredRoom: (id) => set({ hoveredRoom: id }),
   setFlying: (v) => set({ flying: v }),
   setQuality: (q) => set({ quality: q }),
+  setDegraded: (v) => set({ degraded: v }),
   setSearchOpen: (v) => set({ searchOpen: v }),
   openEmbed: (e) => set({ embed: e }),
 }));

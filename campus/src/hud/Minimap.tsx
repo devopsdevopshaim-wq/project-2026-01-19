@@ -2,7 +2,7 @@
 import { placedBuildings } from '@/lib/layout';
 import { useCampus, useCameraHud } from '@/store/useCampus';
 
-const EXTENT = 62;
+const EXTENT = 82;
 const SIZE = 168;
 const k = SIZE / (EXTENT * 2);
 const tx = (x: number) => SIZE / 2 + x * k;
@@ -17,7 +17,7 @@ export default function Minimap() {
   return (
     <div className="glass pointer-events-auto absolute bottom-4 left-4 z-20 hidden rounded-2xl p-2 md:block" aria-label="מפת הקמפוס">
       <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label="מפה מלמעלה">
-        <circle cx={SIZE / 2} cy={SIZE / 2} r={17 * k} fill="#131c30" stroke="#38bdf8" strokeOpacity={0.6} strokeWidth={1} />
+        <circle cx={SIZE / 2} cy={SIZE / 2} r={22 * k} fill="#131c30" stroke="#38bdf8" strokeOpacity={0.6} strokeWidth={1} />
         {placedBuildings.map((p) => {
           const active = p.def.id === buildingId;
           const hot = p.def.id === hovered;

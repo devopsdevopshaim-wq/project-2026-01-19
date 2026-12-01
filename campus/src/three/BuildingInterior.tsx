@@ -1,11 +1,12 @@
 'use client';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
-import { Billboard, Text } from '@react-three/drei';
+import { Billboard, ContactShadows, Text } from '@react-three/drei';
 import type { PlacedBuilding, RoomCell } from '@/lib/layout';
 import { useCampus } from '@/store/useCampus';
 import { BOX, FONT_BOLD, MAT, glow } from './shared';
+import { groundTextures } from './materials';
 import RoomProps from './props';
 
 const noRay = () => null;
@@ -20,11 +21,37 @@ function Room({ cell, color, buildingId, index }: { cell: RoomCell; color: strin
   const setHoveredRoom = useCampus((s) => s.setHoveredRoom);
   const goRoom = useCampus((s) => s.goRoom);
 
-  const floorMat = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: '#1c2840', roughness: 0.5, metalness: 0.15, emissive: new THREE.Color(color), emissiveIntensity: 0 }),
-    [color],
+  // Polished stone floor (same slab texture as the site, finer scale) with a clear coat
+  // that picks up the screens and neon trims as reflections.
+  const floorMat = useMemo(() => {
+    const { map, rough } = groundTextures();
+    const m = map.clone();
+    const r = rough.clone();
+    for (const t of [m, r]) {
+      t.repeat.set(1.4, 1.4);
+      t.needsUpdate = true;
+    }
+    return new THREE.MeshPhysicalMaterial({
+      color: '#8fa0bf',
+      map: m,
+      roughnessMap: r,
+      roughness: 0.35,
+      metalness: 0.1,
+      clearcoat: 0.45,
+      clearcoatRoughness: 0.4,
+      envMapIntensity: 0.9,
+      emissive: new THREE.Color(color),
+      emissiveIntensity: 0,
+    });
+  }, [color]);
+  useEffect(
+    () => () => {
+      floorMat.map?.dispose();
+      floorMat.roughnessMap?.dispose();
+      floorMat.dispose();
+    },
+    [floorMat],
   );
-  useEffect(() => () => floorMat.dispose(), [floorMat]);
   const group = useRef<THREE.Group>(null);
   const appear = useRef(0);
 
@@ -108,12 +135,20 @@ function Room({ cell, color, buildingId, index }: { cell: RoomCell; color: strin
 }
 
 export default function BuildingInterior({ p }: { p: PlacedBuilding }) {
+  // Contact shadows under the furniture, baked once the rooms have finished rising in.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(true), 1500);
+    return () => clearTimeout(t);
+  }, []);
+  const size = Math.max(p.width, p.depth) + 1;
   return (
     <group>
+      {settled && <ContactShadows position={[0, 0.43, 0]} scale={size} resolution={1024} far={3} blur={1.6} opacity={0.7} frames={1} color="#000308" />}
       {p.cells.map((cell, i) => (
         <Room key={cell.room.id} cell={cell} color={p.def.color} buildingId={p.def.id} index={i} />
       ))}
-      <pointLight position={[0, 9, 0]} intensity={60} distance={Math.max(p.width, p.depth) * 1.6} color="#e0f2fe" />
+      <hemisphereLight args={['#dbeafe', '#1e293b', 0.35]} />
     </group>
   );
 }

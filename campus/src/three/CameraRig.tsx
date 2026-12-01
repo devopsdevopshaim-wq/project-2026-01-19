@@ -55,9 +55,10 @@ function computeView(buildingId: string | null, roomId: string | null, aspect: n
     const dist = fitDistance(s * 0.62, fov, aspect);
     return { target, pos: place(target, new THREE.Vector3(fx, 1.05, fz), dist), minDist: s * 0.45, maxDist: Math.max(s * 3, dist * 1.6), panRadius: s * 0.7 };
   }
-  const target = new THREE.Vector3(0, 2, 0);
-  const dist = fitDistance(56, fov, aspect);
-  return { target, pos: place(target, new THREE.Vector3(0, 0.68, 1), dist), minDist: 22, maxDist: Math.max(190, dist * 1.5), panRadius: 60 };
+  // Low enough to catch the horizon glow above the campus, high enough to read the layout.
+  const target = new THREE.Vector3(0, 7, -6);
+  const dist = fitDistance(74, fov, aspect);
+  return { target, pos: place(target, new THREE.Vector3(0, 0.5, 1), dist), minDist: 25, maxDist: Math.max(240, dist * 1.5), panRadius: 75 };
 }
 
 export default function CameraRig() {

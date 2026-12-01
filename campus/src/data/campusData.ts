@@ -81,7 +81,7 @@ export const buildings: BuildingDef[] = [
     tagline: 'הפורטפוליו המרכזי: כל האתרים במקום אחד',
     url: SPIDER_URL,
     color: '#38bdf8',
-    archetype: 'tower',
+    archetype: 'spire',
     icon: 'Radar',
     position: [0, 0],
     rooms: [
@@ -149,7 +149,7 @@ export const buildings: BuildingDef[] = [
     tagline: 'אתר מכירות ומוצרים',
     url: '', // TODO: כתובת האתר
     color: '#f43f5e',
-    archetype: 'hall',
+    archetype: 'cantilever',
     icon: 'Magnet',
     rooms: standardRooms(''),
   },
@@ -159,7 +159,7 @@ export const buildings: BuildingDef[] = [
     tagline: 'תכנון וניהול חניות',
     url: '', // TODO: כתובת האתר
     color: '#22c55e',
-    archetype: 'lab',
+    archetype: 'solar',
     icon: 'ParkingSquare',
     rooms: standardRooms(''),
   },
@@ -179,7 +179,7 @@ export const buildings: BuildingDef[] = [
     tagline: 'ניחושי טוטו כדורגל עם מודל שלומד',
     url: TOTO_URL,
     color: '#10b981',
-    archetype: 'dome',
+    archetype: 'ring',
     icon: 'Trophy',
     rooms: [
       {
@@ -251,7 +251,7 @@ export const buildings: BuildingDef[] = [
     tagline: 'תכנון רשתות תקשורת וסריקה חיה',
     url: NETPLAN_URL,
     color: '#06b6d4',
-    archetype: 'lab',
+    archetype: 'datacenter',
     icon: 'Network',
     rooms: [
       {
@@ -286,7 +286,7 @@ export const buildings: BuildingDef[] = [
     tagline: 'משחק אסטרטגיה תלת-ממדי לכיבוש שטחים',
     url: GAME_URL,
     color: '#ec4899',
-    archetype: 'hall',
+    archetype: 'arena',
     icon: 'Gamepad2',
     rooms: [
       {
@@ -320,7 +320,7 @@ export const buildings: BuildingDef[] = [
 /** Scene-wide layout settings. */
 export const campusLayout = {
   /** Radius of the ring that auto-placed buildings sit on. */
-  ringRadius: 40,
+  ringRadius: 54,
   /** Size of one room cell (world units). */
   roomSize: 7,
   /** Gap between room cells. */

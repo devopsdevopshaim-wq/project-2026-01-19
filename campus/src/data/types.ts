@@ -3,8 +3,18 @@
  * so adding a site or a room never requires touching the engine code.
  */
 
-/** Exterior architecture of a building. */
-export type Archetype = 'tower' | 'hall' | 'dome' | 'terraces' | 'lab';
+/**
+ * Exterior architecture of a building. Each one is a distinct design:
+ * spire     – multi-tier command spire with rotating rings and a data beam
+ * terraces  – stepped glass tiers with roof gardens
+ * cantilever– recessed glass ground floor under a floating upper volume
+ * solar     – low pavilion with vertical fins and a sawtooth solar roof
+ * dome      – stone podium with a geodesic glass dome and oculus
+ * ring      – oval ring building around a courtyard
+ * datacenter– clad block with light slits, dishes, antennas and HVAC
+ * arena     – rounded arena with neon bands and a front LED screen
+ */
+export type Archetype = 'spire' | 'terraces' | 'cantilever' | 'solar' | 'dome' | 'ring' | 'datacenter' | 'arena';
 
 /** Decides which 3D props are placed in a room. */
 export type RoomKind =
