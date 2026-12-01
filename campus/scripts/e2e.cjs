@@ -63,7 +63,8 @@ const check = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) proc
   check((await page.evaluate(() => location.hash)) === '#/neon-front/portal', 'room kept after closing embed');
   // 3D click on a building in the canvas (centre tower) from campus view
   await page.evaluate(() => { location.hash = ''; });
-  await page.waitForTimeout(3500);
+  // clicks are ignored while the camera is flying; on a CPU renderer the flight needs far longer
+  await page.waitForTimeout(20000);
   await page.mouse.click(720, 400);
   await page.waitForTimeout(3500);
   check((await page.evaluate(() => location.hash)) === '#/spider', '3D click on tower enters SPIDER');
