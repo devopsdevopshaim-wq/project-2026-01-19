@@ -1,0 +1,112 @@
+'use client';
+import { Suspense, useEffect, useMemo } from 'react';
+import * as THREE from 'three';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { PerformanceMonitor } from '@react-three/drei';
+import { Selection } from '@react-three/postprocessing';
+import { placedBuildings } from '@/lib/layout';
+import { useCampus } from '@/store/useCampus';
+import { TIME } from './shared';
+import { SKY } from './materials';
+import Atmosphere from './world/Atmosphere';
+import Foliage from './world/Foliage';
+import Water from './world/Water';
+import People from './world/People';
+import Life from './world/Life';
+import Props from './world/Props';
+import Plaza from './Plaza';
+import Building from './Building';
+import CameraRig from './CameraRig';
+import Effects from './Effects';
+
+/** Advances the one shared shader clock. */
+function Clock() {
+  useFrame((_, dt) => {
+    TIME.value += Math.min(dt, 0.1);
+  });
+  return null;
+}
+
+export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
+  const quality = useCampus((s) => s.quality);
+  const degraded = useCampus((s) => s.degraded);
+  const setQuality = useCampus((s) => s.setQuality);
+  const setDegraded = useCampus((s) => s.setDegraded);
+
+  const forced = useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    const q = new URLSearchParams(window.location.search).get('quality');
+    return q === 'high' || q === 'low' ? q : null;
+  }, []);
+
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('time');
+    if (t === 'day' || t === 'night') useCampus.getState().setTimeOfDay(t);
+  }, []);
+
+  useEffect(() => {
+    // ?quality=high|low pins the mode (and disables the monitor).
+    // Otherwise only phones and touch tablets start in the lighter profile; desktop always
+    // starts (and stays) in full quality and the monitor can only lower resolution and AO.
+    if (forced) setQuality(forced);
+    else if (window.matchMedia('(max-width: 768px) and (pointer: coarse)').matches) setQuality('low');
+  }, [setQuality, forced]);
+
+  const maxDpr = quality === 'high' ? (degraded ? 1.25 : 2) : 1.5;
+
+  return (
+    <Canvas
+      shadows="percentage"
+      dpr={[1, maxDpr]}
+      camera={{ position: [160, 170, 200], fov: 42, near: 0.5, far: 2000 }}
+      gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
+      onCreated={({ gl, scene }) => {
+        // ?debug exposes the scene for inspection from the browser console / tests
+        if (new URLSearchParams(window.location.search).has('debug')) (window as unknown as { __scene: THREE.Scene }).__scene = scene;
+        gl.toneMapping = THREE.ACESFilmicToneMapping;
+        gl.toneMappingExposure = 1.05;
+        onReady?.();
+      }}
+      onPointerMissed={() => {
+        useCampus.getState().setHoveredBuilding(null);
+        useCampus.getState().setHoveredRoom(null);
+      }}
+      aria-label="קמפוס תלת-ממדי של האתרים והמערכות"
+    >
+      <color attach="background" args={[SKY.fog]} />
+      {!forced && (
+        <PerformanceMonitor onDecline={() => setDegraded(true)} onIncline={() => setDegraded(false)} flipflops={3} onFallback={() => setDegraded(true)} />
+      )}
+      <Clock />
+      <Suspense fallback={null}>
+        <Atmosphere />
+      </Suspense>
+      <Selection>
+        {/* each layer streams in on its own, so a slow asset never blanks the scene */}
+        <Suspense fallback={null}>
+          <Plaza />
+        </Suspense>
+        {placedBuildings.map((p) => (
+          <Building key={p.def.id} p={p} />
+        ))}
+        <Suspense fallback={null}>
+          <Water />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Foliage />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Props />
+        </Suspense>
+        <Suspense fallback={null}>
+          <People />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Life />
+        </Suspense>
+        <Effects />
+      </Selection>
+      <CameraRig />
+    </Canvas>
+  );
+}
