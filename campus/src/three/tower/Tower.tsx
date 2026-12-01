@@ -9,7 +9,7 @@ import { useCampus } from '@/store/useCampus';
 import type { BuildingKit } from '../materials';
 import { beamMaterial } from '../materials';
 import { FONT_BOLD, FONT_MEDIUM } from '../shared';
-import { XBOT, useAnimSwitch, useCharacter } from '../world/People';
+import { MICHELLE, useAnimSwitch, useCharacter } from '../world/People';
 
 /**
  * The SPIDER tower: one floor per project in SPIDER, grouped by category.
@@ -322,7 +322,7 @@ const WALK = 1.35;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 function Visitor({ rig, podiumDepth }: { rig: React.MutableRefObject<Rig>; podiumDepth: number }) {
-  const { scene, actions } = useCharacter(XBOT, 4242, true);
+  const { scene, actions } = useCharacter(MICHELLE, 4242);
   const play = useAnimSwitch(actions);
   const person = useRef<THREE.Group>(null);
   const camera = useThree((s) => s.camera);

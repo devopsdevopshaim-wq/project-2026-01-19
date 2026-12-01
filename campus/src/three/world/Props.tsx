@@ -3,8 +3,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Text } from '@react-three/drei';
 import { FONT_BOLD } from '../shared';
-import { CAFE, PLAZA_R, inPool, polar, sitePaths } from './site';
-import { PLANTER_R } from './Foliage';
+import { CAFE, PLAZA_R, benchSpots, polar, sitePaths } from './site';
 import { paverSet } from './textures';
 
 const noRay = () => null;
@@ -50,15 +49,7 @@ function Benches() {
   const { slats, frames } = useMemo(() => {
     const slats: THREE.Matrix4[] = [];
     const frames: THREE.Matrix4[] = [];
-    const spots: { x: number; z: number; a: number }[] = [];
-    const n = 16;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2 + 0.2 + Math.PI / n;
-      const [x, z] = polar(PLANTER_R, a);
-      if (inPool(x, z, 1.5)) continue;
-      if (sitePaths.some((p) => Math.abs(((a - p.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.2)) continue;
-      spots.push({ x, z, a: a + Math.PI / 2 });
-    }
+    const spots = benchSpots();
     for (const b of spots) {
       const c = Math.cos(b.a);
       const s = Math.sin(b.a);

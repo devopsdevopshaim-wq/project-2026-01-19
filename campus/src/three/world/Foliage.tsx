@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { useGLTF, useTexture } from '@react-three/drei';
 import { asset } from '@/lib/utils';
 import { TIME } from '../shared';
-import { PLAZA_R, ROAD_R, ROAD_W, inBuilding, inPool, occupied, onPath, polar, rng, sitePaths } from './site';
+import { PLANTER_R, PLAZA_R, ROAD_R, ROAD_W, inBuilding, inPool, occupied, onPath, polar, rng, sitePaths } from './site';
 import { concreteSet, hedgeSet } from './textures';
 
 /* ───────────────────────────── wind ───────────────────────────── */
@@ -432,8 +432,6 @@ function GrassTufts() {
   return <Instanced part={part} matrices={matrices} />;
 }
 
-/** Radius of the planter ring: between the walkers' arc and the plaza edge. */
-export const PLANTER_R = 21.2;
 
 /** Board-formed concrete planters with shrubs, on the plaza walk ring. */
 function Planters() {

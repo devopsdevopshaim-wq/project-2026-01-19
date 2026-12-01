@@ -106,3 +106,20 @@ export function occupied(x: number, z: number, margin = 0) {
     Math.hypot(x - polar(STOP.r, STOP.angle)[0], z - polar(STOP.r, STOP.angle)[1]) < 6 + margin
   );
 }
+
+/** Radius of the planter/bench ring: between the walkers' arc and the plaza edge. */
+export const PLANTER_R = 21.2;
+
+/** Bench positions on the plaza ring (between planters, clear of paths and the pool). `a` = bench orientation. */
+export function benchSpots() {
+  const spots: { x: number; z: number; a: number }[] = [];
+  const n = 16;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + 0.2 + Math.PI / n;
+    const [x, z] = polar(PLANTER_R, a);
+    if (inPool(x, z, 1.5)) continue;
+    if (sitePaths.some((p) => Math.abs(((a - p.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.2)) continue;
+    spots.push({ x, z, a: a + Math.PI / 2 });
+  }
+  return spots;
+}

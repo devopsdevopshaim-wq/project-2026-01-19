@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { TIME } from './shared';
+import { concreteSet } from './world/textures';
 
 /* ─────────────────────────── procedural ground textures ─────────────────────────── */
 
@@ -148,33 +149,54 @@ export interface BuildingKit {
   interior: THREE.ShaderMaterial;
 }
 
+let concreteCache: { normalMap: THREE.Texture; roughnessMap: THREE.Texture } | null = null;
+/** Shared concrete relief (normal + roughness), tiled a few times per surface. */
+function concreteMaps() {
+  if (!concreteCache) {
+    const c = concreteSet();
+    const normalMap = c.normalMap.clone();
+    const roughnessMap = c.roughnessMap.clone();
+    for (const t of [normalMap, roughnessMap]) {
+      t.repeat.set(3, 3);
+      t.needsUpdate = true;
+    }
+    concreteCache = { normalMap, roughnessMap };
+  }
+  return concreteCache;
+}
+
 export function createKit(color: string, highQuality: boolean): BuildingKit {
   const accentColor = new THREE.Color(color);
   const glass = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color('#d6e6f7').lerp(accentColor, 0.1),
-    metalness: highQuality ? 0.05 : 0.6,
-    roughness: 0.06,
-    transmission: highQuality ? 0.92 : 0,
+    // reflective architectural glass that still shows the lit floors behind it
+    // (fully metallic glass would be an opaque mirror)
+    metalness: highQuality ? 0.25 : 0.7,
+    roughness: 0.1,
+    transmission: highQuality ? 0.88 : 0,
     thickness: 0.3,
     ior: 1.45,
     attenuationColor: new THREE.Color('#9ec2ea'),
     attenuationDistance: 8,
-    envMapIntensity: 1.4,
+    envMapIntensity: 1.8,
     clearcoat: 1,
-    clearcoatRoughness: 0.05,
+    clearcoatRoughness: 0.04,
     specularIntensity: 1,
     transparent: true,
     opacity: highQuality ? 1 : 0.62,
     side: THREE.DoubleSide,
   });
   return {
+    // architectural concrete: surface relief and varying roughness instead of flat plastic
     facade: new THREE.MeshPhysicalMaterial({
-      color: '#b4bcc9',
-      roughness: 0.5,
-      metalness: 0.04,
-      clearcoat: 0.2,
-      clearcoatRoughness: 0.4,
-      envMapIntensity: 0.9,
+      color: '#c3c7cc',
+      ...concreteMaps(),
+      normalScale: new THREE.Vector2(0.7, 0.7),
+      roughness: 1,
+      metalness: 0.02,
+      clearcoat: 0.1,
+      clearcoatRoughness: 0.6,
+      envMapIntensity: 0.85,
       transparent: true,
     }),
     glass,
