@@ -25,6 +25,8 @@ interface CampusState {
   quality: 'high' | 'low';
   /** Set by the performance monitor: only lowers resolution and drops AO, never materials. */
   degraded: boolean;
+  /** Golden-hour daylight or twilight night. */
+  timeOfDay: 'day' | 'night';
   searchOpen: boolean;
   embed: EmbedState | null;
 
@@ -38,6 +40,7 @@ interface CampusState {
   setFlying: (v: boolean) => void;
   setQuality: (q: 'high' | 'low') => void;
   setDegraded: (v: boolean) => void;
+  setTimeOfDay: (t: 'day' | 'night') => void;
   setSearchOpen: (v: boolean) => void;
   openEmbed: (e: EmbedState | null) => void;
 }
@@ -51,6 +54,7 @@ export const useCampus = create<CampusState>((set, get) => ({
   resetTick: 0,
   quality: 'high',
   degraded: false,
+  timeOfDay: 'day',
   searchOpen: false,
   embed: null,
 
@@ -76,6 +80,7 @@ export const useCampus = create<CampusState>((set, get) => ({
   setFlying: (v) => set({ flying: v }),
   setQuality: (q) => set({ quality: q }),
   setDegraded: (v) => set({ degraded: v }),
+  setTimeOfDay: (t) => set({ timeOfDay: t }),
   setSearchOpen: (v) => set({ searchOpen: v }),
   openEmbed: (e) => set({ embed: e }),
 }));

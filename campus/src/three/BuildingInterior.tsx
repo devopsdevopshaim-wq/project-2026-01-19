@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { Billboard, ContactShadows, Text } from '@react-three/drei';
@@ -8,12 +8,13 @@ import { useCampus } from '@/store/useCampus';
 import { BOX, FONT_BOLD, MAT, glow } from './shared';
 import { groundTextures } from './materials';
 import RoomProps from './props';
+import { RoomWorker, WORKER_KINDS } from './world/People';
 
 const noRay = () => null;
 const WALL_H = 2.7;
 const WALL_T = 0.14;
 
-function Room({ cell, color, buildingId, index }: { cell: RoomCell; color: string; buildingId: string; index: number }) {
+function Room({ cell, color, buildingId, index, worker }: { cell: RoomCell; color: string; buildingId: string; index: number; worker: boolean }) {
   const { room, local, size } = cell;
   const hovered = useCampus((s) => s.hoveredRoom === room.id);
   const selected = useCampus((s) => s.roomId === room.id);
@@ -107,6 +108,11 @@ function Room({ cell, color, buildingId, index }: { cell: RoomCell; color: strin
         <mesh geometry={BOX} material={MAT.wall} position={[-half + WALL_T / 2, 0.42 + WALL_H / 2, -half * 0.3]} scale={[WALL_T, WALL_H, size * 0.7]} castShadow receiveShadow raycast={noRay} />
         <mesh geometry={BOX} material={border} position={[0, 0.42 + WALL_H + 0.02, -half + WALL_T / 2]} scale={[size, 0.05, WALL_T + 0.02]} raycast={noRay} />
         <RoomProps kind={room.kind} color={color} />
+        {worker && (
+          <Suspense fallback={null}>
+            <RoomWorker kind={room.kind} seed={index * 13 + buildingId.length * 7} />
+          </Suspense>
+        )}
       </group>
 
       {/* room label */}
@@ -142,11 +148,13 @@ export default function BuildingInterior({ p }: { p: PlacedBuilding }) {
     return () => clearTimeout(t);
   }, []);
   const size = Math.max(p.width, p.depth) + 1;
+  // up to three people at work, in rooms that have a desk, rack or bench to stand at
+  const workerRooms = useMemo(() => new Set(p.cells.filter((c) => WORKER_KINDS.includes(c.room.kind)).slice(0, 3).map((c) => c.room.id)), [p]);
   return (
     <group>
       {settled && <ContactShadows position={[0, 0.43, 0]} scale={size} resolution={1024} far={3} blur={1.6} opacity={0.7} frames={1} color="#000308" />}
       {p.cells.map((cell, i) => (
-        <Room key={cell.room.id} cell={cell} color={p.def.color} buildingId={p.def.id} index={i} />
+        <Room key={cell.room.id} cell={cell} color={p.def.color} buildingId={p.def.id} index={i} worker={workerRooms.has(cell.room.id)} />
       ))}
       <hemisphereLight args={['#dbeafe', '#1e293b', 0.35]} />
     </group>

@@ -1,5 +1,5 @@
 'use client';
-import { ChevronLeft, Gauge, House, Search } from 'lucide-react';
+import { ChevronLeft, Gauge, House, Moon, Search, Sun } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Tip } from '@/components/ui/tooltip';
@@ -29,7 +29,8 @@ export default function TopBar() {
   const buildingId = useCampus((s) => s.buildingId);
   const roomId = useCampus((s) => s.roomId);
   const quality = useCampus((s) => s.quality);
-  const { goCampus, goBuilding, setSearchOpen, setQuality } = useCampus.getState();
+  const time = useCampus((s) => s.timeOfDay);
+  const { goCampus, goBuilding, setSearchOpen, setQuality, setTimeOfDay } = useCampus.getState();
   const b = buildingId ? buildingById.get(buildingId) : undefined;
   const cell = findRoom(buildingId, roomId);
 
@@ -74,6 +75,12 @@ export default function TopBar() {
         <Button variant="outline" size="icon" className="glass sm:hidden" onClick={() => setSearchOpen(true)} aria-label="חיפוש">
           <Search />
         </Button>
+        <Tip label={time === 'day' ? 'עבור למצב לילה' : 'עבור לשעת זהב (יום)'} side="bottom">
+          <Button variant="outline" className="glass gap-1.5 px-3" onClick={() => setTimeOfDay(time === 'day' ? 'night' : 'day')} aria-label="יום / לילה" aria-pressed={time === 'night'}>
+            {time === 'day' ? <Sun className="text-amber-300" /> : <Moon className="text-indigo-300" />}
+            <span className="max-sm:hidden">{time === 'day' ? 'יום' : 'לילה'}</span>
+          </Button>
+        </Tip>
         <Tip label={quality === 'high' ? 'איכות גבוהה (צללים רכים + AO). לחץ למצב חסכוני' : 'מצב חסכוני. לחץ לאיכות גבוהה'} side="bottom">
           <Button
             variant="outline"

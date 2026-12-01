@@ -8,10 +8,12 @@ const check = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) proc
 (async () => {
   const browser = await chromium.launch({ args: ARGS });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  // generous timeouts: on a software (CPU) renderer the full world renders slowly
+  page.setDefaultTimeout(180000);
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
   await page.goto((process.env.CAMPUS_URL || 'http://localhost:4173/'), { waitUntil: 'load' });
-  await page.waitForSelector('nav[aria-label="מעבר מהיר בין בניינים"]', { timeout: 30000 });
+  await page.waitForSelector('nav[aria-label="מעבר מהיר בין בניינים"]', { timeout: 180000 });
   await page.waitForTimeout(4000);
   // hover a dock item -> 3D sign expands
   await page.hover('button[aria-label="טוטו חכם"]');
@@ -27,7 +29,7 @@ const check = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) proc
   await page.click('aside[aria-label="בניין טוטו חכם"] >> text=דיוק ולמידה');
   await page.waitForTimeout(3500);
   check((await page.evaluate(() => location.hash)) === '#/toto/learning', 'room selected (hash)');
-  await page.waitForSelector('text=ניחוש בודד צודק', { timeout: 15000 });
+  await page.waitForSelector('text=ניחוש בודד צודק', { timeout: 60000 });
   check(true, 'live metrics rendered');
   await page.screenshot({ path: S + '/c-room.png' });
   // breadcrumb back to building, then browser back
@@ -73,6 +75,7 @@ const check = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) proc
   // mobile
   const ctx = await browser.newContext({ ...devices['iPhone 14'] });
   const m = await ctx.newPage();
+  m.setDefaultTimeout(180000);
   await m.goto((process.env.CAMPUS_URL || 'http://localhost:4173/') + '#/toto/learning', { waitUntil: 'load' });
   await m.waitForTimeout(9000);
   await m.screenshot({ path: S + '/g-mobile-room.png' });

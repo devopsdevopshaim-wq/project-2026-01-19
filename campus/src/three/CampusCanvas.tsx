@@ -1,14 +1,19 @@
 'use client';
-import { useEffect, useMemo } from 'react';
+import { Suspense, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, PerformanceMonitor, Stars } from '@react-three/drei';
+import { PerformanceMonitor } from '@react-three/drei';
 import { Selection } from '@react-three/postprocessing';
 import { placedBuildings } from '@/lib/layout';
 import { useCampus } from '@/store/useCampus';
-import { asset } from '@/lib/utils';
 import { TIME } from './shared';
-import { SKY, skyMaterial } from './materials';
+import { SKY } from './materials';
+import Atmosphere from './world/Atmosphere';
+import Foliage from './world/Foliage';
+import Water from './world/Water';
+import People from './world/People';
+import Life from './world/Life';
+import Props from './world/Props';
 import Plaza from './Plaza';
 import Building from './Building';
 import CameraRig from './CameraRig';
@@ -22,49 +27,6 @@ function Clock() {
   return null;
 }
 
-function SkyDome() {
-  const mat = useMemo(() => skyMaterial(), []);
-  useEffect(() => () => mat.dispose(), [mat]);
-  return (
-    <mesh material={mat} renderOrder={-1} frustumCulled={false} raycast={() => null}>
-      <sphereGeometry args={[900, 48, 24]} />
-    </mesh>
-  );
-}
-
-function Lights() {
-  const quality = useCampus((s) => s.quality);
-  const map = quality === 'high' ? 4096 : 2048;
-  return (
-    <>
-      <hemisphereLight args={['#7d9cff', '#0c0f1a', 0.32]} />
-      {/* moonlight: the key light, soft PCF shadows over the whole campus */}
-      <directionalLight
-        key={map}
-        position={[55, 95, 45]}
-        intensity={1.7}
-        color="#cfdcff"
-        castShadow
-        shadow-mapSize={[map, map]}
-        shadow-radius={4}
-        shadow-bias={-0.0003}
-        shadow-normalBias={0.035}
-        shadow-camera-left={-95}
-        shadow-camera-right={95}
-        shadow-camera-top={95}
-        shadow-camera-bottom={-95}
-        shadow-camera-near={20}
-        shadow-camera-far={260}
-      />
-      {/* last light of dusk from the glowing side of the horizon */}
-      <directionalLight position={[-70, 18, -90]} intensity={1.1} color="#a78bfa" />
-      <directionalLight position={[80, 10, -30]} intensity={0.35} color="#38bdf8" />
-      {/* city HDRI for glass and metal reflections (self-hosted, no CDN) */}
-      <Environment files={asset('/hdr/city.exr')} environmentIntensity={0.42} environmentRotation={[0, Math.PI / 3, 0]} />
-    </>
-  );
-}
-
 export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
   const quality = useCampus((s) => s.quality);
   const degraded = useCampus((s) => s.degraded);
@@ -75,6 +37,11 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
     if (typeof window === 'undefined') return null;
     const q = new URLSearchParams(window.location.search).get('quality');
     return q === 'high' || q === 'low' ? q : null;
+  }, []);
+
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('time');
+    if (t === 'day' || t === 'night') useCampus.getState().setTimeOfDay(t);
   }, []);
 
   useEffect(() => {
@@ -93,7 +60,9 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
       dpr={[1, maxDpr]}
       camera={{ position: [160, 170, 200], fov: 42, near: 0.5, far: 2000 }}
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
-      onCreated={({ gl }) => {
+      onCreated={({ gl, scene }) => {
+        // ?debug exposes the scene for inspection from the browser console / tests
+        if (new URLSearchParams(window.location.search).has('debug')) (window as unknown as { __scene: THREE.Scene }).__scene = scene;
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
         onReady?.();
@@ -105,19 +74,36 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
       aria-label="קמפוס תלת-ממדי של האתרים והמערכות"
     >
       <color attach="background" args={[SKY.fog]} />
-      <fogExp2 attach="fog" args={[SKY.fog, 0.0034]} />
       {!forced && (
         <PerformanceMonitor onDecline={() => setDegraded(true)} onIncline={() => setDegraded(false)} flipflops={3} onFallback={() => setDegraded(true)} />
       )}
       <Clock />
-      <SkyDome />
-      <Stars radius={500} depth={120} count={3500} factor={7} saturation={0.3} fade speed={0.35} />
-      <Lights />
+      <Suspense fallback={null}>
+        <Atmosphere />
+      </Suspense>
       <Selection>
-        <Plaza />
+        {/* each layer streams in on its own, so a slow asset never blanks the scene */}
+        <Suspense fallback={null}>
+          <Plaza />
+        </Suspense>
         {placedBuildings.map((p) => (
           <Building key={p.def.id} p={p} />
         ))}
+        <Suspense fallback={null}>
+          <Water />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Foliage />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Props />
+        </Suspense>
+        <Suspense fallback={null}>
+          <People />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Life />
+        </Suspense>
         <Effects />
       </Selection>
       <CameraRig />

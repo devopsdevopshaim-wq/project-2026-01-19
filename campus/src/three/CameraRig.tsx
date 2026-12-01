@@ -110,6 +110,22 @@ export default function CameraRig() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buildingId, roomId, resetTick, camera, setFlying]);
 
+  // ?debug: window.__cam([x,y,z],[tx,ty,tz]) places the camera (used for verification screenshots)
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has('debug')) return;
+    (window as unknown as { __cam: (p: number[], t: number[]) => void }).__cam = (p, t) => {
+      const c = controls.current;
+      if (!c) return;
+      c.minDistance = 0;
+      c.maxDistance = Infinity;
+      panRadius.current = 1e6;
+      camera.position.set(p[0], p[1], p[2]);
+      c.target.set(t[0], t[1], t[2]);
+      anchor.current.set(t[0], t[1], t[2]);
+      c.update();
+    };
+  }, [camera]);
+
   const hudAcc = useRef(0);
   useFrame((_, dt) => {
     const c = controls.current;
