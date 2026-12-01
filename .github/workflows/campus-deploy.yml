@@ -1,0 +1,65 @@
+# 3D campus: build and publish.
+# Builds campus/ (Next.js static export) and publishes the whole static site to the 'gh-pages'
+# branch: the existing pages (index.html, toto/, game/) unchanged, plus the campus under /campus/.
+# The branch holds a single commit that is replaced on every run, so it does not grow.
+# One-time setup: Settings > Pages > Source = "Deploy from a branch", branch "gh-pages", folder "/".
+name: Campus deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: campus-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: campus/package-lock.json
+
+      - name: Install
+        working-directory: campus
+        run: npm ci
+
+      - name: Lint and typecheck
+        working-directory: campus
+        run: |
+          npm run lint
+          npm run typecheck
+
+      - name: Build (validates campusData.ts first)
+        working-directory: campus
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/campus
+          NEXT_TELEMETRY_DISABLED: 1
+        run: npm run build
+
+      - name: Assemble site
+        run: |
+          mkdir -p /tmp/site
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'campus' ./ /tmp/site/
+          cp -r campus/out /tmp/site/campus
+          touch /tmp/site/.nojekyll
+
+      - name: Publish to gh-pages
+        run: |
+          cd /tmp/site
+          git init -q -b gh-pages
+          git config user.name "campus-bot"
+          git config user.email "campus-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
