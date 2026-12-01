@@ -8,8 +8,9 @@
     "start": "npx serve out",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "validate": "node --experimental-strip-types --no-warnings scripts/validate.ts",
-    "prebuild": "npm run validate"
+    "validate": "esbuild scripts/validate.ts --bundle --platform=node --loader:.json=json --log-level=error --outfile=node_modules/.cache/validate.cjs && node node_modules/.cache/validate.cjs",
+    "prebuild": "npm run sync && npm run validate",
+    "sync": "node scripts/sync-portfolio.mjs"
   },
   "dependencies": {
     "@fontsource/heebo": "^5.3.0",
@@ -40,6 +41,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
+    "esbuild": "^0.25.12",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
     "tailwindcss": "^4.3.5",

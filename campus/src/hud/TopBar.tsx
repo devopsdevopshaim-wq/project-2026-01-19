@@ -1,5 +1,6 @@
 'use client';
-import { ChevronLeft, Gauge, House, Moon, Search, Sun } from 'lucide-react';
+import { Building2, ChevronLeft, Gauge, House, Moon, Search, Sun } from 'lucide-react';
+import { floors } from '@/data/floors';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Tip } from '@/components/ui/tooltip';
@@ -75,6 +76,21 @@ export default function TopBar() {
         <Button variant="outline" size="icon" className="glass sm:hidden" onClick={() => setSearchOpen(true)} aria-label="חיפוש">
           <Search />
         </Button>
+        <Tip label={`מגדל SPIDER: ${floors.length} קומות, קומה לכל אתר`} side="bottom">
+          <Button
+            variant="outline"
+            className="glass gap-1.5 px-3"
+            onClick={() => {
+              const st = useCampus.getState();
+              if (st.buildingId) st.goCampus();
+              st.setDirectoryOpen(!st.directoryOpen);
+            }}
+            aria-label="קומות המגדל"
+          >
+            <Building2 className="text-sky-300" />
+            <span className="max-sm:hidden">קומות</span>
+          </Button>
+        </Tip>
         <Tip label={time === 'day' ? 'עבור למצב לילה' : 'עבור לשעת זהב (יום)'} side="bottom">
           <Button variant="outline" className="glass gap-1.5 px-3" onClick={() => setTimeOfDay(time === 'day' ? 'night' : 'day')} aria-label="יום / לילה" aria-pressed={time === 'night'}>
             {time === 'day' ? <Sun className="text-amber-300" /> : <Moon className="text-indigo-300" />}

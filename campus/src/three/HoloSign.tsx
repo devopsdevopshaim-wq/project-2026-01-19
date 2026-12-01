@@ -29,7 +29,9 @@ export default function HoloSign({
 }) {
   const group = useRef<THREE.Group>(null);
   const dot = useRef<THREE.Mesh>(null);
-  const top = p.height + (p.def.archetype === 'spire' ? 9 : 4.5);
+  const top = p.height + (p.def.archetype === 'spire' ? 5 : 4.5);
+  // SPIDER's sign floats in front of the podium, below the tower floors
+  const zOff = p.def.archetype === 'spire' ? p.depth / 2 + 2.5 : 0;
 
   useFrame(({ clock }, dt) => {
     const g = group.current;
@@ -47,7 +49,7 @@ export default function HoloSign({
   const height = expanded ? 5.3 : 3.6;
 
   return (
-    <group ref={group} position={[0, top, 0]}>
+    <group ref={group} position={[0, top, zOff]}>
       <Billboard>
         <mesh geometry={PLANE} material={panelMat} position={[0, -height / 2 + 1.4, -0.02]} scale={[width, height, 1]} raycast={noRay} />
         <mesh position={[0, 1.4, -0.01]} raycast={noRay}>

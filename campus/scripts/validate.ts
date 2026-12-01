@@ -2,7 +2,7 @@
  * Checks src/data/campusData.ts before every build, so a typo in the data
  * fails with a clear Hebrew/English message instead of a broken campus.
  */
-import { buildings } from '../src/data/campusData.ts';
+import { buildings } from '../src/data/campusData';
 
 const errors: string[] = [];
 const warnings: string[] = [];

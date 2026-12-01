@@ -5,8 +5,8 @@ import { useFrame } from '@react-three/fiber';
 import { Instance, Instances } from '@react-three/drei';
 import type { PlacedBuilding } from '@/lib/layout';
 import type { BuildingKit } from './materials';
-import { beamMaterial } from './materials';
 import { screenMaterial } from './shared';
+import Tower from './tower/Tower';
 
 /**
  * Exterior architecture. Every design is assembled from the same parts
@@ -159,20 +159,6 @@ function SolarArray({ kit, pos, w, d, rowGap = 1.9 }: { kit: BuildingKit; pos: V
   );
 }
 
-function Helipad({ kit, pos }: { kit: BuildingKit; pos: V3 }) {
-  return (
-    <group position={pos}>
-      <mesh geometry={G.cyl} material={kit.metal} position={[0, 0.08, 0]} scale={[4.6, 0.16, 4.6]} receiveShadow raycast={noRay} />
-      <mesh material={kit.accent} position={[0, 0.17, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={noRay}>
-        <ringGeometry args={[1.95, 2.08, 48]} />
-      </mesh>
-      <mesh geometry={G.box} material={kit.facade} position={[-0.5, 0.17, 0]} scale={[0.22, 0.02, 1.6]} raycast={noRay} />
-      <mesh geometry={G.box} material={kit.facade} position={[0.5, 0.17, 0]} scale={[0.22, 0.02, 1.6]} raycast={noRay} />
-      <mesh geometry={G.box} material={kit.facade} position={[0, 0.17, 0]} scale={[1, 0.02, 0.22]} raycast={noRay} />
-    </group>
-  );
-}
-
 function Bushes({ kit, spots }: { kit: BuildingKit; spots: V3[] }) {
   return (
     <Instances frames={1} geometry={G.bush} material={kit.green} limit={spots.length + 1} castShadow>
@@ -183,111 +169,23 @@ function Bushes({ kit, spots }: { kit: BuildingKit; spots: V3[] }) {
   );
 }
 
-/** Octagonal curtain-wall tier for the spire. */
-function OctTier({ kit, y, r, h }: { kit: BuildingKit; y: number; r: number; h: number }) {
-  const floors = Math.floor((h - 0.5) / 3.2);
-  return (
-    <group position={[0, y, 0]}>
-      <mesh geometry={G.oct} material={kit.interior} position={[0, h / 2, 0]} scale={[r * 2 - 0.6, h, r * 2 - 0.6]} rotation={[0, Math.PI / 8, 0]} castShadow raycast={noRay} />
-      <mesh geometry={G.octOpen} material={kit.glass} position={[0, h / 2, 0]} scale={[r * 2, h, r * 2]} rotation={[0, Math.PI / 8, 0]} raycast={noRay} />
-      {Array.from({ length: floors }, (_, i) => (
-        <mesh key={i} geometry={G.oct} material={kit.facade} position={[0, (i + 1) * 3.2, 0]} scale={[r * 2 + 0.16, 0.2, r * 2 + 0.16]} rotation={[0, Math.PI / 8, 0]} raycast={noRay} />
-      ))}
-      {Array.from({ length: 8 }, (_, i) => {
-        const a = (i / 8) * Math.PI * 2;
-        const rr = r * Math.cos(Math.PI / 8) / Math.cos(0) + 0.02;
-        return (
-          <mesh
-            key={`f${i}`}
-            geometry={G.box}
-            material={i % 2 ? kit.alu : kit.accent}
-            position={[Math.sin(a) * rr, h / 2, Math.cos(a) * rr]}
-            rotation={[0, a, 0]}
-            scale={i % 2 ? [0.16, h, 0.5] : [0.08, h, 0.1]}
-            raycast={noRay}
-          />
-        );
-      })}
-    </group>
-  );
-}
-
 /* ─────────────────────────────── the 8 designs ─────────────────────────────── */
 
 type DesignProps = { p: PlacedBuilding; kit: BuildingKit };
 
-/** SPIDER: glass podium, three octagonal tiers, orbiting rings, crown, mast and a data beam. */
+/** SPIDER: glass podium with the tower of SPIDER projects on top (one floor per project). */
 function Spire({ p, kit }: DesignProps) {
   const W = p.width;
   const D = p.depth;
   const podH = 4.8;
-  const r0 = Math.min(W, D) * 0.36;
-  const tiers = [
-    { r: r0, h: 13 },
-    { r: r0 * 0.8, h: 10.5 },
-    { r: r0 * 0.6, h: 8 },
-  ];
-  let y = BASE + podH + 0.5;
-  const placed = tiers.map((t) => {
-    const out = { ...t, y };
-    y += t.h + 0.6;
-    return out;
-  });
-  const crownY = y;
-  const rings = useRef<THREE.Group>(null);
-  useFrame((_, dt) => {
-    const g = rings.current;
-    if (!g) return;
-    g.children[0].rotation.y += dt * 0.35;
-    g.children[1].rotation.y -= dt * 0.22;
-    g.children[2].rotation.y += dt * 0.5;
-  });
-
   return (
     <group>
       <GlassVolume kit={kit} pos={[0, BASE, 0]} w={W} h={podH} d={D} floor={10} cap={0} />
       <mesh geometry={G.box} material={kit.facade} position={[0, BASE + podH + 0.25, 0]} scale={[W + 2.6, 0.5, D + 2.6]} castShadow receiveShadow raycast={noRay} />
       <EdgeTrim kit={kit} w={W + 2.6} d={D + 2.6} y={BASE + podH + 0.02} />
-      <Helipad kit={kit} pos={[W / 2 - 3.4, BASE + podH + 0.5, D / 2 - 3]} />
-      <Hvac kit={kit} pos={[-W / 2 + 2, BASE + podH + 0.5, -D / 2 + 1.8]} />
-      <Hvac kit={kit} pos={[-W / 2 + 4.2, BASE + podH + 0.5, -D / 2 + 1.8]} />
-
-      {placed.map((t, i) => (
-        <group key={i}>
-          <OctTier kit={kit} y={t.y} r={t.r} h={t.h} />
-          <mesh geometry={G.oct} material={kit.metal} position={[0, t.y - 0.25, 0]} scale={[t.r * 2 + 0.9, 0.5, t.r * 2 + 0.9]} rotation={[0, Math.PI / 8, 0]} castShadow raycast={noRay} />
-          <mesh material={kit.accent} position={[0, t.y - 0.02, 0]} rotation={[Math.PI / 2, 0, 0]} raycast={noRay}>
-            <torusGeometry args={[t.r + 0.47, 0.05, 6, 64]} />
-          </mesh>
-        </group>
-      ))}
-
-      {/* crown, mast, beacon */}
-      <mesh geometry={G.cone} material={kit.metal} position={[0, crownY + 2, 0]} scale={[tiers[2].r * 2, 4, tiers[2].r * 2]} castShadow raycast={noRay} />
-      <mesh geometry={G.cyl} material={kit.alu} position={[0, crownY + 7, 0]} scale={[0.32, 8, 0.32]} raycast={noRay} />
-      <mesh geometry={G.sphere} material={kit.accent} position={[0, crownY + 11.2, 0]} scale={0.9} raycast={noRay} />
-      <mesh geometry={G.cylOpen} material={beamMaterial(p.def.color)} position={[0, crownY + 11.2 + 45, 0]} scale={[0.7, 90, 0.7]} raycast={noRay} />
-
-      {/* orbiting rings */}
-      <group ref={rings}>
-        {[
-          { y: placed[0].y + 7, r: r0 + 2.6, tilt: 0.12, tube: 0.16 },
-          { y: placed[1].y + 6, r: tiers[1].r + 2.2, tilt: -0.2, tube: 0.12 },
-          { y: placed[2].y + 4.5, r: tiers[2].r + 1.6, tilt: 0.26, tube: 0.08 },
-        ].map((r, i) => (
-          <group key={i} position={[0, r.y, 0]}>
-            <group rotation={[r.tilt, 0, r.tilt * 0.6]}>
-              <mesh material={kit.accent} rotation={[Math.PI / 2, 0, 0]} raycast={noRay}>
-                <torusGeometry args={[r.r, r.tube, 8, 128]} />
-              </mesh>
-              <mesh material={kit.alu} rotation={[Math.PI / 2, 0, 0]} raycast={noRay}>
-                <torusGeometry args={[r.r, r.tube * 2.2, 6, 128, 0.5]} />
-              </mesh>
-              <mesh geometry={G.sphere} material={kit.accent} position={[r.r, 0, 0]} scale={0.55} raycast={noRay} />
-            </group>
-          </group>
-        ))}
-      </group>
+      <Hvac kit={kit} pos={[-W / 2 + 1.6, BASE + podH + 0.5, D / 2 - 1.6]} />
+      <Hvac kit={kit} pos={[-W / 2 + 1.6, BASE + podH + 0.5, -D / 2 + 1.6]} />
+      <Tower kit={kit} color={p.def.color} podiumDepth={D} />
     </group>
   );
 }

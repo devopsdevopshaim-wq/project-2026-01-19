@@ -28,7 +28,7 @@ export interface PlacedBuilding {
 }
 
 const HEIGHT: Record<Archetype, number> = {
-  spire: 40,
+  spire: 6, // podium; the tower above it is interactive on its own (tower/Tower.tsx)
   terraces: 12,
   cantilever: 8.6,
   solar: 7,

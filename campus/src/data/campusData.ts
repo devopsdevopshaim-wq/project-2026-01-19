@@ -73,6 +73,10 @@ const SPIDER_URL = `${GH}/devops-hub/portfolio/`;
 const TOTO_URL = `${GH}/project-2026-01-19/toto/`;
 const NETPLAN_URL = `${GH}/devops-hub/netplan/`;
 const GAME_URL = `${GH}/project-2026-01-19/game/`;
+const OFFICE_URL = 'https://smart-office-assistant.onrender.com/';
+const MAGNETS_URL = `${GH}/devops-hub/frame-studio/`;
+const PARKING_URL = `${GH}/devops-hub/robotic-parking/`;
+const FINANCE_URL = `${GH}/devops-hub/finance-hub/`;
 
 export const buildings: BuildingDef[] = [
   {
@@ -137,41 +141,41 @@ export const buildings: BuildingDef[] = [
     id: 'office-assistant',
     name: 'עוזר משרד חכם',
     tagline: 'אוטומציה וניהול משימות למשרד',
-    url: '', // TODO: כתובת האתר
+    url: OFFICE_URL,
     color: '#a78bfa',
     archetype: 'terraces',
     icon: 'Bot',
-    rooms: standardRooms(''),
+    rooms: standardRooms(OFFICE_URL),
   },
   {
     id: 'prime-magnets',
     name: 'פריים מגנטים',
     tagline: 'אתר מכירות ומוצרים',
-    url: '', // TODO: כתובת האתר
+    url: MAGNETS_URL,
     color: '#f43f5e',
     archetype: 'cantilever',
     icon: 'Magnet',
-    rooms: standardRooms(''),
+    rooms: standardRooms(MAGNETS_URL),
   },
   {
     id: 'park-plan',
     name: 'פארק-פלאן',
     tagline: 'תכנון וניהול חניות',
-    url: '', // TODO: כתובת האתר
+    url: PARKING_URL,
     color: '#22c55e',
     archetype: 'solar',
     icon: 'ParkingSquare',
-    rooms: standardRooms(''),
+    rooms: standardRooms(PARKING_URL),
   },
   {
     id: 'financial-compass',
     name: 'מצפן פיננסי',
     tagline: 'ניהול ותכנון פיננסי',
-    url: '', // TODO: כתובת האתר
+    url: FINANCE_URL,
     color: '#f59e0b',
     archetype: 'dome',
     icon: 'Compass',
-    rooms: standardRooms(''),
+    rooms: standardRooms(FINANCE_URL),
   },
   {
     id: 'toto',

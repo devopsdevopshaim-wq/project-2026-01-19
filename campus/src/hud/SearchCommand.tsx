@@ -2,6 +2,7 @@
 import { Command } from 'cmdk';
 import { DoorOpen, Search } from 'lucide-react';
 import { placedBuildings } from '@/lib/layout';
+import { floors } from '@/data/floors';
 import { useCampus } from '@/store/useCampus';
 import { ICONS } from './icons';
 import { KIND_LABEL } from './labels';
@@ -64,6 +65,29 @@ export default function SearchCommand() {
               </Command.Item>
             );
           })}
+        </Command.Group>
+        <Command.Group heading="קומות במגדל SPIDER" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-slate-400">
+          {floors.map((f) => (
+            <Command.Item
+              key={`floor-${f.id}`}
+              value={`floor ${f.number} ${f.title}`}
+              keywords={[f.desc, f.categoryName, ...f.features]}
+              onSelect={() => {
+                setOpen(false);
+                useCampus.getState().startVisit(f.index);
+              }}
+              className={itemCls}
+            >
+              <span className="grid size-6 shrink-0 place-items-center rounded-md text-[11px] font-bold tabular-nums" style={{ background: `${f.color}26`, color: f.color }}>
+                {f.number}
+              </span>
+              <span className="min-w-0 flex-1 truncate">
+                <span className="font-semibold">{f.title}</span>
+                <span className="text-slate-400"> · {f.categoryName}</span>
+              </span>
+              {!f.url && <span className="shrink-0 text-[10px] text-amber-300">בבנייה</span>}
+            </Command.Item>
+          ))}
         </Command.Group>
         <Command.Group heading="חדרים" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-slate-400">
           {placedBuildings.flatMap((p) =>

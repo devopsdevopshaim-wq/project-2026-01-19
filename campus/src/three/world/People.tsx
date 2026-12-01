@@ -8,7 +8,7 @@ import { asset } from '@/lib/utils';
 import type { RoomKind } from '@/data/types';
 import { ARC_R, POOL, polar, rng, sitePaths } from './site';
 
-const XBOT = asset('/models/xbot.glb');
+export const XBOT = asset('/models/xbot.glb');
 const GESTURES = new Set(['agree', 'headShake']);
 
 /**
@@ -43,7 +43,7 @@ type Anim = 'idle' | 'walk' | 'agree' | 'headShake';
  * One rigged character: a skeleton-safe clone of the shared glTF with its own
  * materials and its own animation mixer.
  */
-function useCharacter(url: string, seed: number, recolor: boolean) {
+export function useCharacter(url: string, seed: number, recolor: boolean) {
   const gltf = useGLTF(url, false, true);
   const scene = useMemo(() => {
     const s = cloneSkinned(gltf.scene) as THREE.Object3D;
@@ -89,7 +89,7 @@ function useCharacter(url: string, seed: number, recolor: boolean) {
  * on top of whatever base clip is running and never replace it.
  * Works for both models (Xbot: lower-case clip names, Soldier: Capitalised).
  */
-function useAnimSwitch(actions: Record<string, THREE.AnimationAction | null>) {
+export function useAnimSwitch(actions: Record<string, THREE.AnimationAction | null>) {
   const current = useRef<string | null>(null);
   return (name: Anim, fade = 0.35, timeScale = 1) => {
     const key = actions[name] ? name : actions[name[0].toUpperCase() + name.slice(1)] ? name[0].toUpperCase() + name.slice(1) : null;

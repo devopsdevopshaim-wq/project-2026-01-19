@@ -29,6 +29,13 @@ interface CampusState {
   timeOfDay: 'day' | 'night';
   searchOpen: boolean;
   embed: EmbedState | null;
+  /** SPIDER tower: floor under the pointer. */
+  hoveredFloor: number | null;
+  /** A visit in progress: a person walks in and rides up to this floor. */
+  visit: { floor: number; id: number; skip: boolean } | null;
+  /** Floor whose panel is open (after a visit, or from the directory). */
+  activeFloor: number | null;
+  directoryOpen: boolean;
 
   goCampus: () => void;
   goBuilding: (id: string) => void;
@@ -43,7 +50,15 @@ interface CampusState {
   setTimeOfDay: (t: 'day' | 'night') => void;
   setSearchOpen: (v: boolean) => void;
   openEmbed: (e: EmbedState | null) => void;
+  setHoveredFloor: (i: number | null) => void;
+  startVisit: (floor: number) => void;
+  skipVisit: () => void;
+  endVisit: () => void;
+  setActiveFloor: (i: number | null) => void;
+  setDirectoryOpen: (v: boolean) => void;
 }
+
+let visitCounter = 0;
 
 export const useCampus = create<CampusState>((set, get) => ({
   buildingId: null,
@@ -57,11 +72,15 @@ export const useCampus = create<CampusState>((set, get) => ({
   timeOfDay: 'day',
   searchOpen: false,
   embed: null,
+  hoveredFloor: null,
+  visit: null,
+  activeFloor: null,
+  directoryOpen: false,
 
-  goCampus: () => set({ buildingId: null, roomId: null, hoveredRoom: null }),
+  goCampus: () => set({ buildingId: null, roomId: null, hoveredRoom: null, activeFloor: null }),
   goBuilding: (id) => {
     if (!buildingById.has(id)) return;
-    set({ buildingId: id, roomId: null, hoveredBuilding: null, hoveredRoom: null });
+    set({ buildingId: id, roomId: null, hoveredBuilding: null, hoveredRoom: null, visit: null, activeFloor: null, hoveredFloor: null });
   },
   goRoom: (buildingId, roomId) => {
     const b = buildingById.get(buildingId);
@@ -69,8 +88,11 @@ export const useCampus = create<CampusState>((set, get) => ({
     set({ buildingId, roomId, hoveredBuilding: null, hoveredRoom: null });
   },
   back: () => {
-    const { roomId, buildingId, embed } = get();
-    if (embed) set({ embed: null });
+    const { roomId, buildingId, embed, visit, activeFloor, directoryOpen } = get();
+    if (visit) set({ visit: { ...visit, skip: true } });
+    else if (embed) set({ embed: null });
+    else if (directoryOpen) set({ directoryOpen: false });
+    else if (activeFloor !== null) set({ activeFloor: null });
     else if (roomId) set({ roomId: null });
     else if (buildingId) set({ buildingId: null });
   },
@@ -83,6 +105,23 @@ export const useCampus = create<CampusState>((set, get) => ({
   setTimeOfDay: (t) => set({ timeOfDay: t }),
   setSearchOpen: (v) => set({ searchOpen: v }),
   openEmbed: (e) => set({ embed: e }),
+  setHoveredFloor: (i) => set({ hoveredFloor: i }),
+  startVisit: (floor) =>
+    set(() => ({
+      // visits start from the campus view
+      buildingId: null,
+      roomId: null,
+      directoryOpen: false,
+      activeFloor: null,
+      embed: null,
+      hoveredFloor: null,
+      // a fresh id for every visit (never reused, even after the previous one ended)
+      visit: { floor, id: ++visitCounter, skip: false },
+    })),
+  skipVisit: () => set((s) => (s.visit ? { visit: { ...s.visit, skip: true } } : {})),
+  endVisit: () => set({ visit: null }),
+  setActiveFloor: (i) => set({ activeFloor: i }),
+  setDirectoryOpen: (v) => set({ directoryOpen: v }),
 }));
 
 export function levelOf(s: { buildingId: string | null; roomId: string | null }): Level {

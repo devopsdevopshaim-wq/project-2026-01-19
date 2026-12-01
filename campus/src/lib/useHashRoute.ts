@@ -1,6 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { useCampus } from '@/store/useCampus';
+import { floorById } from '@/data/floors';
 
 /** Keeps the URL hash (#/building/room) in sync with the navigation state, both ways. */
 export function useHashRoute() {
@@ -8,6 +9,12 @@ export function useHashRoute() {
     const apply = () => {
       const [b, r] = window.location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
       const s = useCampus.getState();
+      if (b === 'floor') {
+        // deep link to a tower floor: send a person there
+        const f = r ? floorById.get(r) : undefined;
+        if (f && s.visit?.floor !== f.index && s.activeFloor !== f.index) s.startVisit(f.index);
+        return;
+      }
       if (!b) {
         if (s.buildingId) s.goCampus();
       } else if (r) {
