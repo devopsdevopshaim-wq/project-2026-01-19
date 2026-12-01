@@ -2,7 +2,7 @@
  * Checks src/data/campusData.ts before every build, so a typo in the data
  * fails with a clear Hebrew/English message instead of a broken campus.
  */
-import { buildings } from '../src/data/campusData.ts';
+import { buildings } from '../src/data/campusData';
 
 const errors: string[] = [];
 const warnings: string[] = [];
@@ -17,7 +17,7 @@ for (const b of buildings) {
   ids.add(b.id);
   if (!isHex(b.color)) errors.push(`${where}: color must look like #38bdf8`);
   if (!isUrl(b.url)) errors.push(`${where}: url must be https://… or empty`);
-  if (!b.url) warnings.push(`${b.name}: אין כתובת אתר (יוצג כ"לא מחובר")`);
+  if (!b.url && b.status !== 'construction') warnings.push(`${b.name}: אין כתובת אתר (יוצג כ"לא מחובר")`);
   if (b.rooms.length === 0) errors.push(`${where}: needs at least one room`);
   if (b.rooms.length > 12) warnings.push(`${b.name}: ${b.rooms.length} rooms is a lot for one floor`);
 
@@ -41,4 +41,5 @@ if (errors.length) {
   for (const e of errors) console.error(`  - ${e}`);
   process.exit(1);
 }
-console.log(`✓ campusData.ts: ${buildings.length} buildings, ${buildings.reduce((n, b) => n + b.rooms.length, 0)} rooms`);
+const building = buildings.filter((b) => b.status === 'construction').length;
+console.log(`✓ campusData.ts: ${buildings.length} buildings (${building} under construction), ${buildings.reduce((n, b) => n + b.rooms.length, 0)} rooms`);

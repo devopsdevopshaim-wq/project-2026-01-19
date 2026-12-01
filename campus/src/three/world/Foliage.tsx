@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { useGLTF, useTexture } from '@react-three/drei';
 import { asset } from '@/lib/utils';
 import { TIME } from '../shared';
-import { PLAZA_R, ROAD_R, ROAD_W, inBuilding, inPool, occupied, onPath, polar, rng, sitePaths } from './site';
+import { PLAZA_R, ROAD_R, ROAD_W, SITE_R, inBuilding, inPool, occupied, onPath, onSpoke, polar, rng, sitePaths } from './site';
 import { concreteSet, hedgeSet } from './textures';
 
 /* ───────────────────────────── wind ───────────────────────────── */
@@ -210,7 +210,7 @@ function plan(): Plant[] {
       const [x, z] = polar(rr, a);
       if (inBuilding(x, z, 1)) continue;
       if (Math.abs(a) < 0.12 || Math.abs(a - Math.PI * 2) < 0.12) continue; // shuttle stop
-      if (onPath(x, z, 1.5)) continue;
+      if (onPath(x, z, 1.5) || onSpoke(x, z, 1.5)) continue;
       add(i % 2 ? 'oak_a' : 'ash', x, z, 9.5 + r() * 2.5, 3.2);
     }
   }
@@ -230,9 +230,9 @@ function plan(): Plant[] {
   // 3. Outer groves (mostly pine) that close the horizon.
   guard = 0;
   placed = 0;
-  while (placed < 70 && guard++ < 6000) {
+  while (placed < 150 && guard++ < 12000) {
     const a = r() * Math.PI * 2;
-    const rad = ROAD_R + ROAD_W / 2 + 9 + Math.pow(r(), 0.8) * 60;
+    const rad = ROAD_R + ROAD_W / 2 + 9 + Math.pow(r(), 0.8) * (SITE_R - ROAD_R - 12);
     const [x, z] = polar(rad, a);
     if (occupied(x, z, 2) || !free(x, z, 3.4)) continue;
     const v: Variant = r() < 0.6 ? 'pine' : r() < 0.5 ? 'oak_a' : 'aspen';

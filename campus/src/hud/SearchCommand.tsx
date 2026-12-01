@@ -1,7 +1,7 @@
 'use client';
 import { Command } from 'cmdk';
 import { DoorOpen, Search } from 'lucide-react';
-import { placedBuildings } from '@/lib/layout';
+import { districtById, placedBuildings } from '@/lib/layout';
 import { useCampus } from '@/store/useCampus';
 import { ICONS } from './icons';
 import { KIND_LABEL } from './labels';
@@ -55,11 +55,15 @@ export default function SearchCommand() {
           {placedBuildings.map((p) => {
             const Icon = ICONS[p.def.icon];
             return (
-              <Command.Item key={p.def.id} value={`site ${p.def.id} ${p.def.name}`} keywords={[p.def.tagline]} onSelect={() => go(p.def.id)} className={itemCls}>
+              <Command.Item key={p.def.id} value={`site ${p.def.id} ${p.def.name}`} keywords={[p.def.tagline, p.district ? districtById.get(p.district)?.name ?? '' : '']} onSelect={() => go(p.def.id)} className={itemCls}>
                 <Icon className="size-4.5 shrink-0" style={{ color: p.def.color }} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{p.def.name}</span>
-                  <span className="block truncate text-xs text-slate-400">{p.def.tagline}</span>
+                  <span className="block truncate text-xs text-slate-400">
+                    {p.district ? `רובע ${districtById.get(p.district)?.name} · ` : ''}
+                    {p.def.status === 'construction' ? 'בבנייה · ' : ''}
+                    {p.def.tagline}
+                  </span>
                 </span>
               </Command.Item>
             );

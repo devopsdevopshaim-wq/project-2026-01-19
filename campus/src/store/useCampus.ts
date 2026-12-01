@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { buildingById } from '@/lib/layout';
+import { buildingById, districtById } from '@/lib/layout';
 
 export type Level = 'campus' | 'building' | 'room';
 
@@ -9,6 +9,8 @@ export interface EmbedState {
 }
 
 interface CampusState {
+  /** District in focus (set for district views and for buildings that belong to a district). */
+  districtId: string | null;
   buildingId: string | null;
   roomId: string | null;
   hoveredBuilding: string | null;
@@ -31,6 +33,7 @@ interface CampusState {
   embed: EmbedState | null;
 
   goCampus: () => void;
+  goDistrict: (id: string) => void;
   goBuilding: (id: string) => void;
   goRoom: (buildingId: string, roomId: string) => void;
   back: () => void;
@@ -46,6 +49,7 @@ interface CampusState {
 }
 
 export const useCampus = create<CampusState>((set, get) => ({
+  districtId: null,
   buildingId: null,
   roomId: null,
   hoveredBuilding: null,
@@ -58,21 +62,27 @@ export const useCampus = create<CampusState>((set, get) => ({
   searchOpen: false,
   embed: null,
 
-  goCampus: () => set({ buildingId: null, roomId: null, hoveredRoom: null }),
+  goCampus: () => set({ districtId: null, buildingId: null, roomId: null, hoveredRoom: null }),
+  goDistrict: (id) => {
+    if (!districtById.has(id)) return;
+    set({ districtId: id, buildingId: null, roomId: null, hoveredBuilding: null, hoveredRoom: null });
+  },
   goBuilding: (id) => {
-    if (!buildingById.has(id)) return;
-    set({ buildingId: id, roomId: null, hoveredBuilding: null, hoveredRoom: null });
+    const b = buildingById.get(id);
+    if (!b) return;
+    set({ districtId: b.district ?? null, buildingId: id, roomId: null, hoveredBuilding: null, hoveredRoom: null });
   },
   goRoom: (buildingId, roomId) => {
     const b = buildingById.get(buildingId);
     if (!b || !b.cells.some((c) => c.room.id === roomId)) return;
-    set({ buildingId, roomId, hoveredBuilding: null, hoveredRoom: null });
+    set({ districtId: b.district ?? null, buildingId, roomId, hoveredBuilding: null, hoveredRoom: null });
   },
   back: () => {
-    const { roomId, buildingId, embed } = get();
+    const { roomId, buildingId, districtId, embed } = get();
     if (embed) set({ embed: null });
     else if (roomId) set({ roomId: null });
-    else if (buildingId) set({ buildingId: null });
+    else if (buildingId) set({ buildingId: null, districtId: buildingById.get(buildingId)?.district ?? null });
+    else if (districtId) set({ districtId: null });
   },
   resetCamera: () => set((s) => ({ resetTick: s.resetTick + 1 })),
   setHoveredBuilding: (id) => set({ hoveredBuilding: id }),

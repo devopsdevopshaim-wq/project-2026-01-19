@@ -618,8 +618,112 @@ function Arena({ p, kit }: DesignProps) {
   );
 }
 
+const siteMat = {
+  concrete: new THREE.MeshStandardMaterial({ color: '#a9a49b', roughness: 0.92 }),
+  steel: new THREE.MeshStandardMaterial({ color: '#c9a227', roughness: 0.55, metalness: 0.5 }),
+  scaffold: new THREE.MeshStandardMaterial({ color: '#9aa3ad', roughness: 0.4, metalness: 0.8 }),
+  plank: new THREE.MeshStandardMaterial({ color: '#8c6a43', roughness: 0.8 }),
+  fence: new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.7 }),
+  fenceWhite: new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.7 }),
+  cable: new THREE.MeshStandardMaterial({ color: '#1f2937', roughness: 0.6 }),
+};
+
+/** A project that is not live yet: concrete frame going up, scaffolding, a tower crane and a site fence. */
+function Construction({ p }: DesignProps) {
+  const W = p.width;
+  const D = p.depth;
+  const levels = 3;
+  const fh = 3.3;
+  const crane = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (crane.current) crane.current.rotation.y = Math.sin(clock.elapsedTime * 0.08 + p.index) * 1.2;
+  });
+  const columns = useMemo(() => {
+    const out: V3[] = [];
+    const nx = Math.max(2, Math.round(W / 4));
+    const nz = Math.max(2, Math.round(D / 4));
+    for (let l = 0; l < levels; l++) {
+      for (let i = 0; i <= nx; i++) {
+        for (let j = 0; j <= nz; j++) {
+          // the top level is still being built: only part of its columns are up
+          if (l === levels - 1 && (i + j) % 3 === 0) continue;
+          out.push([-W / 2 + (i * W) / nx, BASE + l * fh + fh / 2, -D / 2 + (j * D) / nz]);
+        }
+      }
+    }
+    return out;
+  }, [W, D]);
+  const scaffold = useMemo(() => {
+    const posts: { p: V3; s: V3 }[] = [];
+    const n = Math.max(3, Math.round(W / 2));
+    const h = levels * fh + 1.2;
+    for (let i = 0; i <= n; i++) {
+      const x = -W / 2 + (i * W) / n;
+      posts.push({ p: [x, BASE + h / 2, D / 2 + 0.9], s: [0.07, h, 0.07] }, { p: [x, BASE + h / 2, D / 2 + 1.9], s: [0.07, h, 0.07] });
+    }
+    for (let l = 1; l <= levels; l++) {
+      const y = BASE + l * fh;
+      posts.push({ p: [0, y, D / 2 + 0.9], s: [W, 0.06, 0.06] }, { p: [0, y, D / 2 + 1.9], s: [W, 0.06, 0.06] });
+    }
+    return posts;
+  }, [W, D]);
+  const mastH = levels * fh + 14;
+  return (
+    <group>
+      {/* finished slabs (the top one is half poured) */}
+      {Array.from({ length: levels }, (_, l) => (
+        <mesh key={l} geometry={G.box} material={siteMat.concrete} position={[l === levels - 1 ? -W / 4 : 0, BASE + l * fh + 0.12, 0]} scale={[l === levels - 1 ? W / 2 : W, 0.24, D]} castShadow receiveShadow raycast={noRay} />
+      ))}
+      <mesh geometry={G.box} material={siteMat.concrete} position={[0, BASE + levels * fh - fh + 0.12 + fh, 0]} scale={[W * 0.35, 0.24, D * 0.6]} castShadow raycast={noRay} />
+      <Instances frames={1} geometry={G.box} material={siteMat.concrete} limit={columns.length + 1} castShadow>
+        {columns.map((c, i) => (
+          <Instance key={i} position={c} scale={[0.42, fh, 0.42]} />
+        ))}
+      </Instances>
+      {/* scaffolding with planks on the front */}
+      <Instances frames={1} geometry={G.box} material={siteMat.scaffold} limit={scaffold.length + 1}>
+        {scaffold.map((x, i) => (
+          <Instance key={i} position={x.p} scale={x.s} />
+        ))}
+      </Instances>
+      {Array.from({ length: levels }, (_, l) => (
+        <mesh key={`pl${l}`} geometry={G.box} material={siteMat.plank} position={[0, BASE + (l + 1) * fh + 0.05, D / 2 + 1.4]} scale={[W, 0.06, 1]} raycast={noRay} />
+      ))}
+      {/* tower crane beside the building */}
+      <group position={[W / 2 + 3.5, BASE, -D / 4]}>
+        <mesh geometry={G.box} material={siteMat.concrete} position={[0, 0.3, 0]} scale={[3, 0.6, 3]} raycast={noRay} />
+        <mesh geometry={G.box} material={siteMat.steel} position={[0, mastH / 2, 0]} scale={[1.3, mastH, 1.3]} castShadow raycast={noRay} />
+        <mesh geometry={G.box} material={kit_wire} position={[0, mastH / 2, 0]} scale={[1.34, mastH, 1.34]} raycast={noRay} />
+        <group ref={crane} position={[0, mastH, 0]}>
+          <mesh geometry={G.box} material={siteMat.steel} position={[0, 0.9, 0]} scale={[1.6, 1.8, 1.6]} castShadow raycast={noRay} />
+          <mesh geometry={G.box} material={siteMat.steel} position={[0, 2.2, -8]} scale={[0.9, 0.9, 20]} castShadow raycast={noRay} />
+          <mesh geometry={G.box} material={siteMat.steel} position={[0, 2.2, 5]} scale={[0.9, 0.7, 8]} castShadow raycast={noRay} />
+          <mesh geometry={G.box} material={siteMat.concrete} position={[0, 1.4, 8]} scale={[2.2, 1.6, 2]} castShadow raycast={noRay} />
+          <mesh geometry={G.cyl} material={siteMat.cable} position={[0, -3, -13]} scale={[0.05, 10, 0.05]} raycast={noRay} />
+          <mesh geometry={G.box} material={siteMat.fence} position={[0, -8.1, -13]} scale={[0.6, 0.4, 0.6]} raycast={noRay} />
+          <mesh geometry={G.sphere} material={glowRed} position={[0, 2.9, -17.6]} scale={0.3} raycast={noRay} />
+        </group>
+      </group>
+      {/* site fence (hoarding) with a lit sign */}
+      {[
+        [0, D / 2 + 3.2, W + 6, 0],
+        [0, -D / 2 - 1.8, W + 6, 0],
+        [W / 2 + 6.8, 0.7, D + 5, Math.PI / 2],
+        [-W / 2 - 2.9, 0.7, D + 5, Math.PI / 2],
+      ].map(([x, z, len, r], i) => (
+        <mesh key={i} geometry={G.box} material={i % 2 ? siteMat.fenceWhite : siteMat.fence} position={[x, 1.1, z]} rotation={[0, r, 0]} scale={[len, 1.8, 0.08]} castShadow raycast={noRay} />
+      ))}
+    </group>
+  );
+}
+
+const kit_wire = new THREE.MeshBasicMaterial({ color: '#3f3a2a', wireframe: true });
+const glowRed = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ef4444').multiplyScalar(3), toneMapped: false });
+
 export default function Architecture({ p, kit }: DesignProps) {
   switch (p.def.archetype) {
+    case 'construction':
+      return <Construction p={p} kit={kit} />;
     case 'spire':
       return <Spire p={p} kit={kit} />;
     case 'terraces':

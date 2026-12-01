@@ -3,7 +3,7 @@ import { ChevronLeft, Gauge, House, Moon, Search, Sun } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Tip } from '@/components/ui/tooltip';
-import { buildingById, findRoom } from '@/lib/layout';
+import { buildingById, districtById, findRoom } from '@/lib/layout';
 import { useCampus } from '@/store/useCampus';
 import { cn } from '@/lib/utils';
 
@@ -28,11 +28,13 @@ function Crumb({ label, active, onClick, color, className }: { label: string; ac
 export default function TopBar() {
   const buildingId = useCampus((s) => s.buildingId);
   const roomId = useCampus((s) => s.roomId);
+  const districtId = useCampus((s) => s.districtId);
   const quality = useCampus((s) => s.quality);
   const time = useCampus((s) => s.timeOfDay);
-  const { goCampus, goBuilding, setSearchOpen, setQuality, setTimeOfDay } = useCampus.getState();
+  const { goCampus, goDistrict, goBuilding, setSearchOpen, setQuality, setTimeOfDay } = useCampus.getState();
   const b = buildingId ? buildingById.get(buildingId) : undefined;
   const cell = findRoom(buildingId, roomId);
+  const district = districtId ? districtById.get(districtId) : undefined;
 
   return (
     <motion.header
@@ -51,7 +53,13 @@ export default function TopBar() {
             <House className="size-4.5" />
           </button>
         </Tip>
-        <Crumb label="המתחם הראשי" active={!b} onClick={goCampus} className={b ? 'max-sm:hidden' : undefined} />
+        <Crumb label="המתחם הראשי" active={!b && !district} onClick={goCampus} className={b || district ? 'max-sm:hidden' : undefined} />
+        {district && (
+          <>
+            <ChevronLeft className="size-4 shrink-0 text-slate-500 max-sm:hidden" aria-hidden />
+            <Crumb label={`רובע ${district.name}`} active={!b} onClick={() => goDistrict(district.id)} color={district.color} className={b ? 'max-sm:hidden' : undefined} />
+          </>
+        )}
         {b && (
           <>
             <ChevronLeft className="size-4 shrink-0 text-slate-500 max-sm:hidden" aria-hidden />

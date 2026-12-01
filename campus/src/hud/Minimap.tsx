@@ -1,9 +1,9 @@
 'use client';
-import { placedBuildings } from '@/lib/layout';
+import { campusRadius, districtLayouts, placedBuildings } from '@/lib/layout';
 import { useCampus, useCameraHud } from '@/store/useCampus';
 
-const EXTENT = 82;
-const SIZE = 168;
+const EXTENT = campusRadius + 6;
+const SIZE = 184;
 const k = SIZE / (EXTENT * 2);
 const tx = (x: number) => SIZE / 2 + x * k;
 // RTL-agnostic top-down map: north (−z) up, same handedness as the scene.
@@ -17,6 +17,24 @@ export default function Minimap() {
   return (
     <div className="glass pointer-events-auto absolute bottom-4 left-4 z-20 hidden rounded-2xl p-2 md:block" aria-label="מפת הקמפוס">
       <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label="מפה מלמעלה">
+        {districtLayouts.map((d) => (
+          <circle
+            key={d.id}
+            cx={tx(d.center[0])}
+            cy={tz(d.center[1])}
+            r={d.outerR * k}
+            fill={d.color}
+            fillOpacity={0.08}
+            stroke={d.color}
+            strokeOpacity={0.5}
+            strokeWidth={0.75}
+            className="cursor-pointer"
+            onClick={() => useCampus.getState().goDistrict(d.id)}
+          >
+            <title>{`רובע ${d.name}`}</title>
+          </circle>
+        ))}
+        <circle cx={SIZE / 2} cy={SIZE / 2} r={74 * k} fill="none" stroke="#94a3b8" strokeOpacity={0.35} strokeWidth={1.2} />
         <circle cx={SIZE / 2} cy={SIZE / 2} r={22 * k} fill="#131c30" stroke="#38bdf8" strokeOpacity={0.6} strokeWidth={1} />
         {placedBuildings.map((p) => {
           const active = p.def.id === buildingId;

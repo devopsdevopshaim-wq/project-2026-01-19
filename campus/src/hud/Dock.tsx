@@ -2,7 +2,8 @@
 import { motion } from 'framer-motion';
 import { RotateCcw, Undo2 } from 'lucide-react';
 import { Tip } from '@/components/ui/tooltip';
-import { placedBuildings } from '@/lib/layout';
+import { districtLayouts, placedBuildings } from '@/lib/layout';
+import { districts } from '@/data/campusData';
 import { useSiteStatus, STATUS_COLOR, STATUS_LABEL } from '@/lib/status';
 import type { PlacedBuilding } from '@/lib/layout';
 import { useCampus } from '@/store/useCampus';
@@ -41,6 +42,32 @@ function DockItem({ p }: { p: PlacedBuilding }) {
   );
 }
 
+function DistrictItem({ id }: { id: string }) {
+  const d = districts.find((x) => x.id === id)!;
+  const layout = districtLayouts.find((x) => x.id === id)!;
+  const active = useCampus((s) => s.districtId === id);
+  const Icon = ICONS[d.icon];
+  return (
+    <Tip label={`רובע ${d.name} · ${layout.buildingIds.length} אתרים`}>
+      <motion.button
+        whileHover={{ y: -4, scale: 1.08 }}
+        whileTap={{ scale: 0.95 }}
+        onClick={() => useCampus.getState().goDistrict(id)}
+        aria-label={`רובע ${d.name}`}
+        aria-pressed={active}
+        className={cn(
+          'relative grid size-9 sm:size-11 shrink-0 place-items-center rounded-full border transition-colors cursor-pointer',
+          active ? 'bg-white/12' : 'border-transparent hover:bg-white/8',
+        )}
+        style={active ? { boxShadow: `0 0 22px -4px ${d.color}`, borderColor: d.color } : undefined}
+      >
+        <Icon className="size-5" style={{ color: d.color }} />
+        <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 rounded-full bg-slate-900/90 px-1 text-[9px] leading-tight text-slate-300 tabular-nums">{layout.buildingIds.length}</span>
+      </motion.button>
+    </Tip>
+  );
+}
+
 export default function Dock() {
   const buildingId = useCampus((s) => s.buildingId);
   const { back, resetCamera } = useCampus.getState();
@@ -52,8 +79,14 @@ export default function Dock() {
       className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-3 sm:p-4"
     >
       <nav aria-label="מעבר מהיר בין בניינים" className="glass pointer-events-auto flex max-w-full items-center gap-0.5 sm:gap-1 overflow-x-auto rounded-2xl p-1.5 scrollbar-thin">
-        {placedBuildings.map((p) => (
-          <DockItem key={p.def.id} p={p} />
+        {placedBuildings
+          .filter((p) => !p.district)
+          .map((p) => (
+            <DockItem key={p.def.id} p={p} />
+          ))}
+        <span className="mx-1 h-7 w-px shrink-0 bg-white/15" aria-hidden />
+        {districtLayouts.map((d) => (
+          <DistrictItem key={d.id} id={d.id} />
         ))}
         <span className="mx-1 h-7 w-px shrink-0 bg-white/15" aria-hidden />
         {buildingId && (
