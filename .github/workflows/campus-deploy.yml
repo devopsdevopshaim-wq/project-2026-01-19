@@ -1,13 +1,16 @@
 # 3D campus: build and publish.
-# Builds campus/ (Next.js static export) and publishes the whole static site to the 'gh-pages'
-# branch: the existing pages (index.html, toto/, game/) unchanged, plus the campus under /campus/.
-# The branch holds a single commit that is replaced on every run, so it does not grow.
-# One-time setup: Settings > Pages > Source = "Deploy from a branch", branch "gh-pages", folder "/".
+# Builds campus/ (Next.js static export) and commits the result to main under /3d/,
+# so GitHub Pages (which serves main) publishes it with no extra settings:
+#   https://<owner>.github.io/<repo>/3d/
+# Commits made with GITHUB_TOKEN do not trigger workflows, so this cannot loop.
 name: Campus deploy
 
 on:
   push:
     branches: [main]
+    paths:
+      - 'campus/**'
+      - '.github/workflows/campus-deploy.yml'
   workflow_dispatch:
 
 permissions:
@@ -15,7 +18,7 @@ permissions:
 
 concurrency:
   group: campus-deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -43,23 +46,24 @@ jobs:
       - name: Build (validates campusData.ts first)
         working-directory: campus
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/campus
+          BASE_PATH: /${{ github.event.repository.name }}/3d
           NEXT_TELEMETRY_DISABLED: 1
         run: npm run build
 
-      - name: Assemble site
+      - name: Commit the build to /3d on main
         run: |
-          mkdir -p /tmp/site
-          rsync -a --exclude '.git' --exclude '.github' --exclude 'campus' ./ /tmp/site/
-          cp -r campus/out /tmp/site/campus
-          touch /tmp/site/.nojekyll
-
-      - name: Publish to gh-pages
-        run: |
-          cd /tmp/site
-          git init -q -b gh-pages
+          rm -rf 3d
+          cp -r campus/out 3d
           git config user.name "campus-bot"
           git config user.email "campus-bot@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Site ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+          git add -A 3d
+          if git diff --cached --quiet; then
+            echo "No changes in the build."
+            exit 0
+          fi
+          git commit -q -m "Campus build ${GITHUB_SHA::7}"
+          for i in 1 2 3; do
+            git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

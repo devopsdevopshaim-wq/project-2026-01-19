@@ -2,7 +2,7 @@
 
 כל האתרים והמערכות כמתחם אחד בתלת-ממד: כל אתר הוא בניין, כל לשונית היא חדר, ובכל חדר יש פעולות אמיתיות.
 
-**כתובת (אחרי הפריסה):** https://devopsdevopshaim-wq.github.io/project-2026-01-19/campus/
+**כתובת (אחרי הפריסה):** https://devopsdevopshaim-wq.github.io/project-2026-01-19/3d/
 
 ## שלוש רמות ניווט
 1. **המתחם הראשי** – 8 בניינים סביב רחבה מרכזית. מעבר עכבר: קווי מתאר, שלט הולוגרפי עם סטטוס זמינות אמיתי ותיאור.
@@ -49,8 +49,7 @@ npm run lint && npm run typecheck
 בדיקת קצה לקצה (Playwright): `(cd out && python3 -m http.server 4173) & node scripts/e2e.cjs /tmp/shots`
 
 ## פריסה
-`.github/workflows/campus-deploy.yml` רץ על כל push ל-main: lint, typecheck, build, ואז מפרסם את כל האתר (index.html, toto/, game/ + campus/) לענף `gh-pages`.
-**צעד חד-פעמי:** Settings → Pages → Source: Deploy from a branch → `gh-pages` / root. עד אז האתר הקיים ממשיך לעבוד מ-main.
+`.github/workflows/campus-deploy.yml` רץ על כל שינוי ב-`campus/` שנכנס ל-main: מריץ lint ובדיקת טיפוסים, בונה, ושומר את הגרסה הבנויה בתיקייה `3d/` ב-main. GitHub Pages מפרסם אותה אוטומטית, בלי הגדרות נוספות. לא עורכים את `3d/` ידנית, כי היא נוצרת מחדש בכל בנייה.
 
 ## ארכיטקטורה
 | תיקייה | תפקיד |
