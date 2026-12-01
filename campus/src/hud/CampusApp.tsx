@@ -13,6 +13,7 @@ import RoomPanel from './RoomPanel';
 import SearchCommand from './SearchCommand';
 import EmbedModal from './EmbedModal';
 import Hints from './Hints';
+import { FloorPanel, FloorTooltip, TowerDirectory, VisitBanner } from './TowerHud';
 
 const CampusCanvas = dynamic(() => import('@/three/CampusCanvas'), { ssr: false });
 
@@ -92,6 +93,10 @@ export default function CampusApp() {
             <TopBar />
             <BuildingPanel />
             <RoomPanel />
+            <FloorPanel />
+            <TowerDirectory />
+            <FloorTooltip />
+            <VisitBanner />
             <Minimap />
             <Dock />
             <Hints />

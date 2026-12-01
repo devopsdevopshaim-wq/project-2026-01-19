@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { buildingById, districtById } from '@/lib/layout';
+import { buildingById } from '@/lib/layout';
 
 export type Level = 'campus' | 'building' | 'room';
 
@@ -9,8 +9,6 @@ export interface EmbedState {
 }
 
 interface CampusState {
-  /** District in focus (set for district views and for buildings that belong to a district). */
-  districtId: string | null;
   buildingId: string | null;
   roomId: string | null;
   hoveredBuilding: string | null;
@@ -31,9 +29,15 @@ interface CampusState {
   timeOfDay: 'day' | 'night';
   searchOpen: boolean;
   embed: EmbedState | null;
+  /** SPIDER tower: floor under the pointer. */
+  hoveredFloor: number | null;
+  /** A visit in progress: a person walks in and rides up to this floor. */
+  visit: { floor: number; id: number; skip: boolean } | null;
+  /** Floor whose panel is open (after a visit, or from the directory). */
+  activeFloor: number | null;
+  directoryOpen: boolean;
 
   goCampus: () => void;
-  goDistrict: (id: string) => void;
   goBuilding: (id: string) => void;
   goRoom: (buildingId: string, roomId: string) => void;
   back: () => void;
@@ -46,10 +50,15 @@ interface CampusState {
   setTimeOfDay: (t: 'day' | 'night') => void;
   setSearchOpen: (v: boolean) => void;
   openEmbed: (e: EmbedState | null) => void;
+  setHoveredFloor: (i: number | null) => void;
+  startVisit: (floor: number) => void;
+  skipVisit: () => void;
+  endVisit: () => void;
+  setActiveFloor: (i: number | null) => void;
+  setDirectoryOpen: (v: boolean) => void;
 }
 
 export const useCampus = create<CampusState>((set, get) => ({
-  districtId: null,
   buildingId: null,
   roomId: null,
   hoveredBuilding: null,
@@ -61,28 +70,29 @@ export const useCampus = create<CampusState>((set, get) => ({
   timeOfDay: 'day',
   searchOpen: false,
   embed: null,
+  hoveredFloor: null,
+  visit: null,
+  activeFloor: null,
+  directoryOpen: false,
 
-  goCampus: () => set({ districtId: null, buildingId: null, roomId: null, hoveredRoom: null }),
-  goDistrict: (id) => {
-    if (!districtById.has(id)) return;
-    set({ districtId: id, buildingId: null, roomId: null, hoveredBuilding: null, hoveredRoom: null });
-  },
+  goCampus: () => set({ buildingId: null, roomId: null, hoveredRoom: null, activeFloor: null }),
   goBuilding: (id) => {
-    const b = buildingById.get(id);
-    if (!b) return;
-    set({ districtId: b.district ?? null, buildingId: id, roomId: null, hoveredBuilding: null, hoveredRoom: null });
+    if (!buildingById.has(id)) return;
+    set({ buildingId: id, roomId: null, hoveredBuilding: null, hoveredRoom: null, visit: null, activeFloor: null, hoveredFloor: null });
   },
   goRoom: (buildingId, roomId) => {
     const b = buildingById.get(buildingId);
     if (!b || !b.cells.some((c) => c.room.id === roomId)) return;
-    set({ districtId: b.district ?? null, buildingId, roomId, hoveredBuilding: null, hoveredRoom: null });
+    set({ buildingId, roomId, hoveredBuilding: null, hoveredRoom: null });
   },
   back: () => {
-    const { roomId, buildingId, districtId, embed } = get();
-    if (embed) set({ embed: null });
+    const { roomId, buildingId, embed, visit, activeFloor, directoryOpen } = get();
+    if (visit) set({ visit: { ...visit, skip: true } });
+    else if (embed) set({ embed: null });
+    else if (directoryOpen) set({ directoryOpen: false });
+    else if (activeFloor !== null) set({ activeFloor: null });
     else if (roomId) set({ roomId: null });
-    else if (buildingId) set({ buildingId: null, districtId: buildingById.get(buildingId)?.district ?? null });
-    else if (districtId) set({ districtId: null });
+    else if (buildingId) set({ buildingId: null });
   },
   resetCamera: () => set((s) => ({ resetTick: s.resetTick + 1 })),
   setHoveredBuilding: (id) => set({ hoveredBuilding: id }),
@@ -93,6 +103,22 @@ export const useCampus = create<CampusState>((set, get) => ({
   setTimeOfDay: (t) => set({ timeOfDay: t }),
   setSearchOpen: (v) => set({ searchOpen: v }),
   openEmbed: (e) => set({ embed: e }),
+  setHoveredFloor: (i) => set({ hoveredFloor: i }),
+  startVisit: (floor) =>
+    set((s) => ({
+      // visits start from the campus view
+      buildingId: null,
+      roomId: null,
+      directoryOpen: false,
+      activeFloor: null,
+      embed: null,
+      hoveredFloor: null,
+      visit: { floor, id: (s.visit?.id ?? 0) + 1, skip: false },
+    })),
+  skipVisit: () => set((s) => (s.visit ? { visit: { ...s.visit, skip: true } } : {})),
+  endVisit: () => set({ visit: null }),
+  setActiveFloor: (i) => set({ activeFloor: i }),
+  setDirectoryOpen: (v) => set({ directoryOpen: v }),
 }));
 
 export function levelOf(s: { buildingId: string | null; roomId: string | null }): Level {

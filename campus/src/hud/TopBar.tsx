@@ -1,9 +1,10 @@
 'use client';
-import { ChevronLeft, Gauge, House, Moon, Search, Sun } from 'lucide-react';
+import { Building2, ChevronLeft, Gauge, House, Moon, Search, Sun } from 'lucide-react';
+import { floors } from '@/data/floors';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Tip } from '@/components/ui/tooltip';
-import { buildingById, districtById, findRoom } from '@/lib/layout';
+import { buildingById, findRoom } from '@/lib/layout';
 import { useCampus } from '@/store/useCampus';
 import { cn } from '@/lib/utils';
 
@@ -28,13 +29,11 @@ function Crumb({ label, active, onClick, color, className }: { label: string; ac
 export default function TopBar() {
   const buildingId = useCampus((s) => s.buildingId);
   const roomId = useCampus((s) => s.roomId);
-  const districtId = useCampus((s) => s.districtId);
   const quality = useCampus((s) => s.quality);
   const time = useCampus((s) => s.timeOfDay);
-  const { goCampus, goDistrict, goBuilding, setSearchOpen, setQuality, setTimeOfDay } = useCampus.getState();
+  const { goCampus, goBuilding, setSearchOpen, setQuality, setTimeOfDay } = useCampus.getState();
   const b = buildingId ? buildingById.get(buildingId) : undefined;
   const cell = findRoom(buildingId, roomId);
-  const district = districtId ? districtById.get(districtId) : undefined;
 
   return (
     <motion.header
@@ -53,13 +52,7 @@ export default function TopBar() {
             <House className="size-4.5" />
           </button>
         </Tip>
-        <Crumb label="המתחם הראשי" active={!b && !district} onClick={goCampus} className={b || district ? 'max-sm:hidden' : undefined} />
-        {district && (
-          <>
-            <ChevronLeft className="size-4 shrink-0 text-slate-500 max-sm:hidden" aria-hidden />
-            <Crumb label={`רובע ${district.name}`} active={!b} onClick={() => goDistrict(district.id)} color={district.color} className={b ? 'max-sm:hidden' : undefined} />
-          </>
-        )}
+        <Crumb label="המתחם הראשי" active={!b} onClick={goCampus} className={b ? 'max-sm:hidden' : undefined} />
         {b && (
           <>
             <ChevronLeft className="size-4 shrink-0 text-slate-500 max-sm:hidden" aria-hidden />
@@ -83,6 +76,21 @@ export default function TopBar() {
         <Button variant="outline" size="icon" className="glass sm:hidden" onClick={() => setSearchOpen(true)} aria-label="חיפוש">
           <Search />
         </Button>
+        <Tip label={`מגדל SPIDER: ${floors.length} קומות, קומה לכל אתר`} side="bottom">
+          <Button
+            variant="outline"
+            className="glass gap-1.5 px-3"
+            onClick={() => {
+              const st = useCampus.getState();
+              if (st.buildingId) st.goCampus();
+              st.setDirectoryOpen(!st.directoryOpen);
+            }}
+            aria-label="קומות המגדל"
+          >
+            <Building2 className="text-sky-300" />
+            <span className="max-sm:hidden">קומות</span>
+          </Button>
+        </Tip>
         <Tip label={time === 'day' ? 'עבור למצב לילה' : 'עבור לשעת זהב (יום)'} side="bottom">
           <Button variant="outline" className="glass gap-1.5 px-3" onClick={() => setTimeOfDay(time === 'day' ? 'night' : 'day')} aria-label="יום / לילה" aria-pressed={time === 'night'}>
             {time === 'day' ? <Sun className="text-amber-300" /> : <Moon className="text-indigo-300" />}

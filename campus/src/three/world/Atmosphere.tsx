@@ -73,7 +73,7 @@ export default function Atmosphere() {
 
   useEffect(() => {
     const color = new THREE.Color(day ? DAY_FOG : SKY.fog);
-    scene.fog = new THREE.FogExp2(color, day ? 0.0008 : 0.0019);
+    scene.fog = new THREE.FogExp2(color, day ? 0.0009 : 0.0034);
     scene.background = color;
     gl.toneMappingExposure = day ? 0.85 : 1.05;
   }, [day, scene, gl]);
@@ -85,7 +85,7 @@ export default function Atmosphere() {
           <Sky distance={1500} sunPosition={SUN_DIR.clone().multiplyScalar(100)} turbidity={4.5} rayleigh={1.4} mieCoefficient={0.0035} mieDirectionalG={0.82} />
           <SunDisc />
           <hemisphereLight args={['#a9c8ff', '#5b4c3a', 0.85]} />
-          <KeyLight position={SUN_DIR.clone().multiplyScalar(360)} color="#ffdfba" intensity={3.4} map={map} extent={280} far={800} />
+          <KeyLight position={SUN_DIR.clone().multiplyScalar(420)} color="#ffdfba" intensity={3.4} map={map} extent={190} far={900} />
           {/* cool skylight bounce from the opposite side so shadowed façades keep detail */}
           <directionalLight position={[60, 50, 90]} intensity={0.45} color="#9ec5ff" />
           <Environment files={asset('/hdr/city.exr')} environmentIntensity={0.95} environmentRotation={[0, -Math.PI / 4, 0]} />
@@ -95,7 +95,7 @@ export default function Atmosphere() {
           <NightDome />
           <Stars radius={500} depth={120} count={3500} factor={7} saturation={0.3} fade speed={0.35} />
           <hemisphereLight args={['#7d9cff', '#0c0f1a', 0.32]} />
-          <KeyLight position={new THREE.Vector3(110, 190, 90)} color="#cfdcff" intensity={1.7} map={map} extent={280} far={600} />
+          <KeyLight position={new THREE.Vector3(140, 240, 115)} color="#cfdcff" intensity={1.7} map={map} extent={190} far={700} />
           <directionalLight position={[-70, 18, -90]} intensity={1.1} color="#a78bfa" />
           <directionalLight position={[80, 10, -30]} intensity={0.35} color="#38bdf8" />
           <Environment files={asset('/hdr/city.exr')} environmentIntensity={0.42} environmentRotation={[0, Math.PI / 3, 0]} />

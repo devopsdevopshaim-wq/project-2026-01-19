@@ -1,4 +1,4 @@
-import { buildingById, campusRadius, districtLayouts, placedBuildings } from '@/lib/layout';
+import { buildingById, placedBuildings } from '@/lib/layout';
 
 /**
  * The site plan shared by every "world" layer (ground, foliage, people, props), so
@@ -35,7 +35,7 @@ export interface SitePath {
 }
 
 export const sitePaths: SitePath[] = placedBuildings
-  .filter((b) => !b.district && Math.hypot(b.position[0], b.position[1]) > 1)
+  .filter((b) => Math.hypot(b.position[0], b.position[1]) > 1)
   .map((b) => {
     const dist = Math.hypot(b.position[0], b.position[1]);
     const start = PLAZA_R - 0.6;
@@ -94,52 +94,11 @@ export function inCafe(x: number, z: number, margin = 0) {
 /** Shuttle stop on the ring road, in front of the campus. */
 export const STOP = { angle: 0, r: ROAD_R + ROAD_W / 2 + 2.2 };
 
-/* ── districts ── */
-
-/** Paved part of a district plaza; the rest of the circle is lawn and trees. */
-export function districtPavedR(plazaR: number) {
-  return Math.min(plazaR, 14);
-}
-
-export interface Spoke {
-  id: string;
-  color: string;
-  angle: number;
-  start: number;
-  end: number;
-  len: number;
-}
-
-/** A paved path from the shuttle ring road to each district's plaza. */
-export const districtSpokes: Spoke[] = districtLayouts.map((d) => {
-  const r = Math.hypot(d.center[0], d.center[1]);
-  const start = ROAD_R + ROAD_W / 2 + 0.3;
-  const end = r - districtPavedR(d.plazaR) + 0.5;
-  return { id: d.id, color: d.color, angle: Math.atan2(d.center[0], d.center[1]), start, end, len: end - start };
-});
-
-export function onSpoke(x: number, z: number, margin = 0) {
-  return districtSpokes.some((p) => {
-    const along = x * Math.sin(p.angle) + z * Math.cos(p.angle);
-    const across = Math.abs(x * Math.cos(p.angle) - z * Math.sin(p.angle));
-    return along > p.start - 1 && along < p.end + 1 && across < 2.4 + margin;
-  });
-}
-
-export function inDistrictPlaza(x: number, z: number, margin = 0) {
-  return districtLayouts.some((d) => Math.hypot(x - d.center[0], z - d.center[1]) < districtPavedR(d.plazaR) + 1 + margin);
-}
-
-/** Outer limit for planting. */
-export const SITE_R = campusRadius + 30;
-
 /** True if anything is already planned at (x, z). */
 export function occupied(x: number, z: number, margin = 0) {
   const r = Math.hypot(x, z);
   return (
     r < PLAZA_R + 1.5 + margin ||
-    onSpoke(x, z, margin) ||
-    inDistrictPlaza(x, z, margin) ||
     onPath(x, z, margin) ||
     inBuilding(x, z, margin) ||
     onRoad(x, z, margin) ||

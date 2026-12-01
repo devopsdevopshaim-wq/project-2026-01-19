@@ -7,10 +7,7 @@ import { placedBuildings } from '@/lib/layout';
 import { useCampus } from '@/store/useCampus';
 import { asset } from '@/lib/utils';
 import { PLANE, glow, pathMaterial } from './shared';
-import { PLAZA_R, ROAD_R, ROAD_W, districtPavedR, districtSpokes, inPool, polar, sitePaths, type SitePath } from './world/site';
-import { districtLayouts } from '@/lib/layout';
-import { Text } from '@react-three/drei';
-import { FONT_BOLD } from './shared';
+import { PLAZA_R, ROAD_R, ROAD_W, inPool, polar, sitePaths, type SitePath } from './world/site';
 import { asphaltSet, concreteSet, macroVariation, paverSet, type PbrSet } from './world/textures';
 
 export { PLAZA_R };
@@ -117,60 +114,6 @@ function Hardscape() {
         </mesh>
       ))}
       <LaneDashes />
-      <DistrictPlazas />
-    </group>
-  );
-}
-
-/** Paved plaza and a sign pylon at the heart of every district. */
-function DistrictPlazas() {
-  const pavers = paverSet();
-  const concrete = concreteSet();
-  const mats = useMemo(
-    () => ({
-      kerb: pbr(concrete, 30, 1, { color: '#d9d6cf' }),
-      plaza: districtLayouts.map((d) => {
-        const r = districtPavedR(d.plazaR);
-        return pbr(pavers, r, r, { color: '#efe7db', roughness: 1 });
-      }),
-    }),
-    [pavers, concrete],
-  );
-  return (
-    <group>
-      {districtLayouts.map((d, i) => {
-        const r = districtPavedR(d.plazaR);
-        const toCampus = Math.atan2(-d.center[0], -d.center[1]);
-        return (
-          <group key={d.id} position={[d.center[0], 0, d.center[1]]}>
-            <mesh position={[0, 0.05, 0]} material={mats.kerb} receiveShadow raycast={noRay}>
-              <cylinderGeometry args={[r + 0.35, r + 0.5, 0.1, 96]} />
-            </mesh>
-            <mesh position={[0, 0.105, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mats.plaza[i]} receiveShadow raycast={noRay}>
-              <circleGeometry args={[r, 96]} />
-            </mesh>
-            <mesh position={[0, 0.11, 0]} rotation={[-Math.PI / 2, 0, 0]} material={glow(d.color, 1.6)} raycast={noRay}>
-              <ringGeometry args={[r - 0.12, r, 128]} />
-            </mesh>
-            {/* district sign: a tall pylon facing the path from the campus */}
-            <group rotation={[0, toCampus, 0]}>
-              <mesh position={[0, 3.2, 0]} material={darkMetal} castShadow raycast={noRay}>
-                <boxGeometry args={[5.2, 6.4, 0.5]} />
-              </mesh>
-              <mesh position={[0, 6.25, 0.26]} raycast={noRay}>
-                <boxGeometry args={[5.2, 0.22, 0.02]} />
-                <meshBasicMaterial color={new THREE.Color(d.color).multiplyScalar(2)} toneMapped={false} />
-              </mesh>
-              <Text font={FONT_BOLD} fontSize={0.62} maxWidth={4.6} textAlign="center" direction="rtl" position={[0, 4.6, 0.27]} color="#f8fafc" anchorX="center" anchorY="middle" raycast={noRay}>
-                {d.name}
-              </Text>
-              <Text font={FONT_BOLD} fontSize={0.42} direction="rtl" position={[0, 3.3, 0.27]} color={d.color} anchorX="center" anchorY="middle" raycast={noRay}>
-                {`${d.buildingIds.length} אתרים`}
-              </Text>
-            </group>
-          </group>
-        );
-      })}
     </group>
   );
 }
@@ -193,17 +136,8 @@ function Paths() {
   const pavers = paverSet();
   const mats = useMemo(() => sitePaths.map((p) => pbr(pavers, 2.2, p.len / 2, { color: '#ece4d8' })), [pavers]);
   const kerb = useMemo(() => pbr(concreteSet(), 1, 20, { color: '#d9d6cf' }), []);
-  const spokeMats = useMemo(() => districtSpokes.map((p) => pbr(pavers, 2.2, p.len / 2, { color: '#ece4d8' })), [pavers]);
   return (
     <group>
-      {districtSpokes.map((p, i) => (
-        <group key={p.id} rotation={[0, p.angle, 0]}>
-          <mesh geometry={G.box} material={spokeMats[i]} position={[0, 0.07, p.start + p.len / 2]} scale={[4.2, 0.14, p.len]} receiveShadow raycast={noRay} />
-          <mesh geometry={G.box} material={kerb} position={[2.2, 0.1, p.start + p.len / 2]} scale={[0.25, 0.2, p.len]} receiveShadow raycast={noRay} />
-          <mesh geometry={G.box} material={kerb} position={[-2.2, 0.1, p.start + p.len / 2]} scale={[0.25, 0.2, p.len]} receiveShadow raycast={noRay} />
-          <mesh geometry={PLANE} material={pathMaterial(p.color, p.len)} position={[0, 0.15, p.start + p.len / 2]} rotation={[-Math.PI / 2, 0, 0]} scale={[1.2, p.len, 1]} raycast={noRay} />
-        </group>
-      ))}
       {sitePaths.map((p, i) => (
         <group key={p.id} rotation={[0, p.angle, 0]}>
           <mesh geometry={G.box} material={mats[i]} position={[0, 0.07, p.start + p.len / 2]} scale={[4.2, 0.14, p.len]} receiveShadow raycast={noRay} />
@@ -288,16 +222,6 @@ function StreetLights() {
       if (inPool(x, z, 2) || i % 2) continue;
       lights.push({ x, z, a: a + Math.PI });
     }
-    for (const p of districtSpokes) {
-      const sx = Math.sin(p.angle);
-      const sz = Math.cos(p.angle);
-      const px = Math.cos(p.angle);
-      const pz = -Math.sin(p.angle);
-      for (let d = p.start + 3; d < p.end - 1; d += 8) {
-        const side = Math.round(d / 8) % 2 ? 1 : -1;
-        lights.push({ x: sx * d + px * 3.1 * side, z: sz * d + pz * 3.1 * side, a: p.angle + (side > 0 ? Math.PI / 2 : -Math.PI / 2) });
-      }
-    }
     // road lighting on the inner kerb
     const m = 36;
     for (let i = 0; i < m; i++) {
@@ -353,7 +277,7 @@ export default function Plaza() {
         Soft contact shadows under buildings and street furniture. The site is static, so
         it is baked during the first frames (people and foliage stream in afterwards).
       */}
-      <ContactShadows position={[0, 0.135, 0]} scale={560} resolution={quality === 'high' ? 2048 : 1024} far={14} blur={2.4} opacity={0.6} frames={6} color="#000208" />
+      <ContactShadows position={[0, 0.135, 0]} scale={200} resolution={quality === 'high' ? 2048 : 1024} far={14} blur={2.4} opacity={0.6} frames={6} color="#000208" />
     </group>
   );
 }

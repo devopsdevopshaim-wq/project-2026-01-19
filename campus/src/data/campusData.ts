@@ -11,18 +11,7 @@
  *  גלויה לכל מי שגולש. לעולם לא לשים כאן טוקנים או סיסמאות.
  * ═══════════════════════════════════════════════════════════════
  */
-import type { Archetype, BuildingDef, DistrictDef, IconName, RoomDef, RoomKind } from './types';
-import portfolio from './portfolio.json';
-
-interface PortfolioProject {
-  id: string;
-  title: string;
-  desc: string;
-  category: string;
-  url: string;
-  features: string[];
-  tech: string[];
-}
+import type { BuildingDef, RoomDef } from './types';
 
 const GH = 'https://devopsdevopshaim-wq.github.io';
 const TOTO_DATA = 'https://raw.githubusercontent.com/devopsdevopshaim-wq/project-2026-01-19/toto-data';
@@ -89,7 +78,7 @@ const MAGNETS_URL = `${GH}/devops-hub/frame-studio/`;
 const PARKING_URL = `${GH}/devops-hub/robotic-parking/`;
 const FINANCE_URL = `${GH}/devops-hub/finance-hub/`;
 
-const coreBuildings: BuildingDef[] = [
+export const buildings: BuildingDef[] = [
   {
     id: 'spider',
     name: 'SPIDER מרכז פיקוד',
@@ -153,7 +142,6 @@ const coreBuildings: BuildingDef[] = [
     name: 'עוזר משרד חכם',
     tagline: 'אוטומציה וניהול משימות למשרד',
     url: OFFICE_URL,
-    portfolioId: 'smart-office-assistant',
     color: '#a78bfa',
     archetype: 'terraces',
     icon: 'Bot',
@@ -164,7 +152,6 @@ const coreBuildings: BuildingDef[] = [
     name: 'פריים מגנטים',
     tagline: 'אתר מכירות ומוצרים',
     url: MAGNETS_URL,
-    portfolioId: 'frame-studio',
     color: '#f43f5e',
     archetype: 'cantilever',
     icon: 'Magnet',
@@ -175,7 +162,6 @@ const coreBuildings: BuildingDef[] = [
     name: 'פארק-פלאן',
     tagline: 'תכנון וניהול חניות',
     url: PARKING_URL,
-    portfolioId: 'robotic-parking',
     color: '#22c55e',
     archetype: 'solar',
     icon: 'ParkingSquare',
@@ -186,7 +172,6 @@ const coreBuildings: BuildingDef[] = [
     name: 'מצפן פיננסי',
     tagline: 'ניהול ותכנון פיננסי',
     url: FINANCE_URL,
-    portfolioId: 'finance-hub',
     color: '#f59e0b',
     archetype: 'dome',
     icon: 'Compass',
@@ -194,7 +179,6 @@ const coreBuildings: BuildingDef[] = [
   },
   {
     id: 'toto',
-    portfolioId: 'toto-smart',
     name: 'טוטו חכם',
     tagline: 'ניחושי טוטו כדורגל עם מודל שלומד',
     url: TOTO_URL,
@@ -267,7 +251,6 @@ const coreBuildings: BuildingDef[] = [
   },
   {
     id: 'netplan',
-    portfolioId: 'netplan',
     name: 'נט פלאן',
     tagline: 'תכנון רשתות תקשורת וסריקה חיה',
     url: NETPLAN_URL,
@@ -303,7 +286,6 @@ const coreBuildings: BuildingDef[] = [
   },
   {
     id: 'neon-front',
-    portfolioId: 'neon-warfront',
     name: 'חזית הניאון',
     tagline: 'משחק אסטרטגיה תלת-ממדי לכיבוש שטחים',
     url: GAME_URL,
@@ -338,102 +320,6 @@ const coreBuildings: BuildingDef[] = [
     ],
   },
 ];
-
-/* ═══════════════════════ districts: the rest of SPIDER ═══════════════════════
- * Every other project in SPIDER's projects.json (synced before each build into
- * portfolio.json) becomes a building in the district of its category. Rooms are
- * generated from the project's feature list. Projects without a live URL appear as
- * construction sites. To customise one, add it to coreBuildings above with the same
- * portfolioId and it is taken out of its district automatically.
- */
-const DISTRICT_STYLE: Record<string, { color: string; icon: IconName; archetypes: Archetype[] }> = {
-  web: { color: '#60a5fa', icon: 'Globe', archetypes: ['terraces', 'cantilever', 'solar', 'arena'] },
-  ai: { color: '#c084fc', icon: 'Brain', archetypes: ['dome', 'terraces', 'cantilever'] },
-  devops: { color: '#22d3ee', icon: 'Server', archetypes: ['datacenter', 'solar', 'cantilever'] },
-  tools: { color: '#fbbf24', icon: 'Wrench', archetypes: ['solar', 'cantilever', 'terraces', 'arena'] },
-  home: { color: '#4ade80', icon: 'House', archetypes: ['terraces', 'dome'] },
-  data: { color: '#2dd4bf', icon: 'Database', archetypes: ['datacenter', 'ring'] },
-  lotto: { color: '#f472b6', icon: 'Dices', archetypes: ['arena', 'ring', 'dome'] },
-  study: { color: '#fb923c', icon: 'BookOpen', archetypes: ['dome', 'terraces', 'ring'] },
-  other: { color: '#a3a3a3', icon: 'Presentation', archetypes: ['cantilever', 'arena'] },
-};
-
-const ROOM_KINDS: RoomKind[] = ['dashboard', 'analytics', 'data', 'clients', 'lab'];
-
-function shortName(text: string, max = 22) {
-  const t = text.replace(/\s+/g, ' ').trim();
-  if (t.length <= max) return t;
-  const cut = t.slice(0, max);
-  const sp = cut.lastIndexOf(' ');
-  return (sp > 10 ? cut.slice(0, sp) : cut) + '…';
-}
-
-function portfolioRooms(p: PortfolioProject): RoomDef[] {
-  const features = p.features.length ? p.features : [p.desc || p.title];
-  const rooms: RoomDef[] = features.slice(0, 3).map((f, i) => ({
-    id: `f${i + 1}`,
-    name: shortName(f),
-    kind: ROOM_KINDS[i % ROOM_KINDS.length],
-    description: f,
-    actions: p.url
-      ? [
-          { type: 'open-url', label: 'פתח את האתר', url: p.url },
-          { type: 'status', label: 'בדיקת זמינות', url: p.url },
-        ]
-      : [],
-  }));
-  rooms.push(
-    p.url
-      ? {
-          id: 'preview',
-          name: 'פורטל תצוגה חיה',
-          kind: 'preview',
-          description: p.desc,
-          actions: [
-            { type: 'embed', label: 'תצוגה חיה בתוך הקמפוס', url: p.url },
-            { type: 'open-url', label: 'פתח בלשונית חדשה', url: p.url },
-          ],
-        }
-      : {
-          id: 'plan',
-          name: 'תוכנית הפרויקט',
-          kind: 'lab',
-          description: `${p.desc}${p.tech.length ? ` · טכנולוגיות: ${p.tech.join(', ')}` : ''} · הפרויקט עוד לא באוויר: כשתתווסף לו כתובת ב-SPIDER הוא ייבנה כאן לבד.`,
-          actions: [],
-        },
-  );
-  return rooms;
-}
-
-const coreIds = new Set(coreBuildings.map((b) => b.portfolioId ?? b.id));
-const counters: Record<string, number> = {};
-
-export const districts: DistrictDef[] = Object.entries(portfolio.categories as Record<string, string>)
-  .map(([id, name]) => ({ id, name, color: (DISTRICT_STYLE[id] ?? DISTRICT_STYLE.other).color, icon: (DISTRICT_STYLE[id] ?? DISTRICT_STYLE.other).icon }))
-  .filter((d) => portfolio.projects.some((p) => p.category === d.id && !coreIds.has(p.id)));
-
-const districtBuildings: BuildingDef[] = (portfolio.projects as PortfolioProject[])
-  .filter((p) => !coreIds.has(p.id) && districts.some((d) => d.id === p.category))
-  .map((p) => {
-    const style = DISTRICT_STYLE[p.category] ?? DISTRICT_STYLE.other;
-    const n = (counters[p.category] = (counters[p.category] ?? -1) + 1);
-    const live = !!p.url;
-    return {
-      id: p.id,
-      portfolioId: p.id,
-      name: p.title,
-      tagline: shortName(p.desc || p.title, 70),
-      url: p.url,
-      color: style.color,
-      archetype: live ? style.archetypes[n % style.archetypes.length] : 'construction',
-      icon: style.icon,
-      district: p.category,
-      status: live ? 'live' : 'construction',
-      rooms: portfolioRooms(p),
-    } satisfies BuildingDef;
-  });
-
-export const buildings: BuildingDef[] = [...coreBuildings, ...districtBuildings];
 
 /** Scene-wide layout settings. */
 export const campusLayout = {

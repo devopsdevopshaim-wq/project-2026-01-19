@@ -5,7 +5,7 @@ import gsap from 'gsap';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { buildingById, districtById, findRoom } from '@/lib/layout';
+import { buildingById, findRoom } from '@/lib/layout';
 import { useCampus, useCameraHud } from '@/store/useCampus';
 
 // Camera flights take the same wall-clock time on slow devices instead of crawling.
@@ -30,7 +30,7 @@ function fitDistance(r: number, fovDeg: number, aspect: number) {
   return (r / Math.tan(Math.min(v, h))) * 0.78;
 }
 
-function computeView(buildingId: string | null, roomId: string | null, aspect: number, fov: number, districtId: string | null = null): View {
+function computeView(buildingId: string | null, roomId: string | null, aspect: number, fov: number): View {
   // On wide screens the side panel covers the right edge: shift the focus so the subject sits left of it.
   const side = aspect > 1.2 ? 1 : 0;
   const b = buildingId ? buildingById.get(buildingId) : undefined;
@@ -55,19 +55,10 @@ function computeView(buildingId: string | null, roomId: string | null, aspect: n
     const dist = fitDistance(s * 0.62, fov, aspect);
     return { target, pos: place(target, new THREE.Vector3(fx, 1.05, fz), dist), minDist: s * 0.45, maxDist: Math.max(s * 3, dist * 1.6), panRadius: s * 0.7 };
   }
-  const district = districtId ? districtById.get(districtId) : undefined;
-  if (district) {
-    // seen from the campus side, looking out over the district
-    const [cx, cz] = district.center;
-    const len = Math.hypot(cx, cz) || 1;
-    const target = new THREE.Vector3(cx, 2, cz);
-    const dist = fitDistance(district.outerR, fov, aspect);
-    return { target, pos: place(target, new THREE.Vector3(-cx / len, 0.75, -cz / len), dist), minDist: 20, maxDist: dist * 2.2, panRadius: district.outerR };
-  }
   // Low enough to catch the horizon glow above the campus, high enough to read the layout.
   const target = new THREE.Vector3(0, 7, -6);
   const dist = fitDistance(74, fov, aspect);
-  return { target, pos: place(target, new THREE.Vector3(0, 0.5, 1), dist), minDist: 25, maxDist: Math.max(560, dist * 3), panRadius: 230 };
+  return { target, pos: place(target, new THREE.Vector3(0, 0.5, 1), dist), minDist: 25, maxDist: Math.max(240, dist * 1.5), panRadius: 75 };
 }
 
 export default function CameraRig() {
@@ -75,7 +66,6 @@ export default function CameraRig() {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
   const buildingId = useCampus((s) => s.buildingId);
-  const districtId = useCampus((s) => s.districtId);
   const roomId = useCampus((s) => s.roomId);
   const resetTick = useCampus((s) => s.resetTick);
   const setFlying = useCampus((s) => s.setFlying);
@@ -87,7 +77,7 @@ export default function CameraRig() {
     const c = controls.current;
     if (!c) return;
     const fov = (camera as THREE.PerspectiveCamera).fov ?? 42;
-    const view = computeView(buildingId, roomId, size.width / Math.max(1, size.height), fov, districtId);
+    const view = computeView(buildingId, roomId, size.width / Math.max(1, size.height), fov);
     anchor.current.copy(view.target);
     panRadius.current = view.panRadius;
 
@@ -118,7 +108,7 @@ export default function CameraRig() {
     };
     // size is read once per navigation on purpose: resizing should not re-fly the camera.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [buildingId, roomId, districtId, resetTick, camera, setFlying]);
+  }, [buildingId, roomId, resetTick, camera, setFlying]);
 
   // ?debug: window.__cam([x,y,z],[tx,ty,tz]) places the camera (used for verification screenshots)
   useEffect(() => {

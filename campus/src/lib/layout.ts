@@ -1,4 +1,4 @@
-import { buildings, campusLayout, districts } from '@/data/campusData';
+import { buildings, campusLayout } from '@/data/campusData';
 import type { Archetype, BuildingDef, RoomDef } from '@/data/types';
 
 export interface RoomCell {
@@ -25,28 +25,10 @@ export interface PlacedBuilding {
   /** World direction of the building's front (where the camera looks in from). */
   front: [number, number];
   cells: RoomCell[];
-  /** District id (undefined for core buildings around the main plaza). */
-  district?: string;
-}
-
-export interface DistrictLayout {
-  id: string;
-  name: string;
-  color: string;
-  center: [number, number];
-  /** Direction from the campus centre to the district (radians, same convention as paths). */
-  angle: number;
-  /** Paved plaza in the middle of the district. */
-  plazaR: number;
-  /** Radius the buildings stand on. */
-  ringR: number;
-  /** Everything of the district fits in this radius. */
-  outerR: number;
-  buildingIds: string[];
 }
 
 const HEIGHT: Record<Archetype, number> = {
-  spire: 40,
+  spire: 6, // podium; the tower above it is interactive on its own (tower/Tower.tsx)
   terraces: 12,
   cantilever: 8.6,
   solar: 7,
@@ -54,7 +36,6 @@ const HEIGHT: Record<Archetype, number> = {
   ring: 7,
   datacenter: 9,
   arena: 8.5,
-  construction: 11,
 };
 
 function roomGrid(count: number) {
@@ -63,24 +44,24 @@ function roomGrid(count: number) {
   return { cols, rows };
 }
 
-function footprint(def: BuildingDef) {
-  const { roomSize, roomGap } = campusLayout;
+function place(def: BuildingDef, index: number, ringIndex: number, ringCount: number): PlacedBuilding {
+  const { roomSize, roomGap, ringRadius } = campusLayout;
   const { cols, rows } = roomGrid(def.rooms.length);
   const step = roomSize + roomGap;
-  return { cols, rows, step, width: cols * step + roomGap, depth: rows * step + roomGap };
-}
+  const width = cols * step + roomGap;
+  const depth = rows * step + roomGap;
 
-/**
- * Places a building at `position`, rotated so its front faces `center`
- * (the main plaza for core buildings, the district plaza for the others).
- */
-function place(def: BuildingDef, index: number, position: [number, number], center: [number, number] = [0, 0]): PlacedBuilding {
-  const { cols, rows, step, width, depth } = footprint(def);
-  const roomSize = campusLayout.roomSize;
-  const dx = position[0] - center[0];
-  const dz = position[1] - center[1];
-  const len = Math.hypot(dx, dz);
-  const facing: [number, number] = len < 0.001 ? [0, 1] : [dx / len, dz / len];
+  let position: [number, number];
+  if (def.position) {
+    position = def.position;
+  } else {
+    // Auto placement: evenly on the ring, starting at the front (+z) and going around.
+    const a = (ringIndex / Math.max(1, ringCount)) * Math.PI * 2 + Math.PI / Math.max(1, ringCount);
+    position = [Math.sin(a) * ringRadius, Math.cos(a) * ringRadius];
+  }
+
+  const len = Math.hypot(position[0], position[1]);
+  const facing: [number, number] = len < 0.001 ? [0, 1] : [position[0] / len, position[1] / len];
   // Front of the building must face the plaza: local +z → world -facing.
   const rotationY = len < 0.001 ? 0 : Math.atan2(-facing[0], -facing[1]);
 
@@ -108,85 +89,20 @@ function place(def: BuildingDef, index: number, position: [number, number], cent
     rotationY,
     front: [Math.sin(rotationY), Math.cos(rotationY)],
     cells,
-    district: def.district,
   };
 }
 
-/** Radius at which the districts start (outside the shuttle ring road). */
-const DISTRICT_MIN_R = 136;
-/** Space beside each building along the district circle: two 3.6 m aprons + a 3 m walkway. */
-const SLOT_MARGIN = 10.5;
-
-function build(): { placed: PlacedBuilding[]; districts: DistrictLayout[] } {
-  const core = buildings.filter((b) => !b.district);
-  const ringDefs = core.filter((b) => !b.position);
-  const { ringRadius } = campusLayout;
-  const placed: PlacedBuilding[] = [];
+function build(): PlacedBuilding[] {
+  const ringDefs = buildings.filter((b) => !b.position);
   let ringIndex = 0;
-  core.forEach((def) => {
-    let pos = def.position;
-    if (!pos) {
-      // evenly on the ring, starting at the front (+z) and going around
-      const n = Math.max(1, ringDefs.length);
-      const a = (ringIndex++ / n) * Math.PI * 2 + Math.PI / n;
-      pos = [Math.sin(a) * ringRadius, Math.cos(a) * ringRadius];
-    }
-    placed.push(place(def, placed.length, pos));
+  return buildings.map((def, index) => {
+    const placed = place(def, index, def.position ? 0 : ringIndex, ringDefs.length);
+    if (!def.position) ringIndex += 1;
+    return placed;
   });
-
-  // Districts: size each one, give it an angular share of the outer ring, then
-  // stand its buildings in a circle around a small plaza, facing it. A gap is left
-  // on the side facing the campus, where the path from the ring road arrives.
-  const sized = districts.map((d) => {
-    const defs = buildings.filter((b) => b.district === d.id);
-    const fps = defs.map(footprint);
-    const maxDepth = Math.max(...fps.map((f) => f.depth));
-    const gap = 10; // metres kept free for the entry path
-    // Buildings face inwards, so their fronts converge: space them along the inner
-    // (front) circle, each with its apron on both sides plus a walkway.
-    const arc = fps.reduce((s, f) => s + f.width + SLOT_MARGIN, 0) + gap;
-    const innerR = Math.max(16, arc / (Math.PI * 2));
-    const ringR = innerR + maxDepth / 2;
-    const plazaR = Math.max(8, innerR - 4.6);
-    const outerR = ringR + maxDepth / 2 + 6;
-    return { d, defs, fps, ringR, plazaR, outerR, gap };
-  });
-  const totalArc = sized.reduce((s, x) => s + x.outerR * 2 + 14, 0);
-  const R = Math.max(DISTRICT_MIN_R, totalArc / (Math.PI * 2));
-  const layouts: DistrictLayout[] = [];
-  let acc = 0;
-  sized.forEach((x) => {
-    const share = ((x.outerR * 2 + 14) / totalArc) * Math.PI * 2;
-    const angle = acc + share / 2 + 0.35; // offset so districts sit between the core paths
-    acc += share;
-    const c: [number, number] = [Math.sin(angle) * (R + x.outerR - 30), Math.cos(angle) * (R + x.outerR - 30)];
-    // the entry gap points back to the campus centre
-    const inward = Math.atan2(-c[0], -c[1]);
-    const innerR = x.ringR - Math.max(...x.fps.map((f) => f.depth)) / 2;
-    const gapA = x.gap / innerR;
-    const usable = Math.PI * 2 - gapA;
-    const total = x.fps.reduce((s, f) => s + f.width + SLOT_MARGIN, 0);
-    let t = 0;
-    const ids: string[] = [];
-    x.defs.forEach((def, i) => {
-      const w = x.fps[i].width + SLOT_MARGIN;
-      const a = inward + gapA / 2 + ((t + w / 2) / total) * usable;
-      t += w;
-      const pos: [number, number] = [c[0] + Math.sin(a) * x.ringR, c[1] + Math.cos(a) * x.ringR];
-      placed.push(place(def, placed.length, pos, c));
-      ids.push(def.id);
-    });
-    layouts.push({ id: x.d.id, name: x.d.name, color: x.d.color, center: c, angle, plazaR: x.plazaR, ringR: x.ringR, outerR: x.outerR, buildingIds: ids });
-  });
-  return { placed, districts: layouts };
 }
 
-const built = build();
-export const placedBuildings: PlacedBuilding[] = built.placed;
-export const districtLayouts: DistrictLayout[] = built.districts;
-export const districtById = new Map(districtLayouts.map((d) => [d.id, d]));
-/** Radius that contains the whole campus. */
-export const campusRadius = Math.max(...districtLayouts.map((d) => Math.hypot(...d.center) + d.outerR), 80);
+export const placedBuildings: PlacedBuilding[] = build();
 
 export const buildingById = new Map(placedBuildings.map((b) => [b.def.id, b]));
 

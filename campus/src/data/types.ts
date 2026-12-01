@@ -13,9 +13,8 @@
  * ring      – oval ring building around a courtyard
  * datacenter– clad block with light slits, dishes, antennas and HVAC
  * arena     – rounded arena with neon bands and a front LED screen
- * construction – a site under construction (projects with no live URL yet)
  */
-export type Archetype = 'spire' | 'terraces' | 'cantilever' | 'solar' | 'dome' | 'ring' | 'datacenter' | 'arena' | 'construction';
+export type Archetype = 'spire' | 'terraces' | 'cantilever' | 'solar' | 'dome' | 'ring' | 'datacenter' | 'arena';
 
 /** Decides which 3D props are placed in a room. */
 export type RoomKind =
@@ -83,19 +82,6 @@ export interface BuildingDef {
    */
   position?: [number, number];
   rooms: RoomDef[];
-  /** District (SPIDER category) for buildings generated from the portfolio. Core buildings have none. */
-  district?: string;
-  /** 'construction' = the project has no live URL yet. */
-  status?: 'live' | 'construction';
-  /** The project's id in SPIDER's projects.json, when it differs from `id`. */
-  portfolioId?: string;
-}
-
-export interface DistrictDef {
-  id: string;
-  name: string;
-  color: string;
-  icon: IconName;
 }
 
 export type IconName =
@@ -107,13 +93,4 @@ export type IconName =
   | 'Trophy'
   | 'Network'
   | 'Gamepad2'
-  | 'Building2'
-  | 'Globe'
-  | 'Brain'
-  | 'Server'
-  | 'Wrench'
-  | 'House'
-  | 'Database'
-  | 'Dices'
-  | 'BookOpen'
-  | 'Presentation';
+  | 'Building2';
