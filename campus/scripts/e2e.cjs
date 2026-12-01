@@ -67,7 +67,9 @@ const check = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) proc
   await page.waitForTimeout(20000);
   await page.mouse.click(720, 400);
   await page.waitForTimeout(3500);
-  check((await page.evaluate(() => location.hash)) === '#/spider', '3D click on tower enters SPIDER');
+  // the tower above the podium is made of floors: a click there starts a floor visit
+  const h = await page.evaluate(() => location.hash);
+  check(h === '#/spider' || (await page.isVisible('text=בדרך לקומה')) || (await page.isVisible('aside[aria-label^="קומה"]')), '3D click on the tower enters SPIDER or a floor');
   await page.screenshot({ path: S + '/f-spider.png' });
   // rough fps (software renderer: indication only)
   const fps = await page.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(Math.round(n / 3)); }; requestAnimationFrame(f); }));

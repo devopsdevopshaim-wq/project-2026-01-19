@@ -75,7 +75,16 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
     >
       <color attach="background" args={[SKY.fog]} />
       {!forced && (
-        <PerformanceMonitor onDecline={() => setDegraded(true)} onIncline={() => setDegraded(false)} flipflops={3} onFallback={() => setDegraded(true)} />
+        <PerformanceMonitor
+          onDecline={() => setDegraded(true)}
+          onIncline={() => setDegraded(false)}
+          flipflops={3}
+          // the device keeps struggling even with lower resolution: switch to the light profile
+          onFallback={() => {
+            setDegraded(true);
+            setQuality('low');
+          }}
+        />
       )}
       <Clock />
       <Suspense fallback={null}>

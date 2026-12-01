@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { TOWER, TOWER_TOP, floorY, floors } from '@/data/floors';
+import { TOWER, TOWER_TOP, canEmbed, floorY, floors } from '@/data/floors';
 import { useCampus } from '@/store/useCampus';
 import type { BuildingKit } from '../materials';
 import { beamMaterial } from '../materials';
@@ -332,7 +332,7 @@ function Visitor({ rig, podiumDepth }: { rig: React.MutableRefObject<Rig>; podiu
   const camTarget = useMemo(() => new THREE.Vector3(), []);
 
   const doorZ = podiumDepth / 2;
-  const spawn = useMemo(() => new THREE.Vector3(TOWER.doorX, 0.14, doorZ + 5.4), [doorZ]);
+  const spawn = useMemo(() => new THREE.Vector3(TOWER.doorX, 0.14, doorZ + 3.4), [doorZ]);
   const atDoor = doorZ + 0.9;
   const inside = doorZ - 1.4;
 
@@ -342,7 +342,8 @@ function Visitor({ rig, podiumDepth }: { rig: React.MutableRefObject<Rig>; podiu
     s.endVisit();
     s.setFlying(false);
     s.setActiveFloor(floor);
-    if (f.url) s.openEmbed({ url: f.url, title: `קומה ${f.number} · ${f.title}` });
+    // open the site at the end of the ride, unless the person already opened something
+    if (f.url && canEmbed(f.url) && !s.embed && s.activeFloor === floor) s.openEmbed({ url: f.url, title: `קומה ${f.number} · ${f.title}` });
     if (controls) {
       // leave the camera facing the floor the person went into
       const y = floorY(floor) + TOWER.floorH / 2;
@@ -354,7 +355,8 @@ function Visitor({ rig, podiumDepth }: { rig: React.MutableRefObject<Rig>; podiu
   };
 
   useFrame((_, rawDt) => {
-    const dt = Math.min(rawDt, 0.1);
+    // real time, not frame-capped: on a slow device the visit keeps its length (~8 s)
+    const dt = Math.min(rawDt, 0.5);
     const v = useCampus.getState().visit;
     const s = st.current;
     const p = person.current;
@@ -374,7 +376,7 @@ function Visitor({ rig, podiumDepth }: { rig: React.MutableRefObject<Rig>; podiu
       if (r.cab) r.cab.position.y = 0.3;
       s.rideFrom = 0.3;
       s.rideTo = floorY(v.floor);
-      s.rideDur = 2 + Math.abs(s.rideTo - s.rideFrom) / 30;
+      s.rideDur = 1.5 + Math.abs(s.rideTo - s.rideFrom) / 45;
       useCampus.getState().setFlying(true);
       if (controls) controls.enabled = false;
       camTarget.copy(controls?.target ?? new THREE.Vector3());
