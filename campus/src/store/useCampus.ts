@@ -58,6 +58,8 @@ interface CampusState {
   setDirectoryOpen: (v: boolean) => void;
 }
 
+let visitCounter = 0;
+
 export const useCampus = create<CampusState>((set, get) => ({
   buildingId: null,
   roomId: null,
@@ -105,7 +107,7 @@ export const useCampus = create<CampusState>((set, get) => ({
   openEmbed: (e) => set({ embed: e }),
   setHoveredFloor: (i) => set({ hoveredFloor: i }),
   startVisit: (floor) =>
-    set((s) => ({
+    set(() => ({
       // visits start from the campus view
       buildingId: null,
       roomId: null,
@@ -113,7 +115,8 @@ export const useCampus = create<CampusState>((set, get) => ({
       activeFloor: null,
       embed: null,
       hoveredFloor: null,
-      visit: { floor, id: (s.visit?.id ?? 0) + 1, skip: false },
+      // a fresh id for every visit (never reused, even after the previous one ended)
+      visit: { floor, id: ++visitCounter, skip: false },
     })),
   skipVisit: () => set((s) => (s.visit ? { visit: { ...s.visit, skip: true } } : {})),
   endVisit: () => set({ visit: null }),

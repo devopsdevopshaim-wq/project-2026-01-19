@@ -62,7 +62,7 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
       onCreated={({ gl, scene }) => {
         // ?debug exposes the scene for inspection from the browser console / tests
-        if (new URLSearchParams(window.location.search).has('debug')) (window as unknown as { __scene: THREE.Scene }).__scene = scene;
+        if (new URLSearchParams(window.location.search).has('debug')) Object.assign(window as object, { __scene: scene, __store: useCampus });
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
         onReady?.();
