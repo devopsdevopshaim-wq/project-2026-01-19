@@ -413,6 +413,8 @@ function renderForm() {
       x.known && x.pr.reliability < 6 ? '<span class="tag low">מעט נתונים</span>' : '',
       !r.manual ? staleTag(r.code) : '',
       statusTag(st, pk),
+      x.known && x.pr && st.s === 'pre' ? `<span class="tag">צפי <span dir="ltr">${x.pr.top[0][1]}:${x.pr.top[0][0]}</span></span>` : '',
+      x.known && x.pr && x.pr.market ? '<span class="tag hit" title="התחזית כוללת את יחסי השוק">+ שוק</span>' : '',
     ].join('');
     const boxes = ['1', 'X', '2'].map(o => `<button class="box${pk.includes(o) ? ' on' : ''}${e.pick && e.pick.includes(o) ? ' lock' : ''}${res === o ? ' res' : ''}" data-i="${i}" data-o="${o}" aria-pressed="${pk.includes(o)}" aria-label="${o}"><span class="o">${o}</span><span class="p">${x.known ? pct(x.p[o]) : '–'}</span></button>`).join('');
     return `<li class="row${rowState(st, pk)}">
@@ -778,7 +780,10 @@ function openMatch(code, h, a, m) {
       ${staleInfo(code) ? `<p class="note"><b>נתוני הליגה מעודכנים עד ${dmy(staleInfo(code))}.</b> בדוק כושר עדכני לפני שאתה סומך על התחזית.</p>` : ''}
       ${p.reliability < 6 ? '<p class="note">לאחת הקבוצות מעט משחקים בנתונים (קבוצה עולה), ולכן התחזית פחות אמינה.</p>' : ''}
     </div>
-    ${factorPanel(p, H, A, ph, pa)}` : '<div class="panel"><p>אין מספיק נתונים לתחזית.</p></div>'}
+    ${scorePanel(p, H, A)}
+    ${marketPanel(p, H, A)}
+    ${factorPanel(p, H, A, ph, pa)}
+    ${deepTeams(L, h, a, asOf, F, tab, H, A)}` : '<div class="panel"><p>אין מספיק נתונים לתחזית.</p></div>'}
     <div class="panel"><h3>ניתוח</h3><ul class="analysis">${analysis(H, A, P, p, sh, sa, hh, ph, pa, L).map(t => `<li>${t}</li>`).join('')}</ul></div>
     <div class="panel">
       <h3>ראש בראש${hh.since ? ` · מאז ${+hh.since.slice(0, 4)}` : ''}</h3>
@@ -802,6 +807,103 @@ function openMatch(code, h, a, m) {
     </div>
     ${m && m.hg == null && !S.form.some(e => !e.manual && e.code === code && e.hk === L.teams[h].key && e.ak === L.teams[a].key) ? `<div class="actions"><button class="btn primary" id="m-add">הוספה לטופס</button></div>` : ''}`);
   const b = $('#m-add'); if (b) b.onclick = () => { addEntry(entryFrom(code, m)); closeSheet(); };
+}
+
+// ---------- extended analysis ----------
+function scorePanel(p, H, A) {
+  const M = scoreMatrix(p.lh, p.la);
+  const tot = [0, 0, 0, 0]; // 0-1, 2, 3, 4+ goals
+  M.forEach((r, i) => r.forEach((v, j) => { const g = i + j; tot[g <= 1 ? 0 : g === 2 ? 1 : g === 3 ? 2 : 3] += v; }));
+  const best = p.top[0];
+  return `<div class="panel"><h3>הערכת תוצאה</h3>
+    <div class="score-hero"><div><span>${esc(H)}</span><b>${best[0]}</b></div><em>:</em><div><b>${best[1]}</b><span>${esc(A)}</span></div></div>
+    <p class="note" style="text-align:center">התוצאה הסבירה ביותר (${pct(best[2])}). גם התוצאה הסבירה ביותר קורית רק לעיתים רחוקות, ולכן חשוב לראות את כל ההתפלגות.</p>
+    <div class="scores">${p.top.map(s => `<span>${s[0]}:${s[1]} · ${pct(s[2])}</span>`).join('')}</div>
+    <div class="stats">
+      <div class="stat"><b>${pct(tot[0])}</b><span>0–1 שערים</span></div>
+      <div class="stat"><b>${pct(tot[1])}</b><span>2 שערים</span></div>
+      <div class="stat"><b>${pct(tot[2])}</b><span>3 שערים</span></div>
+      <div class="stat"><b>${pct(tot[3])}</b><span>4 שערים ומעלה</span></div>
+    </div></div>`;
+}
+
+function marketPanel(p, H, A) {
+  if (!p.market) return `<div class="panel"><h3>מה השוק אומר</h3><p class="note">אין יחסי הימורים פומביים למשחק הזה (למשל בליגות הישראליות), ולכן התחזית מבוססת על המודל בלבד.</p></div>`;
+  const m = p.model, k = p.market, wm = FW.wm != null ? FW.wm : 0.6;
+  const diff = Math.max(Math.abs(m.p1 - k.p1), Math.abs(m.px - k.px), Math.abs(m.p2 - k.p2));
+  const row = (lbl, P) => `<tr><td>${lbl}</td><td class="c num">${pct(P.p1)}</td><td class="c num">${pct(P.px)}</td><td class="c num">${pct(P.p2)}</td></tr>`;
+  return `<div class="panel"><h3>המודל מול השוק</h3>
+    <div class="tbl-wrap"><table><thead><tr><th></th><th class="c">1</th><th class="c">X</th><th class="c">2</th></tr></thead><tbody>
+      ${row('מודל', m)}${row('שוק', k)}${row('<b>משולב</b>', p)}
+    </tbody></table></div>
+    <p class="note">"מודל" = הנתונים והסטטיסטיקה. "שוק" = יחסי DraftKings אחרי הורדת העמלה. ${diff >= 0.1 ? `<b>השוק והמודל חלוקים כאן (${Math.round(diff * 100)} נקודות אחוז).</b> שוק ההימורים מגלם מידע שאין למודל, כמו פציעות, הרכבים ומוטיבציה. ` : 'המודל והשוק מסכימים פחות או יותר. '}בהערכה המשולבת השוק מקבל משקל ${Math.round(wm * 100)}%. ${DB.model && DB.model.market && DB.model.market.n >= 150 ? 'המשקל נלמד מהיומן האמיתי.' : 'זו הנחת פתיחה: המשקל ייקבע לבד מהיומן האמיתי אחרי כ־150 משחקים עם שתי התחזיות.'}</p></div>`;
+}
+
+function rankOf(F, L, t, field, asOf) {
+  const ss = `${seasonStartYear(asOf)}-07-01`, act = new Set();
+  L.m.forEach(x => { if (x.d >= ss && x.d < asOf && x.hg != null) { act.add(x.h); act.add(x.a); } });
+  const ids = [...act]; if (!ids.includes(t)) return null;
+  ids.sort((x, y) => field === 'att' ? F.att[y] - F.att[x] : F.def[x] - F.def[y]);
+  return { r: ids.indexOf(t) + 1, n: ids.length };
+}
+function ppgSpark(L, t, asOf) {
+  const ms = L.m.filter(x => x.hg != null && x.d < asOf && (x.h === t || x.a === t)).slice(-15);
+  if (ms.length < 6) return '';
+  const pts = ms.map(x => { const r = resultFor(x, t).r; return r === 'W' ? 3 : r === 'D' ? 1 : 0; });
+  const roll = pts.map((_, i) => i < 4 ? null : pts.slice(i - 4, i + 1).reduce((a, b) => a + b, 0) / 5).filter(v => v != null);
+  const W = 220, Hh = 54, x = i => 4 + i * (W - 8) / Math.max(1, roll.length - 1), y = v => 4 + (Hh - 8) * (1 - v / 3);
+  return `<svg class="chart spark" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="מגמת נקודות למשחק">
+    <line class="grid" x1="4" x2="${W - 4}" y1="${y(1.5)}" y2="${y(1.5)}"/>
+    <polyline class="line" points="${roll.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>
+    <circle class="dot" cx="${x(roll.length - 1)}" cy="${y(roll[roll.length - 1])}" r="3.5"/></svg>`;
+}
+function deepTeam(L, t, asOf, F, tab, name, home) {
+  const s = teamStats(L, t, asOf), ss = `${seasonStartYear(asOf)}-07-01`;
+  const ms = L.m.filter(x => x.hg != null && x.d < asOf && x.d >= ss && (x.h === t || x.a === t));
+  const half = Math.ceil(tab.length / 2), posOf = id => (tab.find(r => r.t === id) || {}).pos || 99;
+  const vs = (top) => { const g = ms.filter(x => { const o = x.h === t ? x.a : x.h; return top ? posOf(o) <= half : posOf(o) > half; }); const r = { w: 0, d: 0, l: 0 }; g.forEach(x => { const q = resultFor(x, t).r; r[q === 'W' ? 'w' : q === 'D' ? 'd' : 'l']++; }); return g.length ? `${r.w}-${r.d}-${r.l}` : '–'; };
+  const scored = ms.length ? ms.filter(x => resultFor(x, t).gf > 0).length / ms.length : null;
+  const ar = rankOf(F, L, t, 'att', asOf), dr = rankOf(F, L, t, 'def', asOf);
+  const opp = s.form.slice(0, 6).map(f => (f.m.h === t ? f.m.a : f.m.h));
+  const oppStr = opp.length ? opp.reduce((a, o) => a + F.att[o] / F.def[o], 0) / opp.length : null;
+  const side = home ? s.home : s.away;
+  return `<div class="panel deep"><h3>${esc(name)}</h3>
+    <div class="stats">
+      <div class="stat"><b>${ar ? `${ar.r}/${ar.n}` : '–'}</b><span>דירוג התקפה בליגה</span></div>
+      <div class="stat"><b>${dr ? `${dr.r}/${dr.n}` : '–'}</b><span>דירוג הגנה בליגה</span></div>
+      <div class="stat"><b>${side.n ? fx(side.gf / side.n, 1) + ' / ' + fx(side.ga / side.n, 1) : '–'}</b><span>זכות / חובה למשחק ${home ? 'בבית' : 'בחוץ'}</span></div>
+      <div class="stat"><b>${pct(scored)}</b><span>משחקים שבהם הבקיעה</span></div>
+      <div class="stat"><b>${vs(true)}</b><span>מול החצי העליון (נ-ת-ה)</span></div>
+      <div class="stat"><b>${vs(false)}</b><span>מול החצי התחתון (נ-ת-ה)</span></div>
+      <div class="stat"><b>${oppStr == null ? '–' : oppStr >= 1.1 ? 'קשה' : oppStr <= 0.9 ? 'קל' : 'בינוני'}</b><span>קושי 6 היריבות האחרונות</span></div>
+      <div class="stat"><b>${s.streak.unbeaten ? s.streak.unbeaten + ' ללא הפסד' : s.streak.winless + ' ללא ניצחון'}</b><span>רצף נוכחי</span></div>
+    </div>
+    <div class="note">נקודות למשחק, ממוצע נע של 5 משחקים (קו = 1.5):</div>${ppgSpark(L, t, asOf) || '<p class="note">אין מספיק משחקים.</p>'}
+  </div>`;
+}
+// For cup games the cup itself has only a handful of matches: analyse each team in its domestic league instead.
+function domesticOf(key) {
+  let best = null, bs = 0;
+  for (const c of PRIORITY) {
+    if (/^(ucl|uel|uecl)$/.test(c)) continue;
+    const L = DB.leagues[c]; if (!L) continue;
+    const ss = `${seasonStartYear(todayISO())}-07-01`;
+    L.teams.forEach((t, i) => {
+      const sim = keySimilarity(key, t.key);
+      if (sim > bs && L.m.some(x => x.d >= ss && (x.h === i || x.a === i))) { bs = sim; best = { code: c, L, t: i }; }
+    });
+  }
+  return bs >= 0.85 ? best : null;
+}
+function deepTeams(L, h, a, asOf, F, tab, H, A) {
+  const cup = /^(ucl|uel|uecl)$/.test(L.code);
+  const one = (t, name, home) => {
+    if (!cup) return deepTeam(L, t, asOf, F, tab, name, home);
+    const dom = domesticOf(L.teams[t].key);
+    if (!dom) return deepTeam(L, t, asOf, F, tab, name + ' (משחקי המפעל בלבד)', home);
+    return deepTeam(dom.L, dom.t, asOf, fitLeague(dom.L, asOf), standings(dom.L, asOf), name + ' · ב' + leagueName(dom.code), home);
+  };
+  return `<h3 class="sec">ניתוח קבוצות מורחב</h3>${cup ? '<p class="note">משחק במפעל אירופי: הניתוח של כל קבוצה מבוסס על הליגה המקומית שלה, כי במפעל עצמו יש מעט משחקים.</p>' : ''}<div class="grid2">${one(h, H, true)}${one(a, A, false)}</div>`;
 }
 
 function analysis(H, A, P, p, sh, sa, hh, ph, pa, L) {
@@ -875,14 +977,23 @@ function calibChart(buckets) {
 function realLog() {
   const out = [];
   for (const v of Object.values(EXTRA.plog || {})) {
-    const [code, d, t, hk, ak, hn, an, p1, px, p2, made] = v;
+    const [code, d, t, hk, ak, hn, an, p1, px, p2, made, mod, mkt] = v;
     const L = DB.leagues[code]; let m = null;
     if (L) { const h = L.keyIdx[hk], a = L.keyIdx[ak]; if (h != null && a != null) m = L.m.find(x => x.h === h && x.a === a && Math.abs(daysBetween(x.d, d)) <= 4) || null; }
     const P = { '1': p1, 'X': px, '2': p2 }, pick = bestPick(P), res = m && m.hg != null ? resultCode(m.hg, m.ag) : null;
     const order = Object.entries(P).sort((x, y) => y[1] - x[1]).map(x => x[0]);
-    out.push({ code, d, t, hn, an, P, pick, made, m, res, hit: res ? pick === res : null, hit2: res ? (order[0] === res || order[1] === res) : null });
+    out.push({ code, d, t, hn, an, P, pick, made, m, res, mod, mkt, hit: res ? pick === res : null, hit2: res ? (order[0] === res || order[1] === res) : null });
   }
   return out.sort((x, y) => (y.d + y.t).localeCompare(x.d + x.t));
+}
+function sourceCompare(done) {
+  const both = done.filter(r => r.mod && r.mkt);
+  if (!both.length) return '<p class="note">השוואת מודל מול שוק: מתחילה עכשיו. מכל משחק עם יחסים נשמרות שתי התחזיות בנפרד לפני המשחק.</p>';
+  const idx = { '1': 0, 'X': 1, '2': 2 };
+  const score = f => { let hit = 0, ll = 0; both.forEach(r => { const P = f(r), top = [0, 1, 2].sort((a, b) => P[b] - P[a])[0]; if (top === idx[r.res]) hit++; ll -= Math.log(Math.max(P[idx[r.res]], 1e-9)); }); return { acc: hit / both.length, ll: ll / both.length }; };
+  const mo = score(r => r.mod), mk = score(r => r.mkt), bl = score(r => [r.P['1'], r.P['X'], r.P['2']]);
+  const cell = (n, x) => `<tr><td>${n}</td><td class="c num">${pct(x.acc)}</td><td class="c num">${x.ll.toFixed(3)}</td></tr>`;
+  return `<div class="tbl-wrap"><table><thead><tr><th>מקור (${both.length} משחקים)</th><th class="c">פגיעה</th><th class="c">שגיאה (נמוך = טוב)</th></tr></thead><tbody>${cell('מודל', mo)}${cell('שוק', mk)}${cell('<b>משולב</b>', bl)}</tbody></table></div>`;
 }
 function realLogPanel() {
   const all = realLog(), done = all.filter(r => r.res), pend = all.length - done.length;
@@ -895,6 +1006,7 @@ function realLogPanel() {
       <div class="kpi"><b>${done.length ? pct(hits2 / done.length) : '–'}</b><span>פגיעה בכפול</span></div>
       <div class="kpi"><b>${pend}</b><span>ניחושים שמחכים לתוצאה</span></div>
     </div>
+    ${sourceCompare(done)}
     ${done.length ? `<div class="plist">${done.slice(0, 12).map(r => `<div class="prow${r.hit ? ' is-hit' : ' is-miss'}"><div><div class="t">${esc(r.hn)} ${SC(r.m.hg, r.m.ag)} ${esc(r.an)}</div><div class="m">${esc(leagueName(r.code))} · ${dmy(r.d)} · ${oddsLine(r.P)} · נשמר ${esc(r.made)}</div></div><div class="r"><span class="pick">${r.pick}</span><span class="hitmark ${r.hit ? 'ok' : 'no'}">${r.hit ? '✓' : '✕'}</span></div></div>`).join('')}</div>` : '<p class="note">עדיין אין משחקים שהסתיימו ביומן. הראשונים ייבדקו אחרי משחקי סוף השבוע.</p>'}
   </div>`;
 }

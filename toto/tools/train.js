@@ -122,6 +122,28 @@ vm.runInContext(`(async () => {
   // ---- 4. predictions.json (track record + upcoming) ----
   const pr = x => +x.toFixed(3);
   const track = test.map(r => { const p = blend(r, PH); return [r.code, r.d, r.h, r.a, r.hg, r.ag, pr(p[0]), pr(p[1]), pr(p[2])]; });
+  // ---- 3b. market weight learned from the real prediction log (model vs bookmaker, both saved before kickoff) ----
+  const plogPath = path.join(DIR, 'pred_log.json');
+  const plogPrev = fs.existsSync(plogPath) ? JSON.parse(fs.readFileSync(plogPath)) : {};
+  const mk = [];
+  for (const v of Object.values(plogPrev)) {
+    if (!v[11] || !v[12]) continue;
+    const L = DB.leagues[v[0]]; if (!L) continue;
+    const h = L.keyIdx[v[3]], a = L.keyIdx[v[4]]; if (h == null || a == null) continue;
+    const m = L.m.find(x => x.h === h && x.a === a && Math.abs(daysBetween(x.d, v[1])) <= 4);
+    if (!m || m.hg == null) continue;
+    mk.push({ y: m.hg > m.ag ? 0 : m.hg === m.ag ? 1 : 2, mod: v[11], mkt: v[12] });
+  }
+  const llOf = w => mk.reduce((s, r) => s - Math.log(Math.max((1 - w) * r.mod[r.y] + w * r.mkt[r.y], 1e-9)), 0) / (mk.length || 1);
+  let wm = 0.6, wmNote = 'prior (fewer than 150 games with both predictions)';
+  if (mk.length >= 150) {
+    let best = 0.6, bl = 9;
+    for (let w = 0; w <= 1.0001; w += 0.05) { const l = llOf(w); if (l < bl) { bl = l; best = +w.toFixed(2); } }
+    wm = best; wmNote = 'learned from ' + mk.length + ' games: model ' + llOf(0).toFixed(4) + ', market ' + llOf(1).toFixed(4) + ', blend ' + bl.toFixed(4);
+  }
+  LIVE.wm = wm;
+  console.log('market weight', wm, '-', wmNote, '| games with both:', mk.length);
+
   FW = LIVE;
   const upcoming = [];
   for (const code of codes) {
@@ -129,7 +151,8 @@ vm.runInContext(`(async () => {
     for (const m of L.m) {
       if (m.hg != null || m.d < TODAY || m.d > addDays(TODAY, 10)) continue;
       const p = predict(code, m.h, m.a, TODAY);
-      upcoming.push([code, m.d, m.t || '', L.teams[m.h].key, L.teams[m.a].key, L.teams[m.h].he, L.teams[m.a].he, pr(p.p1), pr(p.px), pr(p.p2)]);
+      upcoming.push([code, m.d, m.t || '', L.teams[m.h].key, L.teams[m.a].key, L.teams[m.h].he, L.teams[m.a].he, pr(p.p1), pr(p.px), pr(p.p2),
+        [pr(p.model.p1), pr(p.model.px), pr(p.model.p2)], p.market ? [pr(p.market.p1), pr(p.market.px), pr(p.market.p2)] : null]);
     }
   }
   upcoming.sort((a, b) => (a[1] + a[2]).localeCompare(b[1] + b[2]));
@@ -142,9 +165,9 @@ vm.runInContext(`(async () => {
   const plog = fs.existsSync(logFileP) ? JSON.parse(fs.readFileSync(logFileP)) : {};
   let logged = 0;
   for (const u of upcoming) {
-    const [code, d, t, hk, ak, hn, an, p1, px, p2] = u;
+    const [code, d, t, hk, ak, hn, an, p1, px, p2, mod, mkt] = u;
     if (started(d, t)) continue;
-    plog[code + '|' + hk + '|' + ak + '|' + d] = [code, d, t, hk, ak, hn, an, p1, px, p2, TODAY + ' ' + nowIL];
+    plog[code + '|' + hk + '|' + ak + '|' + d] = [code, d, t, hk, ak, hn, an, p1, px, p2, TODAY + ' ' + nowIL, mod, mkt];
     logged++;
   }
   fs.writeFileSync(logFileP, JSON.stringify(plog));
@@ -166,7 +189,7 @@ vm.runInContext(`(async () => {
   const entry = { date: TODAY, live: { w: LIVE.w, mix: LIVE.mix }, calibUsed: useCal, calib: liveCal, holdout: evalAll.combined, lastWeek, recent90: { without: withoutCal, with: withCal } };
   if (!prev || prev.date !== TODAY) log.push(entry); else log[log.length - 1] = entry;
   fs.writeFileSync(logFile, JSON.stringify(log));
-  const model = { updated: TODAY, updatedAt: TODAY + ' ' + nowIL, hold: HOLD, live: LIVE, holdoutWeights: PH, eval: evalAll, perLeague, buckets, lastWeek,
+  const model = { updated: TODAY, updatedAt: TODAY + ' ' + nowIL, market: { wm: wm, note: wmNote, n: mk.length }, hold: HOLD, live: LIVE, holdoutWeights: PH, eval: evalAll, perLeague, buckets, lastWeek,
     calibration: { used: useCal, recent90: { without: withoutCal, with: withCal } }, samples: { train: train.length, test: test.length, all: rows.length },
     changes: prev ? Object.fromEntries(K.map(k => [k, +(LIVE.w[k] - (prev.live.w[k] || 0)).toFixed(3)])) : null };
   fs.writeFileSync(path.join(DIR, 'model.json'), JSON.stringify(model));

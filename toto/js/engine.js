@@ -88,6 +88,12 @@ async function loadBundled() {
     src.teams.forEach(([name, key]) => addTeam(L, name, key));
     L.m = src.m.map(r => ({ d: r[0], t: r[5] || '', h: r[1], a: r[2], hg: r[3], ag: r[4], src: 'of' }));
     for (const k of ['espn', 'tsdb']) if (src[k]) mergeEvents(L, src[k].map(r => ({ d: r[0], t: r[1], home: r[2], away: r[3], hg: r[4], ag: r[5] })));
+    // Market odds (bookmaker margin removed) for upcoming games: [date, home, away, p1, px, p2, [ouLine, pOver]]
+    L.odds = {};
+    for (const r of src.odds || []) {
+      const h = findOrAddTeam(L, r[1]), a = findOrAddTeam(L, r[2]);
+      L.odds[h + '|' + a] = { d: r[0], p: [r[3], r[4], r[5]], ou: r[6] || null };
+    }
     finalizeLeague(L);
   }
 }
@@ -367,12 +373,23 @@ function predict(code, h, a, asOf) {
   // Per-league calibration learned from recent results (e.g. a league where draws were under-predicted).
   const cal = FW.calib && FW.calib[code];
   if (cal) { p1 *= cal[0]; px *= cal[1]; p2 *= cal[2]; }
-  const z = p1 + px + p2; p1 /= z; px /= z; p2 /= z;
+  let z = p1 + px + p2; p1 /= z; px /= z; p2 /= z;
+  const model = { p1, px, p2 };
+  // Market blend: before kickoff, when the bookmaker odds for this game are known.
+  const od = L.odds && L.odds[h + '|' + a];
+  const asOfD = asOf || todayISO();
+  let market = null;
+  if (od && od.d >= asOfD && daysBetween(asOfD, od.d) <= 14) {
+    market = { p1: od.p[0], px: od.p[1], p2: od.p[2], ou: od.ou };
+    const wm = FW.wm != null ? FW.wm : 0.6;
+    p1 = (1 - wm) * p1 + wm * market.p1; px = (1 - wm) * px + wm * market.px; p2 = (1 - wm) * p2 + wm * market.p2;
+    z = p1 + px + p2; p1 /= z; px /= z; p2 /= z;
+  }
   // Contribution of each factor to the latent score (positive = home side).
   const contrib = {};
   for (const k in FW.w) contrib[k] = FW.w[k] * (fx.d[k] || 0);
   const reliability = Math.min(F.games[h], F.games[a]);
-  return { ...S, p1, px, p2, lh, la, poisson: { p1: S.p1, px: S.px, p2: S.p2 }, factors: fx.d, contrib, h2hRec: fx.h2hRec, sh: fx.sh, sa: fx.sa, reliability, nMatches: F.nMatches };
+  return { ...S, p1, px, p2, lh, la, model, market, poisson: { p1: S.p1, px: S.px, p2: S.p2 }, factors: fx.d, contrib, h2hRec: fx.h2hRec, sh: fx.sh, sa: fx.sa, reliability, nMatches: F.nMatches };
 }
 
 function probsOf(p) { return { '1': p.p1, 'X': p.px, '2': p.p2 }; }

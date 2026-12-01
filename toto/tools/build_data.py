@@ -144,6 +144,61 @@ for code, slug in ESPN_SLUG.items():
     done = [r for r in rows if r[4] is not None]
     print(f"espn {code}: {len(rows)} events, last result {done[-1][0] if done else '-'}", file=sys.stderr)
 
+# ---- Market odds (DraftKings via ESPN) for upcoming games: shown only before kickoff, so collected every run ----
+def american_to_prob(s):
+    try:
+        v = float(str(s).replace("+", ""))
+    except Exception:
+        return None
+    if v == 0: return None
+    return 100.0 / (v + 100.0) if v > 0 else -v / (-v + 100.0)
+
+def espn_odds(slug, ym):
+    req = urllib.request.Request(f"{ESPN}/{slug}/scoreboard?dates={ym}&limit=500", headers={"Accept-Encoding": "identity"})
+    try:
+        with urllib.request.urlopen(req, timeout=40) as r:
+            d = json.load(r)
+    except Exception:
+        return []
+    out_rows = []
+    for ev in d.get("events", []):
+        c = (ev.get("competitions") or [{}])[0]
+        st = ((c.get("status") or {}).get("type") or {})
+        if st.get("state") != "pre": continue
+        o = (c.get("odds") or [None])[0] or {}
+        ml = o.get("moneyline") or {}
+        get = lambda side: ((ml.get(side) or {}).get("close") or (ml.get(side) or {}).get("open") or {}).get("odds")
+        p = [american_to_prob(get("home")), american_to_prob(get("draw")), american_to_prob(get("away"))]
+        if any(x is None for x in p): continue
+        s = sum(p); p = [round(x / s, 4) for x in p]  # remove the bookmaker margin
+        comp = c.get("competitors") or []
+        if len(comp) != 2: continue
+        H = next((x for x in comp if x.get("homeAway") == "home"), comp[0]); A = next((x for x in comp if x.get("homeAway") == "away"), comp[1])
+        dt = datetime.datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(IL)
+        ou = None
+        tot = o.get("total") or {}
+        try:
+            line = float(o.get("overUnder"))
+            po = american_to_prob(((tot.get("over") or {}).get("close") or {}).get("odds")); pu = american_to_prob(((tot.get("under") or {}).get("close") or {}).get("odds"))
+            if po and pu: ou = [line, round(po / (po + pu), 4)]
+        except Exception:
+            pass
+        out_rows.append([dt.strftime("%Y-%m-%d"), H["team"].get("displayName"), A["team"].get("displayName"), p[0], p[1], p[2], ou])
+    return out_rows
+
+today_d = datetime.date.today()
+months = [today_d.strftime("%Y%m"), (today_d.replace(day=28) + datetime.timedelta(days=5)).strftime("%Y%m")]
+n_odds = 0
+for code, slug in ESPN_SLUG.items():
+    if code.startswith("isr"): continue
+    rows = []
+    for ym in months:
+        rows += espn_odds(slug, ym)
+    if rows:
+        out["leagues"].setdefault(code, {"name": ESPN_ONLY.get(code, code), "teams": [], "m": []})["odds"] = rows
+        n_odds += len(rows)
+print(f"market odds: {n_odds} upcoming games", file=sys.stderr)
+
 # ---- TheSportsDB: Israeli leagues (see tools/tsdb.py: incremental, never loses stored games) ----
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tsdb as T
