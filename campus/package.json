@@ -44,6 +44,7 @@
     "esbuild": "^0.25.12",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
+    "pngjs": "^7.0.0",
     "tailwindcss": "^4.3.5",
     "typescript": "5.9"
   }

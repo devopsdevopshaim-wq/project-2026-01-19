@@ -41,7 +41,7 @@ export default function Water() {
     n2.repeat.set(2.6, 1.7);
     const high = quality === 'high';
     return new THREE.MeshPhysicalMaterial({
-      color: '#b8e3ef',
+      color: high ? '#7cc4d6' : '#2f6f82',
       roughness: 0.03,
       metalness: 0,
       ior: 1.33,
@@ -53,12 +53,13 @@ export default function Water() {
       opacity: high ? 1 : 0.82,
       normalMap: n1,
       normalScale: new THREE.Vector2(0.35, 0.35),
-      clearcoat: 1,
-      clearcoatRoughness: 0.02,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.03,
       clearcoatNormalMap: n2,
       clearcoatNormalScale: new THREE.Vector2(0.25, 0.25),
-      envMapIntensity: 1.4,
-      specularIntensity: 1,
+      // the golden-hour sky is very bright: keep the reflection from washing the pool out
+      envMapIntensity: high ? 0.3 : 0.3,
+      specularIntensity: 0.4,
     });
   }, [normals, quality]);
 

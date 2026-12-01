@@ -75,7 +75,8 @@ export default function Atmosphere() {
     const color = new THREE.Color(day ? DAY_FOG : SKY.fog);
     scene.fog = new THREE.FogExp2(color, day ? 0.0009 : 0.0034);
     scene.background = color;
-    gl.toneMappingExposure = day ? 0.85 : 1.05;
+    // ACES filmic with a balanced exposure (the HDRI and sun intensities are set for 1.1)
+    gl.toneMappingExposure = 1.1;
   }, [day, scene, gl]);
 
   return (
@@ -84,11 +85,12 @@ export default function Atmosphere() {
         <>
           <Sky distance={1500} sunPosition={SUN_DIR.clone().multiplyScalar(100)} turbidity={4.5} rayleigh={1.4} mieCoefficient={0.0035} mieDirectionalG={0.82} />
           <SunDisc />
-          <hemisphereLight args={['#a9c8ff', '#5b4c3a', 0.85]} />
-          <KeyLight position={SUN_DIR.clone().multiplyScalar(420)} color="#ffdfba" intensity={3.4} map={map} extent={190} far={900} />
+          <hemisphereLight args={['#a9c8ff', '#5b4c3a', 0.6]} />
+          <KeyLight position={SUN_DIR.clone().multiplyScalar(420)} color="#ffdfba" intensity={2.7} map={map} extent={190} far={900} />
           {/* cool skylight bounce from the opposite side so shadowed façades keep detail */}
           <directionalLight position={[60, 50, 90]} intensity={0.45} color="#9ec5ff" />
-          <Environment files={asset('/hdr/city.exr')} environmentIntensity={0.95} environmentRotation={[0, -Math.PI / 4, 0]} />
+          {/* golden-hour HDRI (Poly Haven, CC0, self-hosted) for reflections and soft ambient light */}
+          <Environment files={asset('/hdr/sunset.exr')} environmentIntensity={0.8} environmentRotation={[0, Math.PI * 0.85, 0]} />
         </>
       ) : (
         <>

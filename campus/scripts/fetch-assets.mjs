@@ -36,6 +36,7 @@ function optimize(file) {
 const models = {
   'models/xbot.glb': `${THREE_EX}/models/gltf/Xbot.glb`,
   'models/soldier.glb': `${THREE_EX}/models/gltf/Soldier.glb`,
+  'models/michelle.glb': `${THREE_EX}/models/gltf/Michelle.glb`,
   'models/stork.glb': `${THREE_EX}/models/gltf/Stork.glb`,
   'models/parrot.glb': `${THREE_EX}/models/gltf/Parrot.glb`,
   'models/flamingo.glb': `${THREE_EX}/models/gltf/Flamingo.glb`,
@@ -48,6 +49,7 @@ for (const [dest, url] of Object.entries(models)) {
       execFileSync(join(root, 'node_modules/.bin/gltf-transform'), ['simplify', pub(dest), pub(dest), '--ratio', '0.45', '--error', '0.002'], { stdio: 'inherit' });
     }
     if (dest.includes('xbot') || dest.includes('soldier')) optimize(pub(dest));
+    if (dest.includes('michelle')) execFileSync('node', [join(root, 'scripts/prepare-human.mjs'), pub(dest), pub(dest)], { stdio: 'inherit' });
   }
 }
 if (!existsSync(pub('textures/waternormals.jpg'))) await download(`${THREE_EX}/textures/waternormals.jpg`, pub('textures/waternormals.jpg'));
