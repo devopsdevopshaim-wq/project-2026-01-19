@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Building2, ExternalLink, FastForward, MonitorPlay, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { floors, type Floor } from '@/data/floors';
+import { canEmbed, floors, isSleepyHost, type Floor } from '@/data/floors';
 import { useCampus } from '@/store/useCampus';
 import StatusPill from './StatusPill';
 
@@ -113,9 +113,20 @@ export function FloorPanel() {
             {f.url ? (
               <div className="space-y-2">
                 <StatusPill url={f.url} />
-                <Button className="w-full justify-start" onClick={() => useCampus.getState().openEmbed({ url: f.url, title: `קומה ${f.number} · ${f.title}` })}>
+                {isSleepyHost(f.url) && (
+                  <p className="rounded-lg bg-white/5 px-3 py-2 text-xs text-slate-300">האתר מתארח בשרת חינמי שנרדם כשלא משתמשים בו: הטעינה הראשונה יכולה לקחת עד דקה.</p>
+                )}
+                <Button
+                  className="w-full justify-start"
+                  onClick={() => {
+                    const st = useCampus.getState();
+                    st.skipVisit();
+                    if (canEmbed(f.url)) st.openEmbed({ url: f.url, title: `קומה ${f.number} · ${f.title}` });
+                    else window.open(f.url, '_blank', 'noopener');
+                  }}
+                >
                   <MonitorPlay />
-                  כניסה לאתר (בתוך הקמפוס)
+                  {canEmbed(f.url) ? 'כניסה לאתר (בתוך הקמפוס)' : 'כניסה לאתר (נפתח בלשונית חדשה)'}
                 </Button>
                 <Button variant="outline" className="w-full justify-start" onClick={() => window.open(f.url, '_blank', 'noopener')}>
                   <ExternalLink />

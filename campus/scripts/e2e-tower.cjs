@@ -18,6 +18,7 @@ const check = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) proc
   await p.click('aside[aria-label="מדריך קומות מגדל SPIDER"] button:has-text("טוטו חכם")');
   await p.waitForTimeout(3000);
   check(await p.isVisible('text=בדרך לקומה'), 'picking a floor starts a visit (banner)');
+  check(await p.isVisible('aside[aria-label^="קומה"] >> text=כניסה לאתר'), 'the floor panel with "enter site" opens immediately');
   await p.click('button:has-text("דלג")');
   await p.waitForSelector('iframe[title*="טוטו חכם"]');
   check(true, 'skip opens the site');

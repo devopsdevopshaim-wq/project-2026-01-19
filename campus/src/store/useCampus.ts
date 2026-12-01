@@ -112,7 +112,8 @@ export const useCampus = create<CampusState>((set, get) => ({
       buildingId: null,
       roomId: null,
       directoryOpen: false,
-      activeFloor: null,
+      // the floor panel opens right away, so the site can be entered without waiting
+      activeFloor: floor,
       embed: null,
       hoveredFloor: null,
       // a fresh id for every visit (never reused, even after the previous one ended)

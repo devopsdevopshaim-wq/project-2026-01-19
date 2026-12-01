@@ -95,3 +95,21 @@ export function floorY(index: number) {
 }
 
 export const TOWER_TOP = floorY(floors.length);
+
+/**
+ * Hosts that refuse to be shown inside another page (or are only reliable in their own tab).
+ * Their floors open in a new tab instead of the in-campus window.
+ */
+const NO_EMBED_HOSTS = ['gamma.app', 'rork.com'];
+export function canEmbed(url: string) {
+  try {
+    const h = new URL(url).hostname;
+    return !NO_EMBED_HOSTS.some((x) => h === x || h.endsWith('.' + x));
+  } catch {
+    return false;
+  }
+}
+/** Free Render services sleep when idle: the first load can take up to a minute. */
+export function isSleepyHost(url: string) {
+  return /\.onrender\.com$/.test((() => { try { return new URL(url).hostname; } catch { return ''; } })());
+}
