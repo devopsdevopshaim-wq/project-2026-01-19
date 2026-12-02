@@ -1,4 +1,6 @@
 import { buildingById, placedBuildings } from '@/lib/layout';
+import { inDistrict } from '@/data/districts';
+import { SHORE, inAmenity, inBlock, inLake, onConnector, onOuterRoad } from './plan';
 
 /**
  * The site plan shared by every "world" layer (ground, foliage, people, props), so
@@ -103,6 +105,12 @@ export function occupied(x: number, z: number, margin = 0) {
     inBuilding(x, z, margin) ||
     onRoad(x, z, margin) ||
     inCafe(x, z, margin) ||
+    inDistrict(x, z, margin) ||
+    inLake(x, z, SHORE.promOut + 1.5 + margin) ||
+    onOuterRoad(x, z, margin) ||
+    onConnector(x, z, margin) ||
+    inBlock(x, z, margin) ||
+    inAmenity(x, z, margin) ||
     Math.hypot(x - polar(STOP.r, STOP.angle)[0], z - polar(STOP.r, STOP.angle)[1]) < 6 + margin
   );
 }

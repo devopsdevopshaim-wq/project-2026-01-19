@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { TIME } from './shared';
 import { concreteSet } from './world/textures';
+import { addSnow } from './world/weather';
 
 /* ─────────────────────────── procedural ground textures ─────────────────────────── */
 
@@ -188,7 +189,7 @@ export function createKit(color: string, highQuality: boolean): BuildingKit {
   });
   return {
     // architectural concrete: surface relief and varying roughness instead of flat plastic
-    facade: new THREE.MeshPhysicalMaterial({
+    facade: addSnow(new THREE.MeshPhysicalMaterial({
       color: '#c3c7cc',
       ...concreteMaps(),
       normalScale: new THREE.Vector2(0.7, 0.7),
@@ -198,12 +199,12 @@ export function createKit(color: string, highQuality: boolean): BuildingKit {
       clearcoatRoughness: 0.6,
       envMapIntensity: 0.85,
       transparent: true,
-    }),
+    }), 0.95),
     glass,
     metal: new THREE.MeshPhysicalMaterial({ color: '#1a2130', roughness: 0.32, metalness: 0.9, envMapIntensity: 1.2, transparent: true }),
     alu: new THREE.MeshPhysicalMaterial({ color: '#b9c2cf', roughness: 0.25, metalness: 0.95, envMapIntensity: 1.1, transparent: true }),
     accent: new THREE.MeshBasicMaterial({ color: accentColor.clone().multiplyScalar(2.6), toneMapped: false, transparent: true }),
-    green: new THREE.MeshStandardMaterial({ color: '#1f6b46', roughness: 0.85, flatShading: true, transparent: true }),
+    green: addSnow(new THREE.MeshStandardMaterial({ color: '#1f6b46', roughness: 0.85, flatShading: true, transparent: true }), 0.8),
     solar: new THREE.MeshPhysicalMaterial({
       color: '#0d1d3d',
       roughness: 0.15,
@@ -246,7 +247,7 @@ export function setKitOpacity(kit: BuildingKit, base: { glass: number }, o: numb
  */
 function interiorMaterial(color: string) {
   return new THREE.ShaderMaterial({
-    uniforms: { uTime: TIME, uColor: { value: new THREE.Color(color) }, uOpacity: { value: 1 } },
+    uniforms: { uTime: TIME, uColor: { value: new THREE.Color(color) }, uOpacity: { value: 1 }, uFloor: { value: 3.2 }, uFloorOffset: { value: 0 } },
     transparent: false,
     vertexShader: /* glsl */ `
       varying vec3 vWorld;
@@ -259,13 +260,13 @@ function interiorMaterial(color: string) {
       }
     `,
     fragmentShader: /* glsl */ `
-      uniform vec3 uColor; uniform float uOpacity; uniform float uTime;
+      uniform vec3 uColor; uniform float uOpacity; uniform float uTime; uniform float uFloor; uniform float uFloorOffset;
       varying vec3 vWorld; varying vec3 vNormalW;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       void main() {
         float along = abs(vNormalW.x) > 0.5 ? vWorld.z : vWorld.x;
-        float fl = floor(vWorld.y / 3.2);
-        float fy = fract(vWorld.y / 3.2);
+        float fl = floor((vWorld.y - uFloorOffset) / uFloor);
+        float fy = fract((vWorld.y - uFloorOffset) / uFloor);
         vec2 cell = vec2(floor(along / 1.8), fl);
         float lit = step(0.32, hash(cell));
         float warm = hash(cell + 7.3);

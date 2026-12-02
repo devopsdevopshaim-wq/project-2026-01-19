@@ -12,12 +12,12 @@ const check = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) proc
   await p.goto(URL, { waitUntil: 'load' });
   await p.waitForSelector('nav[aria-label="מעבר מהיר בין בניינים"]');
   await p.waitForTimeout(5000);
-  await p.click('button[aria-label="קומות המגדל"]');
-  check(await p.isVisible('aside[aria-label="מדריך קומות מגדל SPIDER"]'), 'floor directory opens');
+  await p.click('button[aria-label="בנייני השכונה"]');
+  check(await p.isVisible('aside[aria-label="מדריך בנייני שכונת SPIDER"]'), 'floor directory opens');
   await p.fill('input[aria-label="חיפוש קומה"]', 'טוטו');
-  await p.click('aside[aria-label="מדריך קומות מגדל SPIDER"] button:has-text("טוטו חכם")');
+  await p.click('aside[aria-label="מדריך בנייני שכונת SPIDER"] button:has-text("טוטו חכם")');
   await p.waitForTimeout(3000);
-  check(await p.isVisible('text=בדרך לקומה'), 'picking a floor starts a visit (banner)');
+  check(await p.isVisible('text=בדרך ל'), 'picking a floor starts a visit (banner)');
   check(await p.isVisible('aside[aria-label^="קומה"] >> text=כניסה לאתר'), 'the floor panel with "enter site" opens immediately');
   await p.click('button:has-text("דלג")');
   await p.waitForSelector('iframe[title*="טוטו חכם"]');
@@ -28,7 +28,7 @@ const check = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) proc
   // a second visit (regression: visit ids must never repeat)
   await p.evaluate(() => { location.hash = '#/floor/legal-hub'; });
   await p.waitForTimeout(5000);
-  check(await p.isVisible('text=בדרך לקומה'), 'deep link #/floor/<id> starts a second visit');
+  check(await p.isVisible('text=בדרך ל'), 'deep link #/floor/<id> starts a second visit');
   await p.click('button:has-text("דלג")');
   await p.waitForSelector('iframe[title*="מצפן משפטי"]', { timeout: 120000 });
   check(true, 'second visit opens its site');

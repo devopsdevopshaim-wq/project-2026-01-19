@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Sky, Stars } from '@react-three/drei';
 import { create } from 'zustand';
 import { useCampus } from '@/store/useCampus';
 import { asset } from '@/lib/utils';
 import { SKY, skyMaterial } from '../materials';
+import { WX } from './weather';
 
 /** Golden-hour sun: low in the west-north-west, behind and to the left of the default view. */
 export const SUN_DIR = new THREE.Vector3(-0.52, 0.27, -0.81).normalize();
@@ -22,10 +23,15 @@ function SunDisc() {
     return () => useSun.setState({ mesh: null });
   }, []);
   const p = SUN_DIR.clone().multiplyScalar(1200);
+  const mat = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame(() => {
+    // behind the clouds in rain or snow
+    if (mat.current) mat.current.opacity = 0.95 * Math.max(0, 1 - WX.grey * 1.4);
+  });
   return (
     <mesh ref={ref} position={p} raycast={() => null}>
       <sphereGeometry args={[26, 24, 12]} />
-      <meshBasicMaterial color="#ffd9a3" fog={false} toneMapped={false} transparent opacity={0.95} />
+      <meshBasicMaterial ref={mat} color="#ffd9a3" fog={false} toneMapped={false} transparent opacity={0.95} />
     </mesh>
   );
 }
@@ -41,8 +47,17 @@ function NightDome() {
 }
 
 function KeyLight({ position, color, intensity, map, extent, far }: { position: THREE.Vector3; color: string; intensity: number; map: number; extent: number; far: number }) {
+  const ref = useRef<THREE.DirectionalLight>(null);
+  // overcast weather dims the sun and softens its shadows
+  useFrame(() => {
+    const l = ref.current;
+    if (!l) return;
+    l.intensity = intensity * (1 - WX.grey * 0.86);
+    l.shadow.radius = 4 + WX.grey * 10;
+  });
   return (
     <directionalLight
+      ref={ref}
       key={`${map}-${extent}`}
       position={position}
       intensity={intensity}
@@ -79,13 +94,29 @@ export default function Atmosphere() {
     gl.toneMappingExposure = 1.1;
   }, [day, scene, gl]);
 
+  // weather: grey, denser haze in the rain; a bright, cold haze in the snow
+  const base = useMemo(() => new THREE.Color(day ? DAY_FOG : SKY.fog), [day]);
+  const rainFog = useMemo(() => new THREE.Color(day ? '#8e98a3' : '#151a24'), [day]);
+  const snowFog = useMemo(() => new THREE.Color(day ? '#d9dee5' : '#2a3140'), [day]);
+  const hemi = useRef<THREE.HemisphereLight>(null);
+  const envScene = useThree((s) => s.scene);
+  useFrame(() => {
+    const f = scene.fog as THREE.FogExp2 | null;
+    if (!f) return;
+    f.color.copy(base).lerp(rainFog, WX.rain).lerp(snowFog, WX.snow);
+    f.density = (day ? 0.0009 : 0.0034) + WX.grey * (day ? 0.0032 : 0.002);
+    if (scene.background instanceof THREE.Color) scene.background.copy(f.color);
+    envScene.environmentIntensity = (day ? 0.8 : 0.42) * (1 - WX.grey * 0.35);
+    if (hemi.current) hemi.current.intensity = (day ? 0.6 : 0.32) * (1 + WX.grey * 0.9);
+  });
+
   return (
     <>
       {day ? (
         <>
           <Sky distance={1500} sunPosition={SUN_DIR.clone().multiplyScalar(100)} turbidity={4.5} rayleigh={1.4} mieCoefficient={0.0035} mieDirectionalG={0.82} />
           <SunDisc />
-          <hemisphereLight args={['#a9c8ff', '#5b4c3a', 0.6]} />
+          <hemisphereLight ref={hemi} args={['#a9c8ff', '#5b4c3a', 0.6]} />
           <KeyLight position={SUN_DIR.clone().multiplyScalar(420)} color="#ffdfba" intensity={2.7} map={map} extent={190} far={900} />
           {/* cool skylight bounce from the opposite side so shadowed façades keep detail */}
           <directionalLight position={[60, 50, 90]} intensity={0.45} color="#9ec5ff" />
@@ -96,7 +127,7 @@ export default function Atmosphere() {
         <>
           <NightDome />
           <Stars radius={500} depth={120} count={3500} factor={7} saturation={0.3} fade speed={0.35} />
-          <hemisphereLight args={['#7d9cff', '#0c0f1a', 0.32]} />
+          <hemisphereLight ref={hemi} args={['#7d9cff', '#0c0f1a', 0.32]} />
           <KeyLight position={new THREE.Vector3(140, 240, 115)} color="#cfdcff" intensity={1.7} map={map} extent={190} far={700} />
           <directionalLight position={[-70, 18, -90]} intensity={1.1} color="#a78bfa" />
           <directionalLight position={[80, 10, -30]} intensity={0.35} color="#38bdf8" />

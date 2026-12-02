@@ -27,6 +27,8 @@ interface CampusState {
   degraded: boolean;
   /** Golden-hour daylight or twilight night. */
   timeOfDay: 'day' | 'night';
+  /** Warm sunny weather, a winter rain storm, or snow. */
+  weather: 'sunny' | 'rain' | 'snow';
   searchOpen: boolean;
   embed: EmbedState | null;
   /** SPIDER tower: floor under the pointer. */
@@ -48,6 +50,7 @@ interface CampusState {
   setQuality: (q: 'high' | 'low') => void;
   setDegraded: (v: boolean) => void;
   setTimeOfDay: (t: 'day' | 'night') => void;
+  setWeather: (w: 'sunny' | 'rain' | 'snow') => void;
   setSearchOpen: (v: boolean) => void;
   openEmbed: (e: EmbedState | null) => void;
   setHoveredFloor: (i: number | null) => void;
@@ -70,6 +73,7 @@ export const useCampus = create<CampusState>((set, get) => ({
   quality: 'high',
   degraded: false,
   timeOfDay: 'day',
+  weather: 'sunny',
   searchOpen: false,
   embed: null,
   hoveredFloor: null,
@@ -103,6 +107,7 @@ export const useCampus = create<CampusState>((set, get) => ({
   setQuality: (q) => set({ quality: q }),
   setDegraded: (v) => set({ degraded: v }),
   setTimeOfDay: (t) => set({ timeOfDay: t }),
+  setWeather: (w) => set({ weather: w }),
   setSearchOpen: (v) => set({ searchOpen: v }),
   openEmbed: (e) => set({ embed: e }),
   setHoveredFloor: (i) => set({ hoveredFloor: i }),

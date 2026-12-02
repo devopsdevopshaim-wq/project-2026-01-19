@@ -6,7 +6,7 @@ import { Instance, Instances } from '@react-three/drei';
 import type { PlacedBuilding } from '@/lib/layout';
 import type { BuildingKit } from './materials';
 import { screenMaterial } from './shared';
-import Tower from './tower/Tower';
+import { beamMaterial } from './materials';
 
 /**
  * Exterior architecture. Every design is assembled from the same parts
@@ -173,19 +173,34 @@ function Bushes({ kit, spots }: { kit: BuildingKit; spots: V3[] }) {
 
 type DesignProps = { p: PlacedBuilding; kit: BuildingKit };
 
-/** SPIDER: glass podium with the tower of SPIDER projects on top (one floor per project). */
+/**
+ * SPIDER HQ: glass podium with a four-storey glass pavilion set back on its roof, a lit
+ * crown and a data beam. SPIDER's projects live in the neighbourhood's smart buildings.
+ */
 function Spire({ p, kit }: DesignProps) {
   const W = p.width;
   const D = p.depth;
   const podH = 4.8;
+  const roof = BASE + podH + 0.5;
+  const hw = W * 0.56;
+  const hd = D * 0.62;
+  const hh = 4 * 3.2;
   return (
     <group>
       <GlassVolume kit={kit} pos={[0, BASE, 0]} w={W} h={podH} d={D} floor={10} cap={0} />
       <mesh geometry={G.box} material={kit.facade} position={[0, BASE + podH + 0.25, 0]} scale={[W + 2.6, 0.5, D + 2.6]} castShadow receiveShadow raycast={noRay} />
       <EdgeTrim kit={kit} w={W + 2.6} d={D + 2.6} y={BASE + podH + 0.02} />
-      <Hvac kit={kit} pos={[-W / 2 + 1.6, BASE + podH + 0.5, D / 2 - 1.6]} />
-      <Hvac kit={kit} pos={[-W / 2 + 1.6, BASE + podH + 0.5, -D / 2 + 1.6]} />
-      <Tower kit={kit} color={p.def.color} podiumDepth={D} />
+      <Hvac kit={kit} pos={[-W / 2 + 1.6, roof, D / 2 - 1.6]} />
+      <Hvac kit={kit} pos={[-W / 2 + 1.6, roof, -D / 2 + 1.6]} />
+      {/* roof garden around the pavilion */}
+      <Bushes kit={kit} spots={[[W / 2 - 2, roof + 0.3, D / 2 - 2], [W / 2 - 2, roof + 0.3, -D / 2 + 2], [0, roof + 0.3, D / 2 - 1.4]]} />
+      <GlassVolume kit={kit} pos={[0, roof, -0.6]} w={hw} h={hh} d={hd} cap={0.6} capOverhang={0.9} />
+      <EdgeTrim kit={kit} w={hw + 1.8} d={hd + 1.8} y={roof + hh + 0.62} />
+      <SolarArray kit={kit} pos={[-hw / 4, roof + hh + 0.65, -0.6]} w={hw / 2 - 1} d={hd - 2} />
+      <mesh geometry={G.cone} material={kit.metal} position={[hw / 4, roof + hh + 3, -0.6]} scale={[2.6, 4.2, 2.6]} castShadow raycast={noRay} />
+      <mesh geometry={G.cyl} material={kit.alu} position={[hw / 4, roof + hh + 8, -0.6]} scale={[0.25, 6, 0.25]} raycast={noRay} />
+      <mesh geometry={G.sphere} material={kit.accent} position={[hw / 4, roof + hh + 11.2, -0.6]} scale={0.9} raycast={noRay} />
+      <mesh geometry={G.cylOpen} material={beamMaterial(p.def.color)} position={[hw / 4, roof + hh + 11.2 + 45, -0.6]} scale={[0.6, 90, 0.6]} raycast={noRay} />
     </group>
   );
 }

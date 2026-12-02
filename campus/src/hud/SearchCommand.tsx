@@ -3,6 +3,7 @@ import { Command } from 'cmdk';
 import { DoorOpen, Search } from 'lucide-react';
 import { placedBuildings } from '@/lib/layout';
 import { floors } from '@/data/floors';
+import { districtById } from '@/data/districts';
 import { useCampus } from '@/store/useCampus';
 import { ICONS } from './icons';
 import { KIND_LABEL } from './labels';
@@ -66,7 +67,7 @@ export default function SearchCommand() {
             );
           })}
         </Command.Group>
-        <Command.Group heading="קומות במגדל SPIDER" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-slate-400">
+        <Command.Group heading="קומות בבנייני שכונת SPIDER" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-slate-400">
           {floors.map((f) => (
             <Command.Item
               key={`floor-${f.id}`}
@@ -83,7 +84,7 @@ export default function SearchCommand() {
               </span>
               <span className="min-w-0 flex-1 truncate">
                 <span className="font-semibold">{f.title}</span>
-                <span className="text-slate-400"> · {f.categoryName}</span>
+                <span className="text-slate-400"> · {districtById.get(f.district)?.name ?? f.categoryName}, קומה {f.number}</span>
               </span>
               {!f.url && <span className="shrink-0 text-[10px] text-amber-300">בבנייה</span>}
             </Command.Item>

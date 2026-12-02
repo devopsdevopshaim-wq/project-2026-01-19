@@ -12,9 +12,10 @@ export default function Effects() {
   const quality = useCampus((s) => s.quality);
   const degraded = useCampus((s) => s.degraded);
   const day = useCampus((s) => s.timeOfDay === 'day');
+  const sunny = useCampus((s) => s.weather === 'sunny');
   const sun = useSun((s) => s.mesh);
   const ao = quality === 'high' && !degraded;
-  const rays = day && quality === 'high' && !!sun;
+  const rays = day && sunny && quality === 'high' && !!sun;
 
   const outline = <Outline visibleEdgeColor={0x7dd3fc} hiddenEdgeColor={0x1e3a5f} edgeStrength={6} blur xRay={false} width={1400} />;
   const bloom = day ? (

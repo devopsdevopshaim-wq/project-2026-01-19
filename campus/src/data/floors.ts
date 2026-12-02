@@ -1,15 +1,17 @@
 /**
- * The SPIDER tower: one floor per project in SPIDER's portfolio
- * (devops-hub/portfolio/projects.json, synced into portfolio.json before every build).
- * Floors are grouped by category from the ground up; private projects are never synced.
+ * SPIDER's projects as floors of the neighbourhood's smart buildings: one building per
+ * SPIDER category, one floor per project (devops-hub/portfolio/projects.json, synced into
+ * portfolio.json before every build). Private projects are never synced.
  */
 import portfolio from './portfolio.json';
 
 export interface Floor {
-  /** 0-based index from the bottom of the tower. */
+  /** Global 0-based index (stable id for the store and the hit volumes). */
   index: number;
-  /** Floor number shown to people (1 = first floor above the lobby). */
+  /** Floor number inside its building, shown to people (1 = first floor above the lobby). */
   number: number;
+  /** The building (= SPIDER category) this floor is in. */
+  district: string;
   id: string;
   title: string;
   desc: string;
@@ -48,7 +50,7 @@ interface PortfolioProject {
 const categories = portfolio.categories as Record<string, string>;
 const order = Object.keys(categories);
 
-export const floors: Floor[] = (portfolio.projects as PortfolioProject[])
+const sorted = (portfolio.projects as PortfolioProject[])
   .slice()
   .sort((a, b) => {
     const ca = order.indexOf(a.category);
@@ -58,9 +60,13 @@ export const floors: Floor[] = (portfolio.projects as PortfolioProject[])
     if (!!a.url !== !!b.url) return a.url ? -1 : 1;
     return a.title.localeCompare(b.title, 'he');
   })
-  .map((p, index) => ({
+  ;
+
+const levelIn: Record<string, number> = {};
+export const floors: Floor[] = sorted.map((p, index) => ({
     index,
-    number: index + 1,
+    number: (levelIn[p.category] = (levelIn[p.category] ?? 0) + 1),
+    district: p.category,
     id: p.id,
     title: p.title,
     desc: p.desc,
@@ -73,28 +79,6 @@ export const floors: Floor[] = (portfolio.projects as PortfolioProject[])
   }));
 
 export const floorById = new Map(floors.map((f) => [f.id, f]));
-
-/** Tower geometry, shared by the 3D tower, the camera and the visit choreography. */
-export const TOWER = {
-  /** Top of the podium roof (local y of the SPIDER building). */
-  baseY: 5.6,
-  floorH: 3.2,
-  width: 14,
-  depth: 11,
-  /** The tower is set back slightly on the podium. */
-  z: -1,
-  /** External glass elevator, on the tower's east side (local x). */
-  liftX: 8.6,
-  liftZ: -1,
-  /** Lobby door in the podium's front façade, in line with the lift. */
-  doorX: 8.6,
-};
-
-export function floorY(index: number) {
-  return TOWER.baseY + index * TOWER.floorH;
-}
-
-export const TOWER_TOP = floorY(floors.length);
 
 /**
  * Hosts that refuse to be shown inside another page (or are only reliable in their own tab).
