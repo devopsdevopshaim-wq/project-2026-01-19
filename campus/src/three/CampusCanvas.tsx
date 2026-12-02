@@ -66,9 +66,9 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
       dpr={[1, maxDpr]}
       camera={{ position: [160, 170, 200], fov: 42, near: 0.5, far: 2000 }}
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
-      onCreated={({ gl, scene }) => {
+      onCreated={({ gl, scene, camera }) => {
         // ?debug exposes the scene for inspection from the browser console / tests
-        if (new URLSearchParams(window.location.search).has('debug')) Object.assign(window as object, { __scene: scene, __store: useCampus });
+        if (new URLSearchParams(window.location.search).has('debug')) Object.assign(window as object, { __scene: scene, __store: useCampus, __camera: camera });
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
         onReady?.();
