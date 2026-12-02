@@ -4,6 +4,9 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Building2, ExternalLink, FastForward, MonitorPlay, Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { canEmbed, floors, isSleepyHost, type Floor } from '@/data/floors';
+import { districtById, districts } from '@/data/districts';
+
+const bName = (f: Floor) => districtById.get(f.district)?.name ?? f.categoryName;
 import { useCampus } from '@/store/useCampus';
 import StatusPill from './StatusPill';
 
@@ -28,7 +31,7 @@ export function FloorTooltip() {
           <span className="min-w-0">
             <span className="block truncate text-sm font-bold">{f.title}</span>
             <span className="block truncate text-xs text-slate-400">
-              {f.categoryName} · {f.url ? 'לחץ כדי להיכנס' : 'בבנייה'}
+              {bName(f)} · קומה {f.number} · {f.url ? 'לחץ כדי להיכנס' : 'בבנייה'}
             </span>
           </span>
         </motion.div>
@@ -54,7 +57,7 @@ export function VisitBanner() {
         >
           <span className="size-2 shrink-0 animate-pulse rounded-full" style={{ background: f.color }} />
           <span className="min-w-0 truncate text-sm">
-            בדרך לקומה <b className="tabular-nums">{f.number}</b> · {f.title}
+            בדרך ל{bName(f)}, קומה <b className="tabular-nums">{f.number}</b> · {f.title}
           </span>
           <Button size="sm" variant="outline" onClick={() => useCampus.getState().skipVisit()}>
             <FastForward />
@@ -90,7 +93,7 @@ export function FloorPanel() {
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium" style={{ color: f.color }}>
-                מגדל SPIDER · קומה {f.number} · {f.categoryName}
+                שכונת SPIDER · {bName(f)} · קומה {f.number}
               </p>
               <h2 className="mt-0.5 text-lg font-extrabold leading-tight">{f.title}</h2>
             </div>
@@ -121,7 +124,7 @@ export function FloorPanel() {
                   onClick={() => {
                     const st = useCampus.getState();
                     st.skipVisit();
-                    if (canEmbed(f.url)) st.openEmbed({ url: f.url, title: `קומה ${f.number} · ${f.title}` });
+                    if (canEmbed(f.url)) st.openEmbed({ url: f.url, title: `${bName(f)} · קומה ${f.number} · ${f.title}` });
                     else window.open(f.url, '_blank', 'noopener');
                   }}
                 >
@@ -145,7 +148,7 @@ export function FloorPanel() {
   );
 }
 
-/** All floors, grouped by category, with search. Picking one sends a person there. */
+/** All buildings and their floors, with search. Picking a floor sends a person there. */
 export function TowerDirectory() {
   const open = useCampus((s) => s.directoryOpen);
   const [q, setQ] = useState('');
@@ -159,8 +162,9 @@ export function TowerDirectory() {
     // top floor first, like a building directory
     [...floors].reverse().forEach((f) => {
       if (!match(f)) return;
-      let g = out.find((x) => x.name === f.categoryName);
-      if (!g) out.push((g = { name: f.categoryName, color: f.color, items: [] }));
+      const name = `${bName(f)} · ${districtById.get(f.district)?.floors.length ?? 0} קומות`;
+      let g = out.find((x) => x.name === name);
+      if (!g) out.push((g = { name, color: f.color, items: [] }));
       g.items.push(f);
     });
     return out;
@@ -174,11 +178,11 @@ export function TowerDirectory() {
           exit={{ x: 40, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 30 }}
           className="glass pointer-events-auto absolute z-20 flex flex-col overflow-hidden rounded-2xl max-sm:inset-x-3 max-sm:bottom-[84px] max-sm:top-20 sm:top-20 sm:right-4 sm:w-[360px] sm:bottom-24"
-          aria-label="מדריך קומות מגדל SPIDER"
+          aria-label="מדריך בנייני שכונת SPIDER"
         >
           <header className="flex items-center gap-2 p-4 pb-2">
             <Building2 className="size-5 text-sky-300" />
-            <h2 className="flex-1 text-base font-extrabold">מגדל SPIDER · {floors.length} קומות</h2>
+            <h2 className="flex-1 text-base font-extrabold">שכונת SPIDER · {districts.length} בניינים · {floors.length} קומות</h2>
             <Button variant="ghost" size="iconSm" onClick={() => useCampus.getState().setDirectoryOpen(false)} aria-label="סגור">
               <X />
             </Button>

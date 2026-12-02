@@ -14,7 +14,8 @@ const check = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) proc
   page.on('pageerror', (e) => errs.push(e.message));
   await page.goto((process.env.CAMPUS_URL || 'http://localhost:4173/'), { waitUntil: 'load' });
   await page.waitForSelector('nav[aria-label="מעבר מהיר בין בניינים"]', { timeout: 180000 });
-  await page.waitForTimeout(4000);
+  // let the first frames compile their shaders (minutes on a CPU renderer) before interacting
+  await page.waitForTimeout(90000);
   // hover a dock item -> 3D sign expands
   await page.hover('button[aria-label="טוטו חכם"]');
   await page.waitForTimeout(1500);
@@ -69,7 +70,7 @@ const check = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) proc
   await page.waitForTimeout(3500);
   // the tower above the podium is made of floors: a click there starts a floor visit
   const h = await page.evaluate(() => location.hash);
-  check(h === '#/spider' || (await page.isVisible('text=בדרך לקומה')) || (await page.isVisible('aside[aria-label^="קומה"]')), '3D click on the tower enters SPIDER or a floor');
+  check(h === '#/spider' || (await page.isVisible('text=בדרך ל')) || (await page.isVisible('aside[aria-label^="קומה"]')), '3D click on SPIDER HQ enters SPIDER or a floor');
   await page.screenshot({ path: S + '/f-spider.png' });
   // rough fps (software renderer: indication only)
   const fps = await page.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(Math.round(n / 3)); }; requestAnimationFrame(f); }));

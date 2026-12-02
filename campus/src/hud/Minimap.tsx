@@ -1,8 +1,10 @@
 'use client';
 import { placedBuildings } from '@/lib/layout';
+import { districts } from '@/data/districts';
+import { LAKE, OUTER } from '@/three/world/plan';
 import { useCampus, useCameraHud } from '@/store/useCampus';
 
-const EXTENT = 82;
+const EXTENT = 158;
 const SIZE = 168;
 const k = SIZE / (EXTENT * 2);
 const tx = (x: number) => SIZE / 2 + x * k;
@@ -17,7 +19,25 @@ export default function Minimap() {
   return (
     <div className="glass pointer-events-auto absolute bottom-4 left-4 z-20 hidden rounded-2xl p-2 md:block" aria-label="מפת הקמפוס">
       <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label="מפה מלמעלה">
+        <ellipse cx={tx(LAKE.x)} cy={tz(LAKE.z)} rx={LAKE.rx * k} ry={LAKE.rz * k} fill="#1d5f70" fillOpacity={0.75} />
+        <circle cx={SIZE / 2} cy={SIZE / 2} r={74 * k} fill="none" stroke="#64748b" strokeOpacity={0.6} strokeWidth={2} />
+        <circle cx={SIZE / 2} cy={SIZE / 2} r={OUTER.r * k} fill="none" stroke="#475569" strokeOpacity={0.5} strokeWidth={1.5} />
         <circle cx={SIZE / 2} cy={SIZE / 2} r={22 * k} fill="#131c30" stroke="#38bdf8" strokeOpacity={0.6} strokeWidth={1} />
+        {districts.map((d) => (
+          <g
+            key={d.id}
+            transform={`translate(${tx(d.position[0])} ${tz(d.position[1])}) rotate(${(-d.rotationY * 180) / Math.PI})`}
+            onClick={() => {
+              const st = useCampus.getState();
+              if (st.buildingId) st.goCampus();
+              st.setDirectoryOpen(true);
+            }}
+            className="cursor-pointer"
+          >
+            <title>{`${d.name} · ${d.floors.length} קומות`}</title>
+            <rect x={(-d.width / 2) * k} y={(-d.depth / 2) * k} width={d.width * k} height={d.depth * k} rx={1.5} fill={d.color} fillOpacity={0.75} />
+          </g>
+        ))}
         {placedBuildings.map((p) => {
           const active = p.def.id === buildingId;
           const hot = p.def.id === hovered;

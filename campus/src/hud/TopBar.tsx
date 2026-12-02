@@ -1,6 +1,7 @@
 'use client';
-import { Building2, ChevronLeft, Gauge, House, Moon, Search, Sun } from 'lucide-react';
+import { Building2, ChevronLeft, CloudRain, Gauge, House, Moon, Search, Snowflake, Sun, SunMedium } from 'lucide-react';
 import { floors } from '@/data/floors';
+import { districts } from '@/data/districts';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Tip } from '@/components/ui/tooltip';
@@ -31,7 +32,14 @@ export default function TopBar() {
   const roomId = useCampus((s) => s.roomId);
   const quality = useCampus((s) => s.quality);
   const time = useCampus((s) => s.timeOfDay);
-  const { goCampus, goBuilding, setSearchOpen, setQuality, setTimeOfDay } = useCampus.getState();
+  const weather = useCampus((s) => s.weather);
+  const { goCampus, goBuilding, setSearchOpen, setQuality, setTimeOfDay, setWeather } = useCampus.getState();
+  const nextWeather = weather === 'sunny' ? 'rain' : weather === 'rain' ? 'snow' : 'sunny';
+  const W = {
+    sunny: { icon: <SunMedium className="text-amber-300" />, label: 'חמים', tip: 'מזג אוויר חמים ושמשי. לחץ לגשם חורפי' },
+    rain: { icon: <CloudRain className="text-sky-300" />, label: 'גשם', tip: 'סערת גשם חורפית. לחץ לשלג' },
+    snow: { icon: <Snowflake className="text-slate-100" />, label: 'שלג', tip: 'שלג. לחץ לחזרה למזג אוויר חמים' },
+  }[weather];
   const b = buildingId ? buildingById.get(buildingId) : undefined;
   const cell = findRoom(buildingId, roomId);
 
@@ -76,7 +84,7 @@ export default function TopBar() {
         <Button variant="outline" size="icon" className="glass sm:hidden" onClick={() => setSearchOpen(true)} aria-label="חיפוש">
           <Search />
         </Button>
-        <Tip label={`מגדל SPIDER: ${floors.length} קומות, קומה לכל אתר`} side="bottom">
+        <Tip label={`שכונת SPIDER: ${districts.length} בניינים חכמים, ${floors.length} קומות, קומה לכל אתר`} side="bottom">
           <Button
             variant="outline"
             className="glass gap-1.5 px-3"
@@ -85,10 +93,16 @@ export default function TopBar() {
               if (st.buildingId) st.goCampus();
               st.setDirectoryOpen(!st.directoryOpen);
             }}
-            aria-label="קומות המגדל"
+            aria-label="בנייני השכונה"
           >
             <Building2 className="text-sky-300" />
-            <span className="max-sm:hidden">קומות</span>
+            <span className="max-sm:hidden">בניינים</span>
+          </Button>
+        </Tip>
+        <Tip label={W.tip} side="bottom">
+          <Button variant="outline" className="glass gap-1.5 px-3" onClick={() => setWeather(nextWeather)} aria-label={`מזג אוויר: ${W.label}`}>
+            {W.icon}
+            <span className="max-sm:hidden">{W.label}</span>
           </Button>
         </Tip>
         <Tip label={time === 'day' ? 'עבור למצב לילה' : 'עבור לשעת זהב (יום)'} side="bottom">

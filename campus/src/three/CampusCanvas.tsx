@@ -13,6 +13,9 @@ import Foliage from './world/Foliage';
 import Water from './world/Water';
 import People from './world/People';
 import Life from './world/Life';
+import Neighborhood from './world/Neighborhood';
+import Waterfront from './world/Waterfront';
+import WeatherFx from './world/weather';
 import Props from './world/Props';
 import Plaza from './Plaza';
 import Building from './Building';
@@ -40,8 +43,11 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
   }, []);
 
   useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get('time');
+    const q = new URLSearchParams(window.location.search);
+    const t = q.get('time');
     if (t === 'day' || t === 'night') useCampus.getState().setTimeOfDay(t);
+    const w = q.get('weather');
+    if (w === 'sunny' || w === 'rain' || w === 'snow') useCampus.getState().setWeather(w);
   }, []);
 
   useEffect(() => {
@@ -102,6 +108,12 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
           <Water />
         </Suspense>
         <Suspense fallback={null}>
+          <Neighborhood />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Waterfront />
+        </Suspense>
+        <Suspense fallback={null}>
           <Foliage />
         </Suspense>
         <Suspense fallback={null}>
@@ -113,6 +125,7 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
         <Suspense fallback={null}>
           <Life />
         </Suspense>
+        <WeatherFx />
         <Effects />
       </Selection>
       <CameraRig />

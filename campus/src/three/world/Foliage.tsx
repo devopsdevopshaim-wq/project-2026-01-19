@@ -1,7 +1,12 @@
 'use client';
 import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { useFrame } from '@react-three/fiber';
 import { useGLTF, useTexture } from '@react-three/drei';
+import { WX, addSnow } from './weather';
+import { useCampus } from '@/store/useCampus';
+import { districts, districtToWorld, planterSpots } from '@/data/districts';
+import { OUTER, SHORE, SHORE_T, shorePoint } from './plan';
 import { asset } from '@/lib/utils';
 import { TIME } from '../shared';
 import { PLANTER_R, PLAZA_R, ROAD_R, ROAD_W, inBuilding, inPool, occupied, onPath, polar, rng, sitePaths } from './site';
@@ -133,6 +138,17 @@ const TREE_TEXTURES = [
   ...['oak', 'ash', 'aspen', 'pine'].map((l) => asset(`/textures/leaves/${l}.png`)),
 ];
 
+/** Leaf and bark materials with their dry-weather colours, tinted towards snow in the winter. */
+const TINTED: { mat: THREE.MeshStandardMaterial; base: THREE.Color; snow: number }[] = [];
+const WET = new THREE.Color('#5a6650');
+export function useSnowTint() {
+  useFrame(() => {
+    const { snow, rain } = WX;
+    for (const t of TINTED) t.mat.color.copy(t.base).lerp(WET, rain * 0.18);
+    void snow;
+  });
+}
+
 function useTreeParts() {
   const { nodes } = useGLTF(asset('/models/trees.glb'), false, true);
   // array form: drei returns the same cached array every render (the object form does not)
@@ -175,6 +191,10 @@ function useTreeParts() {
         wind,
         small ? 0.004 : 0.0025,
       );
+      TINTED.push({ mat: leaves as THREE.MeshStandardMaterial, base: (leaves as THREE.MeshStandardMaterial).color.clone(), snow: 0 });
+      TINTED.push({ mat: bark as THREE.MeshStandardMaterial, base: (bark as THREE.MeshStandardMaterial).color.clone(), snow: 0 });
+      addSnow(leaves, v === 'pine' ? 0.6 : 0.75);
+      addSnow(bark, 0.5);
       const bNode = nodes[`${v}_branches`] as THREE.Mesh;
       const lNode = nodes[`${v}_leaves`] as THREE.Mesh;
       out[v] = {
@@ -189,15 +209,18 @@ function useTreeParts() {
 interface Plant {
   v: Variant;
   m: THREE.Matrix4;
+  /** Neighbourhood dressing far from the campus: dropped in the light (low quality) profile. */
+  extra?: boolean;
 }
 
 function plan(): Plant[] {
   const r = rng(2024);
   const out: Plant[] = [];
   const taken: [number, number, number][] = [];
+  let extra = false;
   const free = (x: number, z: number, rad: number) => taken.every(([tx, tz, tr]) => Math.hypot(tx - x, tz - z) > (tr + rad) * 0.8);
   const add = (v: Variant, x: number, z: number, height: number, rad: number) => {
-    out.push({ v, m: mat4(x, 0, z, height, r() * Math.PI * 2) });
+    out.push({ v, m: mat4(x, 0, z, height, r() * Math.PI * 2), extra });
     taken.push([x, z, rad]);
   };
 
@@ -239,6 +262,54 @@ function plan(): Plant[] {
     add(v, x, z, v === 'pine' ? 13 + r() * 7 : 10 + r() * 5, 3.4);
     placed++;
   }
+  // 5. Avenues of the SPIDER district: trees in every second planter along each entrance walk.
+  for (const d of districts) {
+    planterSpots(d).forEach(([lx, lz], i) => {
+      if (Math.floor(i / 2) % 2) return;
+      const [x, , z] = districtToWorld(d, lx, 0, lz);
+      add(i % 4 ? 'oak_b' : 'ash', x, z, 8 + r() * 2, 2.6);
+    });
+  }
+  // 6. Shade trees along the lakeside promenade (land side), every ~18 m.
+  {
+    let acc = 0;
+    let prev = shorePoint(-SHORE_T, SHORE.promOut + 3.5);
+    for (let i = 1; i <= 700; i++) {
+      const t = -SHORE_T + (2 * SHORE_T * i) / 700;
+      const p = shorePoint(t, SHORE.promOut + 3.5);
+      acc += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+      prev = p;
+      if (acc < 18) continue;
+      acc = 0;
+      if (occupied(p[0], p[1], 0.5) || !free(p[0], p[1], 3)) continue;
+      add(r() < 0.5 ? 'oak_a' : 'aspen', p[0], p[1], 9 + r() * 3, 3);
+    }
+  }
+  // 7. Street trees on the outer street's verges.
+  extra = true;
+  for (const side of [-1, 1]) {
+    const rr = OUTER.r + side * (OUTER.w / 2 + 2.6);
+    const n = Math.floor((2 * Math.PI * rr) / 22);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + (side > 0 ? 0.04 : 0);
+      const [x, z] = polar(rr, a);
+      if (occupied(x, z, 0.4) || !free(x, z, 3)) continue;
+      add(i % 2 ? 'oak_a' : 'oak_b', x, z, 9 + r() * 2.5, 3);
+    }
+  }
+  // 8. Groves between the residential blocks and on the far edge of the neighbourhood.
+  guard = 0;
+  placed = 0;
+  while (placed < 40 && guard++ < 6000) {
+    const a = r() * Math.PI * 2;
+    const rad = OUTER.r + 8 + r() * 70;
+    const [x, z] = polar(rad, a);
+    if (occupied(x, z, 2) || !free(x, z, 3.6)) continue;
+    const v: Variant = r() < 0.55 ? 'pine' : 'aspen';
+    add(v, x, z, v === 'pine' ? 13 + r() * 7 : 11 + r() * 4, 3.6);
+    placed++;
+  }
+  extra = false;
   // 4. Shrubs: along building aprons and on the plaza edge.
   guard = 0;
   placed = 0;
@@ -254,14 +325,16 @@ function plan(): Plant[] {
 }
 
 function Trees() {
+  useSnowTint();
   const parts = useTreeParts();
   const plants = useMemo(plan, []);
+  const light = useCampus((s) => s.quality === 'low');
   const byVariant = useMemo(() => {
     const g = {} as Record<Variant, THREE.Matrix4[]>;
     (Object.keys(VARIANTS) as Variant[]).forEach((v) => (g[v] = []));
-    plants.forEach((p) => g[p.v].push(p.m));
+    plants.forEach((p) => (!light || !p.extra) && g[p.v].push(p.m));
     return g;
-  }, [plants]);
+  }, [plants, light]);
   return (
     <group>
       {(Object.keys(VARIANTS) as Variant[]).map((v) => (

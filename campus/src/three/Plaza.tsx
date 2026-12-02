@@ -9,6 +9,7 @@ import { asset } from '@/lib/utils';
 import { PLANE, glow, pathMaterial } from './shared';
 import { PLAZA_R, ROAD_R, ROAD_W, inPool, polar, sitePaths, type SitePath } from './world/site';
 import { asphaltSet, concreteSet, macroVariation, paverSet, type PbrSet } from './world/textures';
+import { WX, addSnow } from './world/weather';
 
 export { PLAZA_R };
 const noRay = () => null;
@@ -48,7 +49,7 @@ function Lawn() {
     }
     const macro = macroVariation();
     macro.repeat.set(9, 9); // large light/dark patches hide the tiling
-    return new THREE.MeshStandardMaterial({
+    return addSnow(new THREE.MeshStandardMaterial({
       map,
       normalMap,
       normalScale: new THREE.Vector2(0.6, 0.6),
@@ -57,8 +58,16 @@ function Lawn() {
       color: '#a6c478',
       roughness: 0.95,
       envMapIntensity: 0.4,
-    });
+    }), 1);
   }, [grass, soilNormal]);
+  // winter: rain darkens and wets the grass, snow covers it
+  const base = useMemo(() => new THREE.Color('#a6c478'), []);
+  const wet = useMemo(() => new THREE.Color('#71904f'), []);
+  useFrame(() => {
+    mat.color.copy(base).lerp(wet, WX.rain * 0.7);
+    mat.roughness = 0.95 - WX.rain * 0.35;
+    mat.normalScale.setScalar(0.6 - WX.snow * 0.45);
+  });
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={mat} raycast={noRay}>
       <circleGeometry args={[700, 96]} />
@@ -71,11 +80,11 @@ function Hardscape() {
   const concrete = concreteSet();
   const asphalt = asphaltSet();
   const mats = useMemo(() => {
-    const plaza = pbr(pavers, PLAZA_R, PLAZA_R, { color: '#f2ece2', roughness: 1 });
+    const plaza = addSnow(pbr(pavers, PLAZA_R, PLAZA_R, { color: '#f2ece2', roughness: 1 }), 0.8);
     const kerb = pbr(concrete, 40, 1, { color: '#d9d6cf' });
-    const road = pbr(asphalt, ROAD_R / 2.5, ROAD_R / 2.5, { roughness: 1 });
-    const aprons = placedBuildings.map((b) => pbr(concrete, (b.width + 10) / 3, (b.depth + 10) / 3, { color: '#cfcac2' }));
-    const paths = sitePaths.map((p) => pbr(pavers, 2.4, p.len / 2, { color: '#ece4d8' }));
+    const road = addSnow(pbr(asphalt, ROAD_R / 2.5, ROAD_R / 2.5, { roughness: 1 }), 0.45);
+    const aprons = placedBuildings.map((b) => addSnow(pbr(concrete, (b.width + 10) / 3, (b.depth + 10) / 3, { color: '#cfcac2' }), 0.8));
+    const paths = sitePaths.map((p) => addSnow(pbr(pavers, 2.4, p.len / 2, { color: '#ece4d8' }), 0.7));
     return { plaza, kerb, road, aprons, paths };
   }, [pavers, concrete, asphalt]);
 
