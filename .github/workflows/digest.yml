@@ -6,10 +6,9 @@
 name: Digest to campus
 
 on:
-  schedule:
-    # 05:35 and 06:35 UTC = after the 07:14 report in winter (UTC+2) and summer (UTC+3)
-    - cron: '35 5 * * *'
-    - cron: '35 6 * * *'
+  # Manual only until the MATON_API_KEY and DIGEST_PASSPHRASE secrets are set (a scheduled run
+  # without them would fail, and e-mail a failure notice, every morning). To run it every
+  # morning, add back:  schedule: [{cron: '35 5 * * *'}, {cron: '35 6 * * *'}]
   workflow_dispatch:
 
 permissions:
