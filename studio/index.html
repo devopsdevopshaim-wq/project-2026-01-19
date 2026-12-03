@@ -142,6 +142,9 @@
             <button class="btn primary" id="aptTour"><svg><use href="#i-eye"/></svg>סיור בכל הדירה</button>
             <button class="btn" id="aptRec"><svg><use href="#i-rec"/></svg>הקלטת הסיור</button>
           </div>
+          <div class="cat-h">שמירה</div>
+          <div class="row"><input id="aptName" placeholder="שם הדירה"><button class="btn" id="aptSave"><svg><use href="#i-save"/></svg>שמירת הדירה</button></div>
+          <p class="hint">נשמרת בדפדפן הזה עם התוכנית, הריהוט והחומרים. פותחים אותה שוב מ"הדירות שלי" בעמוד "מתוכנית לדירה" או מלשונית פרויקט.</p>
           <div class="cat-h">חדרים</div>
           <div class="room-list" id="aptRooms"></div>
           <div class="cat-h">ריהוט מומלץ</div>
@@ -233,6 +236,9 @@
     <div class="card">
       <h2>מתוכנית אדריכלית לדירה בתלת־ממד</h2>
       <p>מעלים תוכנית של הדירה (צילום או סריקה), ומקבלים את כל הדירה בתלת־ממד עם ריהוט מומלץ לכל חדר וסיור הליכה בין החדרים.</p>
+      <div class="cat-h">הדירות שלי</div>
+      <div id="pSaved" class="proj-list saved-apts"></div>
+      <div class="cat-h" style="margin-top:14px">דירה חדשה מתוכנית</div>
       <div class="drop" id="pDrop">
         <img id="pSrc" alt="" hidden>
         <div class="drop-empty" id="pDropEmpty">
@@ -253,7 +259,7 @@
       <label class="check"><input type="checkbox" id="pFurnish" checked> ריהוט מומלץ אוטומטי לכל החדרים</label>
       <button class="btn primary lg block" id="pAI"><svg><use href="#i-spark"/></svg>ניתוח AI ובניית הדירה</button>
       <div class="row wrap-row" style="margin-top:10px">
-        <button class="btn" id="pManual">שרטוט ידני מעל התוכנית</button>
+        <button class="btn" id="pManual" title="בלי AI: מסמנים בעצמכם מלבן לכל חדר על גבי התמונה">שרטוט ידני מעל התוכנית (בלי AI)</button>
         <button class="btn ghost" id="pSample">דירת דוגמה (בלי מפתח)</button>
       </div>
       <div id="pErr"></div>
@@ -274,7 +280,9 @@
           <li>חדרים נבנים כמלבנים. חלל בצורת L מתקבל כשני מלבנים עם מעבר ביניהם. קירות אלכסוניים ומעוגלים לא נתמכים.</li>
           <li>קובץ PDF: צלמו מסך של העמוד (או ייצאו אותו כ־PNG) והעלו את התמונה.</li>
           <li>הריהוט נבחר לפי כללי תכנון, לא לפי טעם אישי. כל פריט נשאר רגיל לגמרי: אפשר להזיז, להחליף חומר או למחוק.</li>
-          <li>בלי מפתח API עובדים השרטוט הידני ודירת הדוגמה, כולל ריהוט וסיור.</li>
+          <li>בלי מפתח API עובדים השרטוט הידני ודירת הדוגמה, כולל ריהוט וסיור. "שרטוט ידני" לא מזהה חדרים לבד: הוא מניח את התמונה ברקע, ומסמנים מלבן לכל חדר בכלי "+ שרטוט חדר".</li>
+          <li>אם המודל שנבחר חסום או נגמרה לו המכסה (קורה ב־Pro במפתח חינמי), המערכת עוברת לבד למודל הבא שזמין למפתח.</li>
+          <li>דירה שבניתם נשמרת ב"שמירת הדירה" (לשונית דירה בסטודיו), ונפתחת מחדש מ"הדירות שלי" למטה.</li>
         </ul>
       </div>
     </div>

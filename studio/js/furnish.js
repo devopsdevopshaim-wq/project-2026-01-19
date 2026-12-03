@@ -141,7 +141,8 @@ export class RoomLayout {
 
   fits(type, x, z, ry, { ignoreKeep = false } = {}) {
     const d = dims(type, this.h), e = extents(d, ry);
-    const r = { x0: x + e.x0, x1: x + e.x1, z0: z + e.z0, z1: z + e.z1, y0: d.y0, y1: d.y1 };
+    const box = { x0: x + e.x0, x1: x + e.x1, z0: z + e.z0, z1: z + e.z1, y0: d.y0, y1: d.y1 };
+    let r = box;
     const R = this.R, t = 0.005;
     if (r.x0 < R.x0 - t || r.x1 > R.x1 + t || r.z0 < R.z0 - t || r.z1 > R.z1 + t) return null;
     if (PASSIVE.has(type)) return r;
@@ -150,14 +151,17 @@ export class RoomLayout {
     if (this.boxes.some((b) => ov(r, b) && r.y0 < b.y1 && r.y1 > b.y0 && !(b.tuck && type.includes('chair')))) return null;
     // nothing tall in front of a window: check the wall the piece backs onto
     if (d.y1 > 1.05 && d.y0 < 0.9) {
-      for (const [s, list] of Object.entries(this.sides)) for (const q of list) {
+      // a bed's headboard may sit under a window, as it often does; the bedroom recipe ranks that lower
+      // (an island is counter height; only its faucet rises above the sill)
+      if (type === 'bed' || type === 'bed_single' || type === 'island') r = null;
+      if (r) for (const [s, list] of Object.entries(this.sides)) for (const q of list) {
         if (q.o.kind !== 'window' && q.o.kind !== 'balcony_door') continue;
         const near = s === 'n' ? r.z0 - R.z0 < 0.5 : s === 's' ? R.z1 - r.z1 < 0.5 : s === 'w' ? r.x0 - R.x0 < 0.5 : R.x1 - r.x1 < 0.5;
         const [a0, a1] = s === 'n' || s === 's' ? [r.x0, r.x1] : [r.z0, r.z1];
         if (near && a0 < q.a1 && a1 > q.a0) return null;
       }
     }
-    return r;
+    return box;
   }
   put(type, x, z, ry = 0, extra = {}) {
     const r = this.fits(type, x, z, ry, extra);
@@ -255,7 +259,7 @@ const living = (L, opts) => {
   let tv = null, t = null;
   for (const c of cands) {
     const mid = (c.sp.a0 + c.sp.a1) / 2;
-    tv = (c.sp.len >= 3.3 && L.againstWall('tv_wall', c.s, { pref: mid, range: [c.sp.a0, c.sp.a1], gap: 0.02 })) || L.againstWall('console', c.s, { pref: mid, range: [c.sp.a0, c.sp.a1], gap: 0.02 });
+    tv = (c.sp.len >= 3.0 && L.againstWall('tv_wall', c.s, { pref: mid, range: [c.sp.a0, c.sp.a1], gap: 0.02 })) || L.againstWall('console', c.s, { pref: mid, range: [c.sp.a0, c.sp.a1], gap: 0.02 });
     if (tv) { t = c.s; break; }
   }
   if (!tv) return diningRange ? dining(L, diningRange, horiz) : false;
@@ -277,10 +281,17 @@ const living = (L, opts) => {
   if (sofa) L.surface('throw_pillows', ...L.inward(t, sofa.along ?? a, sDist - 0.05), ROT[back]);
   // coffee table, rug and lounge chair between sofa and screen
   const ctD = sDist - sofaD / 2 - 0.42 - 0.5;
-  const [cx, cz] = L.inward(t, a, ctD);
-  const ct = L.put('coffee_table', cx, cz, 0) || L.put('coffee_rect', cx, cz, t === 'n' || t === 's' ? 0 : Math.PI / 2);
+  // slide a little along the wall when a door walkway clips it
+  const SLIDE = [0, -0.2, 0.2, -0.4, 0.4, -0.6, 0.6];
+  let ct = null, ca = a;
+  for (const da of SLIDE) {
+    const [x, z] = L.inward(t, a + da, ctD);
+    ct = L.put('coffee_table', x, z, 0) || L.put('coffee_rect', x, z, t === 'n' || t === 's' ? 0 : Math.PI / 2);
+    if (ct) { ca = a + da; break; }
+  }
+  const [cx, cz] = L.inward(t, ca, ctD);
   if (ct) { L.surface('tray_coffee', cx + 0.12, cz - 0.05, 0.3); L.surface('books_stack', cx - 0.22, cz + 0.12, -0.4); }
-  L.put('rug', ...L.inward(t, a, ctD + 0.15), t === 'n' || t === 's' ? 0 : Math.PI / 2);
+  for (const da of SLIDE) { if (L.put('rug', ...L.inward(t, ca + da, ctD + 0.15), t === 'n' || t === 's' ? 0 : Math.PI / 2)) break; }
   for (const sg of [1, -1]) {
     const [ax, az] = L.inward(t, a + sg * 1.75, ctD + 0.1);
     if (L.put('armchair', ax, az, Math.atan2(cx - ax, cz - az))) break;
@@ -335,11 +346,29 @@ const kitchen = (L) => {
     const f = L.againstWall('fridge', s2, { pref: 'start' }) || L.againstWall('fridge', s2, { pref: 'end' });
     if (f) { used = true; break; }
   }
-  // an island when there is room for walkways on both sides
+  // an L: a second, low run on a door-free neighbouring wall (a sink under the window is fine)
   const depth = L.depthFrom(side);
-  if (depth >= 3.5) {
-    const [ix, iz] = L.inward(side, base ? base.along : (rng[0] + rng[1]) / 2, 0.64 + 1.05 + 0.55);
-    const isl = L.put('island', ix, iz, ROT[side]);
+  if (base && depth >= 2.4) {
+    const adj = side === 'n' || side === 's' ? ['w', 'e'] : ['n', 's'];
+    adj.sort((p, q) => L.hasDoor(p) - L.hasDoor(q) || L.longestSolid(q, true) - L.longestSolid(p, true));
+    for (const s2 of adj) {
+      if (L.hasDoor(s2) || L.longestSolid(s2, true) < 1.8) continue;
+      const lr = L.againstWall('base_cabinets', s2, { pref: L.farEnd(s2) === 'start' ? 'end' : 'start', step: 0.03 });
+      if (lr) { L.surface('ceramic_vases', ...L.inward(s2, lr.along, 0.3), 0.5); break; }
+    }
+  }
+  // an island when there is room for walkways on both sides
+  if (depth >= 3.4) {
+    const a0 = base ? base.along : (rng[0] + rng[1]) / 2;
+    let isl = null, iAlong = a0;
+    for (const dIn of [2.19, 2.12, 2.05]) {
+      for (const da of [0, 0.2, -0.2, 0.4, -0.4]) {
+        const [ix, iz] = L.inward(side, a0 + da, dIn);
+        isl = L.put('island', ix, iz, ROT[side]);
+        if (isl) { iAlong = a0 + da; break; }
+      }
+      if (isl) break;
+    }
     if (!isl) {
       // no room for an island: a small breakfast table instead
       const [tx, tz] = L.inward(side, base ? base.along : (rng[0] + rng[1]) / 2, 0.64 + 1.0 + 0.6);
@@ -350,7 +379,7 @@ const kitchen = (L) => {
     }
     if (isl) {
       for (const k of [-0.6, 0, 0.6]) {
-        const [sx, sz] = L.inward(side, (base ? base.along : (rng[0] + rng[1]) / 2) + k, 0.64 + 1.05 + 1.1 + 0.3);
+        const [sx, sz] = L.inward(side, iAlong + k, 0.64 + 1.0 + 1.1 + 0.3);
         L.put('bar_stool', sx, sz, ROT[side] + Math.PI, { ignoreKeep: true });
       }
     }
@@ -366,10 +395,21 @@ const bedroom = (L, kind) => {
   const bedType = double ? 'bed' : 'bed_single';
   const bw = double ? 2.05 : 1.0, need = double ? 2.2 + 0.05 : 1.0 + 0.6;
   // headboard on a solid wall, ideally not the door wall, with enough depth for the bed and a walkway
-  const cands = ['n', 's', 'w', 'e'].filter((s) => L.longestSolid(s) >= need && L.depthFrom(s) >= (double ? 2.75 : 2.4))
+  const cands = ['n', 's', 'w', 'e'].filter((s) => L.longestSolid(s, true) >= need && L.depthFrom(s) >= (double ? 2.75 : 2.4))
     .sort((a, b) => (L.hasDoor(a) - L.hasDoor(b)) || (L.hasWindow(a) - L.hasWindow(b)) || (L.longestSolid(b) >= bw + 1.1) - (L.longestSolid(a) >= bw + 1.1) || L.longestSolid(b) - L.longestSolid(a));
-  let bed = null;
-  for (const s of cands) { const sp = L.solidSpans(s).sort((a, b) => b.len - a.len)[0]; bed = L.againstWall(bedType, s, { pref: (sp.a0 + sp.a1) / 2, range: [sp.a0, sp.a1] }); if (bed) break; }
+  // try each wall; keep the one where the bed sits with a nightstand on both sides (door wall and window wall cost a little)
+  let bed = null, best = -Infinity;
+  for (const s of cands) {
+    const sp = L.solidSpans(s, true).sort((a, b) => b.len - a.len)[0];
+    const b = L.againstWall(bedType, s, { pref: (sp.a0 + sp.a1) / 2, range: [sp.a0, sp.a1] });
+    if (!b) continue;
+    L.out.pop(); L.boxes.pop();
+    const half = (bedType === 'bed' ? 2.05 : 1.0) / 2;
+    const ns = [-1, 1].filter((sg) => { const [x, z] = L.inward(s, b.along + sg * (half + 0.3), 0.2); return !!L.fits('nightstand', x, z, ROT[s]); }).length;
+    const score = ns - (L.hasDoor(s) ? 1 : 0) - (L.hasWindow(s) ? 0.6 : 0);
+    if (score > best) { best = score; bed = { s, along: b.along, x: b.x, z: b.z, ry: b.ry }; }
+  }
+  if (bed) bed = L.againstWall(bedType, bed.s, { pref: bed.along, range: [bed.along - 0.01, bed.along + 0.01] }) || L.againstWall(bedType, bed.s, { pref: bed.along });
   if (!bed && double) { for (const s of ['n', 's', 'w', 'e']) { bed = L.againstWall('bed_single', s); if (bed) break; } }
   if (!bed) return false;
   const s = bed.side, a = bed.along, half = (bed.type === 'bed' ? 2.05 : 1.0) / 2;

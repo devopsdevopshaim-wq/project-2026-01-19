@@ -311,3 +311,8 @@ input[type=checkbox] { width: auto; accent-color: var(--gold); }
 .ins-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .ins-grid input, .ins-grid select { width: 100%; }
 .op-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+
+.saved-apts .proj { padding: 8px; }
+.saved-apts .proj img { width: 84px; height: 56px; }
+.saved-apts .proj button[data-home], .saved-apts .proj button[data-open] { color: var(--gold2); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 12px; }
+.saved-apts .proj button[data-home]:hover, .saved-apts .proj button[data-open]:hover { border-color: var(--gold); color: var(--text); }

@@ -406,3 +406,45 @@ export function samplePlan() {
     ],
   };
 }
+
+/**
+ * The user's own apartment, read by hand from the plan photo they uploaded
+ * (img/plans/home-plan.jpg; wall centrelines, 1.5 px per cm on that image).
+ * Interior sizes on the plan: bedroom 3.34×2.90, bathroom 2.25×2.16,
+ * safe-room bedroom 4.05×2.84, living 6.46×3.63, kitchen 3.60×3.97, balcony 4.75×2.45.
+ */
+export function homePlan() {
+  const R = (id, type, name, x0, z0, x1, z1) => ({ id, type, name, x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0 });
+  const O = (kind, axis, x, z, w) => ({ kind, axis, x, z, w });
+  return {
+    h: 2.7, wallMat: 'paint_white', ceilingMat: 'paint_white',
+    rooms: [
+      R('svc', 'balcony', 'מרפסת שירות', 0.0, 0.0, 3.55, 1.25),
+      R('niche', 'laundry', 'מסתור כביסה', 3.55, 0.0, 5.95, 0.95),
+      R('bed', 'master', 'חדר שינה', 0.0, 1.25, 3.55, 4.57),
+      R('bath', 'bath', 'חדר רחצה', 3.55, 0.95, 5.95, 3.32),
+      R('mamad', 'bedroom', 'חדר שינה ממ״ד', 5.95, 0.17, 9.1, 4.57),
+      R('hall', 'hall', 'מסדרון', 3.55, 3.32, 5.95, 4.57),
+      R('living', 'living', 'סלון ופינת אוכל', 2.39, 4.57, 9.1, 8.43),
+      R('kitchen', 'kitchen', 'מטבח', 2.39, 8.43, 6.08, 12.47),
+      R('balcony', 'balcony', 'מרפסת', 0.0, 4.57, 2.39, 9.33),
+    ],
+    openings: [
+      O('entrance', 'z', 9.1, 6.9, 1.0),
+      O('opening', 'x', 5.41, 4.57, 1.05),
+      O('opening', 'x', 4.23, 8.43, 3.4),
+      O('door', 'z', 3.55, 3.92, 0.85),
+      O('door', 'z', 5.95, 3.93, 0.85),
+      O('door', 'x', 4.78, 3.32, 0.7),
+      O('balcony_door', 'z', 2.39, 6.67, 3.0),
+      O('window', 'z', 0.0, 2.65, 1.1),
+      O('balcony_door', 'x', 2.28, 1.25, 0.9),
+      O('door', 'z', 3.55, 0.55, 0.6),
+      O('window', 'x', 7.63, 0.17, 1.0),
+      O('window', 'x', 3.67, 12.47, 1.05),
+      O('window', 'z', 2.39, 10.9, 1.1),
+    ],
+  };
+}
+/** Where the plan photo sits under homePlan() (same top-left metre frame). */
+export const HOME_UNDERLAY = { url: 'img/plans/home-plan.jpg', w: 10.267, aspect: 1980 / 1540, x: 4.667, z: 6.333, opacity: 0.55 };

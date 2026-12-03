@@ -29,6 +29,9 @@ const clampIn = (room, v, m = 0.35) => {
  * looking toward the farthest corner (the classic corner-to-corner interior photo).
  * Tiny rooms (a guest toilet, a storage room) are seen from the doorway instead.
  */
+// where each room's furniture is (room id -> [x, z]), so a stop looks at the furnished side, not a bare corner
+let FOCUS = null;
+export function setFocus(map) { FOCUS = map || null; }
 export function roomViewpoint(plan, room, entry = null) {
   const links = roomGraph(plan).filter((l) => l.a === room.id || l.b === room.id);
   const o = entry || links.sort((a, b) => b.o.w - a.o.w)[0]?.o;
@@ -54,6 +57,11 @@ export function roomViewpoint(plan, room, entry = null) {
   const corners = [[b.x0, b.z0], [b.x1, b.z0], [b.x0, b.z1], [b.x1, b.z1]].map(([x, z]) => new THREE.Vector3(x, EYE, z));
   const far = corners.sort((p1, p2) => p2.distanceToSquared(pos) - p1.distanceToSquared(pos))[0];
   const look = far.lerp(center, 0.3);
+  const f = FOCUS?.[room.id];
+  if (f) {
+    const fp = new THREE.Vector3(f[0], EYE, f[1]);
+    if (fp.distanceTo(pos) > 0.9) look.lerp(fp, 0.6);
+  }
   look.y = Math.max(room.w, room.d) > 4 ? 1.3 : 1.15;
   return { pos, look, room, standIn: room };
 }

@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { Studio, LIGHTING, QUALITY } from './scene3d.js';
 import { CATALOG, CATALOG_CATS, getItemDef } from './catalog.js';
 import { MATERIALS, MATERIAL_CATS, swatchURL, getMaterialDef } from './materials.js';
@@ -6,9 +7,9 @@ import { OPTS, buildPrompts, find, RENDER_MODES, renderInstruction } from './pro
 import { availableModels, getSettings, saveSettings, hasKey, generateImage, generateVideo, testKey, AIError, nearestRatio, analyzePlan } from './ai.js';
 import { galleryAdd, galleryList, galleryDelete, projectsList, projectSave, projectDelete, kvGet, kvSet, storageInfo, persistStorage } from './store.js';
 import { blenderScript } from './blender.js';
-import { ROOM_TYPES, OPENING_KINDS, roomRect, roomAt, wallPieces, samplePlan, describePlan } from './apartment.js';
+import { ROOM_TYPES, OPENING_KINDS, roomRect, roomAt, wallPieces, samplePlan, describePlan, homePlan, HOME_UNDERLAY } from './apartment.js';
 import { furnishApartment, FURNISH_STYLES } from './furnish.js';
-import { apartmentTour, walkTo, play as playTour, apply as applyTour } from './tour.js';
+import { apartmentTour, walkTo, play as playTour, apply as applyTour, setFocus as setTourFocus } from './tour.js';
 
 // ---------------------------------------------------------------- utils
 const $ = (id) => document.getElementById(id);
@@ -742,15 +743,34 @@ function startTour(tl, label) {
   });
   run.done.then(() => { if (tourRun === run) { tourRun = null; setTimeout(() => { if (!tourRun) $('tourCap').hidden = true; }, 2500); } syncRoomUI(); });
 }
+/** The furnished side of every room (footprint-weighted centre of its pieces), for the tour's camera. */
+function tourFocus() {
+  const p = studio.apartment, acc = {};
+  if (!p) return setTourFocus(null);
+  for (const [, g] of studio.items) {
+    const it = g.userData.item, def = g.userData.def || {};
+    if (def.surface || it.hang || /rug|pendant|blanket|pillows/.test(it.type)) continue;
+    const r = roomAt(p, it.x, it.z);
+    if (!r) continue;
+    const b = new THREE.Box3().setFromObject(g), w = Math.max(0.1, (b.max.x - b.min.x) * (b.max.z - b.min.z));
+    const a = (acc[r.id] ||= [0, 0, 0]);
+    a[0] += it.x * w; a[1] += it.z * w; a[2] += w;
+  }
+  const out = {};
+  for (const [id, [x, z, w]] of Object.entries(acc)) out[id] = [x / w, z / w];
+  setTourFocus(out);
+}
 function stopTour() { tourRun?.stop(); tourRun = null; $('tourCap').hidden = true; }
 function playFullTour() {
   const p = studio.apartment;
   if (!p?.rooms.length) { toast('אין חדרים בדירה', true); return; }
+  tourFocus();
   startTour(apartmentTour(p), 'סיור בדירה');
 }
 function walkToRoom(id) {
   const p = studio.apartment, r = p?.rooms.find((q) => q.id === id);
   if (!r) return;
+  tourFocus();
   startTour(walkTo(p, studio.camera, studio.controls.target, id), r.name);
 }
 async function recordAptTour() {
@@ -761,6 +781,7 @@ async function recordAptTour() {
   if (studio.plan) { studio.setPlan(false); syncToolbar(); }
   if (studio.measureMode) toggleMeasure(false);
   studio.setPlanTool(null); studio.select(null);
+  tourFocus();
   const tl = apartmentTour(p);
   const cam = studio.camera, ctl = studio.controls, fov0 = cam.fov;
   const p0 = cam.position.clone(), t0 = ctl.target.clone();
@@ -794,6 +815,7 @@ async function recordAptTour() {
 // ---- the plan page
 const PL = { img: null, aspect: 1 };
 function syncPlanPage() {
+  renderSavedApts();
   fillSelect($('pStyle'), styleList());
   $('pStyle').value = getSettings().aptStyle || 'warm';
   const models = availableModels().text;
@@ -842,6 +864,47 @@ function openSample() {
   toast(`דירת דוגמה: ${p.rooms.length} חללים עם ריהוט מומלץ. "סיור בכל הדירה" בלשונית דירה.`, false, 5000);
 }
 $('pSample').onclick = openSample;
+// ---- saved apartments
+function openHome() {
+  const p = buildFromRaw(homePlan(), { underlay: { ...HOME_UNDERLAY }, furnish: true, style: aptStyle() });
+  $('aptName').value = 'הדירה שלי';
+  toast(`הדירה שלך נבנתה מהתוכנית: ${p.rooms.length} חללים עם ריהוט מומלץ. "סיור בכל הדירה" מתחיל את הסיור.`, false, 6000);
+}
+function openSavedApt(rec) {
+  ensureStudio();
+  userTouched = true;
+  stopTour();
+  studio.setPlanTool(null);
+  studio.load(rec.data);
+  $('aptName').value = rec.name;
+  location.hash = '#studio';
+  showLibTab('apt');
+  requestAnimationFrame(() => { studio.resize(); syncRoomUI(); syncToolbar(); syncAptPanel(); });
+  toast('נפתחה: ' + rec.name);
+}
+let savedApts = [];
+async function renderSavedApts() {
+  savedApts = (await projectsList().catch(() => [])).filter((p) => p.data?.room?.plan?.rooms?.length);
+  const home = `<div class="proj"><img src="img/plans/home-plan.jpg" alt=""><div><b>הדירה שלי (מהתוכנית ששלחתי)</b><small>9 חללים · ריהוט מומלץ וסיור</small></div><button data-home>פתיחה</button></div>`;
+  $('pSaved').innerHTML = home + savedApts.map((p, i) => `<div class="proj"><img src="${p.thumb || ''}" alt=""><div><b>${esc(p.name)}</b><small>${p.data.room.plan.rooms.length} חללים · ${ago(p.at)}</small></div><button data-open="${i}">פתיחה</button><button data-del="${i}" title="מחיקה"><svg><use href="#i-trash"/></svg></button></div>`).join('');
+}
+$('pSaved').onclick = async (e) => {
+  if (e.target.closest('[data-home]')) return openHome();
+  const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
+  if (o) openSavedApt(savedApts[+o.dataset.open]);
+  if (d && confirm('למחוק את הדירה השמורה?')) { await projectDelete(savedApts[+d.dataset.del].name); renderSavedApts(); refreshProjects(); }
+};
+$('aptSave').onclick = async () => {
+  if (!studio?.apartment) return;
+  const name = $('aptName').value.trim() || 'דירה ' + new Date().toLocaleDateString('he-IL');
+  $('aptName').value = name;
+  try {
+    await projectSave(name, studio.toJSON(), studio.snapshot(320));
+    persistStorage();
+    refreshProjects(); renderSavedApts();
+    toast(`הדירה "${name}" נשמרה. פותחים אותה מ"הדירות שלי" בעמוד "מתוכנית לדירה".`, false, 5000);
+  } catch (err) { toast('השמירה נכשלה: ' + (err?.message || err), true, 6000); }
+};
 $('pManual').onclick = () => {
   ensureStudio();
   const h = +$('pH').value || 2.7;
@@ -858,7 +921,7 @@ $('pAI').onclick = async () => {
   if (!hasKey()) { showAIError($('pErr'), new AIError('חסר מפתח API. הוסיפו מפתח Gemini בהגדרות, או השתמשו בשרטוט הידני.', 'nokey', { action: 'settings' })); return; }
   busy(true, 'Gemini קורא את התוכנית: קנה מידה, חדרים, דלתות וחלונות… (עד דקה)');
   try {
-    const res = await analyzePlan({ image: PL.img, model: $('pModel').value, onRetry: retryNote('קריאת התוכנית') });
+    const res = await analyzePlan({ image: PL.img, model: $('pModel').value, onRetry: retryNote('קריאת התוכנית'), onNote: (t) => busy(true, t) });
     if (res.model !== $('pModel').value) syncPlanPage();
     const raw = res.plan;
     raw.h = +$('pH').value || raw.h;

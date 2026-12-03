@@ -324,19 +324,28 @@ Be exact; measure, do not invent rooms that are not drawn. Ignore furniture draw
  * Read a floor plan image with Gemini and return a raw plan for normalizePlan:
  * { plan: {h, rooms, openings}, image: {w, h} (meters), scaleSource, model }
  */
-export async function analyzePlan({ image, model, onRetry }) {
+export async function analyzePlan({ image, model, onRetry, onNote }) {
   let m = model || getSettings().planModel || PLAN_MODELS[0][0];
   const body = {
     contents: [{ role: 'user', parts: [dataURLtoPart(image), { text: PLAN_PROMPT }] }],
     generationConfig: { temperature: 0.1, responseMimeType: 'application/json', responseSchema: PLAN_SCHEMA },
   };
   let data;
-  for (let tries = 0; ; tries++) {
+  const tried = new Set();
+  for (;;) {
+    tried.add(m);
     try { data = await call(`models/${encodeURIComponent(m)}:generateContent`, body, { onRetry }); break; } catch (e) {
-      if (e.code === 'notfound' && tries === 0) { const alt = await fallbackModel('text', m); if (alt) { m = alt; saveSettings({ planModel: alt }); continue; } }
+      // a Pro model is often out of quota (or not allowed) on a free key: move on to the next model that can read images
+      if (['notfound', 'quota', 'denied', 'billing'].includes(e.code) && tried.size < 4) {
+        let list;
+        try { list = (await discoverModels()).text; } catch { list = PLAN_MODELS; }
+        const alt = list.map((x) => x[0]).find((x) => !tried.has(x));
+        if (alt) { onNote?.(`המודל ${m} לא זמין כרגע למפתח הזה (${e.code === 'quota' ? 'מכסה' : 'הרשאה'}), מנסה עם ${alt}…`); m = alt; continue; }
+      }
       throw e;
     }
   }
+  if (m !== model) saveSettings({ planModel: m });
   const txt = (data.candidates?.[0]?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join('');
   let j;
   try { j = JSON.parse(txt.replace(/^```(json)?|```$/g, '').trim()); } catch {
