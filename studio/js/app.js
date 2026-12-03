@@ -7,7 +7,7 @@ import { OPTS, buildPrompts, find, RENDER_MODES, renderInstruction } from './pro
 import { availableModels, getSettings, saveSettings, hasKey, generateImage, generateVideo, testKey, AIError, nearestRatio, analyzePlan } from './ai.js';
 import { galleryAdd, galleryList, galleryDelete, projectsList, projectSave, projectDelete, kvGet, kvSet, storageInfo, persistStorage } from './store.js';
 import { blenderScript } from './blender.js';
-import { ROOM_TYPES, OPENING_KINDS, roomRect, roomAt, wallPieces, samplePlan, describePlan, homePlan, HOME_UNDERLAY } from './apartment.js';
+import { ROOM_TYPES, OPENING_KINDS, roomRect, roomAt, wallPieces, samplePlan, describePlan, homePlan, HOME_UNDERLAY, orlozorovPlan, ORLOZOROV_UNDERLAY } from './apartment.js';
 import { furnishApartment, FURNISH_STYLES } from './furnish.js';
 import { readPlanLocal } from './planvision.js';
 import { apartmentTour, walkTo, play as playTour, apply as applyTour, setFocus as setTourFocus } from './tour.js';
@@ -868,10 +868,15 @@ function openSample() {
 }
 $('pSample').onclick = openSample;
 // ---- saved apartments
-function openHome() {
-  const p = buildFromRaw(homePlan(), { underlay: { ...HOME_UNDERLAY }, furnish: true, style: aptStyle() });
-  $('aptName').value = 'הדירה שלי';
-  toast(`הדירה שלך נבנתה מהתוכנית: ${p.rooms.length} חללים עם ריהוט מומלץ. "סיור בכל הדירה" מתחיל את הסיור.`, false, 6000);
+const PRESETS = {
+  orlozorov: { plan: orlozorovPlan, underlay: ORLOZOROV_UNDERLAY, name: 'אורלוזורוב 8 – דירת 3 חדרים', thumb: 'img/plans/orlozorov-thumb.jpg', sub: '80 מ״ר + מרפסת 11 מ״ר · מדויקת לפי החוברת' },
+  home: { plan: homePlan, underlay: HOME_UNDERLAY, name: 'הדירה שלי (מהתוכנית ששלחתי)', thumb: 'img/plans/home-plan.jpg', sub: '9 חללים · ריהוט מומלץ וסיור' },
+};
+function openHome(key = 'home') {
+  const pr = PRESETS[key] || PRESETS.home;
+  const p = buildFromRaw(pr.plan(), { underlay: { ...pr.underlay }, furnish: true, style: aptStyle() });
+  $('aptName').value = pr.name;
+  toast(`הדירה נבנתה מהתוכנית: ${p.rooms.length} חללים עם ריהוט מומלץ. "סיור בכל הדירה" מתחיל את הסיור.`, false, 6000);
 }
 function openSavedApt(rec) {
   ensureStudio();
@@ -888,11 +893,11 @@ function openSavedApt(rec) {
 let savedApts = [];
 async function renderSavedApts() {
   savedApts = (await projectsList().catch(() => [])).filter((p) => p.data?.room?.plan?.rooms?.length);
-  const home = `<div class="proj"><img src="img/plans/home-plan.jpg" alt=""><div><b>הדירה שלי (מהתוכנית ששלחתי)</b><small>9 חללים · ריהוט מומלץ וסיור</small></div><button data-home>פתיחה</button></div>`;
+  const home = Object.entries(PRESETS).map(([k, p]) => `<div class="proj"><img src="${p.thumb}" alt=""><div><b>${p.name}</b><small>${p.sub}</small></div><button data-home="${k}">פתיחה</button></div>`).join('');
   $('pSaved').innerHTML = home + savedApts.map((p, i) => `<div class="proj"><img src="${p.thumb || ''}" alt=""><div><b>${esc(p.name)}</b><small>${p.data.room.plan.rooms.length} חללים · ${ago(p.at)}</small></div><button data-open="${i}">פתיחה</button><button data-del="${i}" title="מחיקה"><svg><use href="#i-trash"/></svg></button></div>`).join('');
 }
 $('pSaved').onclick = async (e) => {
-  if (e.target.closest('[data-home]')) return openHome();
+  const hm = e.target.closest('[data-home]'); if (hm) return openHome(hm.dataset.home);
   const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
   if (o) openSavedApt(savedApts[+o.dataset.open]);
   if (d && confirm('למחוק את הדירה השמורה?')) { await projectDelete(savedApts[+d.dataset.del].name); renderSavedApts(); refreshProjects(); }

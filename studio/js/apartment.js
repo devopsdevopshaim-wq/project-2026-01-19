@@ -448,3 +448,46 @@ export function homePlan() {
 }
 /** Where the plan photo sits under homePlan() (same top-left metre frame). */
 export const HOME_UNDERLAY = { url: 'img/plans/home-plan.jpg', w: 10.267, aspect: 1980 / 1540, x: 4.667, z: 6.333, opacity: 0.55 };
+
+/**
+ * Orlozorov 8, 3 rooms (80 m² + 11 m² balcony), measured off the brochure plan.
+ * Coordinates are taken in pixels of the plan image (1080×840 frame) at wall centre lines;
+ * one pixel is 1.2706 cm, the scale at which the bedrooms' and living room's labels match the drawing.
+ */
+const OZ_K = 0.012706;
+export function orlozorovPlan() {
+  const k = OZ_K, R = (id, type, name, x0, z0, x1, z1) => ({ id, type, name, x: ((x0 + x1) / 2) * k, z: ((z0 + z1) / 2) * k, w: (x1 - x0) * k, d: (z1 - z0) * k });
+  const O = (kind, axis, x, z, w) => ({ kind, axis, x: x * k, z: z * k, w });
+  return {
+    h: 2.7, wallMat: 'paint_white', ceilingMat: 'paint_white',
+    rooms: [
+      R('svc', 'balcony', 'מרפסת שירות', 30, 232, 252, 500),
+      R('bath', 'bath', 'חדר רחצה', 252, 210, 419, 419),
+      R('hall', 'hall', 'מסדרון', 252, 419, 419, 506),
+      R('mamad', 'bedroom', 'חדר שינה / ממ״ד', 68, 506, 318, 797),
+      R('master', 'master', 'חדר שינה הורים', 318, 506, 560, 808),
+      R('living', 'living', 'סלון', 419, 210, 815, 506),
+      R('dining', 'dining', 'פינת אוכל', 441, 24, 815, 210),
+      R('kitchen', 'kitchen', 'מטבח', 815, 10, 1052, 272),
+      R('balcony', 'balcony', 'מרפסת', 560, 506, 830, 797),
+    ],
+    openings: [
+      O('entrance', 'x', 713, 24, 0.95),
+      O('opening', 'x', 628, 210, 4.5),
+      O('opening', 'z', 815, 117, 2.2),
+      O('opening', 'z', 815, 241, 0.7),
+      O('opening', 'z', 419, 463, 1.0),
+      O('door', 'x', 340, 419, 0.75),
+      O('door', 'z', 252, 320, 0.7),
+      O('door', 'x', 285, 506, 0.75),
+      O('door', 'x', 368, 506, 0.8),
+      O('balcony_door', 'x', 690, 506, 2.8),
+      O('window', 'z', 1052, 142, 1.05),
+      O('window', 'x', 920, 272, 1.25),
+      O('window', 'z', 815, 360, 1.7),
+      O('window', 'x', 152, 797, 1.4),
+      O('window', 'x', 445, 808, 1.2),
+    ],
+  };
+}
+export const ORLOZOROV_UNDERLAY = { url: 'img/plans/orlozorov-plan.jpg', w: 1080 * OZ_K, aspect: 840 / 1080, x: 540 * OZ_K, z: 420 * OZ_K, opacity: 0.55 };
