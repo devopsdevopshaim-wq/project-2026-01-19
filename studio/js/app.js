@@ -156,7 +156,7 @@ const autosave = debounce(() => { if (!restoring) kvSet('autosave', studio.toJSO
 let snapHintT;
 function onMoved({ snaps }) {
   const h = $('snapHint');
-  const txt = snaps.includes('blocked') ? 'חסום – רהיט או קיר בדרך' : snaps.includes('wall') ? 'נצמד לקיר' : snaps.includes('object') ? 'נצמד לרהיט' : '';
+  const txt = snaps.includes('blocked') ? 'חסום – רהיט או קיר בדרך' : snaps.includes('surface') ? 'מונח על הרהיט' : snaps.includes('wall') ? 'נצמד לקיר' : snaps.includes('object') ? 'נצמד לרהיט' : '';
   h.textContent = txt; h.className = 'snap-hint' + (txt ? ' show' : '') + (snaps.includes('blocked') ? ' bad' : '');
   clearTimeout(snapHintT); snapHintT = setTimeout(() => h.classList.remove('show'), 900);
 }
@@ -228,14 +228,15 @@ function buildItemList() {
     $('itemList').innerHTML = CATALOG_CATS.map(([cat, he]) => {
       const items = CATALOG.filter((c) => c.cat === cat && (!q || c.he.includes(q) || c.en.toLowerCase().includes(q)));
       if (!items.length) return '';
-      return `<div class="cat-h">${he}</div><div class="item-grid">${items.map((i) => `<button class="item-btn" data-add="${i.id}">${esc(i.he)}<small>${esc(i.en)}</small></button>`).join('')}</div>`;
+      const tip = cat === 'styling' ? '<p class="hint">טיפ: בחרו קודם ספה, שולחן או מיטה – האביזר יונח עליהם. בגרירה הוא "רוכב" על המשטח שמתחתיו.</p>' : '';
+      return `<div class="cat-h">${he}</div>${tip}<div class="item-grid">${items.map((i) => `<button class="item-btn" data-add="${i.id}">${esc(i.he)}<small>${esc(i.en)}</small></button>`).join('')}</div>`;
     }).join('') || '<p class="hint">לא נמצא</p>';
   };
   $('itemSearch').oninput = render;
   $('itemList').onclick = (e) => {
     const b = e.target.closest('[data-add]'); if (!b) return;
     const it = studio.addItem(b.dataset.add);
-    if (it) toast('נוסף: ' + getItemDef(it.type).he + ' – גררו אותו למקום');
+    if (it) toast('נוסף: ' + getItemDef(it.type).he + (getItemDef(it.type).surface && it.y > 0.02 ? ' – הונח על הרהיט שנבחר' : ' – גררו אותו למקום'));
   };
   render();
 }
@@ -371,7 +372,7 @@ function buildLightUI() {
   $('lightGrid').innerHTML = Object.entries(LIGHTING).map(([k, v]) => `<button data-l="${k}" style="background:${LIGHT_BG[k]}">${v.he}</button>`).join('');
   $('lightGrid').onclick = (e) => { const b = e.target.closest('[data-l]'); if (!b) return; studio.setLighting(b.dataset.l); syncRoomUI(); };
   $('fov').oninput = () => { studio.camera.fov = +$('fov').value; studio.camera.updateProjectionMatrix(); $('oF').textContent = $('fov').value + '°'; };
-  $('views').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { studio.view(b.dataset.v); syncToolbar(); } };
+  $('views').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { studio.view(b.dataset.v); syncToolbar(); syncRoomUI(); } };
   fillSelect($('quality'), Object.entries(QUALITY).map(([k, v]) => [k, v.he]));
   $('quality').value = studio.quality;
   $('quality').onchange = () => { studio.setQuality($('quality').value); saveSettings({ ...getSettings(), quality: studio.quality }); };
@@ -425,6 +426,7 @@ $('tbAI').onclick = () => {
 };
 $('tbTour').onclick = () => recordTour();
 $('tb2d').onclick = () => { studio.setPlan(!studio.plan); syncToolbar(); };
+$('tbVisitor').onclick = () => { studio.view('visitor'); syncToolbar(); syncRoomUI(); toast('מבט מבקר: עיניים בגובה 1.65 מ׳, עדשה טבעית של 50°'); };
 function toggleMeasure(on = !studio.measureMode) {
   studio.setMeasureMode(on);
   syncToolbar();
@@ -535,10 +537,10 @@ function updateRenderPrompt() {
   $('rPrompt').value = renderInstruction({
     mode: R.mode, scene: R.mode === 'render' ? R.scene : null,
     style: find('style', $('rStyle').value), light: find('lighting', $('rLight').value),
-    people: find('people', $('rPeople').value), strict: $('rStrict').value, notes: $('rNotes').value.trim(),
+    people: find('people', $('rPeople').value), strict: $('rStrict').value, notes: $('rNotes').value.trim(), life: $('rLife').value,
   });
 }
-['rStyle', 'rLight', 'rPeople', 'rStrict', 'rNotes'].forEach((id) => $(id).addEventListener('input', updateRenderPrompt));
+['rStyle', 'rLight', 'rPeople', 'rStrict', 'rNotes', 'rLife'].forEach((id) => $(id).addEventListener('input', updateRenderPrompt));
 $('rPrompt').oninput = () => (R.dirty = true);
 $('rPromptReset').onclick = () => { R.dirty = false; updateRenderPrompt(); };
 async function onFile(f, cb) { if (!f) return; if (!f.type.startsWith('image/')) { toast('צריך קובץ תמונה', true); return; } cb(await fileToDataURL(f)); }

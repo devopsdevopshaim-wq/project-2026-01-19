@@ -27,7 +27,8 @@ export const QUALITY = {
 };
 // items that never block others
 const NO_COLLIDE = new Set(['rug', 'rug_round', 'cove_light', 'curtains', 'backsplash']);
-const passive = (def) => NO_COLLIDE.has(def.id) || !!def.hang;
+// small props resting on furniture never block either
+const passive = (def) => NO_COLLIDE.has(def.id) || !!def.hang || !!def.surface;
 // seating may tuck under tables and islands
 const TUCK = (a, b) => (a.cat === 'seating' && (b.cat === 'tables' || b.id === 'island')) || (b.cat === 'seating' && (a.cat === 'tables' || a.id === 'island'));
 const SNAP_WALL = 0.15, SNAP_OBJ = 0.08, GRID = 0.05;
@@ -362,8 +363,16 @@ export class Studio {
     // drop near the camera target, then look for free floor around it
     const t = this.controls.target;
     const inst = { id: newId(), type, x: +clamp(t.x, -this.room.w / 2 + 0.5, this.room.w / 2 - 0.5).toFixed(2), z: +clamp(t.z, -this.room.d / 2 + 0.5, this.room.d / 2 - 0.5).toFixed(2), ry: 0, mats: {}, ...patch };
+    // a styling prop added while a piece of furniture is selected goes onto that piece
+    const host = def.surface && patch.x === undefined && this.selectedItem();
+    if (host && !getItemDef(host.type)?.surface) {
+      const hb = this._box(host.id);
+      inst.x = +((hb.min.x + hb.max.x) / 2).toFixed(3); inst.z = +((hb.min.z + hb.max.z) / 2).toFixed(3); inst.ry = host.ry || 0;
+    }
     this._spawn(inst);
-    if (patch.x === undefined) {
+    if (def.surface) {
+      if (patch.y === undefined) this.updateItem(inst.id, { y: this._surfaceY(inst.id, inst.x, inst.z) }, true);
+    } else if (patch.x === undefined) {
       this.moveItem(inst.id, inst.x, inst.z, { force: true, silent: true });
       if (this._collides(inst.id, this._box(inst.id))) this._findFree(inst.id, inst.x, inst.z);
     }
@@ -476,6 +485,15 @@ export class Studio {
     }
     return null;
   }
+  /** Height of the highest furniture surface under (x, z) – where a prop placed there would rest. */
+  _surfaceY(id, x, z) {
+    const targets = [];
+    for (const [oid, g] of this.items) if (oid !== id && !passive(g.userData.def)) { g.updateMatrixWorld(true); targets.push(g); }
+    if (!targets.length) return 0;
+    const ray = new THREE.Raycaster(new THREE.Vector3(x, this.room.h + 1, z), new THREE.Vector3(0, -1, 0));
+    const hit = ray.intersectObjects(targets, true).find((h) => h.point.y < 1.6 && !h.object.isLight && isShown(h.object));
+    return hit ? +hit.point.y.toFixed(3) : 0;
+  }
   /**
    * Move an item on the floor with grid, wall and edge snapping; walls and other
    * furniture block the move. Returns {x, z, snaps}, snaps naming what was applied
@@ -529,7 +547,10 @@ export class Studio {
         snaps.push('blocked');
       }
     }
-    this.updateItem(id, { x: +x.toFixed(3), z: +z.toFixed(3) }, silent);
+    const patch = { x: +x.toFixed(3), z: +z.toFixed(3) };
+    // props ride on the surface under them (sofa seat, table, bed); off furniture they sit on the floor
+    if (grp.userData.def.surface) { patch.y = this._surfaceY(id, x, z); if (patch.y > 0.02) snaps.push('surface'); }
+    this.updateItem(id, patch, silent);
     return { x, z, snaps };
   }
   /** Rotate the selected item; reverts if the new orientation would hit a wall or furniture. */
@@ -847,8 +868,27 @@ export class Studio {
       top: [[0.01, Math.max(w, d) * 1.55, 0.01], [0, 0, 0]],
       side: [[w * 1.05, h * 0.6, 0], [0, h * 0.4, 0]],
     };
+    if (name === 'visitor') { this._visitorView(); return; }
     const [p, tg] = views[name] || views.corner;
     c.position.set(...p); t.set(...tg);
+    this.controls.update();
+  }
+  /**
+   * A person standing inside the room near the entrance (south side), eyes at 1.65 m,
+   * looking into the room with a natural 50° lens. Picks a standing spot that is not
+   * inside furniture.
+   */
+  _visitorView() {
+    const { w, d } = this.room;
+    const z = d / 2 - 0.55;
+    const spots = [0.2, -0.2, 0.32, -0.32, 0, 0.1, -0.1, 0.4, -0.4].map((k) => [k * w, z]).concat([[0.3 * w, z - 0.6], [-0.3 * w, z - 0.6]]);
+    const boxes = [...this.items.entries()].filter(([, g]) => !passive(g.userData.def)).map(([id]) => this._box(id).expandByScalar(0.25));
+    const free = spots.find(([x, zz]) => !boxes.some((b) => x > b.min.x && x < b.max.x && zz > b.min.z && zz < b.max.z && b.min.y < 1.7)) || spots[0];
+    const c = this.camera;
+    c.fov = 50; c.updateProjectionMatrix();
+    c.position.set(free[0], 1.65, free[1]);
+    // look across the room toward the far wall, slightly toward its center, eyes level
+    this.controls.target.set(-free[0] * 0.35, 1.45, -d / 2 + 0.6);
     this.controls.update();
   }
 
@@ -892,6 +932,10 @@ export class Studio {
     this.room = { ...this.room, ...JSON.parse(JSON.stringify(data.room)) };
     this.buildRoom();
     for (const it of data.items || []) this._spawn({ mats: {}, ...it, id: it.id || newId() });
+    for (const [id, g] of this.items) {
+      const it = g.userData.item;
+      if (g.userData.def.surface && it.y == null) this.updateItem(id, { y: this._surfaceY(id, it.x, it.z) }, true);
+    }
     this.setLighting(data.lighting || 'day');
     if (data.camera) {
       this.camera.position.fromArray(data.camera.p);
@@ -914,7 +958,8 @@ export class Studio {
       const mainMat = getMaterialDef(mats.main || Object.values(mats)[0]);
       const extra = Object.entries(mats).filter(([k]) => k !== 'main' && !['light', 'fire'].includes(k)).map(([, v]) => getMaterialDef(v).en);
       let txt = `${def.en} in ${mainMat.en}`;
-      if (extra.length && def.cat !== 'decor') txt += ` with ${[...new Set(extra)].slice(0, 2).join(' and ')} details`;
+      const ex = [...new Set(extra)].filter((e) => e !== mainMat.en);
+      if (ex.length && !['decor', 'styling'].includes(def.cat)) txt += ` with ${ex.slice(0, 2).join(' and ')} details`;
       counts.set(txt, (counts.get(txt) || 0) + 1);
     }
     for (const [t, n] of counts) parts.push(n > 1 ? `${n} × ${t}` : t);

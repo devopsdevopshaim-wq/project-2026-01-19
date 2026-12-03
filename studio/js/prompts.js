@@ -63,8 +63,8 @@ export const OPTS = {
 
 export const find = (list, id) => (OPTS[list].find((o) => o[0] === id) || [])[2] || '';
 
-const QUALITY = 'Photorealistic architectural interior photography, shot on a full-frame camera, natural global illumination, physically accurate reflections and soft shadows, realistic material textures, high dynamic range, ultra-detailed, 8K, magazine quality (Architectural Digest)';
-const NEGATIVE = 'cartoon, CGI look, 3D render look, plastic textures, warped or bent lines, distorted perspective, extra furniture legs, floating objects, duplicate objects, blurry, low resolution, oversaturated, watermark, text, logo';
+const QUALITY = 'Editorial architectural interior photograph for Architectural Digest, full-frame camera with a 35mm lens at eye level, natural depth of field, straight verticals, warm balanced true-to-life color, soft daylight with gradual natural falloff into the corners, warm glow from the room\'s lamps, a lived-in home with casually creased cushions, a draped knit throw, books and a ceramic cup, real fabric weave and wood grain, subtle film grain';
+const NEGATIVE = 'video game look, CGI, raw 3D render, plastic or overly glossy surfaces, flat uniform lighting, sterile empty showroom, perfectly smooth untouched cushions, blown-out windows, HDR halos, oversaturated colors, cartoon, warped or bent lines, distorted wide-angle perspective, extra furniture legs, floating objects, duplicate objects, blurry, low resolution, watermark, text, logo';
 
 export function buildPrompts(s) {
   const space = find('space', s.space) || 'living room';
@@ -110,43 +110,66 @@ export const RENDER_MODES = {
   text: { he: 'טקסט → תמונה', desc: 'יוצרים הדמיה מאפס לפי תיאור (בלי תמונה)' },
 };
 
-export function renderInstruction({ mode, scene, style, light, people, strict, notes }) {
-  const lightTxt = light ? ` Lighting: ${light}.` : '';
-  const peopleTxt = people ? ` Add ${people}, realistically lit and in correct scale.` : '';
+// ---- AI render prompt: editorial photography of a real, lived-in home
+const PHOTO = 'Photograph it like an editorial interior feature in Architectural Digest: a full-frame camera with a 35mm lens, f/5.6 for natural depth of field (only the far background softens slightly), perfectly straight verticals, warm and balanced true-to-life color with clean neutral whites, gentle natural contrast that keeps detail in the shadows and in the windows, and a very fine film grain. No HDR look and no artificial sharpening.';
+const LIGHT_BEHAVIOR = 'Soft daylight enters through the windows and wraps gently across the floor and furniture, falling off gradually toward the back of the room; corners, the undersides of furniture and the gaps between cushions sit in deeper, soft natural shadow; every object has a soft contact shadow where it touches the floor; the lamps, pendants and cove lights in the room glow a warm 2700K and cast soft pools of light on nearby surfaces; the window glass shows faint, soft reflections of the room.';
+const LIVED = {
+  lived: 'Make it feel like a real home that people live in, photographed on a quiet afternoon – not a showroom: sofa cushions and throw pillows with natural creases and soft dents as if someone just got up, a chunky knit throw blanket casually draped over the sofa arm with real folds, an open book resting face-down and a small stack of books, a stoneware cup of coffee or a ceramic tray on the coffee table, a few personal objects placed naturally. Show the real weave of linen, wool and bouclé, gentle wrinkles in upholstery and curtains, real wood grain with subtle wear, and the tiny irregularities of plaster and natural stone. Keep it tidy and editorial: lived-in, never messy.',
+  subtle: 'Make it feel like a real home rather than a showroom: natural creases and soft dents in cushions and upholstery, gentle wrinkles in linen and curtains, the real weave of fabrics, real wood grain with subtle wear and the tiny irregularities of plaster and stone. Do not add new objects.',
+  none: '',
+};
+const AVOID = 'Avoid: video-game or CGI look, raw 3D-render appearance, plastic or overly glossy surfaces, flat uniform lighting, a sterile empty showroom, perfectly smooth untouched cushions, blown-out white windows, HDR halos, oversaturated colors, distorted wide-angle perspective, floating objects, duplicated or warped furniture, text, watermark or logos.';
+
+export function renderInstruction({ mode, scene, style, light, people, strict, notes, life = 'lived' }) {
+  const peopleTxt = people ? ` Add ${people}, naturally posed, realistically lit and in correct scale.` : '';
   const styleTxt = style ? ` Style: ${style}.` : '';
-  const notesTxt = notes ? ` Additional requirements: ${notes}` : '';
-  const sceneTxt = scene ? ` The scene is a ${scene.size} room with ${scene.floor} floor, ${scene.walls}, ${scene.windows}, ${scene.ceiling}.` : '';
+  const notesTxt = notes ? `\nAdditional requirements: ${notes}` : '';
+  const lightPreset = light || scene?.lighting || '';
+  const lightTxt = `LIGHT: ${lightPreset ? cap(lightPreset) + '. ' : ''}${LIGHT_BEHAVIOR}`;
+  const lived = LIVED[life] ?? LIVED.lived;
+  const sceneTxt = scene ? `The room is ${scene.size}, with ${scene.floor} floor, ${scene.walls}, ${scene.windows} and a ${scene.ceiling}.` : '';
   const objects = scene?.items?.length ? scene.items.join('; ') : '';
+  const block = (...parts) => parts.filter(Boolean).join('\n');
+
   if (mode === 'render' && strict === 'strict') {
-    // geometry lock: the model may only re-surface and re-light the given picture
-    return [
-      'TASK: Photorealistic re-render of the attached 3D viewport image. This is a materials-and-lighting pass ONLY, like a final render of the same 3D file.',
-      'HARD CONSTRAINTS – the output must overlay the input pixel-for-pixel in composition:',
-      '1. Identical camera: same viewpoint, height, focal length, field of view, perspective and framing. Do not zoom, crop, rotate, re-frame or straighten.',
-      '2. Identical geometry: every wall, window, mullion, opening, floor edge and ceiling line stays exactly where it is.',
-      `3. Identical objects: keep every object at the same position, scale, proportions, silhouette and orientation.${objects ? ' The objects are: ' + objects + '.' : ''} Do NOT add, remove, move, resize, duplicate or redesign anything – no extra furniture, plants, decor, art, lamps or people${people ? ' (except the people requested below)' : ''}.`,
+    // geometry lock: re-surface and re-light the given picture; only small soft props may be added
+    return block(
+      'TASK: Turn the attached 3D viewport image into a real photograph of the same room. The image shows the exact layout with placeholder CG materials; this is a materials, lighting and styling pass only.',
+      'HARD CONSTRAINTS – the result must overlay the input in composition:',
+      '1. Same camera: identical viewpoint, height, field of view, perspective and framing. Do not zoom, crop, rotate or re-frame.',
+      '2. Same architecture: every wall, window, mullion, opening, floor edge and ceiling line stays exactly where it is.',
+      `3. Same furniture: every piece keeps its position, scale, proportions, silhouette and orientation.${objects ? ' The pieces are: ' + objects + '.' : ''} Do not add, remove, move, resize or redesign any furniture, lighting fixture or architectural element.`,
       '4. Keep each object\'s color and material identity (oak stays oak, marble stays marble, bouclé stays bouclé) – only make it look real.',
-      'ALLOWED CHANGES: replace flat CG shading with physically accurate materials (real wood grain, stone veining, fabric weave, brushed and polished metal, glass reflections), realistic global illumination, soft contact shadows and ambient occlusion, natural light falloff, subtle imperfections, and a photographed view through the windows.' + lightTxt + peopleTxt,
-      sceneTxt.trim(),
-      `OUTPUT: a high-end architectural interior photograph of exactly this scene, magazine quality, natural color, no CGI look, no text or watermark.${notesTxt}`,
-    ].filter(Boolean).join('\n');
+      life === 'lived' ? 'The only additions allowed are small soft styling props resting on existing surfaces (cushion creases, a throw, books, a cup, a tray); they must not hide or change any furniture or architecture.' : '',
+      `MATERIALS: replace flat CG shading with physically accurate materials – real wood grain, stone veining, fabric weave, brushed and polished metal, glass with reflections.${peopleTxt}`,
+      lightTxt,
+      lived,
+      PHOTO,
+      sceneTxt,
+      AVOID + notesTxt,
+    );
   }
   const keep = strict === 'balanced'
-    ? 'Keep the camera angle, room layout and the placement and proportions of the main furniture. You may add small realistic decor details.'
+    ? 'Keep the camera angle, room layout and the placement and proportions of the main furniture. You may refine details and add decor.'
     : strict === 'creative' ? 'Use the image as a loose reference for layout and mood; you may reinterpret furniture designs and add decor.'
-      : 'Keep the exact camera angle, room geometry, wall and window positions, and the position, size and shape of every piece of furniture. Do not add or remove objects.';
+      : 'Keep the exact camera angle, room geometry, wall and window positions, and the position, size and shape of every piece of furniture.';
   const furnTxt = objects ? ` Furniture: ${objects}.` : '';
   switch (mode) {
     case 'render':
-      return `Transform this 3D model screenshot / sketch into a photorealistic architectural interior photograph. ${keep}${sceneTxt}${furnTxt}${styleTxt} Replace the flat CG materials with real, physically accurate materials: visible wood grain, natural stone veining, soft fabric texture, realistic metal reflections, glass with reflections. Add natural global illumination, soft contact shadows, ambient occlusion and realistic light falloff.${lightTxt}${peopleTxt} The view outside the windows should look like a real photographed landscape. Result: a high-end interior design photograph, 35mm, crisp, magazine quality, no CGI look.${notesTxt}`;
+      return block(`TASK: Turn this 3D model screenshot or sketch into a real photograph of the room. ${keep}${furnTxt}${styleTxt}`,
+        `MATERIALS: physically accurate materials – visible wood grain, natural stone veining, soft fabric weave, realistic metal and glass reflections.${peopleTxt}`,
+        lightTxt, lived, PHOTO, sceneTxt, AVOID + notesTxt);
     case 'staging':
-      return `Virtually stage this empty room. Keep the room architecture exactly as is (walls, windows, doors, floor, ceiling, camera angle, framing). Furnish and decorate it as a fully designed space${style ? ' in ' + style + ' style' : ''}, with furniture at realistic scale placed on the floor with correct contact shadows, plus rug, lighting fixtures, plants, art and accessories.${lightTxt}${peopleTxt} Photorealistic real-estate interior photography.${notesTxt}`;
+      return block(`TASK: Virtually stage this empty room. Keep the architecture exactly as is (walls, windows, doors, floor, ceiling, camera angle, framing). Furnish and decorate it as a fully designed home${style ? ' in ' + style + ' style' : ''}, with furniture at realistic scale resting on the floor with correct contact shadows, plus a rug, lighting fixtures, large plants in clay pots, art and accessories.${peopleTxt}`,
+        lightTxt, lived, PHOTO, AVOID + notesTxt);
     case 'restyle':
-      return `Redesign this interior while keeping the same camera angle, framing and the same architecture (walls, windows, ceiling height, room shape).${styleTxt} Replace furniture, materials, colors and decor to fully match the new style, coherent and high-end.${lightTxt}${peopleTxt} Photorealistic interior design photography.${notesTxt}`;
+      return block(`TASK: Redesign this interior while keeping the same camera angle, framing and architecture (walls, windows, ceiling height, room shape).${styleTxt} Replace furniture, materials, colors and decor to fully match the new style, coherent and high-end.${peopleTxt}`,
+        lightTxt, lived, PHOTO, AVOID + notesTxt);
     case 'edit':
-      return `Edit this image: ${notes || 'improve realism'}. Change only what is requested and keep everything else identical (camera, framing, geometry, lighting direction, other objects). Photorealistic result.${lightTxt}${peopleTxt}`;
+      return block(`TASK: Edit this image: ${notes || 'make it look like a real photograph'}. Change only what is requested and keep everything else identical (camera, framing, geometry, light direction, other objects).${peopleTxt}`,
+        light ? `LIGHT: ${cap(light)}.` : '', PHOTO, AVOID);
     default:
-      return `${notes || 'A photorealistic luxury interior'}${styleTxt}${lightTxt}${peopleTxt} Photorealistic architectural interior photography, natural global illumination, realistic materials, magazine quality.`;
+      return block(`${notes || 'A warm, lived-in luxury living room'}.${styleTxt}${peopleTxt}`, lightTxt, lived, PHOTO, AVOID);
   }
 }
 

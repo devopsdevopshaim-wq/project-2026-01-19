@@ -405,10 +405,123 @@ export const CATALOG = [
     id: 'island_steps', he: 'מדרגות (3)', en: 'floating stone steps', cat: 'architecture', slots: { main: 'carrara' },
     build(g, M) { for (let i = 0; i < 3; i++) P(g, M, 'main').box(1.6, 0.16, 0.9 - i * 0.3, 0, 0.08 + i * 0.16, i * 0.15); },
   },
+  // ---- styling: the props that make a room feel lived-in.
+  // surface: true -> the item rests on whatever is under it (sofa seat, table top, bed), not on the floor.
+  {
+    id: 'plant_fiddle', he: 'פיקוס כינורי בעציץ חרס', en: 'tall fiddle-leaf fig tree in a terracotta pot', cat: 'styling', slots: { pot: 'terracotta', leaves: 'plant', trunk: 'walnut' },
+    build(g, M) {
+      const pot = P(g, M, 'pot');
+      pot.cyl(0.28, 0.28, 0.03, 0, 0.015, 0, 40);
+      pot.cyl(0.25, 0.19, 0.48, 0, 0.27, 0, 40);
+      pot.tor(0.245, 0.022, 0, 0.5, 0);
+      P(g, M, 'trunk').cyl(0.018, 0.03, 1.35, 0.02, 1.1, 0, 8).rotation.z = 0.05;
+      const l = P(g, M, 'leaves');
+      let sd = 41;
+      const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 38; i++) {
+        const h = 0.85 + (i / 38) * 1.1, a = i * 2.39996, rad = 0.06 + r() * 0.2 * (1.15 - (h - 0.85) / 1.6);
+        const leaf = l.sph(0.13, Math.cos(a) * rad, h, Math.sin(a) * rad);
+        leaf.scale.set(0.7 + r() * 0.2, 1.2 + r() * 0.25, 0.13);
+        leaf.rotation.set(0.35 + r() * 0.6, Math.PI / 2 - a, (r() - 0.5) * 0.6, 'YXZ');
+      }
+    },
+  },
+  {
+    id: 'plant_olive', he: 'עץ זית בעציץ חרס', en: 'potted olive tree in a large terracotta pot', cat: 'styling', slots: { pot: 'terracotta', leaves: 'olive_leaf', trunk: 'bronze' },
+    build(g, M) {
+      const pot = P(g, M, 'pot');
+      pot.cyl(0.3, 0.23, 0.55, 0, 0.275, 0, 40);
+      pot.tor(0.295, 0.025, 0, 0.55, 0);
+      const t = P(g, M, 'trunk');
+      t.cyl(0.03, 0.045, 0.75, 0, 0.9, 0, 8).rotation.z = 0.12;
+      t.cyl(0.02, 0.03, 0.5, -0.1, 1.35, 0.03, 8).rotation.z = 0.45;
+      t.cyl(0.02, 0.03, 0.5, 0.1, 1.38, -0.04, 8).rotation.z = -0.4;
+      const l = P(g, M, 'leaves');
+      let sd = 59;
+      const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 30; i++) {
+        const a = r() * Math.PI * 2, rad = Math.sqrt(r()) * 0.42;
+        l.sph(0.1 + r() * 0.08, Math.cos(a) * rad, 1.5 + (r() - 0.5) * 0.45, Math.sin(a) * rad, 0.75);
+      }
+    },
+  },
+  {
+    id: 'books_stack', he: 'ערימת ספרים', en: 'stack of coffee-table books', cat: 'styling', surface: true, slots: { c1: 'linen_rust', c2: 'lacquer_black', c3: 'linen_white', pages: 'paper' },
+    build(g, M) {
+      let y = 0;
+      for (const [w, h, d, slot, rot] of [[0.31, 0.045, 0.24, 'c2', 0], [0.28, 0.035, 0.22, 'c3', 0.12], [0.25, 0.05, 0.19, 'c1', -0.07], [0.2, 0.028, 0.15, 'c2', 0.22]]) {
+        const b = new THREE.Group();
+        b.position.y = y; b.rotation.y = rot;
+        P(b, M, slot).box(w, h, d, 0, h / 2, 0, 0.004);
+        P(b, M, 'pages').box(w * 0.98, h * 0.76, d * 0.95, w * 0.02, h / 2, 0);
+        g.add(b);
+        y += h;
+      }
+    },
+  },
+  {
+    id: 'book_open', he: 'ספר פתוח', en: 'open book', cat: 'styling', surface: true, slots: { cover: 'linen_olive', pages: 'paper' },
+    build(g, M) {
+      P(g, M, 'cover').box(0.34, 0.006, 0.24, 0, 0.003, 0);
+      const pg = P(g, M, 'pages');
+      pg.box(0.16, 0.016, 0.228, -0.084, 0.016, 0).rotation.z = 0.07;
+      pg.box(0.16, 0.016, 0.228, 0.084, 0.016, 0).rotation.z = -0.07;
+    },
+  },
+  {
+    id: 'tray_coffee', he: 'מגש עם כוס קפה', en: 'wooden tray with a stoneware coffee cup and a small vase', cat: 'styling', surface: true, slots: { tray: 'walnut', cup: 'stoneware', coffee: 'coffee', vase: 'stoneware_dark' },
+    build(g, M) {
+      const t = P(g, M, 'tray');
+      t.cyl(0.21, 0.21, 0.014, 0, 0.007, 0, 48).scale.x = 1.45;
+      t.tor(0.21, 0.008, 0, 0.018, 0).scale.x = 1.45;
+      const c = P(g, M, 'cup');
+      c.cyl(0.07, 0.06, 0.01, -0.12, 0.019, 0.03, 32);
+      c.cyl(0.042, 0.034, 0.075, -0.12, 0.062, 0.03, 32);
+      c.tor(0.022, 0.006, -0.07, 0.065, 0.03, 0);
+      P(g, M, 'coffee').cyl(0.038, 0.038, 0.002, -0.12, 0.094, 0.03, 32);
+      const v = P(g, M, 'vase');
+      v.sph(0.06, 0.15, 0.075, -0.03, 1.1);
+      v.cyl(0.018, 0.024, 0.07, 0.15, 0.16, -0.03, 16);
+    },
+  },
+  {
+    id: 'ceramic_vases', he: 'סט כלי קרמיקה', en: 'set of handmade stoneware vessels', cat: 'styling', surface: true, slots: { main: 'stoneware', alt: 'stoneware_dark' },
+    build(g, M) {
+      const a = P(g, M, 'main'), b = P(g, M, 'alt');
+      a.sph(0.075, 0, 0.1, 0, 1.3);
+      a.cyl(0.02, 0.028, 0.12, 0, 0.25, 0, 20);
+      b.sph(0.085, 0.17, 0.075, 0.04, 0.9);
+      a.cyl(0.1, 0.06, 0.06, -0.16, 0.03, 0.05, 32);
+    },
+  },
+  {
+    id: 'throw_pillows', he: 'כריות נוי (סט)', en: 'linen throw pillows, casually arranged', cat: 'styling', surface: true, slots: { a: 'linen_rust', b: 'linen_white', c: 'linen_olive' },
+    build(g, M) {
+      const pillow = (slot, x, z, size, yaw, roll) => {
+        const m = mesh(B(size, size, 0.15, 0.065), M(slot), x, size * 0.44, z, slot);
+        m.rotation.set(-0.35, yaw, roll, 'YXZ');
+        m.scale.set(1, 0.94, 0.85);
+        g.add(m);
+      };
+      pillow('b', -0.62, -0.06, 0.5, 0.18, 0.06);
+      pillow('a', -0.36, 0.04, 0.42, -0.12, -0.05);
+      pillow('c', 0.66, -0.04, 0.47, -0.1, 0.04);
+    },
+  },
+  {
+    id: 'throw_blanket', he: 'שמיכת סריג זרוקה', en: 'chunky knit throw blanket casually draped', cat: 'styling', surface: true, slots: { main: 'knit_oat' },
+    build(g, M) {
+      const p = P(g, M, 'main');
+      p.box(0.62, 0.03, 0.5, 0, 0.015, -0.02, 0.012).rotation.y = 0.12;
+      const lump = p.sph(0.13, -0.17, 0.045, -0.1, 0.32); lump.scale.x = 1.6;
+      p.box(0.6, 0.42, 0.03, 0.02, -0.19, 0.245, 0.012).rotation.x = 0.1;
+      p.cyl(0.03, 0.03, 0.6, 0.02, 0.0, 0.225, 16).rotation.z = Math.PI / 2;
+    },
+  },
 ];
 
 export const CATALOG_CATS = [
-  ['seating', 'ישיבה'], ['tables', 'שולחנות'], ['kitchen', 'מטבח'], ['bedroom', 'חדר שינה'], ['lighting', 'תאורה'], ['decor', 'עיצוב ונוי'], ['architecture', 'אדריכלות'],
+  ['seating', 'ישיבה'], ['tables', 'שולחנות'], ['kitchen', 'מטבח'], ['bedroom', 'חדר שינה'], ['lighting', 'תאורה'], ['decor', 'עיצוב ונוי'], ['styling', 'אביזרים וסטיילינג'], ['architecture', 'אדריכלות'],
 ];
 
 export function getItemDef(id) { return CATALOG.find((c) => c.id === id); }

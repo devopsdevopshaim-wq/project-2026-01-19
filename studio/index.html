@@ -35,6 +35,7 @@
   <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" fill="currentColor"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5V4Zm3 0v5h7V4M8 20v-6h8v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5m0 0 6-6m-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-plan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 12h7v9M14 3v6h7"/></symbol>
 <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></symbol>
 <symbol id="i-dims" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8v8M21 8v8M3 12h18"/><path d="m6 9-3 3 3 3M18 9l3 3-3 3"/></symbol>
@@ -85,7 +86,7 @@
 
     <h2 class="sec-title">כל הכלים</h2>
     <div class="feat-grid">
-      <a class="feat" href="#studio"><svg><use href="#i-cube"/></svg><h3>סטודיו 3D</h3><p>41 פריטים ו־43 חומרי PBR, תאורת HDRI אמיתית, הצללה רכה ו־Ambient Occlusion. הצמדה לקירות ולרהיטים, מניעת חפיפות, קווי מידה בס״מ, כלי מדידה ותוכנית 2D.</p></a>
+      <a class="feat" href="#studio"><svg><use href="#i-cube"/></svg><h3>סטודיו 3D</h3><p>49 פריטים (כולל אביזרי סטיילינג) ו־53 חומרי PBR, תאורת HDRI אמיתית, הצללה רכה ו־Ambient Occlusion. הצמדה לקירות ולרהיטים, מניעת חפיפות, קווי מידה בס״מ, כלי מדידה ותוכנית 2D.</p></a>
       <a class="feat" href="#render"><svg><use href="#i-spark"/></svg><h3>רינדור AI</h3><p>הדמיה → פוטוריאליסטי במצב קפדני שנועל מצלמה, מיקומים ופרופורציות. ריהוט חדר ריק, החלפת סגנון, עריכה וטקסט → תמונה.</p></a>
       <a class="feat" href="#prompts"><svg><use href="#i-text"/></svg><h3>מחולל פרומפטים</h3><p>פרומפט תמונה, פרומפט וידאו עם תנועת מצלמה, גרסת Midjourney ופרומפט שלילי – מוכנים להעתקה.</p></a>
       <a class="feat" href="#video"><svg><use href="#i-film"/></svg><h3>וידאו</h3><p>Veo מתמונה או מטקסט, ובחינם: אנימציית מצלמה על תמונה וסיור מצלמה בסצנת התלת־ממד.</p></a>
@@ -146,7 +147,7 @@
         <div class="field"><label>איכות תצוגה</label><select id="quality"></select></div>
         <div class="field"><label>מבטים מוכנים</label>
           <div class="chips" id="views">
-            <button data-v="corner">פינה</button><button data-v="eye">גובה עיניים</button><button data-v="front">חזית</button><button data-v="side">צד</button><button data-v="top">מבט על</button><button data-v="plan">תוכנית 2D</button>
+            <button data-v="visitor">מבט מבקר (1.65 מ׳)</button><button data-v="corner">פינה</button><button data-v="eye">גובה עיניים</button><button data-v="front">חזית</button><button data-v="side">צד</button><button data-v="top">מבט על</button><button data-v="plan">תוכנית 2D</button>
           </div>
         </div>
       </div>
@@ -167,6 +168,7 @@
       <div class="viewport" id="viewport"></div>
       <div class="toolbar">
         <button class="tb" id="tbUndo" title="ביטול (Ctrl+Z)"><svg><use href="#i-undo"/></svg></button>
+        <button class="tb" id="tbVisitor" title="מבט מבקר: גובה עיניים 1.65 מ׳, עדשה טבעית 50°"><svg><use href="#i-eye"/></svg><span>מבט מבקר</span></button>
         <button class="tb" id="tb2d" title="מעבר בין תוכנית 2D לתלת־ממד (P)"><svg><use href="#i-plan"/></svg><span>תוכנית 2D</span></button>
         <button class="tb" id="tbMeasure" title="מדידה בין שתי נקודות (M)"><svg><use href="#i-ruler"/></svg><span>מדידה</span></button>
         <button class="tb on" id="tbDims" title="קווי מידה לרהיט הנבחר"><svg><use href="#i-dims"/></svg></button>
@@ -208,6 +210,7 @@
         <div class="field"><label>סגנון</label><select id="rStyle"></select></div>
         <div class="field"><label>תאורה</label><select id="rLight"></select></div>
         <div class="field"><label>אנשים בתמונה</label><select id="rPeople"></select></div>
+        <div class="field"><label>תחושת בית חי</label><select id="rLife"><option value="lived" selected>בית חי – קפלים, שמיכה, ספר, קפה</option><option value="subtle">עדין – רק אי־שלמות בחומרים</option><option value="none">נקי – קטלוגי</option></select></div>
         <div class="field" id="rStrictF"><label>נאמנות למקור</label><select id="rStrict"><option value="strict" selected>קפדנית (מומלץ)</option><option value="balanced">מאוזנת</option><option value="creative">חופש יצירתי</option></select></div>
         <div class="field" id="rRatioF"><label>יחס תמונה</label><select id="rRatio"></select></div>
         <div class="field"><label>כמות וריאציות</label><select id="rCount"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
