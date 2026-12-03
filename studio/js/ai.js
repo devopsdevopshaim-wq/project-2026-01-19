@@ -18,12 +18,19 @@ export const VIDEO_MODELS = [
   ['veo-3.0-generate-001', 'Veo 3'],
   ['veo-2.0-generate-001', 'Veo 2'],
 ];
+// models that read a floor plan image and return structured JSON
+export const PLAN_MODELS = [
+  ['gemini-2.5-pro', 'Gemini 2.5 Pro (הכי מדויק לקריאת תוכניות)'],
+  ['gemini-3-pro-preview', 'Gemini 3 Pro (תצוגה מקדימה)'],
+  ['gemini-2.5-flash', 'Gemini 2.5 Flash (מהיר וזול)'],
+  ['gemini-3-flash-preview', 'Gemini 3 Flash (תצוגה מקדימה)'],
+];
 // aspect ratios Gemini image models accept
 export const IMAGE_RATIOS = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'];
 
 const LS = 'archi-studio-settings';
 export function getSettings() {
-  const d = { imageModel: IMAGE_MODELS[0][0], videoModel: VIDEO_MODELS[0][0] };
+  const d = { imageModel: IMAGE_MODELS[0][0], videoModel: VIDEO_MODELS[0][0], planModel: PLAN_MODELS[0][0] };
   try { return { ...d, ...JSON.parse(localStorage.getItem(LS) || '{}') }; } catch { return d; }
 }
 export function saveSettings(s) { localStorage.setItem(LS, JSON.stringify({ ...getSettings(), ...s })); }
@@ -64,7 +71,7 @@ function parseError(status, data, raw) {
   if (status === 429 || st === 'RESOURCE_EXHAUSTED') {
     const zero = /limit:\s*0\b/.test(server);
     const daily = /PerDay/i.test(quotaIds) || /per day/i.test(server);
-    const msg = zero ? 'למפתח אין מכסה למודל הזה בכלל (במסלול החינמי מודלי תמונה ווידאו לרוב חסומים). חברו חיוב בחשבון או בחרו מודל אחר.'
+    const msg = zero ? 'למפתח אין מכסה למודל הזה בכלל (במסלול החינמי חלק מהמודלים, בעיקר תמונה ווידאו, חסומים). חברו חיוב בחשבון או בחרו מודל אחר.'
       : daily ? 'נגמרה המכסה היומית של המפתח למודל הזה. היא מתאפסת מחר, או שאפשר לשדרג מכסה.'
         : `עברתם את מכסת הבקשות לדקה. ${retryAfter ? `אפשר לנסות שוב בעוד ${retryAfter} שניות.` : 'נסו שוב בעוד דקה.'}`;
     return new AIError(msg, 'quota', { ...x, retryAfter, retryable: !zero && !daily, action: zero ? 'settings' : 'retry' });
@@ -132,18 +139,20 @@ export async function discoverModels() {
     .map((m) => [id(m), label(IMAGE_MODELS, id(m), m.displayName)]).sort(rank(IMAGE_MODELS));
   const video = all.filter((m) => /^veo/i.test(id(m)) && methods(m).includes('predictLongRunning'))
     .map((m) => [id(m), label(VIDEO_MODELS, id(m), m.displayName)]).sort(rank(VIDEO_MODELS));
-  const out = { image, video, at: Date.now() };
+  const text = all.filter((m) => /^gemini-[\d.]+-(pro|flash)(-preview|-latest|-\d+)?(-[\d-]+)?$/i.test(id(m)) && methods(m).includes('generateContent'))
+    .map((m) => [id(m), label(PLAN_MODELS, id(m), m.displayName)]).sort(rank(PLAN_MODELS));
+  const out = { image, video, text, at: Date.now() };
   saveSettings({ available: out });
   return out;
 }
 export function availableModels() {
   const a = getSettings().available;
-  return { image: a?.image?.length ? a.image : IMAGE_MODELS, video: a?.video?.length ? a.video : VIDEO_MODELS, discovered: !!a?.image };
+  return { image: a?.image?.length ? a.image : IMAGE_MODELS, video: a?.video?.length ? a.video : VIDEO_MODELS, text: a?.text?.length ? a.text : PLAN_MODELS, discovered: !!a?.image };
 }
 // pick a usable replacement when a model is gone
 async function fallbackModel(kind, bad) {
   let list;
-  try { list = (await discoverModels())[kind]; } catch { list = kind === 'image' ? IMAGE_MODELS : VIDEO_MODELS; }
+  try { list = (await discoverModels())[kind]; } catch { list = kind === 'image' ? IMAGE_MODELS : kind === 'text' ? PLAN_MODELS : VIDEO_MODELS; }
   return list.map((m) => m[0]).find((m) => m !== bad) || null;
 }
 
@@ -260,3 +269,83 @@ export async function generateVideo({ prompt, image, aspectRatio = '16:9', model
 
 /** Checks the key and refreshes the list of models it can use. */
 export async function testKey() { return discoverModels(); }
+
+// ---------------- floor plan reading ----------------
+const ROOM_ENUM = ['living', 'kitchen', 'dining', 'master', 'bedroom', 'kids', 'safe', 'office', 'bath', 'wc', 'laundry', 'entry', 'hall', 'balcony', 'storage'];
+const PLAN_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    image_width_m: { type: 'NUMBER', description: 'real-world width in meters covered by the full image width' },
+    image_height_m: { type: 'NUMBER', description: 'real-world height in meters covered by the full image height' },
+    scale_source: { type: 'STRING', description: 'how the scale was found: dimension strings, scale bar, door widths, or guess' },
+    ceiling_height_m: { type: 'NUMBER' },
+    rooms: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          name: { type: 'STRING', description: 'room name as written on the plan (keep the original language)' },
+          type: { type: 'STRING', enum: ROOM_ENUM },
+          x: { type: 'NUMBER', description: 'left edge, meters from the left edge of the image' },
+          y: { type: 'NUMBER', description: 'top edge, meters from the top edge of the image' },
+          width: { type: 'NUMBER', description: 'size along the image x axis, meters, measured between wall centerlines' },
+          depth: { type: 'NUMBER', description: 'size along the image y axis, meters' },
+        },
+        required: ['name', 'type', 'x', 'y', 'width', 'depth'],
+      },
+    },
+    openings: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          kind: { type: 'STRING', enum: ['door', 'entrance', 'opening', 'window', 'balcony_door'] },
+          x: { type: 'NUMBER', description: 'center, meters from the left edge of the image' },
+          y: { type: 'NUMBER', description: 'center, meters from the top edge of the image' },
+          width: { type: 'NUMBER', description: 'clear width in meters' },
+          orientation: { type: 'STRING', enum: ['horizontal', 'vertical'], description: 'direction the wall containing it runs in the image' },
+        },
+        required: ['kind', 'x', 'y', 'width', 'orientation'],
+      },
+    },
+  },
+  required: ['image_width_m', 'image_height_m', 'rooms', 'openings'],
+};
+const PLAN_PROMPT = `You are an architect reading an apartment floor plan image. Convert it to a precise rectangle model in meters.
+
+Coordinate system: origin at the TOP-LEFT corner of the image, x to the right, y downward, all values in meters at real-world scale.
+1. Find the scale first: use written dimension strings (e.g. 3.40 / 340 / 3,40), a scale bar, or as a last resort standard sizes (interior door 0.8–0.9 m, entrance door 1.0 m, single bed 0.9×2.0 m). Report image_width_m and image_height_m as the real size the whole image covers.
+2. Rooms: every enclosed space, including hallways, entrance, bathrooms, toilets, storage, the safe room (ממ"ד / mamad) and balconies (מרפסת). Use the wall CENTERLINES as the rectangle edges so neighboring rooms share exactly the same edge coordinate. Rooms must not overlap. An L-shaped or irregular space is split into several rectangles with the same name and type, plus an "opening" between them as wide as their shared edge.
+   Types: salon/living room (סלון) = living; kitchen (מטבח) = kitchen; dining (פינת אוכל) = dining only when it is a separate room; parents' bedroom (חדר הורים / שינה הורים) = master; other bedroom (חדר שינה / חדר) = bedroom; children's room (ילדים) = kids; ממ"ד = safe; study/office = office; bathroom with shower or bath (אמבטיה / מקלחת / רחצה) = bath; toilet only (שירותים / WC) = wc; laundry/service (שירות / כביסה) = laundry; entrance (כניסה / לובי) = entry; corridor (מסדרון / פרוזדור) = hall; balcony/terrace (מרפסת) = balcony; storage (מחסן) = storage. An open living + kitchen space may be two rectangles (living and kitchen) joined by an "opening".
+3. Openings, each sitting ON a wall line: interior doors (door), the apartment's front door (entrance, exactly one), open passages without a door (opening), windows (window), and glazed doors to a balcony (balcony_door). orientation is the direction the wall runs: a door in a wall drawn left-to-right is "horizontal".
+Be exact; measure, do not invent rooms that are not drawn. Ignore furniture drawn on the plan.`;
+
+/**
+ * Read a floor plan image with Gemini and return a raw plan for normalizePlan:
+ * { plan: {h, rooms, openings}, image: {w, h} (meters), scaleSource, model }
+ */
+export async function analyzePlan({ image, model, onRetry }) {
+  let m = model || getSettings().planModel || PLAN_MODELS[0][0];
+  const body = {
+    contents: [{ role: 'user', parts: [dataURLtoPart(image), { text: PLAN_PROMPT }] }],
+    generationConfig: { temperature: 0.1, responseMimeType: 'application/json', responseSchema: PLAN_SCHEMA },
+  };
+  let data;
+  for (let tries = 0; ; tries++) {
+    try { data = await call(`models/${encodeURIComponent(m)}:generateContent`, body, { onRetry }); break; } catch (e) {
+      if (e.code === 'notfound' && tries === 0) { const alt = await fallbackModel('text', m); if (alt) { m = alt; saveSettings({ planModel: alt }); continue; } }
+      throw e;
+    }
+  }
+  const txt = (data.candidates?.[0]?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join('');
+  let j;
+  try { j = JSON.parse(txt.replace(/^```(json)?|```$/g, '').trim()); } catch {
+    const reason = data.promptFeedback?.blockReason || data.candidates?.[0]?.finishReason;
+    throw new AIError('המודל לא החזיר תוכנית תקינה' + (reason && reason !== 'STOP' ? ` (${reason})` : '') + '. נסו שוב, נסו מודל Pro, או שרטטו ידנית מעל התמונה.', 'badplan', { server: txt.slice(0, 300) || reason, action: 'retry', retryable: true });
+  }
+  const rooms = (j.rooms || []).filter((r) => r.width > 0.5 && r.depth > 0.5).map((r) => ({ name: r.name, type: r.type, x: r.x + r.width / 2, z: r.y + r.depth / 2, w: r.width, d: r.depth }));
+  if (!rooms.length) throw new AIError('לא זוהו חדרים בתמונה. ודאו שזו תוכנית דירה ברורה (צילום ישר, לא מטושטש), או שרטטו ידנית.', 'badplan', { server: txt.slice(0, 300), action: 'retry' });
+  const openings = (j.openings || []).map((o) => ({ kind: o.kind, x: o.x, z: o.y, w: o.width, axis: o.orientation === 'vertical' ? 'z' : 'x' }));
+  const h = j.ceiling_height_m > 2.2 && j.ceiling_height_m < 4.5 ? j.ceiling_height_m : 2.7;
+  return { plan: { h, rooms, openings }, image: { w: j.image_width_m, h: j.image_height_m }, scaleSource: j.scale_source || '', model: m };
+}

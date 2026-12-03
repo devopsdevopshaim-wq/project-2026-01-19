@@ -290,7 +290,7 @@ export const CATALOG = [
     build(g, M) { P(g, M, 'main').cyl(0.15, 0.15, 0.02, 0, 0.01, 0); P(g, M, 'main').cyl(0.012, 0.012, 1.45, 0, 0.73, 0, 8); const s = mesh(C(0.16, 0.22, 0.32, 32, true), M('shade'), 0, 1.45, 0, 'shade'); s.material = M('shade'); g.add(s); },
   },
   {
-    id: 'table_lamp', he: 'מנורת שולחן', en: 'ceramic table lamp', cat: 'lighting', slots: { main: 'ceramic_white', shade: 'linen_beige' },
+    id: 'table_lamp', he: 'מנורת שולחן', en: 'ceramic table lamp', cat: 'lighting', surface: true, slots: { main: 'ceramic_white', shade: 'linen_beige' },
     light: { y: 0.5, color: '#ffd29a', intensity: 1.5, distance: 3 },
     build(g, M) { P(g, M, 'main').sph(0.12, 0, 0.13, 0, 1.1); g.add(mesh(C(0.11, 0.16, 0.2, 32, true), M('shade'), 0, 0.38, 0, 'shade')); },
   },
@@ -324,7 +324,7 @@ export const CATALOG = [
     },
   },
   {
-    id: 'vase_pampas', he: 'אגרטל עם פמפס', en: 'ceramic vase with dried pampas grass', cat: 'decor', slots: { main: 'glass_smoke', leaves: 'pampas' },
+    id: 'vase_pampas', he: 'אגרטל עם פמפס', en: 'ceramic vase with dried pampas grass', cat: 'decor', surface: true, slots: { main: 'glass_smoke', leaves: 'pampas' },
     build(g, M) {
       P(g, M, 'main').cyl(0.1, 0.12, 0.4, 0, 0.2, 0);
       for (let i = 0; i < 9; i++) { const a = i * 0.7; const st = P(g, M, 'leaves').cyl(0.03, 0.005, 0.6, Math.cos(a) * 0.12, 0.65, Math.sin(a) * 0.12, 6); st.rotation.set(Math.sin(a) * 0.35, 0, Math.cos(a) * 0.35); }
@@ -518,10 +518,70 @@ export const CATALOG = [
       p.cyl(0.03, 0.03, 0.6, 0.02, 0.0, 0.225, 16).rotation.z = Math.PI / 2;
     },
   },
+  // ---------------- more bedroom ----------------
+  {
+    id: 'bed_single', he: 'מיטת יחיד', en: 'single bed with soft linen bedding', cat: 'bedroom', slots: { main: 'linen_beige', bedding: 'linen_white', legs: 'oak' },
+    build(g, M) {
+      P(g, M, 'legs').box(0.98, 0.28, 2.05, 0, 0.16, 0, 0.02);
+      P(g, M, 'bedding').box(0.92, 0.22, 1.95, 0, 0.4, 0.03, 0.07);
+      P(g, M, 'main').box(1.0, 0.95, 0.1, 0, 0.5, -1.02, 0.04);
+      P(g, M, 'bedding').box(0.6, 0.14, 0.38, 0, 0.58, -0.72, 0.06);
+      P(g, M, 'main').box(0.94, 0.05, 0.6, 0, 0.53, 0.62, 0.02);
+    },
+  },
+  // ---------------- bathroom ----------------
+  {
+    id: 'toilet', he: 'אסלה תלויה', en: 'wall-hung white toilet with concealed cistern', cat: 'bath', slots: { main: 'ceramic_white', metal: 'chrome' },
+    build(g, M) {
+      const p = P(g, M, 'main');
+      p.box(0.38, 0.32, 0.36, 0, 0.42, -0.09, 0.08);
+      p.box(0.38, 0.05, 0.42, 0, 0.6, -0.06, 0.03);
+      P(g, M, 'metal').box(0.2, 0.13, 0.02, 0, 0.98, -0.27, 0.01);
+      P(g, M, 'main').box(0.5, 1.1, 0.1, 0, 0.55, -0.3, 0.01);
+    },
+  },
+  {
+    id: 'vanity', he: 'ארון אמבטיה תלוי + כיור ומראה', en: 'floating oak vanity with a stone basin and a round mirror', cat: 'bath', slots: { main: 'oak', top: 'travertine', basin: 'ceramic_white', metal: 'chrome', mirror: 'chrome' },
+    build(g, M) {
+      P(g, M, 'main').box(1.0, 0.45, 0.46, 0, 0.55, 0, 0.01);
+      P(g, M, 'top').box(1.02, 0.04, 0.48, 0, 0.8, 0, 0.005);
+      P(g, M, 'basin').cyl(0.2, 0.17, 0.13, 0, 0.885, 0.02, 32);
+      P(g, M, 'metal').cyl(0.012, 0.012, 0.2, 0, 0.92, -0.19, 12);
+      P(g, M, 'metal').box(0.02, 0.02, 0.13, 0, 1.02, -0.13);
+      const m = P(g, M, 'mirror').cyl(0.36, 0.36, 0.02, 0, 1.55, -0.22, 48); m.rotation.x = Math.PI / 2;
+    },
+  },
+  {
+    id: 'shower', he: 'מקלחון עם זכוכית', en: 'walk-in shower with a frameless glass screen and a rain shower head', cat: 'bath', slots: { main: 'porcelain_grey', glass: 'glass', metal: 'black_steel' },
+    build(g, M) {
+      P(g, M, 'main').box(1.0, 0.03, 0.9, 0, 0.015, 0);
+      const gl = P(g, M, 'glass').box(0.015, 2.0, 0.9, 0.5, 1.03, 0); gl.castShadow = false;
+      P(g, M, 'metal').box(0.025, 0.025, 0.9, 0.5, 2.04, 0);
+      P(g, M, 'metal').cyl(0.012, 0.012, 2.05, -0.2, 1.03, -0.43, 12);
+      P(g, M, 'metal').cyl(0.15, 0.15, 0.015, -0.2, 2.06, -0.28, 32);
+      P(g, M, 'metal').box(0.02, 0.02, 0.16, -0.2, 2.07, -0.36);
+    },
+  },
+  {
+    id: 'bathtub', he: 'אמבטיה', en: 'freestanding white bathtub', cat: 'bath', slots: { main: 'ceramic_white', metal: 'chrome' },
+    build(g, M) {
+      const p = P(g, M, 'main');
+      p.box(1.7, 0.55, 0.78, 0, 0.29, 0, 0.18);
+      P(g, M, 'metal').cyl(0.015, 0.015, 0.25, 0, 0.67, -0.34, 12);
+    },
+  },
+  {
+    id: 'washer', he: 'מכונת כביסה', en: 'front-loading washing machine', cat: 'bath', slots: { main: 'lacquer_white', door: 'glass_smoke', metal: 'chrome' },
+    build(g, M) {
+      P(g, M, 'main').box(0.6, 0.85, 0.6, 0, 0.425, 0, 0.02);
+      const d = P(g, M, 'door').cyl(0.17, 0.17, 0.03, 0, 0.42, 0.3, 32); d.rotation.x = Math.PI / 2;
+      const r = P(g, M, 'metal').tor(0.18, 0.015, 0, 0.42, 0.31); r.rotation.x = 0;
+    },
+  },
 ];
 
 export const CATALOG_CATS = [
-  ['seating', 'ישיבה'], ['tables', 'שולחנות'], ['kitchen', 'מטבח'], ['bedroom', 'חדר שינה'], ['lighting', 'תאורה'], ['decor', 'עיצוב ונוי'], ['styling', 'אביזרים וסטיילינג'], ['architecture', 'אדריכלות'],
+  ['seating', 'ישיבה'], ['tables', 'שולחנות'], ['kitchen', 'מטבח'], ['bedroom', 'חדר שינה'], ['bath', 'רחצה וכביסה'], ['lighting', 'תאורה'], ['decor', 'עיצוב ונוי'], ['styling', 'אביזרים וסטיילינג'], ['architecture', 'אדריכלות'],
 ];
 
 export function getItemDef(id) { return CATALOG.find((c) => c.id === id); }

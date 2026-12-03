@@ -264,7 +264,10 @@ input[type=checkbox] { width: auto; accent-color: var(--gold); }
   .item-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mat-grid { grid-template-columns: repeat(5, 1fr); }
   .inspector { top: auto; bottom: 8px; inset-inline-end: 8px; inset-inline-start: 8px; width: auto; max-height: 62%; }
-  .toolbar { top: 8px; }
+  .toolbar { top: 8px; max-width: calc(100% - 16px); overflow-x: auto; scrollbar-width: none; }
+  .toolbar::-webkit-scrollbar, .nav::-webkit-scrollbar { display: none; }
+  .nav { min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  .tour-cap { max-width: calc(100% - 16px); bottom: 8px; padding: 8px 10px; gap: 8px; }
   .tb span { display: none; }
   .tb.accent span { display: inline; }
   .stage-hint { display: none; }
@@ -274,6 +277,7 @@ input[type=checkbox] { width: auto; accent-color: var(--gold); }
   .wrap { padding: 18px 14px 50px; }
 }
 @media (max-width: 520px) {
+  .tb.accent span { display: none; }
   .grid2 { grid-template-columns: 1fr; }
   .mat-grid { grid-template-columns: repeat(4, 1fr); }
   .item-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -285,3 +289,25 @@ input[type=checkbox] { width: auto; accent-color: var(--gold); }
 .ai-err .err-tech summary { cursor: pointer; color: var(--muted, #9a9ca3); font-size: .8rem; }
 .ai-err code { display: block; margin-top: 6px; white-space: pre-wrap; word-break: break-word; font-size: .76rem; color: #cfd2d8; text-align: left; }
 .btn.small { padding: 6px 12px; font-size: .82rem; }
+
+/* apartment */
+.room-list { display: grid; gap: 6px; margin-bottom: 10px; }
+.room-row { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); cursor: pointer; }
+.room-row:hover, .room-row.on { border-color: var(--gold); }
+.room-row div { flex: 1; min-width: 0; }
+.room-row b { display: block; font-size: .9rem; }
+.room-row small { color: var(--muted); font-size: .78rem; }
+.room-row button { padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line2); background: transparent; color: var(--text); font: inherit; font-size: .78rem; cursor: pointer; }
+.room-row button:hover { border-color: var(--gold); }
+.apt-sum { font-size: .9rem; color: #d8d5cf; margin: 4px 0 12px; line-height: 1.5; }
+.apt-sum b { color: var(--gold2); }
+.tour-cap { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; padding: 10px 14px 10px 18px; background: rgba(16,17,20,.78); backdrop-filter: blur(8px); border: 1px solid var(--line2); border-radius: 14px; z-index: 6; }
+.tour-cap b { display: block; font-size: 1.05rem; }
+.tour-cap small { color: var(--muted); }
+.dim-layer .dim.roomlabel { background: rgba(255,255,255,.82); color: #24262b; border: 0; white-space: pre; text-align: center; line-height: 1.35; font-size: .74rem; padding: 3px 7px; pointer-events: none; }
+.dim-layer .dim.roomlabel.sel { background: var(--gold); color: #1a1408; }
+.plan-steps { padding-inline-start: 20px; color: #cbc8c1; }
+.plan-steps li { margin: 8px 0; }
+.ins-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.ins-grid input, .ins-grid select { width: 100%; }
+.op-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }

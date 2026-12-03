@@ -11,6 +11,8 @@ import { GTAOPass } from '../vendor/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from '../vendor/jsm/postprocessing/OutputPass.js';
 import { buildItem, getItemDef, worldUV } from './catalog.js';
 import { getMaterial, getMaterialDef } from './materials.js';
+import { buildApartment, planDrawing, roomAt, roomRect, bounds as planBounds, normalizePlan, ROOM_TYPES, describePlan } from './apartment.js';
+import { roomViewpoint } from './tour.js';
 
 // hdri: CC0 Poly Haven maps (via @pmndrs/assets) used for image-based lighting and reflections
 export const LIGHTING = {
@@ -226,19 +228,26 @@ export class Studio {
       new EXRLoader().setDataType(THREE.HalfFloatType).load(url, (t) => {
         t.mapping = THREE.EquirectangularReflectionMapping;
         const env = this.pmrem.fromEquirectangular(t).texture;
-        t.dispose();
+        // the equirect stays for the view out of apartment windows
+        env.userData.bg = t;
         res(env);
       }, undefined, () => res(null));
     }));
   }
   /** Resolves when the current lighting's HDRI has loaded (or failed and fallen back). */
-  whenReady() { return this._loadHDRI(LIGHTING[this.lighting]?.hdri); }
+  whenReady() { return Promise.all([this._loadHDRI(LIGHTING[this.lighting]?.hdri), this.room.plan ? this._loadHDRI('apartment') : null]); }
 
   // ---------------- room ----------------
   buildRoom() {
     const g = this.roomGroup;
     g.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     g.clear();
+    this._apt = null;
+    if (this.room.plan) this._buildApartmentShell(); else this._buildSingleRoom();
+    this._finishRoom();
+  }
+  _buildSingleRoom() {
+    const g = this.roomGroup;
     const { w, d, h } = this.room, T = 0.15;
     const floor = new THREE.Mesh(worldUV(new THREE.BoxGeometry(w + 2 * T, 0.1, d + 2 * T)), getMaterial(this.room.floor));
     floor.position.y = -0.05; floor.receiveShadow = true; floor.userData.surface = 'floor';
@@ -272,7 +281,32 @@ export class Studio {
       g.add(c);
       this.ceiling = c;
     } else this.ceiling = null;
-
+  }
+  // multi-room apartment from room.plan
+  _buildApartmentShell() {
+    const p = this.room.plan;
+    this.walls = null; this.ceiling = null;
+    if (!p.rooms.length) {
+      const u = this.underlay;
+      this.room.w = u ? +u.w.toFixed(2) : 12; this.room.d = u ? +(u.w * u.aspect).toFixed(2) : 9; this.room.h = p.h;
+      const base = new THREE.Mesh(new THREE.BoxGeometry(this.room.w, 0.1, this.room.d), getMaterial('concrete'));
+      base.position.y = -0.056; base.receiveShadow = true;
+      this.roomGroup.add(base);
+      this._apt = { group: base, walls: [], ceilings: [], floors: [] };
+      return;
+    }
+    const b = planBounds(p);
+    this.room.w = +(2 * Math.max(Math.abs(b.x0), Math.abs(b.x1))).toFixed(3);
+    this.room.d = +(2 * Math.max(Math.abs(b.z0), Math.abs(b.z1))).toFixed(3);
+    this.room.h = p.h;
+    this.room.floor = p.rooms[0].floor || ROOM_TYPES[p.rooms[0].type].floor;
+    this.room.ceilingMat = p.ceilingMat;
+    this._apt = buildApartment(p, getMaterial);
+    this.roomGroup.add(this._apt.group);
+    this._loadHDRI('apartment').then((e) => { this._aptEnv = e; this._bgState = null; });
+  }
+  _finishRoom() {
+    const { w, d } = this.room;
     // sun shadow frustum covers the room
     const s = Math.max(w, d) * 0.75 + 2;
     Object.assign(this.sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 0.5, far: 60 });
@@ -309,6 +343,7 @@ export class Studio {
   }
 
   _updateCutaway() {
+    if (this._apt) return this._aptCutaway();
     if (!this.walls) return;
     const cam = this.activeCamera.position;
     const { w, d, h } = this.room;
@@ -321,7 +356,45 @@ export class Studio {
     if (this.ceiling) this.ceiling.visible = !this.plan && (!this.cutaway || inside || cam.y < h);
   }
 
+  _aptCutaway() {
+    const cam = this.activeCamera.position, p = this.room.plan;
+    const inside = !this.plan && cam.y < p.h && !!roomAt(p, cam.x, cam.z, 0.2); // a doorway counts as inside
+    for (const wl of this._apt.walls) {
+      let vis = true;
+      if (!this.plan && this.cutaway && !inside && wl.out) vis = cam.clone().sub(wl.center).dot(wl.out) < 0.2;
+      wl.group.visible = vis;
+    }
+    for (const c of this._apt.ceilings) c.visible = !this.plan && (inside || !this.cutaway);
+    // Inside, the windows look out at the lighting's HDRI while the rooms are lit by an
+    // interior HDRI: image lighting cannot be blocked by walls, and open sky light would
+    // tint every enclosed wall blue. From outside, the model sits on a plain backdrop.
+    const want = this.plan ? 'plan' : inside ? 'in' : 'out';
+    if (this._bgState !== want) {
+      this._bgState = want;
+      const L = LIGHTING[this.lighting], main = this._envMain;
+      if (want === 'plan') this.scene.background = new THREE.Color('#f4f2ee');
+      if (want !== 'in') {
+        if (want === 'out') this.scene.background = new THREE.Color(L.bg);
+        this.scene.environment = main || this._fallbackEnv;
+        this.hemi.color.set(L.hemiSky);
+      } else {
+        const bg = main?.userData?.bg;
+        if (bg && L.hdri !== 'apartment') { this.scene.background = bg; this.scene.backgroundIntensity = 0.9; this.scene.backgroundBlurriness = 0; }
+        else this.scene.background = new THREE.Color(L.bg);
+        this.hemi.color.set(L.bounceColor);
+        const apply = (env) => { if (this._bgState === 'in' && env) this.scene.environment = env; };
+        const hp = this._hdri.apartment;
+        if (this._aptEnv) apply(this._aptEnv); else if (hp) hp.then((e) => { this._aptEnv = e; apply(e); });
+      }
+    }
+  }
+
   setRoom(patch) {
+    if (this.room.plan) {
+      // an apartment's footprint comes from its plan; only the height is free
+      if (patch.h !== undefined) this.room.plan.h = patch.h;
+      delete patch.w; delete patch.d;
+    }
     Object.assign(this.room, patch);
     if (patch.w !== undefined || patch.d !== undefined || patch.h !== undefined) this._roomDimsUntil = performance.now() + 2500;
     this.buildRoom();
@@ -345,9 +418,11 @@ export class Studio {
     this.bounce.intensity = L.bounce;
     this.scene.environmentIntensity = L.env;
     this.renderer.toneMappingExposure = L.exposure;
-    this.scene.background = new THREE.Color(L.bg);
+    if (this.plan) this.scene.background = new THREE.Color('#f4f2ee');
+    else this.scene.background = new THREE.Color(L.bg);
+    this._bgState = null;
     const want = this.lighting;
-    this._loadHDRI(L.hdri).then((env) => { if (this.lighting === want) this.scene.environment = env || this._fallbackEnv; });
+    this._loadHDRI(L.hdri).then((env) => { if (this.lighting === want) { this._envMain = env; this.scene.environment = env || this._fallbackEnv; this._bgState = null; } });
     const outdoor = getMaterial('outdoor');
     outdoor.emissiveIntensity = name === 'night' ? 0.05 : name === 'evening' ? 0.25 : name === 'golden' ? 0.75 : 0.95;
     outdoor.emissive.set(name === 'golden' ? '#ffd2a8' : name === 'evening' ? '#7c8cc4' : '#ffffff');
@@ -362,7 +437,8 @@ export class Studio {
     if (!def) return null;
     // drop near the camera target, then look for free floor around it
     const t = this.controls.target;
-    const inst = { id: newId(), type, x: +clamp(t.x, -this.room.w / 2 + 0.5, this.room.w / 2 - 0.5).toFixed(2), z: +clamp(t.z, -this.room.d / 2 + 0.5, this.room.d / 2 - 0.5).toFixed(2), ry: 0, mats: {}, ...patch };
+    const L = this._limitRect(t.x, t.z);
+    const inst = { id: newId(), type, x: +clamp(t.x, Math.min(L.x0 + 0.5, (L.x0 + L.x1) / 2), Math.max(L.x1 - 0.5, (L.x0 + L.x1) / 2)).toFixed(2), z: +clamp(t.z, Math.min(L.z0 + 0.5, (L.z0 + L.z1) / 2), Math.max(L.z1 - 0.5, (L.z0 + L.z1) / 2)).toFixed(2), ry: 0, mats: {}, ...patch };
     // a styling prop added while a piece of furniture is selected goes onto that piece
     const host = def.surface && patch.x === undefined && this.selectedItem();
     if (host && !getItemDef(host.type)?.surface) {
@@ -494,6 +570,20 @@ export class Studio {
     const hit = ray.intersectObjects(targets, true).find((h) => h.point.y < 1.6 && !h.object.isLight && isShown(h.object));
     return hit ? +hit.point.y.toFixed(3) : 0;
   }
+  /** The floor rectangle an item at (x, z) must stay in: the room, or in an apartment the room under it. */
+  _limitRect(x, z, fx, fz) {
+    const p = this.room.plan;
+    if (!p || !p.rooms.length) { const { w, d } = this.room; return { x0: -w / 2, x1: w / 2, z0: -d / 2, z1: d / 2 }; }
+    let r = roomAt(p, x, z, -0.02) || (fx !== undefined && roomAt(p, fx, fz, 0.05));
+    if (!r) r = p.rooms.reduce((best, q) => { const dd = Math.hypot(q.x - x, q.z - z); return !best || dd < best.dd ? { q, dd } : best; }, null).q;
+    const b = roomRect(r), B = planBounds(p);
+    const t = (v, edge) => (Math.abs(v - edge) < 0.01 ? 0.1 : 0.06);
+    return { x0: b.x0 + t(b.x0, B.x0), x1: b.x1 - t(b.x1, B.x1), z0: b.z0 + t(b.z0, B.z0), z1: b.z1 - t(b.z1, B.z1), room: r };
+  }
+  roomOfItem(id) {
+    const it = this.items.get(id)?.userData.item;
+    return it && this.room.plan ? roomAt(this.room.plan, it.x, it.z, 0.05) : null;
+  }
   /**
    * Move an item on the floor with grid, wall and edge snapping; walls and other
    * furniture block the move. Returns {x, z, snaps}, snaps naming what was applied
@@ -508,9 +598,9 @@ export class Studio {
     const snaps = [];
     const snapOn = this.snap && !force;
     if (snapOn) { x = Math.round(x / GRID) * GRID; z = Math.round(z / GRID) * GRID; snaps.push('grid'); }
-    const { w, d } = this.room;
-    // stay inside the walls
-    const lim = { x0: -w / 2 - rel.minX, x1: w / 2 - rel.maxX, z0: -d / 2 - rel.minZ, z1: d / 2 - rel.maxZ };
+    // stay inside the walls (of the room under the target point, in an apartment)
+    const R = this._limitRect(x, z, inst.x, inst.z);
+    const lim = { x0: R.x0 - rel.minX, x1: R.x1 - rel.maxX, z0: R.z0 - rel.minZ, z1: R.z1 - rel.maxZ };
     x = lim.x0 > lim.x1 ? (lim.x0 + lim.x1) / 2 : clamp(x, lim.x0, lim.x1);
     z = lim.z0 > lim.z1 ? (lim.z0 + lim.z1) / 2 : clamp(z, lim.z0, lim.z1);
     if (snapOn) {
@@ -578,8 +668,12 @@ export class Studio {
       this.updateItem(sel.id, { mats: { ...grp.userData.item.mats, [s]: matId } });
       return true;
     }
+    const p = this.room.plan;
     if (sel.key === 'floor') this.room.floor = matId;
-    else if (sel.key === 'ceiling') this.room.ceilingMat = matId;
+    else if (sel.key.startsWith('floor:') && p) {
+      for (const r of p.rooms) if (slot === 'allFloors' || 'floor:' + r.id === sel.key) r.floor = matId;
+    } else if (sel.key === 'pwall' && p) p.wallMat = matId;
+    else if (sel.key === 'ceiling') { this.room.ceilingMat = matId; if (p) p.ceilingMat = matId; }
     else if (sel.key.startsWith('wall:')) {
       if (slot === 'allWalls') for (const kk of 'nesw') this.room.walls[kk] = matId;
       else this.room.walls[sel.key.slice(5)] = matId;
@@ -614,10 +708,11 @@ export class Studio {
       const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
       const push = (a, c) => { if (a.distanceTo(c) > 0.009) dims.push({ a, b: c, text: cm(a.distanceTo(c)) }); };
       // clearance to each wall
-      push(new THREE.Vector3(-w / 2, y, cz), new THREE.Vector3(b.min.x, y, cz));
-      push(new THREE.Vector3(b.max.x, y, cz), new THREE.Vector3(w / 2, y, cz));
-      push(new THREE.Vector3(cx, y, -d / 2), new THREE.Vector3(cx, y, b.min.z));
-      push(new THREE.Vector3(cx, y, b.max.z), new THREE.Vector3(cx, y, d / 2));
+      const R = this._limitRect(it.x, it.z);
+      push(new THREE.Vector3(R.x0, y, cz), new THREE.Vector3(b.min.x, y, cz));
+      push(new THREE.Vector3(b.max.x, y, cz), new THREE.Vector3(R.x1, y, cz));
+      push(new THREE.Vector3(cx, y, R.z0), new THREE.Vector3(cx, y, b.min.z));
+      push(new THREE.Vector3(cx, y, b.max.z), new THREE.Vector3(cx, y, R.z1));
       // the item's own footprint
       const off = 0.12;
       dims.push({ a: new THREE.Vector3(b.min.x, y, b.max.z + off), b: new THREE.Vector3(b.max.x, y, b.max.z + off), text: cm(b.max.x - b.min.x), kind: 'size' });
@@ -629,6 +724,14 @@ export class Studio {
       dims.push({ a: new THREE.Vector3(w / 2 + o, y, -d / 2), b: new THREE.Vector3(w / 2 + o, y, d / 2), text: cm(d), kind: 'room' });
       if (!this.plan) dims.push({ a: new THREE.Vector3(-w / 2 - 0.2, 0, d / 2 + 0.2), b: new THREE.Vector3(-w / 2 - 0.2, h, d / 2 + 0.2), text: 'גובה ' + cm(h), kind: 'room' });
     }
+    // room names and areas on the apartment plan
+    if (this.plan && this.room.plan) {
+      for (const r of this.room.plan.rooms) {
+        const c = new THREE.Vector3(r.x, y, r.z);
+        dims.push({ a: c, b: c, noLine: true, kind: 'roomlabel' + (this.selected?.key === 'floor:' + r.id ? ' sel' : ''), text: `${r.name}\n${(r.w * r.d).toFixed(1)} מ״ר · \u2066${r.w.toFixed(2)} × ${r.d.toFixed(2)}\u2069` });
+      }
+    }
+    if (this._draft) dims.push({ a: this._draft.a, b: new THREE.Vector3(this._draft.b.x, y, this._draft.a.z), text: cm(Math.abs(this._draft.b.x - this._draft.a.x)) }, { a: new THREE.Vector3(this._draft.b.x, y, this._draft.a.z), b: this._draft.b, text: cm(Math.abs(this._draft.b.z - this._draft.a.z)) });
     const meas = this.measures.map((m) => ({ ...m, text: cm(m.a.distanceTo(m.b)), kind: 'meas' }));
     if (this._mPending && this._mPreview) meas.push({ a: this._mPending, b: this._mPreview, text: cm(this._mPending.distanceTo(this._mPreview)), kind: 'meas' });
     this._setLines(this.dimLines, dims);
@@ -645,7 +748,8 @@ export class Studio {
   _setLines(obj, dims) {
     const pts = [];
     const up = new THREE.Vector3(0, 1, 0);
-    for (const { a, b } of dims) {
+    for (const { a, b, noLine } of dims) {
+      if (noLine) continue;
       pts.push(a, b);
       // end ticks, perpendicular to the line
       const dir = b.clone().sub(a).normalize();
@@ -695,6 +799,8 @@ export class Studio {
   _buildPlanOverlay() {
     this.planGroup.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     this.planGroup.clear();
+    this._buildUnderlay();
+    if (this.room.plan) { this.planGroup.add(planDrawing(this.room.plan)); return; }
     const { w, d, h } = this.room, T = 0.15;
     const wallMat = new THREE.MeshBasicMaterial({ color: '#1d1e22', toneMapped: false });
     const winMat = new THREE.MeshBasicMaterial({ color: '#7cc6f2', toneMapped: false });
@@ -716,8 +822,11 @@ export class Studio {
     side('e', T, d, w / 2 + T / 2, 0);
   }
   _fitOrtho(aspect, keepZoom) {
-    const { w, d } = this.room;
-    const half = Math.max(d / 2 + 1, (w / 2 + 1) / aspect);
+    let hw = this.room.w / 2, hd = this.room.d / 2;
+    // a tracing image under the plan stays in view while the rooms are drawn over it
+    const u = this.room.plan && this.underlay;
+    if (u) { hw = Math.max(hw, Math.abs(u.x) + u.w / 2); hd = Math.max(hd, Math.abs(u.z) + (u.w * u.aspect) / 2); }
+    const half = Math.max(hd + 1, (hw + 1) / aspect);
     Object.assign(this.ortho, { left: -half * aspect, right: half * aspect, top: half, bottom: -half });
     if (!keepZoom) this.ortho.zoom = 1;
     this.ortho.updateProjectionMatrix();
@@ -752,6 +861,7 @@ export class Studio {
       this.activeCamera = this.camera;
       this.scene.background = new THREE.Color(LIGHTING[this.lighting].bg);
     }
+    this._bgState = null;
     c.update();
     this.planGroup.visible = on;
     this._buildGrid();
@@ -782,6 +892,24 @@ export class Studio {
       down = { x: e.clientX, y: e.clientY };
       if (this.measureMode) return;
       setPtr(e);
+      const fp = new THREE.Vector3();
+      const onFloor = this._ray.ray.intersectPlane(this._floorPlane, fp);
+      if (this.plan && this.planTool === 'room' && onFloor) {
+        drag = { kind: 'draft', a: fp.clone() };
+        this.controls.enabled = false;
+        el.setPointerCapture(e.pointerId);
+        return;
+      }
+      const sk = this.selected?.key;
+      if (this.plan && sk?.startsWith('floor:') && onFloor) {
+        const r = this.room.plan.rooms.find((q) => 'floor:' + q.id === sk);
+        if (r && roomAt({ rooms: [r] }, fp.x, fp.z)) {
+          drag = { kind: 'room', r, start: fp.clone() };
+          this.controls.enabled = false;
+          el.setPointerCapture(e.pointerId);
+          return;
+        }
+      }
       const sel = this.selected;
       if (sel?.kind === 'item') {
         const grp = this.items.get(sel.id);
@@ -807,6 +935,25 @@ export class Studio {
       setPtr(e);
       const p = new THREE.Vector3();
       if (!this._ray.ray.intersectPlane(this._floorPlane, p)) return;
+      if (drag.kind === 'draft') {
+        const [x0, z0, x1, z1] = this._snapRect(drag.a.x, drag.a.z, p.x, p.z);
+        drag.rect = [Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)];
+        this._setDraft(new THREE.Vector3(x0, 0.02, z0), new THREE.Vector3(x1, 0.02, z1));
+        return;
+      }
+      if (drag.kind === 'room') {
+        const r = drag.r;
+        const nx = r.x + p.x - drag.start.x, nz = r.z + p.z - drag.start.z;
+        const [x0, z0] = this._snapRect(nx - r.w / 2, nz - r.d / 2, 0, 0, r.id);
+        const [x1, z1] = this._snapRect(nx + r.w / 2, nz + r.d / 2, 0, 0, r.id);
+        // follow whichever edge snapped closer
+        const sx = Math.abs(x0 - (nx - r.w / 2)) <= Math.abs(x1 - (nx + r.w / 2)) ? x0 + r.w / 2 : x1 - r.w / 2;
+        const sz = Math.abs(z0 - (nz - r.d / 2)) <= Math.abs(z1 - (nz + r.d / 2)) ? z0 + r.d / 2 : z1 - r.d / 2;
+        drag.to = { x: +sx.toFixed(3), z: +sz.toFixed(3) };
+        drag.moved = true;
+        this._setDraft(new THREE.Vector3(sx - r.w / 2, 0.02, sz - r.d / 2), new THREE.Vector3(sx + r.w / 2, 0.02, sz + r.d / 2));
+        return;
+      }
       p.add(drag.off);
       const res = this.moveItem(drag.id, p.x, p.z, { silent: true });
       drag.moved = true;
@@ -816,6 +963,17 @@ export class Studio {
       this.emit('moved', { id: drag.id, snaps: res?.snaps || [] });
     });
     const up = (e) => {
+      if (drag && (drag.kind === 'draft' || drag.kind === 'room')) {
+        const d = drag;
+        drag = null; down = null;
+        this.controls.enabled = true;
+        this._setDraft(null);
+        try { el.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+        if (d.kind === 'draft' && d.rect && d.rect[2] - d.rect[0] > 0.6 && d.rect[3] - d.rect[1] > 0.6) this.emit('draftRoom', { x0: d.rect[0], z0: d.rect[1], x1: d.rect[2], z1: d.rect[3] });
+        if (d.kind === 'room' && d.moved && d.to) { this.moveRoom(d.r.id, d.to.x, d.to.z); this.emit('change'); }
+        if (d.kind === 'draft' || d.moved) return;
+        down = { x: e.clientX, y: e.clientY };
+      }
       if (drag) {
         const wasMoved = drag.moved;
         drag = null; down = null;
@@ -847,12 +1005,135 @@ export class Studio {
         while (o && !o.userData.item && !o.userData.surface) o = o.parent;
         if (!o) continue;
         if (o.userData.item) { this.select({ kind: 'item', id: o.userData.item.id, slot: h.object.userData.slot }); return; }
-        if (o.userData.surface) { this.select({ kind: 'surface', key: o.userData.surface }); return; }
+        if (o.userData.surface) { this.select({ kind: 'surface', key: o.userData.surface, point: h.point.clone() }); return; }
       }
       this.select(null);
     };
     el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', () => { drag = null; down = null; this.controls.enabled = true; this.grid.visible = this.plan; });
+    el.addEventListener('pointercancel', () => { drag = null; down = null; this.controls.enabled = true; this.grid.visible = this.plan; this._setDraft(null); });
+  }
+
+  // ---------------- apartment plan ----------------
+  get apartment() { return this.room.plan || null; }
+  /** Switch to a multi-room apartment (raw or normalized plan); null returns to the single room. */
+  setApartment(plan) {
+    this.select(null);
+    if (!plan) {
+      delete this.room.plan;
+      Object.assign(this.room, { w: 7, d: 6, h: 3 });
+    } else {
+      const np = plan.rooms?.length ? normalizePlan(plan) : { h: plan.h || 2.7, wallMat: plan.wallMat || 'paint_white', ceilingMat: plan.ceilingMat || 'paint_white', rooms: [], openings: [] };
+      const sh = np.shift || { x: 0, z: 0 };
+      delete np.shift;
+      if (this.underlay) { this.underlay.x = +(this.underlay.x - sh.x).toFixed(3); this.underlay.z = +(this.underlay.z - sh.z).toFixed(3); }
+      this.room.plan = np;
+      this.room.ceiling = true;
+    }
+    this.buildRoom();
+    this.setLighting(this.lighting);
+    return this.room.plan;
+  }
+  /** Edit the plan with fn(plan); it is cleaned up and re-centered, furniture moves along. */
+  updatePlan(fn) {
+    const p = JSON.parse(JSON.stringify(this.room.plan));
+    fn(p);
+    let np = p;
+    if (p.rooms.length) {
+      np = normalizePlan(p);
+      const sh = np.shift; delete np.shift;
+      if (Math.abs(sh.x) > 1e-4 || Math.abs(sh.z) > 1e-4) {
+        for (const [id, g] of this.items) { const it = g.userData.item; this.updateItem(id, { x: +(it.x - sh.x).toFixed(3), z: +(it.z - sh.z).toFixed(3) }, true); }
+        if (this.underlay) { this.underlay.x -= sh.x; this.underlay.z -= sh.z; }
+        for (const m of this.measures) { m.a.x -= sh.x; m.a.z -= sh.z; m.b.x -= sh.x; m.b.z -= sh.z; }
+        // move the view with the model, so nothing jumps on screen (and the plan camera keeps its orientation)
+        const d = new THREE.Vector3(-sh.x, 0, -sh.z);
+        this.controls.target.add(d); this.camera.position.add(d); this.ortho.position.add(d);
+        if (this._persp) { this._persp.p.add(d); this._persp.t.add(d); }
+      }
+    }
+    const sel = this.selected;
+    this.room.plan = np;
+    this.buildRoom();
+    this.setLighting(this.lighting);
+    if (sel?.kind === 'surface' && sel.key.startsWith('floor:') && !np.rooms.find((r) => 'floor:' + r.id === sel.key)) this.select(null);
+    else this._rebuildDims();
+    return np;
+  }
+  /** Move a room to (x, z) with the furniture standing in it and the openings on its walls. */
+  moveRoom(id, x, z) {
+    const r0 = this.room.plan.rooms.find((r) => r.id === id);
+    if (!r0) return;
+    const dx = x - r0.x, dz = z - r0.z, b = roomRect(r0);
+    for (const [iid, g] of this.items) {
+      const it = g.userData.item;
+      if (it.x > b.x0 && it.x < b.x1 && it.z > b.z0 && it.z < b.z1) this.updateItem(iid, { x: +(it.x + dx).toFixed(3), z: +(it.z + dz).toFixed(3) }, true);
+    }
+    this.updatePlan((p) => {
+      const r = p.rooms.find((q) => q.id === id);
+      for (const o of p.openings) {
+        const on = o.axis === 'x' ? (Math.abs(o.z - b.z0) < 0.05 || Math.abs(o.z - b.z1) < 0.05) && o.x > b.x0 && o.x < b.x1
+          : (Math.abs(o.x - b.x0) < 0.05 || Math.abs(o.x - b.x1) < 0.05) && o.z > b.z0 && o.z < b.z1;
+        if (on) { o.x += dx; o.z += dz; }
+      }
+      r.x = x; r.z = z;
+    });
+  }
+  /** Snap a rectangle's edges to the grid and to nearby room edges. */
+  _snapRect(x0, z0, x1, z1, skipId) {
+    const xs = [], zs = [];
+    for (const r of this.room.plan?.rooms || []) { if (r.id === skipId) continue; const b = roomRect(r); xs.push(b.x0, b.x1); zs.push(b.z0, b.z1); }
+    const sn = (v, list) => { let best = Math.round(v / GRID) * GRID, bd = 0.15; for (const c of list) if (Math.abs(c - v) < bd) { bd = Math.abs(c - v); best = c; } return best; };
+    return [sn(x0, xs), sn(z0, zs), sn(x1, xs), sn(z1, zs)];
+  }
+  // tracing image under the plan
+  setUnderlay(u) {
+    this.underlay = u ? { opacity: 0.65, x: 0, z: 0, ...u } : null;
+    if (this.room.plan && !this.room.plan.rooms.length) this.buildRoom();
+    else this._buildPlanOverlay();
+    this.emit('change');
+  }
+  /** Scale the underlay so that a measured distance becomes its real length. */
+  calibrateUnderlay(measured, real) {
+    const u = this.underlay;
+    if (!u || !(measured > 0) || !(real > 0)) return false;
+    const k = real / measured;
+    u.w *= k; u.x *= k; u.z *= k;
+    this.measures = [];
+    this.setUnderlay(u);
+    this._fitOrtho(this.camera.aspect, false);
+    return k;
+  }
+  _buildUnderlay() {
+    const u = this.underlay;
+    if (!u) return;
+    if (this._ulTex?.url !== u.url) {
+      this._ulTex?.tex.dispose();
+      const tex = new THREE.TextureLoader().load(u.url);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      this._ulTex = { url: u.url, tex };
+    }
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(u.w, u.w * u.aspect), new THREE.MeshBasicMaterial({ map: this._ulTex.tex, transparent: true, opacity: u.opacity, toneMapped: false, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(u.x, this.room.h + 0.15, u.z);
+    m.raycast = () => {};
+    this.planGroup.add(m);
+  }
+  /** Plan tools: 'room' draws a new room as a rectangle; null = normal picking. */
+  setPlanTool(t) { this.planTool = t; this.renderer.domElement.style.cursor = t ? 'crosshair' : ''; }
+  _setDraft(a, b) {
+    this._draft = a ? { a, b } : null;
+    if (!this._draftLine) {
+      this._draftLine = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#d9a441', depthTest: false }));
+      this._draftLine.frustumCulled = false;
+      this.overlay.add(this._draftLine);
+    }
+    this._draftLine.visible = !!a;
+    if (a) {
+      const y = this.room.h + 0.3;
+      this._draftLine.geometry.dispose();
+      this._draftLine.geometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.x, y, a.z), new THREE.Vector3(b.x, y, a.z), new THREE.Vector3(b.x, y, b.z), new THREE.Vector3(a.x, y, b.z)]);
+    }
+    this._rebuildDims();
   }
 
   // ---------------- camera ----------------
@@ -868,6 +1149,12 @@ export class Studio {
       top: [[0.01, Math.max(w, d) * 1.55, 0.01], [0, 0, 0]],
       side: [[w * 1.05, h * 0.6, 0], [0, h * 0.4, 0]],
     };
+    if (this.room.plan) {
+      const m = Math.max(w, d);
+      views.corner = [[w * 0.5, m * 0.85, d * 0.8], [0, 0, 0]];
+      views.front = [[0, m * 0.7, d * 1.0], [0, 0, 0]];
+      views.side = [[w * 0.95, m * 0.6, 0], [0, 0, 0]];
+    }
     if (name === 'visitor') { this._visitorView(); return; }
     const [p, tg] = views[name] || views.corner;
     c.position.set(...p); t.set(...tg);
@@ -879,6 +1166,17 @@ export class Studio {
    * inside furniture.
    */
   _visitorView() {
+    const p = this.room.plan;
+    if (p && p.rooms.length) {
+      const t = this.controls.target, cp = this.camera.position;
+      const room = (cp.y < p.h && roomAt(p, cp.x, cp.z)) || roomAt(p, t.x, t.z) || p.rooms.find((r) => r.type === 'living') || p.rooms[0];
+      const vp = roomViewpoint(p, room);
+      this.camera.fov = 50; this.camera.updateProjectionMatrix();
+      this.camera.position.set(vp.pos.x, 1.65, vp.pos.z);
+      this.controls.target.set(vp.look.x, 1.45, vp.look.z);
+      this.controls.update();
+      return room;
+    }
     const { w, d } = this.room;
     const z = d / 2 - 0.55;
     const spots = [0.2, -0.2, 0.32, -0.32, 0, 0.1, -0.1, 0.4, -0.4].map((k) => [k * w, z]).concat([[0.3 * w, z - 0.6], [-0.3 * w, z - 0.6]]);
@@ -920,6 +1218,7 @@ export class Studio {
       v: 2,
       room: JSON.parse(JSON.stringify(this.room)),
       lighting: this.lighting,
+      underlay: this.underlay ? { ...this.underlay } : null,
       camera: { ...cam, fov: this.camera.fov },
       items: [...this.items.values()].map((g) => ({ ...g.userData.item })),
     };
@@ -929,7 +1228,10 @@ export class Studio {
     this.select(null);
     this.clearItems();
     this.measures = [];
-    this.room = { ...this.room, ...JSON.parse(JSON.stringify(data.room)) };
+    const base = { ...this.room };
+    delete base.plan;
+    this.room = { ...base, ...JSON.parse(JSON.stringify(data.room)) };
+    if ('underlay' in data) this.underlay = data.underlay ? { ...data.underlay } : null;
     this.buildRoom();
     for (const it of data.items || []) this._spawn({ mats: {}, ...it, id: it.id || newId() });
     for (const [id, g] of this.items) {
@@ -948,12 +1250,20 @@ export class Studio {
   }
 
   // English description of the scene, used to build AI render prompts.
+  /** The apartment room the 3D camera stands in, or null. */
+  cameraRoom() {
+    const p = this.room.plan, c = this.camera.position;
+    return p && !this.plan && c.y < p.h ? roomAt(p, c.x, c.z, -0.02) : null;
+  }
   describe() {
     const r = this.room;
     const parts = [];
     const counts = new Map();
+    const focus = this.cameraRoom();
+    const fb = focus && roomRect(focus);
     for (const g of this.items.values()) {
       const it = g.userData.item, def = g.userData.def;
+      if (fb && !(it.x > fb.x0 - 0.3 && it.x < fb.x1 + 0.3 && it.z > fb.z0 - 0.3 && it.z < fb.z1 + 0.3)) continue;
       const mats = { ...def.slots, ...it.mats };
       const mainMat = getMaterialDef(mats.main || Object.values(mats)[0]);
       const extra = Object.entries(mats).filter(([k]) => k !== 'main' && !['light', 'fire'].includes(k)).map(([, v]) => getMaterialDef(v).en);
@@ -963,6 +1273,21 @@ export class Studio {
       counts.set(txt, (counts.get(txt) || 0) + 1);
     }
     for (const [t, n] of counts) parts.push(n > 1 ? `${n} × ${t}` : t);
+    if (r.plan) {
+      const p = r.plan, apt = describePlan(p);
+      const ops = focus ? p.openings.filter((o) => { const b = fb; return (o.kind === 'window' || o.kind === 'balcony_door') && (o.axis === 'x' ? (Math.abs(o.z - b.z0) < 0.05 || Math.abs(o.z - b.z1) < 0.05) && o.x > b.x0 && o.x < b.x1 : (Math.abs(o.x - b.x0) < 0.05 || Math.abs(o.x - b.x1) < 0.05) && o.z > b.z0 && o.z < b.z1); }) : p.openings.filter((o) => o.kind === 'window' || o.kind === 'balcony_door');
+      return {
+        size: focus ? `a ${focus.w.toFixed(1)} m × ${focus.d.toFixed(1)} m ${ROOM_TYPES[focus.type].en} inside ${apt.text}, ${p.h} m ceiling` : `${apt.text}, seen as a cut-away overview, ${p.h} m ceilings`,
+        floor: getMaterialDef(focus ? focus.floor || ROOM_TYPES[focus.type].floor : p.rooms[0]?.floor || 'wide_oak').en,
+        walls: getMaterialDef(p.wallMat).en + ' walls',
+        windows: ops.length ? (ops.some((o) => o.kind === 'balcony_door') ? 'tall glass sliding doors to a balcony' : `${ops.length > 1 ? ops.length + ' ' : 'a '}window${ops.length > 1 ? 's' : ''}`) : 'no windows',
+        ceiling: getMaterialDef(p.ceilingMat).en + ' ceiling',
+        lighting: LIGHTING[this.lighting].en,
+        items: parts,
+        count: parts.length,
+        room: focus ? focus.name : null,
+      };
+    }
     const walls = [...new Set(Object.values(r.walls).map((m) => getMaterialDef(m).en))].join(' and ');
     const win = Object.entries(r.windows).filter(([, v]) => v).length;
     return {

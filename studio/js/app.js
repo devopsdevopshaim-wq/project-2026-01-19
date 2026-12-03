@@ -3,9 +3,12 @@ import { CATALOG, CATALOG_CATS, getItemDef } from './catalog.js';
 import { MATERIALS, MATERIAL_CATS, swatchURL, getMaterialDef } from './materials.js';
 import { TEMPLATES } from './templates.js';
 import { OPTS, buildPrompts, find, RENDER_MODES, renderInstruction } from './prompts.js';
-import { availableModels, getSettings, saveSettings, hasKey, generateImage, generateVideo, testKey, AIError, nearestRatio } from './ai.js';
+import { availableModels, getSettings, saveSettings, hasKey, generateImage, generateVideo, testKey, AIError, nearestRatio, analyzePlan } from './ai.js';
 import { galleryAdd, galleryList, galleryDelete, projectsList, projectSave, projectDelete, kvGet, kvSet, storageInfo, persistStorage } from './store.js';
 import { blenderScript } from './blender.js';
+import { ROOM_TYPES, OPENING_KINDS, roomRect, roomAt, wallPieces, samplePlan, describePlan } from './apartment.js';
+import { furnishApartment, FURNISH_STYLES } from './furnish.js';
+import { apartmentTour, walkTo, play as playTour, apply as applyTour } from './tour.js';
 
 // ---------------------------------------------------------------- utils
 const $ = (id) => document.getElementById(id);
@@ -76,7 +79,7 @@ document.addEventListener('click', async (e) => {
 const ago = (t) => new Date(t).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
 
 // ---------------------------------------------------------------- router
-const views = ['home', 'studio', 'render', 'prompts', 'video', 'blender', 'gallery', 'settings'];
+const views = ['home', 'studio', 'plan', 'render', 'prompts', 'video', 'blender', 'gallery', 'settings'];
 function route() {
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   for (const n of views) $('v-' + n).classList.toggle('on', n === v);
@@ -86,6 +89,7 @@ function route() {
   if (v === 'gallery') refreshGallery();
   if (v === 'prompts') updatePrompts();
   if (v === 'render') updateRenderPrompt();
+  if (v === 'plan') syncPlanPage();
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
@@ -139,12 +143,14 @@ function ensureStudio() {
   studio.on('select', onSelect);
   studio.on('change', onStudioChange);
   studio.on('moved', onMoved);
-  studio.on('plan', syncToolbar);
+  studio.on('plan', () => { syncToolbar(); syncAptPanel(); });
+  studio.on('draftRoom', onDraftRoom);
   studio.on('measure', (m) => toast(`מרחק: ${Math.round(m.distance * 100)} ס״מ (${(m.distance).toFixed(2)} מ׳)`));
   buildItemList();
   buildMaterials();
   buildRoomUI();
   buildLightUI();
+  buildAptUI();
   refreshProjects();
   pushHistory(true);
   setTimeout(() => $('stageHint').style.opacity = '0', 7000);
@@ -170,13 +176,14 @@ function syncToolbar() {
 }
 const pushHistory = debounce((force) => {
   if (restoring) return;
-  const s = studio.toJSON(); delete s.camera;
+  const s = studio.toJSON(); delete s.camera; delete s.underlay;
   const str = JSON.stringify(s);
   if (!force && undoStack.at(-1) === str) return;
   undoStack.push(str); if (undoStack.length > 80) undoStack.shift();
 }, 300);
 function onStudioChange() {
   if (!restoring) userTouched = true;
+  syncAptPanel();
   autosave();
   pushHistory();
   if (studio.selected?.kind === 'item') renderInspector();
@@ -252,7 +259,8 @@ function buildMaterials() {
     const b = e.target.closest('[data-mat]'); if (!b) return;
     if (!studio.selected) { toast('קודם לחצו בסצנה על פריט, רצפה או קיר', true); return; }
     const all = studio.selected.kind === 'surface' && studio.selected.key.startsWith('wall:') && $('allWalls')?.checked;
-    studio.applyMaterial(b.dataset.mat, all ? 'allWalls' : activeSlot);
+    const allF = studio.selected.kind === 'surface' && studio.selected.key.startsWith('floor:') && $('allFloors')?.checked;
+    studio.applyMaterial(b.dataset.mat, all ? 'allWalls' : allF ? 'allFloors' : activeSlot);
     buildMaterials();
     renderInspector();
   };
@@ -263,14 +271,18 @@ function currentMatId() {
   if (s.kind === 'item') { const it = studio.selectedItem(); const def = getItemDef(it.type); const slot = activeSlot || Object.keys(def.slots)[0]; return { ...def.slots, ...it.mats }[slot]; }
   if (s.key === 'floor') return studio.room.floor;
   if (s.key === 'ceiling') return studio.room.ceilingMat;
+  const p = studio.apartment;
+  if (p && s.key.startsWith('floor:')) { const r = p.rooms.find((q) => 'floor:' + q.id === s.key); return r ? r.floor || ROOM_TYPES[r.type].floor : null; }
+  if (p && s.key === 'pwall') return p.wallMat;
   return studio.room.walls[s.key.slice(5)];
 }
+const surfName = (k) => SURF[k] || (k === 'pwall' ? 'קירות הדירה' : k.startsWith('floor:') ? 'רצפה – ' + (studio.apartment?.rooms.find((r) => 'floor:' + r.id === k)?.name || '') : k);
 const SURF = { floor: 'רצפה', ceiling: 'תקרה', 'wall:n': 'קיר צפוני (אחורי)', 'wall:s': 'קיר דרומי (קדמי)', 'wall:e': 'קיר מזרחי (ימין)', 'wall:w': 'קיר מערבי (שמאל)' };
 function updateMatHint() {
   const s = studio?.selected;
   let txt = 'בחרו פריט, רצפה או קיר בסצנה, ואז לחצו על חומר.';
   if (s?.kind === 'item') { const def = getItemDef(studio.selectedItem().type); txt = `מחליפים חומר ל: ${def.he} – ${slotName(activeSlot || Object.keys(def.slots)[0])}`; }
-  else if (s) txt = `מחליפים חומר ל: ${SURF[s.key]}`;
+  else if (s) txt = `מחליפים חומר ל: ${surfName(s.key)}`;
   $('matHint').textContent = txt;
 }
 const SLOT_HE = { main: 'חומר עיקרי', legs: 'רגליים / בסיס', body: 'גוף', metal: 'מתכת', top: 'משטח', light: 'אור', shade: 'אהיל', leaves: 'צמחייה', frame: 'מסגרת', bedding: 'מצעים', decor: 'חפצי נוי', inner: 'פנים', fire: 'אש', oven: 'זכוכית תנור', tv: 'מסך' };
@@ -322,8 +334,11 @@ function renderInspector() {
       if (sl) { activeSlot = sl.dataset.slot; showLibTab('mats'); renderInspector(); buildMaterials(); }
       if (a === 'rot') renderInspector();
     };
+  } else if (studio.apartment && (s.key.startsWith('floor:') || s.key === 'pwall')) {
+    renderAptInspector(s);
+    return updateMatHint();
   } else {
-    $('insName').textContent = SURF[s.key];
+    $('insName').textContent = surfName(s.key);
     const cur = currentMatId();
     const isWall = s.key.startsWith('wall:');
     const k = s.key.slice(5);
@@ -424,7 +439,7 @@ $('tbAI').onclick = () => {
   location.hash = '#render';
   toast('הצילום מהסטודיו מוכן לרינדור');
 };
-$('tbTour').onclick = () => recordTour();
+$('tbTour').onclick = () => (studio.apartment?.rooms.length ? recordAptTour() : recordTour());
 $('tb2d').onclick = () => { studio.setPlan(!studio.plan); syncToolbar(); };
 $('tbVisitor').onclick = () => { studio.view('visitor'); syncToolbar(); syncRoomUI(); toast('מבט מבקר: עיניים בגובה 1.65 מ׳, עדשה טבעית של 50°'); };
 function toggleMeasure(on = !studio.measureMode) {
@@ -505,9 +520,360 @@ async function recordTour() {
   } catch (e) { toast(e.message, true); }
   finally {
     cam.position.copy(p0); ctl.target.copy(t0); ctl.enabled = true; ctl.update();
+    studio.overlay.visible = true;
     $('tbTour').classList.remove('rec');
   }
 }
+
+// ---------------------------------------------------------------- apartment (multi-room)
+let tourRun = null;
+const aptStyle = () => $('aptStyle')?.value || getSettings().aptStyle || 'warm';
+const styleList = () => Object.entries(FURNISH_STYLES).map(([k, v]) => [k, v.he]);
+const fmtA = (v) => (Math.round(v * 10) / 10).toFixed(1);
+function buildAptUI() {
+  fillSelect($('aptStyle'), styleList());
+  $('aptStyle').value = getSettings().aptStyle || 'warm';
+  $('aptStyle').onchange = () => saveSettings({ aptStyle: $('aptStyle').value });
+  $('aptSample2').onclick = () => openSample();
+  $('aptTour').onclick = () => playFullTour();
+  $('aptRec').onclick = () => recordAptTour();
+  $('aptFurnish').onclick = () => { if (confirm('לרהט מחדש את כל הדירה? הרהיטים הקיימים יוחלפו בהמלצה חדשה.')) doFurnish(); };
+  $('aptDraw').onclick = () => toggleDraw();
+  $('aptPlanView').onclick = () => { studio.setPlan(!studio.plan); syncToolbar(); };
+  $('ulOp').oninput = () => { const u = studio.underlay; if (!u) return; u.opacity = +$('ulOp').value / 100; $('oUl').textContent = $('ulOp').value + '%'; studio.setUnderlay(u); };
+  $('calGo').onclick = calibrate;
+  $('ulHide').onclick = () => { studio.setUnderlay(null); syncAptPanel(); };
+  $('aptExit').onclick = () => {
+    if (!confirm('לצאת ממצב דירה? הדירה תוחלף בחדר בודד (שמרו אותה קודם כפרויקט אם צריך).')) return;
+    stopTour(); studio.setPlanTool(null); studio.setUnderlay(null); loadTemplate(TEMPLATES[0]); syncAptPanel();
+  };
+  $('aptRooms').onclick = (e) => {
+    const w = e.target.closest('[data-walk]'), f = e.target.closest('[data-fur]'), row = e.target.closest('[data-room]');
+    if (w) walkToRoom(w.dataset.walk);
+    else if (f) doFurnish([f.dataset.fur]);
+    else if (row) studio.select({ kind: 'surface', key: 'floor:' + row.dataset.room });
+  };
+  $('tourStop').onclick = stopTour;
+  syncAptPanel();
+}
+function syncAptPanel() {
+  if (!studio || !$('aptOn')) return;
+  const p = studio.apartment;
+  $('aptNone').hidden = !!p; $('aptOn').hidden = !p;
+  for (const id of ['roomW', 'roomD']) $(id).closest('.field').hidden = !!p;
+  $('winToggles').closest('.field').hidden = !!p;
+  if (!p) return;
+  const built = p.rooms.filter((r) => r.type !== 'balcony').reduce((a, r) => a + r.w * r.d, 0);
+  const balc = p.rooms.filter((r) => r.type === 'balcony').reduce((a, r) => a + r.w * r.d, 0);
+  $('aptSum').innerHTML = p.rooms.length
+    ? `<b>${p.rooms.length} חללים</b> · ${Math.round(built)} מ״ר${balc ? ` + מרפסת ${fmtA(balc)} מ״ר` : ''} · תקרה ${(+p.h).toFixed(2)} מ׳ · ${studio.items.size} פריטים`
+    : 'עדיין אין חדרים. לחצו "+ שרטוט חדר" וגררו מלבן מעל התוכנית בתצוגת 2D.';
+  const sel = studio.selected?.key;
+  $('aptRooms').innerHTML = p.rooms.map((r) => `<div class="room-row ${sel === 'floor:' + r.id ? 'on' : ''}" data-room="${r.id}"><div><b>${esc(r.name)}</b><small>${esc(ROOM_TYPES[r.type].he)} · ${fmtA(r.w * r.d)} מ״ר · \u2066${r.w.toFixed(2)} × ${r.d.toFixed(2)}\u2069</small></div><button data-walk="${r.id}" title="הליכה לחדר">הליכה</button><button data-fur="${r.id}" title="ריהוט מומלץ לחדר הזה">ריהוט</button></div>`).join('');
+  $('aptUnder').hidden = !studio.underlay;
+  if (studio.underlay) { $('ulOp').value = Math.round(studio.underlay.opacity * 100); $('oUl').textContent = $('ulOp').value + '%'; }
+  $('aptDraw').classList.toggle('primary', studio.planTool === 'room');
+  $('aptPlanView').textContent = studio.plan ? 'חזרה לתלת־ממד' : 'תוכנית 2D';
+}
+function renderAptInspector(s) {
+  const p = studio.apartment, ins = $('insBody');
+  if (s.key.startsWith('floor:')) {
+    const r = p.rooms.find((q) => 'floor:' + q.id === s.key);
+    if (!r) { $('inspector').hidden = true; return; }
+    $('insName').textContent = r.name;
+    const cur = currentMatId();
+    ins.innerHTML = `
+      <div class="ins-actions">
+        <button data-a="walk"><svg><use href="#i-eye"/></svg>הליכה לחדר</button>
+        <button data-a="fur"><svg><use href="#i-cube"/></svg>ריהוט מומלץ</button>
+        <button data-a="mat"><svg><use href="#i-grid"/></svg>חומר רצפה</button>
+        <button data-a="del"><svg><use href="#i-trash"/></svg>מחיקת חדר</button>
+      </div>
+      <div class="ins-grid">
+        <div class="field"><label>שם</label><input data-f="name" value="${esc(r.name)}"></div>
+        <div class="field"><label>ייעוד</label><select data-f="type">${Object.entries(ROOM_TYPES).map(([k, v]) => `<option value="${k}" ${k === r.type ? 'selected' : ''}>${v.he}</option>`).join('')}</select></div>
+        <div class="field"><label>רוחב (מ׳)</label><input type="number" step="0.05" min="0.6" data-f="w" value="${r.w.toFixed(2)}"></div>
+        <div class="field"><label>עומק (מ׳)</label><input type="number" step="0.05" min="0.6" data-f="d" value="${r.d.toFixed(2)}"></div>
+        <div class="field"><label>מרכז X (מ׳)</label><input type="number" step="0.05" data-f="x" value="${r.x.toFixed(2)}"></div>
+        <div class="field"><label>מרכז Z (מ׳)</label><input type="number" step="0.05" data-f="z" value="${r.z.toFixed(2)}"></div>
+      </div>
+      <div class="slot on"><img src="${swatchURL(cur)}" alt=""><div><b>רצפה</b><small>${esc(getMaterialDef(cur).he)}</small></div></div>
+      <label class="check"><input type="checkbox" id="allFloors"> חומר הרצפה הבא – לכל החדרים</label>
+      <p class="hint">${fmtA(r.w * r.d)} מ״ר. בתוכנית 2D אפשר לגרור את החדר; רוחב ועומק משתנים מהפינה השמאלית־עליונה.</p>`;
+    ins.onclick = (e) => {
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a === 'walk') walkToRoom(r.id);
+      if (a === 'fur') doFurnish([r.id]);
+      if (a === 'mat') showLibTab('mats');
+      if (a === 'del' && confirm(`למחוק את "${r.name}" ואת הרהיטים שבו?`)) {
+        const b = roomRect(r);
+        for (const [id, g] of [...studio.items]) { const it = g.userData.item; if (it.x > b.x0 && it.x < b.x1 && it.z > b.z0 && it.z < b.z1) studio.removeItem(id); }
+        studio.select(null);
+        studio.updatePlan((q) => { q.rooms = q.rooms.filter((x) => x.id !== r.id); });
+        studio.emit('change');
+      }
+    };
+    ins.onchange = (e) => {
+      const f = e.target.dataset.f; if (!f) return;
+      const v = e.target.value;
+      if (f === 'x' || f === 'z') { studio.moveRoom(r.id, f === 'x' ? +v : r.x, f === 'z' ? +v : r.z); }
+      else studio.updatePlan((q) => {
+        const x = q.rooms.find((y) => y.id === r.id);
+        if (f === 'name') x.name = v.trim() || ROOM_TYPES[x.type].he;
+        if (f === 'type') { if (x.name === ROOM_TYPES[x.type].he || !x.name) x.name = ROOM_TYPES[v].he; x.type = v; delete x.floor; }
+        if (f === 'w' && +v >= 0.6) { const x0 = x.x - x.w / 2; x.w = +v; x.x = x0 + x.w / 2; }
+        if (f === 'd' && +v >= 0.6) { const z0 = x.z - x.d / 2; x.d = +v; x.z = z0 + x.d / 2; }
+      });
+      studio.emit('change');
+      renderInspector();
+    };
+    return;
+  }
+  // a wall: add or edit an opening at the clicked point
+  const pt = s.point;
+  const pieces = wallPieces(p).filter((w) => !w.none);
+  let best = null, bd = 0.5;
+  for (const w of pieces) {
+    const across = w.axis === 'x' ? pt?.z : pt?.x, along = w.axis === 'x' ? pt?.x : pt?.z;
+    if (pt && along >= w.a0 - 0.1 && along <= w.a1 + 0.1 && Math.abs(across - w.c) < bd) { bd = Math.abs(across - w.c); best = { w, along }; }
+  }
+  const cur = currentMatId();
+  const wallMatHtml = `<div class="slot on"><img src="${swatchURL(cur)}" alt=""><div><b>צבע / חיפוי הקירות</b><small>${esc(getMaterialDef(cur).he)} – לכל הדירה</small></div></div><button class="btn block" data-a="mat">בחירת חומר לקירות</button>`;
+  if (!best) { $('insName').textContent = 'קירות'; ins.innerHTML = wallMatHtml; ins.onclick = (e) => { if (e.target.closest('[data-a="mat"]')) showLibTab('mats'); }; return; }
+  const { w, along } = best;
+  const names = [w.neg, w.pos].filter(Boolean).map((r) => r.name);
+  $('insName').textContent = w.exterior ? `קיר חיצוני – ${names[0]}` : `קיר בין ${names.join(' ל')}`;
+  const near = w.openings.find((q) => along > q.r0 - 0.35 && along < q.r1 + 0.35)?.o;
+  const balc = [w.neg, w.pos].some((r) => r?.type === 'balcony');
+  const kinds = [['door', 'דלת'], ['opening', 'מעבר פתוח'], ['window', 'חלון']].concat(balc || w.exterior ? [['balcony_door', 'דלת מרפסת / ויטרינה']] : []).concat(w.exterior && !balc ? [['entrance', 'דלת כניסה']] : []);
+  ins.innerHTML = near ? `
+      <div class="slot on"><div><b>${OPENING_KINDS[near.kind]}</b><small>רוחב ${near.w.toFixed(2)} מ׳</small></div></div>
+      <div class="ins-grid">
+        <div class="field"><label>סוג</label><select data-o="kind">${Object.entries(OPENING_KINDS).map(([k, v]) => `<option value="${k}" ${k === near.kind ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+        <div class="field"><label>רוחב (מ׳)</label><input type="number" step="0.05" min="0.5" max="6" data-o="w" value="${near.w.toFixed(2)}"></div>
+      </div>
+      <button class="btn block" data-a="delop"><svg><use href="#i-trash"/></svg>הסרת הפתח</button>
+      <div class="cat-h">קירות</div>${wallMatHtml}`
+    : `<p class="hint">הוספה בנקודה שנלחצה בקיר:</p>
+      <div class="op-btns">${kinds.map(([k, he]) => `<button class="btn sm" data-add="${k}">${he}</button>`).join('')}</div>
+      <div class="cat-h">קירות</div>${wallMatHtml}`;
+  ins.onclick = (e) => {
+    if (e.target.closest('[data-a="mat"]')) showLibTab('mats');
+    const add = e.target.closest('[data-add]')?.dataset.add;
+    if (add) {
+      const W = { door: 0.9, entrance: 1.0, opening: 1.2, window: 1.4, balcony_door: 2.4 }[add];
+      const room = w.a1 - w.a0 - 0.2;
+      const ow = Math.max(0.5, Math.min(W, room));
+      const a = Math.min(w.a1 - ow / 2 - 0.08, Math.max(w.a0 + ow / 2 + 0.08, along));
+      studio.updatePlan((q) => { if (add === 'entrance') q.openings = q.openings.filter((o) => o.kind !== 'entrance'); q.openings.push({ kind: add, axis: w.axis, x: w.axis === 'x' ? a : w.c, z: w.axis === 'x' ? w.c : a, w: ow }); });
+      studio.emit('change'); renderInspector();
+    }
+    if (e.target.closest('[data-a="delop"]')) { studio.updatePlan((q) => { q.openings = q.openings.filter((o) => o.id !== near.id); }); studio.emit('change'); renderInspector(); }
+  };
+  ins.onchange = (e) => {
+    const k = e.target.dataset.o; if (!k || !near) return;
+    studio.updatePlan((q) => { const o = q.openings.find((x) => x.id === near.id); if (k === 'kind') o.kind = e.target.value; else o.w = Math.max(0.5, Math.min(6, +e.target.value)); });
+    studio.emit('change'); renderInspector();
+  };
+}
+function onDraftRoom({ x0, z0, x1, z1 }) {
+  const p = studio.apartment; if (!p) return;
+  const id = 'r' + Date.now().toString(36);
+  const type = p.rooms.length ? 'bedroom' : 'living';
+  studio.updatePlan((q) => { q.rooms.push({ id, type, name: ROOM_TYPES[type].he, x: (x0 + x1) / 2, z: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0 }); });
+  studio.select({ kind: 'surface', key: 'floor:' + id });
+  studio.emit('change');
+  toast('החדר נוסף – בחרו ייעוד ושם בחלון שנפתח. ממשיכים לשרטט, או לוחצים שוב על "+ שרטוט חדר" לסיום.', false, 5000);
+}
+function toggleDraw(on = studio.planTool !== 'room') {
+  if (on && !studio.plan) { studio.setPlan(true); syncToolbar(); }
+  if (on && studio.measureMode) toggleMeasure(false);
+  studio.setPlanTool(on ? 'room' : null);
+  syncAptPanel();
+  if (on) toast('גוררים מלבן לכל חדר, מקיר לקיר. הקצוות נצמדים לחדרים הסמוכים.', false, 4500);
+}
+function calibrate() {
+  const m = studio.measures.at(-1);
+  const real = +$('calLen').value;
+  if (!m) { toast('קודם מודדים בכלי המדידה קו שאורכו ידוע (שתי לחיצות על התוכנית)', true, 5000); return; }
+  if (!(real > 0.2)) { toast('הקלידו את האורך האמיתי במטרים', true); return; }
+  const measured = Math.hypot(m.b.x - m.a.x, m.b.z - m.a.z);
+  const p = studio.apartment;
+  const k = real / measured;
+  if (p?.rooms.length && confirm(`לשנות גם את החדרים ששורטטו פי ${k.toFixed(3)}?`)) {
+    for (const [id, g] of studio.items) { const it = g.userData.item; studio.updateItem(id, { x: it.x * k, z: it.z * k }, true); }
+    studio.updatePlan((q) => { for (const r of q.rooms) { r.x *= k; r.z *= k; r.w *= k; r.d *= k; } for (const o of q.openings) { o.x *= k; o.z *= k; o.w *= k; } });
+  }
+  studio.calibrateUnderlay(measured, real);
+  studio.clearMeasures();
+  syncToolbar(); syncAptPanel();
+  toast(`קנה המידה כויל (×${k.toFixed(3)}). עכשיו אפשר לשרטט חדרים במידות אמיתיות.`, false, 4500);
+}
+function doFurnish(ids) {
+  if (!studio.apartment?.rooms.length) { toast('אין חדרים לרהט', true); return; }
+  busy(true, 'בוחר ומציב ריהוט מומלץ…');
+  setTimeout(() => {
+    try {
+      const r = furnishApartment(studio, { ids, style: aptStyle(), shell: !ids && $('aptShell').checked });
+      const empty = r.rooms.filter((x) => !x.ok).map((x) => x.name);
+      toast(`נוספו ${r.placed} פריטים${empty.length ? ` · לא נמצא מקום מתאים ב: ${empty.join(', ')}` : ''}`, false, 4500);
+    } catch (e) { toast(e.message, true); } finally { busy(false); syncAptPanel(); }
+  }, 30);
+}
+// ---- tours
+function tourCaption(room) {
+  if (!room) return;
+  $('tourRoom').textContent = room.name;
+  $('tourInfo').textContent = `${ROOM_TYPES[room.type].he} · ${fmtA(room.w * room.d)} מ״ר`;
+}
+function startTour(tl, label) {
+  stopTour();
+  if (studio.plan) { studio.setPlan(false); syncToolbar(); }
+  if (studio.measureMode) toggleMeasure(false);
+  studio.setPlanTool(null);
+  studio.select(null);
+  $('tourCap').hidden = false; $('tourRoom').textContent = label; $('tourInfo').textContent = '';
+  let last = null;
+  const run = tourRun = playTour(studio, tl, {
+    onFrame: (s) => {
+      const r = s.room || roomAt(studio.apartment, s.pos.x, s.pos.z, -0.05);
+      if (r && r !== last) { last = r; tourCaption(r); }
+    },
+  });
+  run.done.then(() => { if (tourRun === run) { tourRun = null; setTimeout(() => { if (!tourRun) $('tourCap').hidden = true; }, 2500); } syncRoomUI(); });
+}
+function stopTour() { tourRun?.stop(); tourRun = null; $('tourCap').hidden = true; }
+function playFullTour() {
+  const p = studio.apartment;
+  if (!p?.rooms.length) { toast('אין חדרים בדירה', true); return; }
+  startTour(apartmentTour(p), 'סיור בדירה');
+}
+function walkToRoom(id) {
+  const p = studio.apartment, r = p?.rooms.find((q) => q.id === id);
+  if (!r) return;
+  startTour(walkTo(p, studio.camera, studio.controls.target, id), r.name);
+}
+async function recordAptTour() {
+  const p = studio.apartment;
+  if (!p?.rooms.length) { toast('אין חדרים בדירה', true); return; }
+  if (location.hash !== '#studio') { location.hash = '#studio'; await new Promise((r) => setTimeout(r, 400)); }
+  stopTour();
+  if (studio.plan) { studio.setPlan(false); syncToolbar(); }
+  if (studio.measureMode) toggleMeasure(false);
+  studio.setPlanTool(null); studio.select(null);
+  const tl = apartmentTour(p);
+  const cam = studio.camera, ctl = studio.controls, fov0 = cam.fov;
+  const p0 = cam.position.clone(), t0 = ctl.target.clone();
+  cam.fov = 55; cam.updateProjectionMatrix();
+  ctl.enabled = false;
+  studio.overlay.visible = false;
+  $('tbTour').classList.add('rec');
+  $('tourCap').hidden = false;
+  toast(`מקליט סיור של ${Math.round(tl.duration)} שניות בכל החדרים…`, false, 4000);
+  let last = null;
+  try {
+    const blob = await recordCanvas(studio.renderer.domElement, tl.duration, (t) => {
+      const s = tl.sample(t * tl.duration);
+      applyTour(studio, s);
+      const r = s.room || roomAt(p, s.pos.x, s.pos.z, -0.05);
+      if (r && r !== last) { last = r; tourCaption(r); }
+    });
+    showVideo(URL.createObjectURL(blob), blob.type.includes('mp4') ? 'mp4' : 'webm');
+    await galleryAdd({ type: 'video', blob, source: 'סיור בדירה', prompt: describePlan(p).text });
+    toast('סיור הדירה הוקלט ונשמר בגלריה');
+    location.hash = '#video';
+  } catch (e) { toast(e.message, true); }
+  finally {
+    cam.fov = fov0; cam.updateProjectionMatrix();
+    cam.position.copy(p0); ctl.target.copy(t0); ctl.enabled = true; ctl.update();
+    studio.overlay.visible = true;
+    $('tbTour').classList.remove('rec');
+    $('tourCap').hidden = true;
+  }
+}
+// ---- the plan page
+const PL = { img: null, aspect: 1 };
+function syncPlanPage() {
+  fillSelect($('pStyle'), styleList());
+  $('pStyle').value = getSettings().aptStyle || 'warm';
+  const models = availableModels().text;
+  fillSelect($('pModel'), models);
+  const want = getSettings().planModel;
+  $('pModel').value = models.some((m) => m[0] === want) ? want : models[0][0];
+}
+$('pStyle').onchange = () => { saveSettings({ aptStyle: $('pStyle').value }); if ($('aptStyle')) $('aptStyle').value = $('pStyle').value; };
+$('pModel').onchange = () => saveSettings({ planModel: $('pModel').value });
+async function setPlanImage(file) {
+  if (!file) return;
+  if (/pdf/i.test(file.type) || /\.pdf$/i.test(file.name)) { toast('קובץ PDF לא נקרא ישירות: צלמו מסך של העמוד או ייצאו אותו כ־PNG, והעלו את התמונה.', true, 7000); return; }
+  if (!file.type.startsWith('image/')) { toast('צריך קובץ תמונה (JPG / PNG)', true); return; }
+  PL.img = await fileToDataURL(file, 2048);
+  const [w, h] = await imgSize(PL.img);
+  PL.aspect = h / w;
+  $('pSrc').src = PL.img; $('pSrc').hidden = false; $('pDropEmpty').hidden = true; $('pClear').hidden = false;
+  $('pErr').textContent = ''; $('pStatus').textContent = '';
+}
+$('pFile').onchange = (e) => { setPlanImage(e.target.files[0]); e.target.value = ''; };
+$('pCam').onchange = (e) => { setPlanImage(e.target.files[0]); e.target.value = ''; };
+$('pClear').onclick = () => { PL.img = null; $('pSrc').hidden = true; $('pDropEmpty').hidden = false; $('pClear').hidden = true; };
+$('pDrop').addEventListener('dragover', (e) => { e.preventDefault(); $('pDrop').classList.add('over'); });
+$('pDrop').addEventListener('dragleave', () => $('pDrop').classList.remove('over'));
+$('pDrop').addEventListener('drop', (e) => { e.preventDefault(); $('pDrop').classList.remove('over'); setPlanImage(e.dataTransfer.files[0]); });
+function buildFromRaw(raw, { underlay = null, furnish = true, style = aptStyle() } = {}) {
+  ensureStudio();
+  userTouched = true;
+  stopTour();
+  if (studio.plan) studio.setPlan(false);
+  studio.setPlanTool(null);
+  studio.clearItems();
+  studio.measures = [];
+  studio.setUnderlay(underlay);
+  const p = studio.setApartment(raw);
+  // daylight through the windows shows a new apartment best
+  studio.setLighting('day');
+  if (furnish && p.rooms.length) furnishApartment(studio, { style, shell: true });
+  location.hash = '#studio';
+  showLibTab('apt');
+  requestAnimationFrame(() => { studio.resize(); studio.view('corner'); syncRoomUI(); syncToolbar(); syncAptPanel(); });
+  return p;
+}
+function openSample() {
+  const p = buildFromRaw(samplePlan(), { furnish: true, style: aptStyle() });
+  toast(`דירת דוגמה: ${p.rooms.length} חללים עם ריהוט מומלץ. "סיור בכל הדירה" בלשונית דירה.`, false, 5000);
+}
+$('pSample').onclick = openSample;
+$('pManual').onclick = () => {
+  ensureStudio();
+  const h = +$('pH').value || 2.7;
+  buildFromRaw({ h, rooms: [], openings: [] }, { underlay: PL.img ? { url: PL.img, w: 12, aspect: PL.aspect, x: 0, z: 0, opacity: 0.8 } : null, furnish: false });
+  requestAnimationFrame(() => {
+    studio.setPlan(true); syncToolbar();
+    if (PL.img) toast('שלב 1: מודדים בכלי המדידה קיר שהמידה שלו רשומה בתוכנית, ומכיילים בלשונית "דירה". שלב 2: "+ שרטוט חדר" וגוררים מלבן לכל חדר.', false, 9000);
+    else toast('מצב שרטוט: "+ שרטוט חדר" וגוררים מלבן לכל חדר (רשת של 5 ס״מ).', false, 6000);
+  });
+};
+$('pAI').onclick = async () => {
+  $('pErr').textContent = '';
+  if (!PL.img) { toast('קודם מעלים תמונה של התוכנית', true); return; }
+  if (!hasKey()) { showAIError($('pErr'), new AIError('חסר מפתח API. הוסיפו מפתח Gemini בהגדרות, או השתמשו בשרטוט הידני.', 'nokey', { action: 'settings' })); return; }
+  busy(true, 'Gemini קורא את התוכנית: קנה מידה, חדרים, דלתות וחלונות… (עד דקה)');
+  try {
+    const res = await analyzePlan({ image: PL.img, model: $('pModel').value, onRetry: retryNote('קריאת התוכנית') });
+    if (res.model !== $('pModel').value) syncPlanPage();
+    const raw = res.plan;
+    raw.h = +$('pH').value || raw.h;
+    const maxX = Math.max(...raw.rooms.map((r) => r.x + r.w / 2));
+    const W = res.image.w > maxX * 0.9 && res.image.w < maxX * 3 ? res.image.w : maxX / 0.92;
+    busy(true, 'בונה את הדירה ומרהט…');
+    await new Promise((r) => setTimeout(r, 30));
+    const p = buildFromRaw(raw, { underlay: { url: PL.img, w: W, aspect: PL.aspect, x: W / 2, z: (W * PL.aspect) / 2, opacity: 0.55 }, furnish: $('pFurnish').checked, style: $('pStyle').value });
+    const ops = p.openings.filter((o) => o.kind !== 'window').length, wins = p.openings.length - ops;
+    $('pStatus').textContent = `זוהו ${p.rooms.length} חללים, ${ops} דלתות ומעברים ו־${wins} חלונות. קנה מידה: ${res.scaleSource || 'לא צוין'}.`;
+    toast(`הדירה נבנתה: ${p.rooms.length} חללים. בדקו בתוכנית 2D מול התמונה ותקנו לפי הצורך.`, false, 6000);
+  } catch (e) {
+    showAIError($('pErr'), e, () => $('pAI').click());
+  } finally { busy(false); }
+};
 
 // ---------------------------------------------------------------- render
 const R = { mode: 'render', src: null, scene: null, results: [], cur: 0, dirty: false };

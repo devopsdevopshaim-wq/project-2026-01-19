@@ -46,6 +46,7 @@
   <nav class="nav" id="nav">
     <a href="#home" data-view="home"><svg><use href="#i-home"/></svg><span>בית</span></a>
     <a href="#studio" data-view="studio"><svg><use href="#i-cube"/></svg><span>סטודיו 3D</span></a>
+    <a href="#plan" data-view="plan"><svg><use href="#i-plan"/></svg><span>מתוכנית לדירה</span></a>
     <a href="#render" data-view="render"><svg><use href="#i-spark"/></svg><span>רינדור AI</span></a>
     <a href="#prompts" data-view="prompts"><svg><use href="#i-text"/></svg><span>פרומפטים</span></a>
     <a href="#video" data-view="video"><svg><use href="#i-film"/></svg><span>וידאו</span></a>
@@ -67,6 +68,7 @@
       <p class="lead">מתכננים חדר בתלת־ממד עם ספריית רהיטים וחומרים אמיתיים, הופכים אותו לרינדור מציאותי בלחיצה, מייצרים פרומפטים מקצועיים לתמונה ולווידאו, ומייצאים ל־Blender לרינדור Cycles מלא.</p>
       <div class="cta">
         <a class="btn primary lg" href="#studio">פתיחת הסטודיו</a>
+        <a class="btn ghost lg" href="#plan">מתוכנית אדריכלית לדירה</a>
         <a class="btn ghost lg" href="#render">רינדור AI מתמונה</a>
       </div>
     </div>
@@ -86,7 +88,8 @@
 
     <h2 class="sec-title">כל הכלים</h2>
     <div class="feat-grid">
-      <a class="feat" href="#studio"><svg><use href="#i-cube"/></svg><h3>סטודיו 3D</h3><p>49 פריטים (כולל אביזרי סטיילינג) ו־53 חומרי PBR, תאורת HDRI אמיתית, הצללה רכה ו־Ambient Occlusion. הצמדה לקירות ולרהיטים, מניעת חפיפות, קווי מידה בס״מ, כלי מדידה ותוכנית 2D.</p></a>
+      <a class="feat" href="#studio"><svg><use href="#i-cube"/></svg><h3>סטודיו 3D</h3><p>55 פריטים (כולל רחצה ואביזרי סטיילינג) ו־53 חומרי PBR, תאורת HDRI אמיתית, הצללה רכה ו־Ambient Occlusion. הצמדה לקירות ולרהיטים, מניעת חפיפות, קווי מידה בס״מ, כלי מדידה ותוכנית 2D.</p></a>
+      <a class="feat" href="#plan"><svg><use href="#i-plan"/></svg><h3>מתוכנית לדירה</h3><p>מעלים תוכנית אדריכלית, וה־AI בונה את כל הדירה בתלת־ממד: חדרים, קירות, דלתות, חלונות ומרפסת. ריהוט מומלץ לכל חדר וסיור הליכה דרך כל הדלתות, שאפשר גם להקליט לווידאו.</p></a>
       <a class="feat" href="#render"><svg><use href="#i-spark"/></svg><h3>רינדור AI</h3><p>הדמיה → פוטוריאליסטי במצב קפדני שנועל מצלמה, מיקומים ופרופורציות. ריהוט חדר ריק, החלפת סגנון, עריכה וטקסט → תמונה.</p></a>
       <a class="feat" href="#prompts"><svg><use href="#i-text"/></svg><h3>מחולל פרומפטים</h3><p>פרומפט תמונה, פרומפט וידאו עם תנועת מצלמה, גרסת Midjourney ופרומפט שלילי – מוכנים להעתקה.</p></a>
       <a class="feat" href="#video"><svg><use href="#i-film"/></svg><h3>וידאו</h3><p>Veo מתמונה או מטקסט, ובחינם: אנימציית מצלמה על תמונה וסיור מצלמה בסצנת התלת־ממד.</p></a>
@@ -113,6 +116,7 @@
       <div class="tabs" id="libTabs">
         <button data-tab="items" class="on">רהיטים</button>
         <button data-tab="mats">חומרים</button>
+        <button data-tab="apt">דירה</button>
         <button data-tab="room">חדר</button>
         <button data-tab="light">תאורה</button>
         <button data-tab="proj">פרויקט</button>
@@ -125,6 +129,41 @@
         <p class="hint" id="matHint">בחרו פריט, רצפה או קיר בסצנה, ואז לחצו על חומר.</p>
         <div class="chips small" id="matCats"></div>
         <div class="mat-grid" id="matGrid"></div>
+      </div>
+      <div class="tab-body" data-body="apt" hidden>
+        <div id="aptNone">
+          <p class="hint">כאן עובדים על דירה שלמה: חדרים, דלתות, ריהוט לכל חדר וסיור הליכה.</p>
+          <a class="btn primary block" href="#plan"><svg><use href="#i-plan"/></svg>בניית דירה מתוכנית אדריכלית</a>
+          <button class="btn ghost block" id="aptSample2" style="margin-top:8px">פתיחת דירת דוגמה</button>
+        </div>
+        <div id="aptOn" hidden>
+          <div class="apt-sum" id="aptSum"></div>
+          <div class="row wrap-row">
+            <button class="btn primary" id="aptTour"><svg><use href="#i-eye"/></svg>סיור בכל הדירה</button>
+            <button class="btn" id="aptRec"><svg><use href="#i-rec"/></svg>הקלטת הסיור</button>
+          </div>
+          <div class="cat-h">חדרים</div>
+          <div class="room-list" id="aptRooms"></div>
+          <div class="cat-h">ריהוט מומלץ</div>
+          <div class="field"><label>סגנון</label><select id="aptStyle"></select></div>
+          <label class="check"><input type="checkbox" id="aptShell" checked> להתאים גם רצפות וקירות לסגנון</label>
+          <button class="btn block" id="aptFurnish">ריהוט כל הדירה מחדש</button>
+          <div class="cat-h">עריכת התוכנית</div>
+          <p class="hint">בתוכנית 2D: לוחצים על חדר כדי לערוך אותו, וגוררים אותו להזזה. לחיצה על קיר פותחת הוספת דלת, מעבר או חלון בנקודה שנלחצה.</p>
+          <div class="row wrap-row">
+            <button class="btn" id="aptDraw">+ שרטוט חדר</button>
+            <button class="btn ghost" id="aptPlanView">תוכנית 2D</button>
+          </div>
+          <div id="aptUnder" hidden>
+            <div class="field"><label>שקיפות התוכנית שמתחת <output id="oUl"></output></label><input type="range" id="ulOp" min="0" max="100"></div>
+            <div class="field"><label>כיול קנה מידה: אורך אמיתי של הקו שנמדד (מ׳)</label>
+              <div class="row"><input id="calLen" type="number" step="0.01" min="0.3" placeholder="למשל 4.20"><button class="btn" id="calGo">כיול</button></div>
+            </div>
+            <p class="hint">מודדים בכלי המדידה קו שאורכו ידוע בתוכנית (למשל קיר עם מידה רשומה), מקלידים את האורך האמיתי ולוחצים "כיול".</p>
+            <button class="btn ghost sm" id="ulHide">הסרת התמונה שמתחת</button>
+          </div>
+          <button class="btn ghost block" id="aptExit" style="margin-top:14px">יציאה למצב חדר בודד</button>
+        </div>
       </div>
       <div class="tab-body" data-body="room" hidden>
         <div class="field"><label>רוחב (מ׳) <output id="oW"></output></label><input type="range" id="roomW" min="3" max="16" step="0.1"></div>
@@ -182,7 +221,62 @@
         <div class="ins-body" id="insBody"></div>
       </div>
       <div class="snap-hint" id="snapHint"></div>
+      <div class="tour-cap" id="tourCap" hidden><div><b id="tourRoom"></b><small id="tourInfo"></small></div><button class="btn sm" id="tourStop">עצירה</button></div>
       <div class="stage-hint" id="stageHint">גוררים כדי לסובב · שתי אצבעות / גלגלת לזום · לחיצה על רהיט לבחירה, ואז גרירה להזזה</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAN → APARTMENT ============ -->
+<section class="view" id="v-plan">
+  <div class="wrap two-col">
+    <div class="card">
+      <h2>מתוכנית אדריכלית לדירה בתלת־ממד</h2>
+      <p>מעלים תוכנית של הדירה (צילום או סריקה), ומקבלים את כל הדירה בתלת־ממד עם ריהוט מומלץ לכל חדר וסיור הליכה בין החדרים.</p>
+      <div class="drop" id="pDrop">
+        <img id="pSrc" alt="" hidden>
+        <div class="drop-empty" id="pDropEmpty">
+          <svg><use href="#i-upload"/></svg>
+          <p>גררו לכאן תוכנית דירה (JPG / PNG), או</p>
+          <div class="row center">
+            <label class="btn">העלאת תוכנית<input type="file" id="pFile" accept="image/*,.pdf,application/pdf" hidden></label>
+            <label class="btn ghost">צילום במצלמה<input type="file" id="pCam" accept="image/*" capture="environment" hidden></label>
+          </div>
+        </div>
+        <button class="x drop-x" id="pClear" hidden aria-label="הסרה">×</button>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>סגנון עיצוב</label><select id="pStyle"></select></div>
+        <div class="field"><label>גובה תקרה (מ׳)</label><input id="pH" type="number" min="2.3" max="4.5" step="0.05" value="2.70"></div>
+      </div>
+      <div class="field"><label>מודל לקריאת התוכנית</label><select id="pModel"></select></div>
+      <label class="check"><input type="checkbox" id="pFurnish" checked> ריהוט מומלץ אוטומטי לכל החדרים</label>
+      <button class="btn primary lg block" id="pAI"><svg><use href="#i-spark"/></svg>ניתוח AI ובניית הדירה</button>
+      <div class="row wrap-row" style="margin-top:10px">
+        <button class="btn" id="pManual">שרטוט ידני מעל התוכנית</button>
+        <button class="btn ghost" id="pSample">דירת דוגמה (בלי מפתח)</button>
+      </div>
+      <div id="pErr"></div>
+      <p class="hint" id="pStatus"></p>
+    </div>
+    <div class="card">
+      <h3>מה קורה בלחיצה</h3>
+      <ol class="plan-steps">
+        <li><b>קריאת התוכנית.</b> Gemini מזהה את קנה המידה (ממידות רשומות, סרגל או רוחב דלתות), כל חדר וסוגו, ואת הדלתות, המעברים, החלונות ודלת המרפסת.</li>
+        <li><b>בניית הדירה.</b> קירות חוץ ופנים בעובי אמיתי, פתחי דלתות עם משקופים וכנפיים, חלונות עם אדן, מרפסת עם מעקה זכוכית ותקרות.</li>
+        <li><b>ריהוט מומלץ.</b> לכל חדר לפי ייעודו: ספה מול קיר מדיה, פינת אוכל ליד המטבח, מיטה על קיר מלא עם שידות, מטבח לאורך הקיר הארוך, חדרים רטובים מאובזרים. מעברים מול דלתות נשארים פנויים ושום דבר גבוה לא נעמד מול חלון.</li>
+        <li><b>סיור.</b> הליכה בגובה עיניים דרך הדלתות האמיתיות, חדר אחרי חדר, עם מבט סביב בכל חדר. אפשר ללכת לחדר מסוים או להקליט את כל הסיור לווידאו.</li>
+      </ol>
+      <div class="honest">
+        <h3>מה חשוב לדעת</h3>
+        <ul>
+          <li>קריאת תוכנית ב־AI היא הערכה. היא טובה לתוכניות ברורות עם מידות רשומות, ופחות מדויקת בצילום עקום או בתוכנית בלי מידות. אחרי הבנייה התמונה המקורית נשארת מתחת לתוכנית 2D, ואפשר לתקן חדרים, דלתות וחלונות ישירות עליה.</li>
+          <li>חדרים נבנים כמלבנים. חלל בצורת L מתקבל כשני מלבנים עם מעבר ביניהם. קירות אלכסוניים ומעוגלים לא נתמכים.</li>
+          <li>קובץ PDF: צלמו מסך של העמוד (או ייצאו אותו כ־PNG) והעלו את התמונה.</li>
+          <li>הריהוט נבחר לפי כללי תכנון, לא לפי טעם אישי. כל פריט נשאר רגיל לגמרי: אפשר להזיז, להחליף חומר או למחוק.</li>
+          <li>בלי מפתח API עובדים השרטוט הידני ודירת הדוגמה, כולל ריהוט וסיור.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
