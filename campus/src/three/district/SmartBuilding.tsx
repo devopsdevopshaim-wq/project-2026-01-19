@@ -381,9 +381,10 @@ function Visitor({ d, s, rig }: { d: District; s: Section; rig: React.MutableRef
   const toWorld = useMemo(() => new THREE.Matrix4().compose(new THREE.Vector3(d.position[0], 0, d.position[1]), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), d.rotationY), new THREE.Vector3(1, 1, 1)), [d]);
 
   const doorZ = s.D / 2 - 0.35;
-  const spawn = useMemo(() => new THREE.Vector3(s.doorX, DB.base, s.D / 2 + 7), [s]);
+  // a few steps from the door: the site should open within ~2.5 s of the click
+  const spawn = useMemo(() => new THREE.Vector3(s.doorX, DB.base, s.D / 2 + 2.4), [s]);
   const atDoor = doorZ + 0.9;
-  const inside = doorZ - 1.4;
+  const inside = doorZ - 0.6;
 
   const finish = (floor: number) => {
     const g = useCampus.getState();
@@ -465,10 +466,12 @@ function Visitor({ d, s, rig }: { d: District; s: Section; rig: React.MutableRef
         play('walk', 0.3, WALK / gait.walk);
         p.position.z -= WALK * dt;
         if (p.position.z <= inside) {
-          lobbyOpen(Math.max(0, 1 - S.t));
-          S.phase = 'ride';
-          S.t = 0;
-          p.rotation.y = -Math.PI / 2; // face the cab doors (−x, towards the building)
+          // through the doors: open the site now (the lift ride is not worth the wait)
+          if (r.cab) r.cab.position.y = S.rideTo;
+          S.phase = 'done';
+          p.visible = false;
+          finish(v.floor);
+          return;
         }
         look.set(s.doorX, 1.8, doorZ);
         want.set(s.doorX + 9, 5.5, doorZ + 13);
