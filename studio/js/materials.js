@@ -319,6 +319,70 @@ export function getMaterialDef(id) {
   return MATERIALS.find((m) => m.id === id) || MATERIALS[0];
 }
 // world-scaled UVs are produced by the geometry helpers; a texture repeat of 1/tile maps 1 m.
+// ---------- PBR maps derived from the albedo (height -> normal, luminance -> roughness) ----------
+// strength: normal-map depth; rvar: how much roughness varies with the texture.
+const PBR = { wood: [1.6, 0.35], floor: [2.2, 0.4], stone: [0.7, 0.5], wall: [0.9, 0.15], fabric: [2.6, 0.1], metal: [0, 0], other: [0.6, 0.2] };
+
+function luminance(img) {
+  const c = img.getContext ? img : (() => { const k = canvas(img.width); k.getContext('2d').drawImage(img, 0, 0); return k; })();
+  const { width: w, height: h } = c;
+  const px = c.getContext('2d').getImageData(0, 0, w, h).data;
+  const L = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) L[i] = (px[i * 4] * 0.2126 + px[i * 4 + 1] * 0.7152 + px[i * 4 + 2] * 0.0722) / 255;
+  return { L, w, h };
+}
+function normalFromHeight({ L, w, h }, strength) {
+  const c = canvas(w); c.height = h;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(w, h);
+  const at = (x, y) => L[((y + h) % h) * w + ((x + w) % w)]; // wraps: seamless for tiling textures
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x - 1, y) + at(x - 1, y + 1));
+    const dy = (at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1)) - (at(x - 1, y - 1) + 2 * at(x, y - 1) + at(x + 1, y - 1));
+    let nx = -dx * strength, ny = dy * strength, nz = 1;
+    const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+    const i = (y * w + x) * 4;
+    img.data[i] = (nx * 0.5 + 0.5) * 255; img.data[i + 1] = (ny * 0.5 + 0.5) * 255; img.data[i + 2] = (nz * 0.5 + 0.5) * 255; img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+function roughFromLum({ L, w, h }, rvar) {
+  // roughness = material.roughness * G; darker grooves/veins read slightly rougher
+  const c = canvas(w); c.height = h;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(w, h);
+  let mean = 0; for (let i = 0; i < L.length; i++) mean += L[i]; mean /= L.length;
+  for (let i = 0; i < w * h; i++) {
+    const g = Math.max(0.2, Math.min(1, 1 - rvar * 0.5 + (mean - L[i]) * rvar * 2)) * 255;
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = g; img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+// brushed-metal micro surface: horizontal streaks for normal + roughness
+function brushed(seed) {
+  const S = 256, r = rng(seed);
+  const n = canvas(S), nc = n.getContext('2d');
+  const rc = canvas(S), rcx = rc.getContext('2d');
+  nc.fillStyle = 'rgb(128,128,255)'; nc.fillRect(0, 0, S, S);
+  rcx.fillStyle = 'rgb(200,200,200)'; rcx.fillRect(0, 0, S, S);
+  for (let i = 0; i < 900; i++) {
+    const y = r() * S, len = 30 + r() * 200, x = r() * S, v = (r() - 0.5) * 40;
+    nc.fillStyle = `rgb(128,${128 + v | 0},250)`; nc.fillRect(x, y, len, 1);
+    nc.fillRect(x - S, y, len, 1);
+    const g = 170 + r() * 85 | 0; rcx.fillStyle = `rgb(${g},${g},${g})`; rcx.fillRect(x, y, len, 1); rcx.fillRect(x - S, y, len, 1);
+  }
+  return { normal: n, rough: rc };
+}
+function tex(img, d, srgb) {
+  const t = new THREE.CanvasTexture(img);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  if (d.tile) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / d.tile, 1 / d.tile); }
+  else if (d.metal) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); }
+  return t;
+}
+
+export let pbrEnabled = true;
 export function getMaterial(id) {
   if (cache.has(id)) return cache.get(id);
   const d = getMaterialDef(id);
@@ -328,17 +392,27 @@ export function getMaterial(id) {
     mat = new THREE.MeshPhysicalMaterial({ ...params, color: d.color, transparent: true, opacity: d.id === 'glass' ? 0.18 : 0.55, metalness: 0, roughness: d.rough, ior: 1.5, envMapIntensity: 1.5, depthWrite: false });
   } else if (d.sheen) {
     mat = new THREE.MeshPhysicalMaterial({ ...params, sheen: 1, sheenColor: new THREE.Color(d.sheen), sheenRoughness: 0.5 });
+  } else if (d.cat === 'stone' && d.rough < 0.2) {
+    // polished stone: clear lacquer-like coat over the stone
+    mat = new THREE.MeshPhysicalMaterial({ ...params, clearcoat: 0.6, clearcoatRoughness: 0.08 });
   } else {
     mat = new THREE.MeshStandardMaterial(params);
   }
   if (d.emissive) { mat.emissive = new THREE.Color(d.emissive); mat.emissiveIntensity = d.emi; }
   if (d.tex) {
-    const t = new THREE.CanvasTexture(d.tex());
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-    if (d.tile) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / d.tile, 1 / d.tile); }
-    mat.map = t;
-    if (d.emissive) mat.emissiveMap = t;
+    const img = d.tex();
+    mat.map = tex(img, d, true);
+    if (d.emissive) mat.emissiveMap = mat.map;
+    const [ns, rv] = PBR[d.cat] || PBR.other;
+    if (pbrEnabled && d.tile && !d.emissive && ns > 0) {
+      const lum = luminance(img);
+      mat.normalMap = tex(normalFromHeight(lum, ns * (d.nrm ?? 1)), d, false);
+      mat.roughnessMap = tex(roughFromLum(lum, rv), d, false);
+    }
+  } else if (pbrEnabled && d.metal && d.rough >= 0.1) {
+    const b = brushed(d.id.length * 31);
+    mat.normalMap = tex(b.normal, d, false); mat.normalScale.set(0.35, 0.35);
+    mat.roughnessMap = tex(b.rough, d, false);
   }
   mat.name = d.id;
   mat.userData.matId = d.id;

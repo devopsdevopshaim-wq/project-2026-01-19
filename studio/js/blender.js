@@ -2,9 +2,17 @@
 // photoreal Cycles render (sky, sun, camera matched to the studio view).
 import { LIGHTING } from './scene3d.js';
 
-export function blenderScript(studio, { samples = 256, width = 1920, height = 1080, glbName = 'archi-scene.glb' } = {}) {
+export function blenderScript(studio, { samples = 256, width = 1920, height = 1080, glbName = 'archi-scene.glb', matchViewport = true } = {}) {
   const L = LIGHTING[studio.lighting];
-  const cam = studio.camera, t = studio.controls.target;
+  // always the 3D camera (also when the 2D plan is showing)
+  const persp = studio.plan && studio._persp;
+  const cam = studio.camera, t = persp ? studio._persp.t : studio.controls.target;
+  const camPos = persp ? studio._persp.p : cam.position;
+  // same frame as the viewport: height from the viewport aspect, so nothing is cropped
+  if (matchViewport && cam.aspect > 0) height = Math.round(width / cam.aspect / 2) * 2;
+  // exact lens match: three.js fov is vertical; with a 24 mm vertical sensor, f = (24/2) / tan(fov/2)
+  const vfov = cam.fov * Math.PI / 180;
+  const lens = 12 / Math.tan(vfov / 2);
   // three.js (Y up) -> Blender (Z up): (x, y, z) -> (x, -z, y)
   const b = (v) => `(${v.x.toFixed(3)}, ${(-v.z).toFixed(3)}, ${v.y.toFixed(3)})`;
   const sunDir = studio.sun.position.clone().normalize();
@@ -13,12 +21,39 @@ export function blenderScript(studio, { samples = 256, width = 1920, height = 10
   const sunStrength = { day: 4, golden: 3.5, overcast: 1.2, evening: 0.3, night: 0.05 }[studio.lighting] ?? 3;
   const skyStrength = { day: 1, golden: 0.7, overcast: 0.8, evening: 0.15, night: 0.02 }[studio.lighting] ?? 1;
   const lampBoost = { day: 0.3, golden: 0.7, overcast: 0.4, evening: 1.5, night: 2.5 }[studio.lighting] ?? 1;
-  return `# ARCHI Studio -> Blender (4.x)  |  ${new Date().toISOString().slice(0, 10)}
+  return `# ARCHI Studio -> Blender 4.0+ (also runs on 3.6)  |  ${new Date().toISOString().slice(0, 10)}
+# Camera: vertical FOV ${cam.fov.toFixed(2)} deg = ${lens.toFixed(2)} mm lens on a 24 mm vertical sensor, ${width}x${height}
 # 1) Put this script and "${glbName}" in the same folder.
 # 2) Blender > Scripting tab > Open this file > Run Script (Alt+P).
 # 3) F12 renders. Lighting preset: ${L.en}
 import bpy, os, math
 from mathutils import Vector
+
+BLENDER_4 = bpy.app.version >= (4, 0, 0)
+
+def set_input(node, names, value):
+    """Set the first input that exists: Blender 4.x renamed many Principled BSDF sockets
+    (Emission -> Emission Color, Transmission -> Transmission Weight, Specular -> Specular IOR Level,
+    Clearcoat -> Coat Weight, Sheen -> Sheen Weight, Subsurface -> Subsurface Weight)."""
+    for n in names:
+        sock = node.inputs.get(n)
+        if sock is not None:
+            sock.default_value = value
+            return True
+    return False
+
+def principled(mat):
+    for n in mat.node_tree.nodes:
+        if n.type == 'BSDF_PRINCIPLED':
+            return n
+    return None
+
+def set_transparent(mat):
+    # Blender 4.2+ uses surface_render_method; older versions use blend_method
+    if hasattr(mat, 'surface_render_method'):
+        mat.surface_render_method = 'DITHERED'
+    elif hasattr(mat, 'blend_method'):
+        mat.blend_method = 'HASHED'
 
 def find_glb():
     dirs = []
@@ -58,19 +93,24 @@ for ob in scene.objects:
         for slot in ob.material_slots:
             m = slot.material
             if not m or not m.use_nodes: continue
-            bsdf = m.node_tree.nodes.get('Principled BSDF')
+            bsdf = principled(m)
             if not bsdf: continue
             name = m.name.lower()
             if 'light_warm' in name:
-                bsdf.inputs['Emission Strength'].default_value = 8 * ${lampBoost}
+                set_input(bsdf, ('Emission Color', 'Emission'), (1.0, 0.78, 0.5, 1.0))
+                set_input(bsdf, ('Emission Strength',), 8 * ${lampBoost})
             if name.startswith('glass'):
-                bsdf.inputs['Transmission Weight'].default_value = 1.0
-                bsdf.inputs['Roughness'].default_value = 0.02
-                bsdf.inputs['Alpha'].default_value = 1.0
-                try:
-                    m.blend_method = 'HASHED'
-                except Exception:
-                    pass
+                set_input(bsdf, ('Transmission Weight', 'Transmission'), 1.0)
+                set_input(bsdf, ('Roughness',), 0.02)
+                set_input(bsdf, ('IOR',), 1.5)
+                set_input(bsdf, ('Alpha',), 1.0)
+                set_transparent(m)
+            if 'marble' in name or 'lacquer' in name or 'polished' in name:
+                set_input(bsdf, ('Coat Weight', 'Clearcoat'), 0.5)
+                set_input(bsdf, ('Coat Roughness', 'Clearcoat Roughness'), 0.05)
+            if 'boucle' in name or 'velvet' in name or 'linen' in name or 'fabric' in name:
+                set_input(bsdf, ('Sheen Weight', 'Sheen'), 0.6)
+                set_input(bsdf, ('Specular IOR Level', 'Specular'), 0.3)
 
 # --- render engine ---
 scene.render.engine = 'CYCLES'
@@ -98,7 +138,7 @@ world.use_nodes = True
 nt = world.node_tree
 nt.nodes.clear()
 sky = nt.nodes.new('ShaderNodeTexSky')
-for st in ('NISHITA', 'MULTIPLE_SCATTERING'):
+for st in ('NISHITA', 'MULTIPLE_SCATTERING', 'SINGLE_SCATTERING'):
     try:
         sky.sky_type = st
         break
@@ -128,15 +168,20 @@ sun.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
 # --- camera matched to the studio view ---
 cam_data = bpy.data.cameras.new("Camera")
 cam_data.sensor_fit = 'VERTICAL'
-cam_data.angle_y = math.radians(${cam.fov.toFixed(2)})
+cam_data.sensor_height = 24.0
+cam_data.sensor_width = 36.0
+cam_data.lens_unit = 'MILLIMETERS'
+cam_data.lens = ${lens.toFixed(4)}  # = vertical FOV ${cam.fov.toFixed(3)} deg, same as the browser view
+cam_data.clip_start = 0.05
+cam_data.clip_end = 200
 cam = bpy.data.objects.new("Camera", cam_data)
 scene.collection.objects.link(cam)
-cam.location = ${b(cam.position)}
+cam.location = ${b(camPos)}
 target = Vector(${b(t)})
 cam.rotation_euler = (target - cam.location).to_track_quat('-Z', 'Y').to_euler()
 scene.camera = cam
 
-print("ARCHI Studio scene ready – press F12 to render")
+print("ARCHI Studio scene ready (Blender %d.%d) - lens %.2f mm, press F12 to render" % (bpy.app.version[0], bpy.app.version[1], cam_data.lens))
 `;
 }
 

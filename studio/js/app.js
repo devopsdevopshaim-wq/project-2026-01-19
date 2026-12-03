@@ -1,10 +1,10 @@
-import { Studio, LIGHTING } from './scene3d.js';
+import { Studio, LIGHTING, QUALITY } from './scene3d.js';
 import { CATALOG, CATALOG_CATS, getItemDef } from './catalog.js';
 import { MATERIALS, MATERIAL_CATS, swatchURL, getMaterialDef } from './materials.js';
 import { TEMPLATES } from './templates.js';
 import { OPTS, buildPrompts, find, RENDER_MODES, renderInstruction } from './prompts.js';
-import { IMAGE_MODELS, VIDEO_MODELS, getSettings, saveSettings, hasKey, generateImage, generateVideo, testKey, AIError } from './ai.js';
-import { galleryAdd, galleryList, galleryDelete, projectsList, projectSave, projectDelete, AUTOSAVE } from './store.js';
+import { availableModels, getSettings, saveSettings, hasKey, generateImage, generateVideo, testKey, AIError, nearestRatio } from './ai.js';
+import { galleryAdd, galleryList, galleryDelete, projectsList, projectSave, projectDelete, kvGet, kvSet, storageInfo, persistStorage } from './store.js';
 import { blenderScript } from './blender.js';
 
 // ---------------------------------------------------------------- utils
@@ -17,6 +17,27 @@ function toast(msg, err = false, ms = 3200) {
   t.textContent = msg; t.classList.toggle('err', err); t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms);
 }
+// Show an AI failure with Google's exact reason, plus retry / settings buttons.
+function showAIError(box, e, retry) {
+  const ai = e instanceof AIError;
+  const msg = ai ? e.message : 'שגיאה: ' + (e?.message || e);
+  const tech = ai && (e.server || e.status) ? `<details class="err-tech"><summary>הסבר מהשרת${e.status ? ' · ' + esc(e.status) : ''}${e.reason ? ' · ' + esc(e.reason) : ''}</summary><code dir="ltr">${esc(e.server || '')}</code></details>` : '';
+  box.innerHTML = `<div class="ai-err"><b>${esc(msg)}</b>${tech}<div class="row wrap-row"></div></div>`;
+  const row = box.querySelector('.row');
+  if (retry && (!ai || e.action !== 'settings')) {
+    const b = el('button', { className: 'btn small', textContent: e?.retryAfter ? `נסו שוב (${e.retryAfter} שנ׳)` : 'נסו שוב' });
+    b.onclick = () => { box.textContent = ''; retry(); };
+    if (e?.retryAfter && e.code === 'quota') {
+      b.disabled = true; let left = e.retryAfter;
+      const t = setInterval(() => { left--; b.textContent = left > 0 ? `נסו שוב (${left} שנ׳)` : 'נסו שוב'; if (left <= 0) { b.disabled = false; clearInterval(t); } }, 1000);
+    }
+    row.append(b);
+  }
+  if (!ai || ['settings', 'model'].includes(e.action) || e.code === 'nokey') row.append(el('a', { className: 'btn ghost small', href: '#settings', textContent: e?.action === 'model' ? 'בחירת מודל אחר' : 'להגדרות' }));
+}
+const retryNote = (what) => (sec, err) => busy(true, `${what} – ${err.code === 'quota' ? 'מכסה לדקה' : 'השרת עמוס'}, ניסיון חוזר בעוד ${sec} שניות…`);
+function imgSize(url) { return new Promise((res) => { const i = new Image(); i.onload = () => res([i.naturalWidth, i.naturalHeight]); i.onerror = () => res([16, 9]); i.src = url; }); }
+
 function busy(on, text = 'עובד…') { $('busy').hidden = !on; $('busyText').textContent = text; }
 function download(url, name) { const a = el('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); }
 function fillSelect(sel, list, withEmpty) {
@@ -107,17 +128,19 @@ let restoring = false;
 function ensureStudio() {
   if (studio) return studio;
   const low = matchMedia('(max-width: 860px)').matches;
-  studio = new Studio($('viewport'), { lowPower: low });
+  const quality = getSettings().quality || (low ? 'medium' : 'high');
+  studio = new Studio($('viewport'), { lowPower: low, quality });
   window.archiStudio = studio; // handy for the browser console
-  let loaded = false;
-  try {
-    const auto = JSON.parse(localStorage.getItem(AUTOSAVE) || 'null');
-    if (auto?.room) { studio.load(auto); loaded = true; }
-  } catch { /* ignore */ }
-  if (!loaded) studio.load(JSON.parse(JSON.stringify(TEMPLATES[0].data)));
+  studio.load(JSON.parse(JSON.stringify(TEMPLATES[0].data)));
+  restoring = true;
+  kvGet('autosave').then((auto) => {
+    if (auto?.room && !userTouched) { studio.load(auto); syncRoomUI(); }
+  }).catch(() => {}).finally(() => { restoring = false; pushHistory(true); });
   studio.on('select', onSelect);
   studio.on('change', onStudioChange);
-  studio.on('moved', () => {});
+  studio.on('moved', onMoved);
+  studio.on('plan', syncToolbar);
+  studio.on('measure', (m) => toast(`מרחק: ${Math.round(m.distance * 100)} ס״מ (${(m.distance).toFixed(2)} מ׳)`));
   buildItemList();
   buildMaterials();
   buildRoomUI();
@@ -128,7 +151,23 @@ function ensureStudio() {
   return studio;
 }
 
-const autosave = debounce(() => { try { localStorage.setItem(AUTOSAVE, JSON.stringify(studio.toJSON())); } catch { /* quota */ } }, 800);
+let userTouched = false;
+const autosave = debounce(() => { if (!restoring) kvSet('autosave', studio.toJSON()).catch((e) => console.warn('autosave failed', e)); }, 800);
+let snapHintT;
+function onMoved({ snaps }) {
+  const h = $('snapHint');
+  const txt = snaps.includes('blocked') ? 'חסום – רהיט או קיר בדרך' : snaps.includes('wall') ? 'נצמד לקיר' : snaps.includes('object') ? 'נצמד לרהיט' : '';
+  h.textContent = txt; h.className = 'snap-hint' + (txt ? ' show' : '') + (snaps.includes('blocked') ? ' bad' : '');
+  clearTimeout(snapHintT); snapHintT = setTimeout(() => h.classList.remove('show'), 900);
+}
+function syncToolbar() {
+  if (!studio) return;
+  $('tb2d').classList.toggle('on', studio.plan);
+  $('tb2d').querySelector('span').textContent = studio.plan ? 'תלת־ממד' : 'תוכנית 2D';
+  $('tbMeasure').classList.toggle('on', studio.measureMode);
+  $('tbDims').classList.toggle('on', studio.showDims);
+  $('tbClearMeas').hidden = !studio.measures.length && !studio.measureMode;
+}
 const pushHistory = debounce((force) => {
   if (restoring) return;
   const s = studio.toJSON(); delete s.camera;
@@ -137,6 +176,7 @@ const pushHistory = debounce((force) => {
   undoStack.push(str); if (undoStack.length > 80) undoStack.shift();
 }, 300);
 function onStudioChange() {
+  if (!restoring) userTouched = true;
   autosave();
   pushHistory();
   if (studio.selected?.kind === 'item') renderInspector();
@@ -158,14 +198,17 @@ document.addEventListener('keydown', (e) => {
   const it = studio.selectedItem();
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
   else if (it && (e.key === 'Delete' || e.key === 'Backspace')) studio.removeItem(it.id);
-  else if (it && e.key.toLowerCase() === 'r') studio.updateItem(it.id, { ry: (it.ry || 0) + Math.PI / 4 * (e.shiftKey ? -1 : 1) });
+  else if (it && e.key.toLowerCase() === 'r') studio.rotateItem(it.id, (it.ry || 0) + Math.PI / 4 * (e.shiftKey ? -1 : 1));
+  else if (e.key.toLowerCase() === 'p') studio.setPlan(!studio.plan);
+  else if (e.key.toLowerCase() === 'm') toggleMeasure();
   else if (it && e.key.toLowerCase() === 'd') studio.duplicate(it.id);
-  else if (e.key === 'Escape') studio.select(null);
+  else if (e.key === 'Escape') { if (studio.measureMode) toggleMeasure(false); else studio.select(null); }
   else if (it && e.key.startsWith('Arrow')) {
     e.preventDefault();
     const st = e.shiftKey ? 0.25 : 0.05;
     const dx = { ArrowLeft: -st, ArrowRight: st }[e.key] || 0, dz = { ArrowUp: -st, ArrowDown: st }[e.key] || 0;
-    studio.updateItem(it.id, { x: +(it.x + dx).toFixed(3), z: +(it.z + dz).toFixed(3) });
+    const r = studio.moveItem(it.id, it.x + dx, it.z + dz);
+    if (r) onMoved(r);
   }
 });
 
@@ -270,7 +313,7 @@ function renderInspector() {
     };
     $('insBody').onclick = (e) => {
       const a = e.target.closest('[data-a]')?.dataset.a;
-      if (a === 'rot') studio.updateItem(it.id, { ry: (it.ry || 0) + Math.PI / 4 });
+      if (a === 'rot' && !studio.rotateItem(it.id, (it.ry || 0) + Math.PI / 4)) toast('אין מקום לסובב כאן – הזיזו קודם', true);
       if (a === 'dup') studio.duplicate(it.id);
       if (a === 'del') studio.removeItem(it.id);
       if (a === 'mat') showLibTab('mats');
@@ -328,25 +371,32 @@ function buildLightUI() {
   $('lightGrid').innerHTML = Object.entries(LIGHTING).map(([k, v]) => `<button data-l="${k}" style="background:${LIGHT_BG[k]}">${v.he}</button>`).join('');
   $('lightGrid').onclick = (e) => { const b = e.target.closest('[data-l]'); if (!b) return; studio.setLighting(b.dataset.l); syncRoomUI(); };
   $('fov').oninput = () => { studio.camera.fov = +$('fov').value; studio.camera.updateProjectionMatrix(); $('oF').textContent = $('fov').value + '°'; };
-  $('views').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) studio.view(b.dataset.v); };
+  $('views').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { studio.view(b.dataset.v); syncToolbar(); } };
+  fillSelect($('quality'), Object.entries(QUALITY).map(([k, v]) => [k, v.he]));
+  $('quality').value = studio.quality;
+  $('quality').onchange = () => { studio.setQuality($('quality').value); saveSettings({ ...getSettings(), quality: studio.quality }); };
   syncRoomUI();
 }
 
 // projects
-function refreshProjects() {
-  const list = projectsList();
+let projCache = [];
+async function refreshProjects() {
+  const list = projCache = await projectsList().catch(() => []);
   $('projList').innerHTML = list.length ? list.map((p, i) => `<div class="proj"><img src="${p.thumb || ''}" alt=""><div><b>${esc(p.name)}</b><small>${ago(p.at)}</small></div><button data-load="${i}" title="טעינה">פתיחה</button><button data-del="${i}" title="מחיקה"><svg><use href="#i-trash"/></svg></button></div>`).join('') : '<p class="hint">אין פרויקטים שמורים עדיין.</p>';
 }
-$('projSave').onclick = () => {
+$('projSave').onclick = async () => {
   const name = $('projName').value.trim() || 'פרויקט ' + new Date().toLocaleDateString('he-IL');
-  projectSave(name, studio.toJSON(), studio.snapshot(320));
-  refreshProjects(); toast('נשמר: ' + name);
+  try {
+    await projectSave(name, studio.toJSON(), studio.snapshot(320));
+    persistStorage();
+    refreshProjects(); toast('נשמר: ' + name);
+  } catch (err) { toast('השמירה נכשלה: ' + (err?.message || err), true, 6000); }
 };
-$('projList').onclick = (e) => {
-  const list = projectsList();
+$('projList').onclick = async (e) => {
+  const list = projCache;
   const l = e.target.closest('[data-load]'), d = e.target.closest('[data-del]');
   if (l) { studio.load(list[+l.dataset.load].data); syncRoomUI(); toast('נטען'); }
-  if (d && confirm('למחוק את הפרויקט?')) { projectDelete(list[+d.dataset.del].name); refreshProjects(); }
+  if (d && confirm('למחוק את הפרויקט?')) { await projectDelete(list[+d.dataset.del].name); refreshProjects(); }
 };
 $('projExport').onclick = () => {
   const blob = new Blob([JSON.stringify(studio.toJSON(), null, 1)], { type: 'application/json' });
@@ -374,6 +424,15 @@ $('tbAI').onclick = () => {
   toast('הצילום מהסטודיו מוכן לרינדור');
 };
 $('tbTour').onclick = () => recordTour();
+$('tb2d').onclick = () => { studio.setPlan(!studio.plan); syncToolbar(); };
+function toggleMeasure(on = !studio.measureMode) {
+  studio.setMeasureMode(on);
+  syncToolbar();
+  if (on) toast('מדידה: לוחצים על נקודה ראשונה ואז על השנייה. Esc ליציאה', false, 4500);
+}
+$('tbMeasure').onclick = () => toggleMeasure();
+$('tbDims').onclick = () => { studio.setShowDims(!studio.showDims); syncToolbar(); };
+$('tbClearMeas').onclick = () => { studio.clearMeasures(); syncToolbar(); };
 
 // ---------------------------------------------------------------- 3D tour recording (free)
 function pickMime() {
@@ -412,7 +471,11 @@ async function recordTour() {
   const p0 = cam.position.clone(), t0 = ctl.target.clone();
   const off = p0.clone().sub(t0);
   const r0 = Math.hypot(off.x, off.z), a0 = Math.atan2(off.x, off.z);
+  studio.setPlan(false);
+  studio.setMeasureMode(false);
+  syncToolbar();
   studio.select(null);
+  studio.overlay.visible = false;
   $('tbTour').classList.add('rec');
   ctl.enabled = false;
   toast(`מקליט סיור של ${secs} שניות…`, false, secs * 1000);
@@ -500,18 +563,21 @@ async function runRender(count) {
   const prompt = $('rPrompt').value;
   $('rGo').disabled = true;
   let ok = 0;
+  $('rStatus').textContent = '';
+  // keep the output frame identical to the source so the composition cannot shift
+  const ratio = R.mode === 'text' ? $('rRatio').value : nearestRatio(...await imgSize(R.src));
   for (let i = 0; i < count; i++) {
     busy(true, `יוצר רינדור ${i + 1} מתוך ${count}… (בדרך כלל 10–40 שניות)`);
     try {
-      const out = await generateImage({ prompt, images: R.mode === 'text' ? [] : [R.src], aspectRatio: R.mode === 'text' ? $('rRatio').value : undefined });
+      const out = await generateImage({ prompt, images: R.mode === 'text' ? [] : [R.src], aspectRatio: ratio, onRetry: retryNote('רינדור') });
+      if (out.switched) toast('המודל שנבחר לא זמין – עברתי אוטומטית ל־' + out.switched, false, 6000);
       for (const img of out.images) {
         R.results.push(img); ok++;
         await galleryAdd({ type: 'image', data: img, source: 'רינדור AI · ' + RENDER_MODES[R.mode].he, prompt, before: R.src });
       }
     } catch (e) {
       busy(false); $('rGo').disabled = false;
-      $('rStatus').textContent = e instanceof AIError ? e.message : 'שגיאה: ' + e.message;
-      if (e.code === 'nokey' || e.code === 400) $('rStatus').innerHTML += ' <a href="#settings">להגדרות</a>';
+      showAIError($('rStatus'), e, () => runRender(count - ok));
       if (ok) showResult(R.results.length - 1);
       return;
     }
@@ -616,7 +682,8 @@ function showVideo(url, ext = 'webm') {
   $('vActions').hidden = false; $('vDownload').href = url; $('vDownload').download = 'archi-video.' + ext;
   $('vOut').play().catch(() => {});
 }
-$('vGo').onclick = async () => {
+$('vGo').onclick = () => runVideo();
+async function runVideo() {
   if (V.mode === 'tour') return recordTour();
   if (V.mode === 'kb') return kenBurns();
   if (!$('vPrompt').value.trim()) $('vBuild').click();
@@ -624,7 +691,8 @@ $('vGo').onclick = async () => {
   $('vGo').disabled = true;
   busy(true, 'שולח ל־Veo…');
   try {
-    const out = await generateVideo({ prompt: $('vPrompt').value, image: V.src, aspectRatio: $('vRatio').value, negative: 'cartoon, distorted geometry, warping furniture, flicker, text, watermark', onProgress: (s) => busy(true, `Veo מייצר את הסרטון… ${s} שניות (בדרך כלל 1–3 דקות)`) });
+    $('vStatus').textContent = '';
+    const out = await generateVideo({ prompt: $('vPrompt').value, image: V.src, aspectRatio: $('vRatio').value, negative: 'cartoon, distorted geometry, warping furniture, flicker, text, watermark', onProgress: (s) => busy(true, `Veo מייצר את הסרטון… ${s} שניות (בדרך כלל 1–3 דקות)`), onRetry: retryNote('Veo') });
     busy(false);
     if (out.url) {
       showVideo(out.url, 'mp4');
@@ -635,9 +703,9 @@ $('vGo').onclick = async () => {
     }
   } catch (e) {
     busy(false);
-    $('vStatus').textContent = e instanceof AIError ? e.message : 'שגיאה: ' + e.message;
+    showAIError($('vStatus'), e, runVideo);
   } finally { $('vGo').disabled = false; }
-};
+}
 async function kenBurns() {
   if (!V.src) { toast('העלו תמונה להנפשה', true); return; }
   const vertical = $('vRatio').value === '9:16';
@@ -670,8 +738,9 @@ async function kenBurns() {
 // ---------------------------------------------------------------- blender
 function refreshBlender() {
   ensureStudio();
-  const [w, h] = $('bRes').value.split('x').map(Number);
-  $('bScript').value = blenderScript(studio, { samples: +$('bSamples').value, width: w, height: h });
+  const v = $('bRes').value, match = v.startsWith('view');
+  const [w, h] = match ? [+v.slice(4), 0] : v.split('x').map(Number);
+  $('bScript').value = blenderScript(studio, { samples: +$('bSamples').value, width: w, height: h, matchViewport: match });
 }
 $('bRes').onchange = refreshBlender; $('bSamples').onchange = refreshBlender;
 $('bGLB').onclick = async () => {
@@ -717,12 +786,18 @@ async function refreshGallery() {
 }
 
 // ---------------------------------------------------------------- settings
-fillSelect($('sImgModel'), IMAGE_MODELS);
-fillSelect($('sVidModel'), VIDEO_MODELS);
+function fillModelSelects() {
+  const a = availableModels();
+  fillSelect($('sImgModel'), a.image);
+  fillSelect($('sVidModel'), a.video);
+  $('sModelsNote').textContent = a.discovered ? `הרשימה נבדקה מול המפתח שלכם: ${a.image.length} מודלי תמונה, ${a.video.length} מודלי וידאו זמינים.` : 'רשימת ברירת מחדל. "בדיקת חיבור" תציג רק מודלים שהמפתח שלכם יכול להפעיל.';
+}
 function loadSettingsUI() {
+  fillModelSelects();
   const s = getSettings();
+  if (![...$('sVidModel').options].some((o) => o.value === s.videoModel) && s.videoModel) $('sVidModel').append(new Option(s.videoModel, s.videoModel));
   $('sKey').value = s.apiKey || '';
-  if (IMAGE_MODELS.some((m) => m[0] === s.imageModel)) { $('sImgModel').value = s.imageModel; $('sCustomImg').value = ''; }
+  if ([...$('sImgModel').options].some((o) => o.value === s.imageModel)) { $('sImgModel').value = s.imageModel; $('sCustomImg').value = ''; }
   else $('sCustomImg').value = s.imageModel || '';
   $('sVidModel').value = s.videoModel;
 }
@@ -734,8 +809,13 @@ $('sSave').onclick = () => {
 $('sTest').onclick = async () => {
   $('sSave').click();
   $('sStatus').textContent = 'בודק…';
-  try { await testKey(); $('sStatus').textContent = 'המפתח תקין ✓ – אפשר לרנדר.'; }
-  catch (e) { $('sStatus').textContent = e.message; }
+  try {
+    const m = await testKey();
+    loadSettingsUI();
+    const cur = getSettings();
+    if (m.image.length && !m.image.some((x) => x[0] === cur.imageModel) && !$('sCustomImg').value.trim()) { saveSettings({ imageModel: m.image[0][0] }); loadSettingsUI(); }
+    $('sStatus').textContent = m.image.length ? `המפתח תקין ✓ – ${m.image.length} מודלי תמונה ו־${m.video.length} מודלי וידאו זמינים למפתח.` : 'המפתח תקין, אבל אין לו גישה לאף מודל תמונה. ייתכן שצריך לחבר חיוב בחשבון.';
+  } catch (e) { showAIError($('sStatus'), e, () => $('sTest').click()); }
 };
 $('sForget').onclick = () => { saveSettings({ apiKey: '' }); loadSettingsUI(); updateKeyPill(); $('sStatus').textContent = 'המפתח נמחק מהדפדפן.'; };
 

@@ -2,7 +2,7 @@
 // origin on the floor at the item's center. Materials come in named slots so
 // the user can re-skin any part from the material library.
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/addons/RoundedBoxGeometry.js';
+import { RoundedBoxGeometry } from '../vendor/jsm/geometries/RoundedBoxGeometry.js';
 import { getMaterial } from './materials.js';
 
 // Box-projected UVs in meters so every texture keeps a real-world scale.

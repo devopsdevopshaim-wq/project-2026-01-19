@@ -35,6 +35,9 @@
   <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" fill="currentColor"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5V4Zm3 0v5h7V4M8 20v-6h8v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5m0 0 6-6m-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-plan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 12h7v9M14 3v6h7"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></symbol>
+<symbol id="i-dims" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8v8M21 8v8M3 12h18"/><path d="m6 9-3 3 3 3M18 9l3 3-3 3"/></symbol>
 </svg>
 
 <header class="topbar">
@@ -82,18 +85,18 @@
 
     <h2 class="sec-title">כל הכלים</h2>
     <div class="feat-grid">
-      <a class="feat" href="#studio"><svg><use href="#i-cube"/></svg><h3>סטודיו 3D</h3><p>41 פריטי ריהוט, מטבח ותאורה, 43 חומרים, 5 מצבי תאורה (יום, שעת זהב, מעונן, ערב, לילה), ביטול פעולות, שמירת פרויקטים.</p></a>
-      <a class="feat" href="#render"><svg><use href="#i-spark"/></svg><h3>רינדור AI</h3><p>הדמיה → פוטוריאליסטי, ריהוט חדר ריק, החלפת סגנון, עריכה חופשית וטקסט → תמונה. השוואת לפני/אחרי.</p></a>
+      <a class="feat" href="#studio"><svg><use href="#i-cube"/></svg><h3>סטודיו 3D</h3><p>41 פריטים ו־43 חומרי PBR, תאורת HDRI אמיתית, הצללה רכה ו־Ambient Occlusion. הצמדה לקירות ולרהיטים, מניעת חפיפות, קווי מידה בס״מ, כלי מדידה ותוכנית 2D.</p></a>
+      <a class="feat" href="#render"><svg><use href="#i-spark"/></svg><h3>רינדור AI</h3><p>הדמיה → פוטוריאליסטי במצב קפדני שנועל מצלמה, מיקומים ופרופורציות. ריהוט חדר ריק, החלפת סגנון, עריכה וטקסט → תמונה.</p></a>
       <a class="feat" href="#prompts"><svg><use href="#i-text"/></svg><h3>מחולל פרומפטים</h3><p>פרומפט תמונה, פרומפט וידאו עם תנועת מצלמה, גרסת Midjourney ופרומפט שלילי – מוכנים להעתקה.</p></a>
       <a class="feat" href="#video"><svg><use href="#i-film"/></svg><h3>וידאו</h3><p>Veo מתמונה או מטקסט, ובחינם: אנימציית מצלמה על תמונה וסיור מצלמה בסצנת התלת־ממד.</p></a>
-      <a class="feat" href="#blender"><svg><use href="#i-blender"/></svg><h3>Blender</h3><p>ייצוא GLB + סקריפט שמכין רינדור Cycles. הסבר לחיבור Claude ל־Blender דרך MCP.</p></a>
-      <a class="feat" href="#gallery"><svg><use href="#i-grid"/></svg><h3>גלריה</h3><p>כל התמונות והסרטונים נשמרים בדפדפן שלכם עם הפרומפט שיצר אותם.</p></a>
+      <a class="feat" href="#blender"><svg><use href="#i-blender"/></svg><h3>Blender</h3><p>ייצוא GLB + סקריפט ל־Blender 4.x שמכין רינדור Cycles עם אותה עדשה ואותה מסגרת כמו בדפדפן.</p></a>
+      <a class="feat" href="#gallery"><svg><use href="#i-grid"/></svg><h3>גלריה</h3><p>תמונות, סרטונים ופרויקטים נשמרים ב־IndexedDB בדפדפן שלכם, בלי מגבלת 5MB.</p></a>
     </div>
 
     <div class="honest">
       <h3>מה חשוב לדעת</h3>
       <ul>
-        <li>הסטודיו מרנדר בזמן אמת ב־WebGL. זה לא מנוע Path Tracing כמו D5 או Twinmotion, ולכן האיכות הסופית מגיעה משלב ה־AI או מ־Blender.</li>
+        <li>הסטודיו מרנדר בזמן אמת ב־WebGL עם HDRI ו־AO. זה לא מנוע Path Tracing כמו D5 או Twinmotion, ולכן האיכות הסופית מגיעה משלב ה־AI או מ־Blender. מפות ה־Normal וה־Roughness מחושבות מהטקסטורות עצמן, לא סרוקות.</li>
         <li>הרינדור והווידאו ב־AI רצים על Google Gemini עם מפתח API שלכם. המפתח נשמר רק בדפדפן הזה, והבקשות נשלחות ישר ל־Google. יצירת תמונות ווידאו עשויה לדרוש חיוב בחשבון Google.</li>
         <li>בלי מפתח עדיין עובדים: הסטודיו, מחולל הפרומפטים (להעתקה ל־Gemini / ChatGPT / Midjourney), סיורי וידאו מקומיים וייצוא ל־Blender.</li>
       </ul>
@@ -133,15 +136,17 @@
         </div>
         <label class="check"><input type="checkbox" id="ceilOn"> תקרה</label>
         <label class="check"><input type="checkbox" id="cutOn" checked> חיתוך קירות אוטומטי (רואים פנימה מבחוץ)</label>
-        <label class="check"><input type="checkbox" id="snapOn" checked> הצמדה לרשת 5 ס״מ בגרירה</label>
+        <label class="check"><input type="checkbox" id="snapOn" checked> הצמדה חכמה: רשת 5 ס״מ, קירות ורהיטים סמוכים</label>
+        <p class="hint">רהיטים לא נכנסים זה בזה ולא חודרים לקירות. כיסאות יכולים להיכנס מתחת לשולחן, ושטיחים ותאורה תלויה לא חוסמים.</p>
         <p class="hint">לשינוי חומר רצפה / קיר: לחצו עליו בסצנה ובחרו חומר בלשונית "חומרים".</p>
       </div>
       <div class="tab-body" data-body="light" hidden>
         <div class="light-grid" id="lightGrid"></div>
         <div class="field"><label>שדה ראייה (עדשה) <output id="oF"></output></label><input type="range" id="fov" min="25" max="90" step="1"></div>
+        <div class="field"><label>איכות תצוגה</label><select id="quality"></select></div>
         <div class="field"><label>מבטים מוכנים</label>
           <div class="chips" id="views">
-            <button data-v="corner">פינה</button><button data-v="eye">גובה עיניים</button><button data-v="front">חזית</button><button data-v="side">צד</button><button data-v="top">מבט על (תוכנית)</button>
+            <button data-v="corner">פינה</button><button data-v="eye">גובה עיניים</button><button data-v="front">חזית</button><button data-v="side">צד</button><button data-v="top">מבט על</button><button data-v="plan">תוכנית 2D</button>
           </div>
         </div>
       </div>
@@ -162,6 +167,10 @@
       <div class="viewport" id="viewport"></div>
       <div class="toolbar">
         <button class="tb" id="tbUndo" title="ביטול (Ctrl+Z)"><svg><use href="#i-undo"/></svg></button>
+        <button class="tb" id="tb2d" title="מעבר בין תוכנית 2D לתלת־ממד (P)"><svg><use href="#i-plan"/></svg><span>תוכנית 2D</span></button>
+        <button class="tb" id="tbMeasure" title="מדידה בין שתי נקודות (M)"><svg><use href="#i-ruler"/></svg><span>מדידה</span></button>
+        <button class="tb on" id="tbDims" title="קווי מידה לרהיט הנבחר"><svg><use href="#i-dims"/></svg></button>
+        <button class="tb" id="tbClearMeas" title="ניקוי המדידות" hidden><svg><use href="#i-trash"/></svg></button>
         <button class="tb" id="tbShot" title="צילום מסך"><svg><use href="#i-camera"/></svg><span>צילום</span></button>
         <button class="tb" id="tbTour" title="הקלטת סיור וידאו"><svg><use href="#i-rec"/></svg><span>סיור וידאו</span></button>
         <button class="tb accent" id="tbAI" title="שליחה לרינדור AI"><svg><use href="#i-spark"/></svg><span>רינדור AI</span></button>
@@ -170,6 +179,7 @@
         <div class="ins-head"><strong id="insName"></strong><button class="x" id="insClose" aria-label="סגירה">×</button></div>
         <div class="ins-body" id="insBody"></div>
       </div>
+      <div class="snap-hint" id="snapHint"></div>
       <div class="stage-hint" id="stageHint">גוררים כדי לסובב · שתי אצבעות / גלגלת לזום · לחיצה על רהיט לבחירה, ואז גרירה להזזה</div>
     </div>
   </div>
@@ -198,7 +208,7 @@
         <div class="field"><label>סגנון</label><select id="rStyle"></select></div>
         <div class="field"><label>תאורה</label><select id="rLight"></select></div>
         <div class="field"><label>אנשים בתמונה</label><select id="rPeople"></select></div>
-        <div class="field" id="rStrictF"><label>נאמנות למקור</label><select id="rStrict"><option value="strict">קפדנית – אותו דבר בדיוק</option><option value="balanced" selected>מאוזנת</option><option value="creative">חופש יצירתי</option></select></div>
+        <div class="field" id="rStrictF"><label>נאמנות למקור</label><select id="rStrict"><option value="strict" selected>קפדנית (מומלץ)</option><option value="balanced">מאוזנת</option><option value="creative">חופש יצירתי</option></select></div>
         <div class="field" id="rRatioF"><label>יחס תמונה</label><select id="rRatio"></select></div>
         <div class="field"><label>כמות וריאציות</label><select id="rCount"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
       </div>
@@ -305,7 +315,7 @@
       <h2>ייצוא ל־Blender</h2>
       <p>הסצנה מהסטודיו יוצאת כקובץ GLB (גאומטריה, חומרים, טקסטורות ותאורה), יחד עם סקריפט Python שמכין רינדור Cycles פוטוריאליסטי: שמיים פיזיקליים, שמש לפי מצב התאורה, מצלמה זהה לזווית בסטודיו, Denoise ו־AgX.</p>
       <div class="grid2">
-        <div class="field"><label>רזולוציה</label><select id="bRes"><option value="1920x1080">1920×1080 (Full HD)</option><option value="3840x2160">3840×2160 (4K)</option><option value="1080x1350">1080×1350 (אינסטגרם)</option><option value="1080x1920">1080×1920 (רילס)</option></select></div>
+        <div class="field"><label>רזולוציה</label><select id="bRes"><option value="view1920" selected>1920 רוחב, מסגרת זהה לתצוגה (מומלץ)</option><option value="view3840">3840 רוחב, מסגרת זהה לתצוגה</option><option value="1920x1080">1920×1080 (Full HD)</option><option value="3840x2160">3840×2160 (4K)</option><option value="1080x1350">1080×1350 (אינסטגרם)</option><option value="1080x1920">1080×1920 (רילס)</option></select></div>
         <div class="field"><label>איכות (Samples)</label><select id="bSamples"><option value="128">128 – טיוטה</option><option value="256" selected>256 – רגיל</option><option value="1024">1024 – סופי</option></select></div>
       </div>
       <div class="row wrap-row">
@@ -356,6 +366,7 @@
         <div class="field"><label>מודל וידאו</label><select id="sVidModel"></select></div>
       </div>
       <div class="field"><label>מודל מותאם אישית (אופציונלי – שם מדויק של מודל)</label><input id="sCustomImg" dir="ltr" placeholder="למשל gemini-3-pro-image-preview"></div>
+      <p class="hint" id="sModelsNote"></p>
       <div class="row wrap-row"><button class="btn primary" id="sSave">שמירה</button><button class="btn ghost" id="sTest">בדיקת חיבור</button><button class="btn ghost" id="sForget">מחיקת המפתח</button></div>
       <p class="hint" id="sStatus"></p>
       <ul class="small-list">

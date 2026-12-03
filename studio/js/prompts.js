@@ -111,25 +111,40 @@ export const RENDER_MODES = {
 };
 
 export function renderInstruction({ mode, scene, style, light, people, strict, notes }) {
-  const keep = strict === 'strict'
-    ? 'Keep the exact camera angle, room geometry, wall and window positions, and the position, size and shape of every piece of furniture. Do not add or remove objects.'
-    : strict === 'balanced'
-      ? 'Keep the camera angle, room layout and the placement of the main furniture. You may refine proportions and add small realistic decor details.'
-      : 'Use the image as a loose reference for layout and mood; you may reinterpret furniture designs and add decor.';
   const lightTxt = light ? ` Lighting: ${light}.` : '';
   const peopleTxt = people ? ` Add ${people}, realistically lit and in correct scale.` : '';
   const styleTxt = style ? ` Style: ${style}.` : '';
   const notesTxt = notes ? ` Additional requirements: ${notes}` : '';
-  const sceneTxt = scene ? ` The scene is a ${scene.size} room with ${scene.floor} floor, ${scene.walls}, ${scene.windows}, ${scene.ceiling}. Furniture: ${scene.items.join('; ')}.` : '';
+  const sceneTxt = scene ? ` The scene is a ${scene.size} room with ${scene.floor} floor, ${scene.walls}, ${scene.windows}, ${scene.ceiling}.` : '';
+  const objects = scene?.items?.length ? scene.items.join('; ') : '';
+  if (mode === 'render' && strict === 'strict') {
+    // geometry lock: the model may only re-surface and re-light the given picture
+    return [
+      'TASK: Photorealistic re-render of the attached 3D viewport image. This is a materials-and-lighting pass ONLY, like a final render of the same 3D file.',
+      'HARD CONSTRAINTS – the output must overlay the input pixel-for-pixel in composition:',
+      '1. Identical camera: same viewpoint, height, focal length, field of view, perspective and framing. Do not zoom, crop, rotate, re-frame or straighten.',
+      '2. Identical geometry: every wall, window, mullion, opening, floor edge and ceiling line stays exactly where it is.',
+      `3. Identical objects: keep every object at the same position, scale, proportions, silhouette and orientation.${objects ? ' The objects are: ' + objects + '.' : ''} Do NOT add, remove, move, resize, duplicate or redesign anything – no extra furniture, plants, decor, art, lamps or people${people ? ' (except the people requested below)' : ''}.`,
+      '4. Keep each object\'s color and material identity (oak stays oak, marble stays marble, bouclé stays bouclé) – only make it look real.',
+      'ALLOWED CHANGES: replace flat CG shading with physically accurate materials (real wood grain, stone veining, fabric weave, brushed and polished metal, glass reflections), realistic global illumination, soft contact shadows and ambient occlusion, natural light falloff, subtle imperfections, and a photographed view through the windows.' + lightTxt + peopleTxt,
+      sceneTxt.trim(),
+      `OUTPUT: a high-end architectural interior photograph of exactly this scene, magazine quality, natural color, no CGI look, no text or watermark.${notesTxt}`,
+    ].filter(Boolean).join('\n');
+  }
+  const keep = strict === 'balanced'
+    ? 'Keep the camera angle, room layout and the placement and proportions of the main furniture. You may add small realistic decor details.'
+    : strict === 'creative' ? 'Use the image as a loose reference for layout and mood; you may reinterpret furniture designs and add decor.'
+      : 'Keep the exact camera angle, room geometry, wall and window positions, and the position, size and shape of every piece of furniture. Do not add or remove objects.';
+  const furnTxt = objects ? ` Furniture: ${objects}.` : '';
   switch (mode) {
     case 'render':
-      return `Transform this 3D model screenshot / sketch into a photorealistic architectural interior photograph. ${keep}${sceneTxt}${styleTxt} Replace the flat CG materials with real, physically accurate materials: visible wood grain, natural stone veining, soft fabric texture, realistic metal reflections, glass with reflections. Add natural global illumination, soft contact shadows, ambient occlusion and realistic light falloff.${lightTxt}${peopleTxt} The view outside the windows should look like a real photographed landscape. Result: a high-end interior design photograph, 35mm, crisp, magazine quality, no CGI look.${notesTxt}`;
+      return `Transform this 3D model screenshot / sketch into a photorealistic architectural interior photograph. ${keep}${sceneTxt}${furnTxt}${styleTxt} Replace the flat CG materials with real, physically accurate materials: visible wood grain, natural stone veining, soft fabric texture, realistic metal reflections, glass with reflections. Add natural global illumination, soft contact shadows, ambient occlusion and realistic light falloff.${lightTxt}${peopleTxt} The view outside the windows should look like a real photographed landscape. Result: a high-end interior design photograph, 35mm, crisp, magazine quality, no CGI look.${notesTxt}`;
     case 'staging':
-      return `Virtually stage this empty room. Keep the room architecture exactly as is (walls, windows, doors, floor, ceiling, camera angle). Furnish and decorate it as a fully designed space${style ? ' in ' + style + ' style' : ''}, with furniture at realistic scale placed on the floor with correct contact shadows, plus rug, lighting fixtures, plants, art and accessories.${lightTxt}${peopleTxt} Photorealistic real-estate interior photography.${notesTxt}`;
+      return `Virtually stage this empty room. Keep the room architecture exactly as is (walls, windows, doors, floor, ceiling, camera angle, framing). Furnish and decorate it as a fully designed space${style ? ' in ' + style + ' style' : ''}, with furniture at realistic scale placed on the floor with correct contact shadows, plus rug, lighting fixtures, plants, art and accessories.${lightTxt}${peopleTxt} Photorealistic real-estate interior photography.${notesTxt}`;
     case 'restyle':
-      return `Redesign this interior while keeping the same camera angle and the same architecture (walls, windows, ceiling height, room shape).${styleTxt} Replace furniture, materials, colors and decor to fully match the new style, coherent and high-end.${lightTxt}${peopleTxt} Photorealistic interior design photography.${notesTxt}`;
+      return `Redesign this interior while keeping the same camera angle, framing and the same architecture (walls, windows, ceiling height, room shape).${styleTxt} Replace furniture, materials, colors and decor to fully match the new style, coherent and high-end.${lightTxt}${peopleTxt} Photorealistic interior design photography.${notesTxt}`;
     case 'edit':
-      return `Edit this image: ${notes || 'improve realism'}. Change only what is requested and keep everything else identical (camera, geometry, lighting direction, other objects). Photorealistic result.${lightTxt}${peopleTxt}`;
+      return `Edit this image: ${notes || 'improve realism'}. Change only what is requested and keep everything else identical (camera, framing, geometry, lighting direction, other objects). Photorealistic result.${lightTxt}${peopleTxt}`;
     default:
       return `${notes || 'A photorealistic luxury interior'}${styleTxt}${lightTxt}${peopleTxt} Photorealistic architectural interior photography, natural global illumination, realistic materials, magazine quality.`;
   }
