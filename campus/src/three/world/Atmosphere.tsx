@@ -16,13 +16,21 @@ const DAY_FOG = '#e3d6c2';
 /** The visible sun disc, shared with the god-rays effect. */
 export const useSun = create<{ mesh: THREE.Mesh | null }>(() => ({ mesh: null }));
 
-function SunDisc() {
+/** Direction to the sun for an elevation / azimuth in degrees (azimuth clockwise from north = −z). */
+export function sunDir(elev: number, az: number) {
+  const e = THREE.MathUtils.degToRad(Math.max(elev, 3));
+  const a = THREE.MathUtils.degToRad(az);
+  return new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).normalize();
+}
+const DEFAULT_AZ = THREE.MathUtils.radToDeg(Math.atan2(SUN_DIR.x, -SUN_DIR.z));
+
+function SunDisc({ dir }: { dir: THREE.Vector3 }) {
   const ref = useRef<THREE.Mesh>(null);
   useEffect(() => {
     useSun.setState({ mesh: ref.current });
     return () => useSun.setState({ mesh: null });
   }, []);
-  const p = SUN_DIR.clone().multiplyScalar(1200);
+  const p = dir.clone().multiplyScalar(1200);
   const mat = useRef<THREE.MeshBasicMaterial>(null);
   useFrame(() => {
     // behind the clouds in rain or snow
@@ -85,17 +93,36 @@ export default function Atmosphere() {
   const gl = useThree((s) => s.gl);
   const map = quality === 'high' ? 4096 : 2048;
   const day = time === 'day';
+  // live mode: the real sun for the viewer's place and time; otherwise the golden-hour default
+  const real = useCampus((s) => (s.live && s.sun && s.sun.elev > -4 ? s.sun : null));
+  const elevKey = real ? Math.round(real.elev) : null;
+  const azKey = real ? Math.round(real.az) : null;
+  const light = useMemo(() => {
+    if (elevKey === null || azKey === null) return { dir: SUN_DIR.clone(), color: '#ffdfba', intensity: 2.7, fog: DAY_FOG, envRot: Math.PI * 0.85 };
+    const e = elevKey;
+    // low sun: warm and a little dimmer; high sun: white and strong
+    const k = THREE.MathUtils.clamp((e - 2) / 40, 0, 1);
+    const color = new THREE.Color('#ffb27a').lerp(new THREE.Color('#fff6ea'), k);
+    const fog = new THREE.Color('#e6cdb2').lerp(new THREE.Color('#c9d7e6'), k);
+    return {
+      dir: sunDir(e, azKey),
+      color: `#${color.getHexString()}`,
+      intensity: 2.1 + k * 1.1,
+      fog: `#${fog.getHexString()}`,
+      envRot: Math.PI * 0.85 - THREE.MathUtils.degToRad(azKey - DEFAULT_AZ),
+    };
+  }, [elevKey, azKey]);
 
   useEffect(() => {
-    const color = new THREE.Color(day ? DAY_FOG : SKY.fog);
+    const color = new THREE.Color(day ? light.fog : SKY.fog);
     scene.fog = new THREE.FogExp2(color, day ? 0.0009 : 0.0034);
     scene.background = color;
     // ACES filmic with a balanced exposure (the HDRI and sun intensities are set for 1.1)
     gl.toneMappingExposure = 1.1;
-  }, [day, scene, gl]);
+  }, [day, scene, gl, light.fog]);
 
   // weather: grey, denser haze in the rain; a bright, cold haze in the snow
-  const base = useMemo(() => new THREE.Color(day ? DAY_FOG : SKY.fog), [day]);
+  const base = useMemo(() => new THREE.Color(day ? light.fog : SKY.fog), [day, light.fog]);
   const rainFog = useMemo(() => new THREE.Color(day ? '#8e98a3' : '#151a24'), [day]);
   const snowFog = useMemo(() => new THREE.Color(day ? '#d9dee5' : '#2a3140'), [day]);
   const hemi = useRef<THREE.HemisphereLight>(null);
@@ -114,14 +141,14 @@ export default function Atmosphere() {
     <>
       {day ? (
         <>
-          <Sky distance={1500} sunPosition={SUN_DIR.clone().multiplyScalar(100)} turbidity={4.5} rayleigh={1.4} mieCoefficient={0.0035} mieDirectionalG={0.82} />
-          <SunDisc />
+          <Sky distance={1500} sunPosition={light.dir.clone().multiplyScalar(100)} turbidity={4.5} rayleigh={1.4} mieCoefficient={0.0035} mieDirectionalG={0.82} />
+          <SunDisc dir={light.dir} />
           <hemisphereLight ref={hemi} args={['#a9c8ff', '#5b4c3a', 0.6]} />
-          <KeyLight position={SUN_DIR.clone().multiplyScalar(420)} color="#ffdfba" intensity={2.7} map={map} extent={190} far={900} />
+          <KeyLight position={light.dir.clone().multiplyScalar(420)} color={light.color} intensity={light.intensity} map={map} extent={190} far={900} />
           {/* cool skylight bounce from the opposite side so shadowed façades keep detail */}
           <directionalLight position={[60, 50, 90]} intensity={0.45} color="#9ec5ff" />
           {/* golden-hour HDRI (Poly Haven, CC0, self-hosted) for reflections and soft ambient light */}
-          <Environment files={asset('/hdr/sunset.exr')} environmentIntensity={0.8} environmentRotation={[0, Math.PI * 0.85, 0]} />
+          <Environment files={asset('/hdr/sunset.exr')} environmentIntensity={0.8} environmentRotation={[0, light.envRot, 0]} />
         </>
       ) : (
         <>

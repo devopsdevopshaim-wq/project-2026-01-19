@@ -369,7 +369,7 @@ const WALK = 1.35;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 function Visitor({ d, s, rig }: { d: District; s: Section; rig: React.MutableRefObject<Rig> }) {
-  const { scene, actions } = useCharacter(MICHELLE, 4242);
+  const { scene, actions, gait } = useCharacter(MICHELLE, 4242);
   const play = useAnimSwitch(actions);
   const person = useRef<THREE.Group>(null);
   const camera = useThree((st) => st.camera);
@@ -450,7 +450,7 @@ function Visitor({ d, s, rig }: { d: District; s: Section; rig: React.MutableRef
 
     switch (S.phase) {
       case 'approach': {
-        play('walk', 0.3, 1);
+        play('walk', 0.3, WALK / gait.walk);
         p.position.z -= WALK * dt;
         lobbyOpen(Math.min(1, Math.max(0, (doorZ + 3 - p.position.z) / 1.5)));
         if (p.position.z <= atDoor) {
@@ -462,7 +462,7 @@ function Visitor({ d, s, rig }: { d: District; s: Section; rig: React.MutableRef
         break;
       }
       case 'lobby': {
-        play('walk', 0.3, 1);
+        play('walk', 0.3, WALK / gait.walk);
         p.position.z -= WALK * dt;
         if (p.position.z <= inside) {
           lobbyOpen(Math.max(0, 1 - S.t));
@@ -493,7 +493,7 @@ function Visitor({ d, s, rig }: { d: District; s: Section; rig: React.MutableRef
         const y = S.rideTo;
         cabOpen(Math.min(1, S.t / 0.6));
         if (S.t > 0.5) {
-          play('walk', 0.3, 1);
+          play('walk', 0.3, WALK / gait.walk);
           p.position.x -= WALK * dt;
         }
         look.set(s.liftX - 2, y + 1.5, 0);

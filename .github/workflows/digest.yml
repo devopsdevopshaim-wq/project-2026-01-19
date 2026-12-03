@@ -1,0 +1,50 @@
+# Morning digest → campus.
+# After the morning routine e-mails the daily report (07:14 Israel time), this job takes the
+# report's data from Gmail (through Maton), encrypts it with DIGEST_PASSPHRASE and publishes
+# only the encrypted file to the 'digest-data' branch, where the campus reads it and decrypts
+# it in the browser. Needs two repository secrets: MATON_API_KEY and DIGEST_PASSPHRASE.
+name: Digest to campus
+
+on:
+  schedule:
+    # 05:35 and 06:35 UTC = after the 07:14 report in winter (UTC+2) and summer (UTC+3)
+    - cron: '35 5 * * *'
+    - cron: '35 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: digest-data
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: campus/scripts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Encrypt the latest digest
+        env:
+          MATON_API_KEY: ${{ secrets.MATON_API_KEY }}
+          DIGEST_PASSPHRASE: ${{ secrets.DIGEST_PASSPHRASE }}
+        run: node campus/scripts/publish-digest.mjs /tmp/out
+
+      - name: Publish to the data branch
+        run: |
+          if [ ! -f /tmp/out/digest.enc.json ]; then echo "Nothing new."; exit 0; fi
+          cd /tmp/out
+          git init -q -b digest-data
+          git config user.name "digest-bot"
+          git config user.email "digest-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Digest $(TZ=Asia/Jerusalem date '+%Y-%m-%d %H:%M')"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" digest-data
