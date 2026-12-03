@@ -1,5 +1,8 @@
 import { create } from 'zustand';
 import { buildingById } from '@/lib/layout';
+import type { LiveInfo } from '@/lib/live';
+
+export type Weather = 'sunny' | 'cloudy' | 'rain' | 'snow';
 
 export type Level = 'campus' | 'building' | 'room';
 
@@ -27,8 +30,14 @@ interface CampusState {
   degraded: boolean;
   /** Golden-hour daylight or twilight night. */
   timeOfDay: 'day' | 'night';
-  /** Warm sunny weather, a winter rain storm, or snow. */
-  weather: 'sunny' | 'rain' | 'snow';
+  /** Warm sunny weather, overcast, a winter rain storm, or snow. */
+  weather: Weather;
+  /** Live mode: weather and time follow the real conditions where the viewer is. */
+  live: boolean;
+  liveInfo: LiveInfo | null;
+  liveError: boolean;
+  /** Real sun position (degrees). null until known; the scene then uses its golden-hour default. */
+  sun: { elev: number; az: number } | null;
   searchOpen: boolean;
   embed: EmbedState | null;
   /** SPIDER tower: floor under the pointer. */
@@ -50,7 +59,14 @@ interface CampusState {
   setQuality: (q: 'high' | 'low') => void;
   setDegraded: (v: boolean) => void;
   setTimeOfDay: (t: 'day' | 'night') => void;
-  setWeather: (w: 'sunny' | 'rain' | 'snow') => void;
+  /** Manual choice: leaves live mode. */
+  setWeather: (w: Weather) => void;
+  setLive: (v: boolean) => void;
+  setLiveInfo: (i: LiveInfo) => void;
+  setLiveError: (v: boolean) => void;
+  setSun: (s: { elev: number; az: number }) => void;
+  /** Live updates (ignored once the viewer picks weather or time by hand). */
+  applyLive: (p: { weather?: Weather; timeOfDay?: 'day' | 'night' }) => void;
   setSearchOpen: (v: boolean) => void;
   openEmbed: (e: EmbedState | null) => void;
   setHoveredFloor: (i: number | null) => void;
@@ -74,6 +90,10 @@ export const useCampus = create<CampusState>((set, get) => ({
   degraded: false,
   timeOfDay: 'day',
   weather: 'sunny',
+  live: true,
+  liveInfo: null,
+  liveError: false,
+  sun: null,
   searchOpen: false,
   embed: null,
   hoveredFloor: null,
@@ -106,8 +126,20 @@ export const useCampus = create<CampusState>((set, get) => ({
   setFlying: (v) => set({ flying: v }),
   setQuality: (q) => set({ quality: q }),
   setDegraded: (v) => set({ degraded: v }),
-  setTimeOfDay: (t) => set({ timeOfDay: t }),
-  setWeather: (w) => set({ weather: w }),
+  setTimeOfDay: (t) => set({ timeOfDay: t, live: false }),
+  setWeather: (w) => set({ weather: w, live: false }),
+  setLive: (v) => set({ live: v }),
+  setLiveInfo: (i) => set({ liveInfo: i, liveError: false }),
+  setLiveError: (v) => set({ liveError: v }),
+  setSun: (sun) => set({ sun }),
+  applyLive: (p) =>
+    set((s) => {
+      if (!s.live) return {};
+      const out: Partial<CampusState> = {};
+      if (p.weather && p.weather !== s.weather) out.weather = p.weather;
+      if (p.timeOfDay && p.timeOfDay !== s.timeOfDay) out.timeOfDay = p.timeOfDay;
+      return out;
+    }),
   setSearchOpen: (v) => set({ searchOpen: v }),
   openEmbed: (e) => set({ embed: e }),
   setHoveredFloor: (i) => set({ hoveredFloor: i }),

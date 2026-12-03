@@ -96,6 +96,18 @@ export function inCafe(x: number, z: number, margin = 0) {
 /** Shuttle stop on the ring road, in front of the campus. */
 export const STOP = { angle: 0, r: ROAD_R + ROAD_W / 2 + 2.2 };
 
+/** The garden of messages (the morning digest board), on the lawn front-left of the plaza. */
+export const GARDEN = { x: -28.6, z: 18.4, r: 5.6, face: 0.3 };
+export function inGarden(x: number, z: number, margin = 0) {
+  if (Math.hypot(x - GARDEN.x, z - GARDEN.z) < GARDEN.r + 1.2 + margin) return true;
+  // keep an open lawn in front of the board so nothing hides it from the plaza
+  const fx = Math.sin(GARDEN.face);
+  const fz = Math.cos(GARDEN.face);
+  const along = (x - GARDEN.x) * fx + (z - GARDEN.z) * fz;
+  const across = Math.abs((x - GARDEN.x) * fz - (z - GARDEN.z) * fx);
+  return along > 0 && along < 16 && across < 4.5 + margin;
+}
+
 /** True if anything is already planned at (x, z). */
 export function occupied(x: number, z: number, margin = 0) {
   const r = Math.hypot(x, z);
@@ -105,6 +117,7 @@ export function occupied(x: number, z: number, margin = 0) {
     inBuilding(x, z, margin) ||
     onRoad(x, z, margin) ||
     inCafe(x, z, margin) ||
+    inGarden(x, z, margin) ||
     inDistrict(x, z, margin) ||
     inLake(x, z, SHORE.promOut + 1.5 + margin) ||
     onOuterRoad(x, z, margin) ||

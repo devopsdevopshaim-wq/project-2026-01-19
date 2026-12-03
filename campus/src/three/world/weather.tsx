@@ -10,7 +10,8 @@ import { useCampus } from '@/store/useCampus';
  * <WeatherDriver/>; every layer that reacts to the weather reads it in its own useFrame,
  * so switching weather fades over a few seconds instead of popping.
  */
-export type Weather = 'sunny' | 'rain' | 'snow';
+export type { Weather } from '@/store/useCampus';
+import type { Weather } from '@/store/useCampus';
 
 export const WX = {
   /** 0…1 rain intensity. */
@@ -23,6 +24,7 @@ export const WX = {
 
 const TARGET: Record<Weather, typeof WX> = {
   sunny: { rain: 0, snow: 0, grey: 0 },
+  cloudy: { rain: 0, snow: 0, grey: 0.7 },
   rain: { rain: 1, snow: 0, grey: 1 },
   snow: { rain: 0, snow: 1, grey: 0.85 },
 };

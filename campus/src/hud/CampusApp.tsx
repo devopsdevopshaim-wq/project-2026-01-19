@@ -4,6 +4,8 @@ import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'framer-motion';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useHashRoute } from '@/lib/useHashRoute';
+import { useLiveConditions } from '@/lib/live';
+import DigestPanel from './DigestPanel';
 import { useCampus } from '@/store/useCampus';
 import TopBar from './TopBar';
 import Dock from './Dock';
@@ -61,6 +63,7 @@ function WebGLCheck({ children }: { children: React.ReactNode }) {
 export default function CampusApp() {
   useHashRoute();
   useKeyboard();
+  useLiveConditions();
   const [ready, setReady] = useState(false);
 
   return (
@@ -104,6 +107,7 @@ export default function CampusApp() {
         )}
         <SearchCommand />
         <EmbedModal />
+        <DigestPanel />
       </main>
     </TooltipProvider>
   );

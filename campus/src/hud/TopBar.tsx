@@ -1,5 +1,6 @@
 'use client';
-import { Building2, ChevronLeft, CloudRain, Gauge, House, Moon, Search, Snowflake, Sun, SunMedium } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Bell, Building2, Check, ChevronLeft, Cloud, CloudRain, Gauge, House, MapPin, Moon, Radio, Search, Snowflake, Sun, SunMedium } from 'lucide-react';
 import { floors } from '@/data/floors';
 import { districts } from '@/data/districts';
 import { motion } from 'framer-motion';
@@ -8,6 +9,7 @@ import { Tip } from '@/components/ui/tooltip';
 import { buildingById, findRoom } from '@/lib/layout';
 import { useCampus } from '@/store/useCampus';
 import { cn } from '@/lib/utils';
+import { useDigest } from '@/lib/digest';
 
 function Crumb({ label, active, onClick, color, className }: { label: string; active: boolean; onClick: () => void; color?: string; className?: string }) {
   return (
@@ -31,15 +33,8 @@ export default function TopBar() {
   const buildingId = useCampus((s) => s.buildingId);
   const roomId = useCampus((s) => s.roomId);
   const quality = useCampus((s) => s.quality);
-  const time = useCampus((s) => s.timeOfDay);
-  const weather = useCampus((s) => s.weather);
-  const { goCampus, goBuilding, setSearchOpen, setQuality, setTimeOfDay, setWeather } = useCampus.getState();
-  const nextWeather = weather === 'sunny' ? 'rain' : weather === 'rain' ? 'snow' : 'sunny';
-  const W = {
-    sunny: { icon: <SunMedium className="text-amber-300" />, label: 'חמים', tip: 'מזג אוויר חמים ושמשי. לחץ לגשם חורפי' },
-    rain: { icon: <CloudRain className="text-sky-300" />, label: 'גשם', tip: 'סערת גשם חורפית. לחץ לשלג' },
-    snow: { icon: <Snowflake className="text-slate-100" />, label: 'שלג', tip: 'שלג. לחץ לחזרה למזג אוויר חמים' },
-  }[weather];
+  const { goCampus, goBuilding, setSearchOpen, setQuality } = useCampus.getState();
+
   const b = buildingId ? buildingById.get(buildingId) : undefined;
   const cell = findRoom(buildingId, roomId);
 
@@ -99,18 +94,8 @@ export default function TopBar() {
             <span className="max-sm:hidden">בניינים</span>
           </Button>
         </Tip>
-        <Tip label={W.tip} side="bottom">
-          <Button variant="outline" className="glass gap-1.5 px-3" onClick={() => setWeather(nextWeather)} aria-label={`מזג אוויר: ${W.label}`}>
-            {W.icon}
-            <span className="max-sm:hidden">{W.label}</span>
-          </Button>
-        </Tip>
-        <Tip label={time === 'day' ? 'עבור למצב לילה' : 'עבור לשעת זהב (יום)'} side="bottom">
-          <Button variant="outline" className="glass gap-1.5 px-3" onClick={() => setTimeOfDay(time === 'day' ? 'night' : 'day')} aria-label="יום / לילה" aria-pressed={time === 'night'}>
-            {time === 'day' ? <Sun className="text-amber-300" /> : <Moon className="text-indigo-300" />}
-            <span className="max-sm:hidden">{time === 'day' ? 'יום' : 'לילה'}</span>
-          </Button>
-        </Tip>
+        <DigestBell />
+        <Conditions />
         <Tip label={quality === 'high' ? 'איכות גבוהה (צללים רכים + AO). לחץ למצב חסכוני' : 'מצב חסכוני. לחץ לאיכות גבוהה'} side="bottom">
           <Button
             variant="outline"
@@ -124,5 +109,126 @@ export default function TopBar() {
         </Tip>
       </div>
     </motion.header>
+  );
+}
+
+const WEATHER = {
+  sunny: { icon: SunMedium, label: 'חמים ובהיר', cls: 'text-amber-300' },
+  cloudy: { icon: Cloud, label: 'מעונן', cls: 'text-slate-200' },
+  rain: { icon: CloudRain, label: 'גשם חורפי', cls: 'text-sky-300' },
+  snow: { icon: Snowflake, label: 'שלג', cls: 'text-white' },
+} as const;
+
+/** Weather & time: live (the viewer's real conditions) or a manual choice. */
+function Conditions() {
+  const live = useCampus((s) => s.live);
+  const info = useCampus((s) => s.liveInfo);
+  const err = useCampus((s) => s.liveError);
+  const weather = useCampus((s) => s.weather);
+  const time = useCampus((s) => s.timeOfDay);
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    window.addEventListener('pointerdown', close);
+    return () => window.removeEventListener('pointerdown', close);
+  }, [open]);
+  const W = WEATHER[weather];
+  const Icon = time === 'night' && weather === 'sunny' ? Moon : W.icon;
+  const st = useCampus.getState();
+  const item = (active: boolean, onClick: () => void, children: React.ReactNode) => (
+    <button
+      onClick={() => {
+        onClick();
+        setOpen(false);
+      }}
+      className={cn('flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm cursor-pointer hover:bg-white/8', active && 'bg-white/8 font-bold')}
+    >
+      {children}
+      {active && <Check className="ms-auto size-4 text-sky-300" />}
+    </button>
+  );
+  return (
+    <div ref={box} className="relative">
+      <Tip label={live ? 'מזג האוויר והשעה כמו אצלך עכשיו. לחץ לבחירה ידנית' : 'מצב ידני. לחץ כדי לחזור למזג האוויר האמיתי'} side="bottom">
+        <Button variant="outline" className="glass gap-1.5 px-3" onClick={() => setOpen((v) => !v)} aria-label="מזג אוויר ושעה" aria-expanded={open}>
+          <Icon className={time === 'night' ? 'text-indigo-300' : W.cls} />
+          {info && live ? (
+            <span className="tabular-nums">{info.temp}°</span>
+          ) : (
+            <span className="max-sm:hidden">{W.label}</span>
+          )}
+          {live && <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" aria-hidden />}
+        </Button>
+      </Tip>
+      {open && (
+        <div className="glass absolute top-12 end-0 z-40 w-72 rounded-2xl p-2 shadow-2xl" role="menu">
+          <div className="mb-1 rounded-xl bg-white/5 p-3">
+            {info ? (
+              <>
+                <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                  <MapPin className="size-3.5" />
+                  {info.place || 'המיקום שלך'} · {info.clock}
+                </div>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="text-3xl font-extrabold tabular-nums">{info.temp}°</span>
+                  <span className="text-sm">{info.desc}</span>
+                </div>
+                <div className="mt-1 text-xs text-slate-400">
+                  מרגיש כמו {info.feels}° · לחות {info.humidity}% · רוח {info.wind} קמ״ש
+                  {info.sunrise && info.sunset ? ` · זריחה ${info.sunrise} · שקיעה ${info.sunset}` : ''}
+                </div>
+              </>
+            ) : (
+              <div className="text-xs text-slate-400">{err ? 'אין כרגע נתוני מזג אוויר (אין חיבור). השעה והשמש עדיין אמיתיות.' : 'טוען מזג אוויר…'}</div>
+            )}
+          </div>
+          {item(live, () => st.setLive(true), (
+            <>
+              <Radio className="size-4 text-emerald-400" /> אמיתי: לפי המיקום והשעה שלך
+            </>
+          ))}
+          <div className="px-2.5 pt-2 pb-1 text-[11px] text-slate-500">מזג אוויר ידני</div>
+          {(Object.keys(WEATHER) as (keyof typeof WEATHER)[]).map((k) => {
+            const I = WEATHER[k].icon;
+            return item(!live && weather === k, () => st.setWeather(k), (
+              <>
+                <I className={cn('size-4', WEATHER[k].cls)} /> {WEATHER[k].label}
+              </>
+            ));
+          })}
+          <div className="px-2.5 pt-2 pb-1 text-[11px] text-slate-500">שעה ידנית</div>
+          {item(!live && time === 'day', () => st.setTimeOfDay('day'), (
+            <>
+              <Sun className="size-4 text-amber-300" /> יום (שעת זהב)
+            </>
+          ))}
+          {item(!live && time === 'night', () => st.setTimeOfDay('night'), (
+            <>
+              <Moon className="size-4 text-indigo-300" /> לילה
+            </>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The morning digest: a bell with the number of urgent items (once unlocked). */
+function DigestBell() {
+  const status = useDigest((s) => s.status);
+  const urgent = useDigest((s) => s.data?.stats.urgent ?? 0);
+  const waiting = status === 'locked' || status === 'wrong';
+  return (
+    <Tip label={status === 'ready' ? (urgent ? `${urgent} התראות דחופות בדו״ח היומי` : 'הדו״ח היומי: הכל רגוע') : 'הדו״ח היומי (הודעת מערכת בגינה)'} side="bottom">
+      <Button variant="outline" size="icon" className="glass relative" onClick={() => useDigest.getState().setOpen(true)} aria-label="הדו״ח היומי">
+        <Bell className={status === 'ready' && urgent ? 'text-rose-300' : 'text-emerald-300'} />
+        {status === 'ready' && urgent > 0 && (
+          <span className="absolute -top-1 -end-1 grid min-w-4.5 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{urgent}</span>
+        )}
+        {waiting && <span className="absolute -top-0.5 -end-0.5 size-2 animate-pulse rounded-full bg-sky-400" />}
+      </Button>
+    </Tip>
   );
 }
