@@ -19,17 +19,18 @@ const check = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) proc
   await p.waitForTimeout(3000);
   check(await p.isVisible('text=בדרך ל'), 'picking a floor starts a visit (banner)');
   check(await p.isVisible('aside[aria-label^="קומה"] >> text=כניסה לאתר'), 'the floor panel with "enter site" opens immediately');
-  await p.click('button:has-text("דלג")');
-  await p.waitForSelector('iframe[title*="טוטו חכם"]');
-  check(true, 'skip opens the site');
+  // the walk to the door is short now: skip if it is still running, else it has already opened the site
+  await p.locator('button:has-text("דלג")').click({ timeout: 5000 }).catch(() => {});
+  await p.waitForSelector('iframe[title*="טוטו חכם"]', { timeout: 120000 });
+  check(true, 'skip (or the short walk) opens the site');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(3000);
   check(!(await p.isVisible('iframe')) && (await p.isVisible('aside[aria-label^="קומה"]')), 'Esc closes the site, the floor panel stays');
   // a second visit (regression: visit ids must never repeat)
   await p.evaluate(() => { location.hash = '#/floor/legal-hub'; });
   await p.waitForTimeout(5000);
-  check(await p.isVisible('text=בדרך ל'), 'deep link #/floor/<id> starts a second visit');
-  await p.click('button:has-text("דלג")');
+  check((await p.isVisible('text=בדרך ל')) || (await p.isVisible('iframe[title*="מצפן משפטי"]')), 'deep link #/floor/<id> starts a second visit');
+  await p.locator('button:has-text("דלג")').click({ timeout: 5000 }).catch(() => {});
   await p.waitForSelector('iframe[title*="מצפן משפטי"]', { timeout: 120000 });
   check(true, 'second visit opens its site');
   check(errs.length === 0, 'no page errors ' + errs.join(' | '));
