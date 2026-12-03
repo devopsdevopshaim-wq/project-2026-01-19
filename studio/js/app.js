@@ -9,6 +9,7 @@ import { galleryAdd, galleryList, galleryDelete, projectsList, projectSave, proj
 import { blenderScript } from './blender.js';
 import { ROOM_TYPES, OPENING_KINDS, roomRect, roomAt, wallPieces, samplePlan, describePlan, homePlan, HOME_UNDERLAY } from './apartment.js';
 import { furnishApartment, FURNISH_STYLES } from './furnish.js';
+import { readPlanLocal } from './planvision.js';
 import { apartmentTour, walkTo, play as playTour, apply as applyTour, setFocus as setTourFocus } from './tour.js';
 
 // ---------------------------------------------------------------- utils
@@ -816,6 +817,8 @@ async function recordAptTour() {
 const PL = { img: null, aspect: 1 };
 function syncPlanPage() {
   renderSavedApts();
+  $('pMethod').value = getSettings().planMethod || 'auto';
+  $('pModelF').hidden = $('pMethod').value === 'local';
   fillSelect($('pStyle'), styleList());
   $('pStyle').value = getSettings().aptStyle || 'warm';
   const models = availableModels().text;
@@ -915,13 +918,41 @@ $('pManual').onclick = () => {
     else toast('מצב שרטוט: "+ שרטוט חדר" וגוררים מלבן לכל חדר (רשת של 5 ס״מ).', false, 6000);
   });
 };
+$('pMethod').onchange = () => { $('pModelF').hidden = $('pMethod').value === 'local'; saveSettings({ planMethod: $('pMethod').value }); };
+/** Read the plan in the browser (no AI) and build the apartment. */
+async function buildLocal(note = '') {
+  busy(true, 'קורא את התוכנית בדפדפן…');
+  await new Promise((r) => setTimeout(r, 30));
+  const res = await readPlanLocal(PL.img, { areaM2: +$('pArea').value || 0, onStep: (t) => busy(true, t) });
+  const raw = res.plan;
+  raw.h = +$('pH').value || 2.7;
+  busy(true, 'בונה את הדירה ומרהט…');
+  await new Promise((r) => setTimeout(r, 30));
+  const W = res.image.w, H = res.image.h;
+  const p = buildFromRaw(raw, { underlay: { url: res.imageURL, w: W, aspect: H / W, x: W / 2, z: H / 2, opacity: 0.55 }, furnish: $('pFurnish').checked, style: $('pStyle').value });
+  $('aptName').value = 'דירה מתוכנית ' + new Date().toLocaleDateString('he-IL');
+  const ops = p.openings.filter((o) => o.kind !== 'window').length, wins = p.openings.length - ops;
+  $('pStatus').textContent = `${note}זוהו ${p.rooms.length} חללים, ${ops} דלתות ומעברים ו־${wins} חלונות. קנה מידה: ${res.scaleSource}.`;
+  toast(`${note}הדירה נבנתה: ${p.rooms.length} חללים. סוגי החדרים נקבעו לפי הגודל: לחיצה על חדר בתוכנית 2D משנה סוג ושם, ו"שמירת הדירה" שומרת אותה.`, false, 9000);
+  return p;
+}
 $('pAI').onclick = async () => {
-  $('pErr').textContent = '';
+  $('pErr').textContent = ''; $('pStatus').textContent = '';
   if (!PL.img) { toast('קודם מעלים תמונה של התוכנית', true); return; }
-  if (!hasKey()) { showAIError($('pErr'), new AIError('חסר מפתח API. הוסיפו מפתח Gemini בהגדרות, או השתמשו בשרטוט הידני.', 'nokey', { action: 'settings' })); return; }
-  busy(true, 'Gemini קורא את התוכנית: קנה מידה, חדרים, דלתות וחלונות… (עד דקה)');
+  const method = $('pMethod').value;
   try {
-    const res = await analyzePlan({ image: PL.img, model: $('pModel').value, onRetry: retryNote('קריאת התוכנית'), onNote: (t) => busy(true, t) });
+    if (method === 'local' || (method === 'auto' && !hasKey())) { await buildLocal(); return; }
+    if (!hasKey()) { showAIError($('pErr'), new AIError('חסר מפתח API. הוסיפו מפתח Gemini בהגדרות, או בחרו "בדפדפן, בלי AI".', 'nokey', { action: 'settings' })); return; }
+    busy(true, 'Gemini קורא את התוכנית: קנה מידה, חדרים, דלתות וחלונות… (עד דקה)');
+    let res;
+    try {
+      res = await analyzePlan({ image: PL.img, model: $('pModel').value, onRetry: retryNote('קריאת התוכנית'), onNote: (t) => busy(true, t) });
+    } catch (e) {
+      if (method !== 'auto') throw e;
+      // AI failed (quota, key, network…): build it anyway with the in-browser reader
+      await buildLocal(`קריאת ה־AI לא הצליחה (${{ quota: 'אין מכסה', billing: 'אין מכסה', denied: 'בעיית מפתח', nokey: 'בעיית מפתח' }[e.code] || 'שגיאה'}), אז התוכנית נקראה בדפדפן. `);
+      return;
+    }
     if (res.model !== $('pModel').value) syncPlanPage();
     const raw = res.plan;
     raw.h = +$('pH').value || raw.h;
@@ -930,11 +961,13 @@ $('pAI').onclick = async () => {
     busy(true, 'בונה את הדירה ומרהט…');
     await new Promise((r) => setTimeout(r, 30));
     const p = buildFromRaw(raw, { underlay: { url: PL.img, w: W, aspect: PL.aspect, x: W / 2, z: (W * PL.aspect) / 2, opacity: 0.55 }, furnish: $('pFurnish').checked, style: $('pStyle').value });
+    $('aptName').value = 'דירה מתוכנית ' + new Date().toLocaleDateString('he-IL');
     const ops = p.openings.filter((o) => o.kind !== 'window').length, wins = p.openings.length - ops;
     $('pStatus').textContent = `זוהו ${p.rooms.length} חללים, ${ops} דלתות ומעברים ו־${wins} חלונות. קנה מידה: ${res.scaleSource || 'לא צוין'}.`;
     toast(`הדירה נבנתה: ${p.rooms.length} חללים. בדקו בתוכנית 2D מול התמונה ותקנו לפי הצורך.`, false, 6000);
   } catch (e) {
-    showAIError($('pErr'), e, () => $('pAI').click());
+    if (e instanceof AIError) showAIError($('pErr'), e, () => $('pAI').click());
+    else { $('pErr').innerHTML = `<div class="ai-err"><b>${esc(e.message)}</b><span>אפשר לנסות צילום ישר ומואר יותר, להקליד את שטח הדירה, או לשרטט ידנית מעל התוכנית.</span></div>`; console.error(e); }
   } finally { busy(false); }
 };
 
