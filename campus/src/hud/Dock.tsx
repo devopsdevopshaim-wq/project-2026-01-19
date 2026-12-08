@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { RotateCcw, Undo2 } from 'lucide-react';
 import { Tip } from '@/components/ui/tooltip';
 import { placedBuildings } from '@/lib/layout';
-import { useSiteStatus, STATUS_COLOR, STATUS_LABEL } from '@/lib/status';
+import { useSiteStatus, STATUS_COLOR, statusText } from '@/lib/status';
 import type { PlacedBuilding } from '@/lib/layout';
 import { useCampus } from '@/store/useCampus';
 import { cn } from '@/lib/utils';
@@ -15,7 +15,7 @@ function DockItem({ p }: { p: PlacedBuilding }) {
   const { status } = useSiteStatus(p.def.url);
   const Icon = ICONS[p.def.icon];
   return (
-    <Tip label={<span>{p.def.name} · <span style={{ color: STATUS_COLOR[status.state] }}>{STATUS_LABEL[status.state]}</span></span>}>
+    <Tip label={<span>{p.def.name} · <span style={{ color: STATUS_COLOR[status.state] }}>{statusText(status)}</span></span>}>
       <motion.button
         whileHover={{ y: -4, scale: 1.08 }}
         whileTap={{ scale: 0.95 }}

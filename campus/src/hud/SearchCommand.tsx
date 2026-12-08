@@ -1,6 +1,6 @@
 'use client';
 import { Command } from 'cmdk';
-import { DoorOpen, Search } from 'lucide-react';
+import { Activity, DoorOpen, Search } from 'lucide-react';
 import { placedBuildings } from '@/lib/layout';
 import { floors } from '@/data/floors';
 import { districtById } from '@/data/districts';
@@ -53,6 +53,23 @@ export default function SearchCommand() {
       </div>
       <Command.List className="max-h-[min(60vh,440px)] overflow-y-auto p-2 scrollbar-thin">
         <Command.Empty className="p-6 text-center text-sm text-slate-400">לא נמצא דבר. נסה מילה אחרת.</Command.Empty>
+        <Command.Group heading="כלים" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-slate-400">
+          <Command.Item
+            value="tool health מצב מערכות"
+            keywords={['סטטוס', 'זמינות', 'תקלות', 'בדיקה', 'status', 'health']}
+            onSelect={() => {
+              setOpen(false);
+              useCampus.getState().setHealthOpen(true);
+            }}
+            className={itemCls}
+          >
+            <Activity className="size-4.5 shrink-0 text-sky-300" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-semibold">מצב מערכות</span>
+              <span className="block truncate text-xs text-slate-400">כל האתרים במקום אחד: מה עובד, מה בתקלה ומה לא מחובר</span>
+            </span>
+          </Command.Item>
+        </Command.Group>
         <Command.Group heading="אתרים" className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-slate-400">
           {placedBuildings.map((p) => {
             const Icon = ICONS[p.def.icon];

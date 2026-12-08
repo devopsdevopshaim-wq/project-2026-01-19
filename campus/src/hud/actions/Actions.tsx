@@ -4,7 +4,7 @@ import { Activity, CircleAlert, CircleCheck, ExternalLink, LoaderCircle, Monitor
 import { Button } from '@/components/ui/button';
 import type { ActionDef } from '@/data/types';
 import { formatMetric, readPath } from '@/lib/metrics';
-import { STATUS_COLOR, STATUS_LABEL, useSiteStatus } from '@/lib/status';
+import { STATUS_COLOR, STATUS_HINT, statusText, useSiteStatus } from '@/lib/status';
 import { useCampus } from '@/store/useCampus';
 
 function Card({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
@@ -62,8 +62,7 @@ function Status({ a }: { a: Extract<ActionDef, { type: 'status' }> }) {
       <span className="min-w-0 flex-1 truncate text-sm">{a.label}</span>
       <span className="flex items-center gap-1.5 text-xs" style={{ color }}>
         <span className="size-2 rounded-full" style={{ background: color }} />
-        {STATUS_LABEL[status.state]}
-        {status.state === 'online' && <span className="text-slate-400 tabular-nums">{status.ms}ms</span>}
+        <span title={STATUS_HINT[status.state]}>{statusText(status)}</span>
       </span>
       {a.url && (
         <button onClick={refresh} aria-label="בדוק שוב" className="grid size-7 place-items-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer">

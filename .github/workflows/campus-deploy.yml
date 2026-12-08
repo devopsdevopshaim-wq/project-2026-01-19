@@ -50,6 +50,13 @@ jobs:
           NEXT_TELEMETRY_DISABLED: 1
         run: npm run build
 
+      - name: End-to-end check of the status board (real 404 must show as a fault)
+        working-directory: campus
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+          timeout 900 node scripts/e2e-health.cjs .
+
       - name: Commit the build to /3d on main
         run: |
           rm -rf 3d

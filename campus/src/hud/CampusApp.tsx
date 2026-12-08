@@ -14,6 +14,7 @@ import BuildingPanel from './BuildingPanel';
 import RoomPanel from './RoomPanel';
 import SearchCommand from './SearchCommand';
 import EmbedModal from './EmbedModal';
+import HealthBoard from './HealthBoard';
 import Hints from './Hints';
 import { FloorPanel, FloorTooltip, TowerDirectory, VisitBanner } from './TowerHud';
 
@@ -30,7 +31,7 @@ function useKeyboard() {
         return;
       }
       // Dialogs handle their own Escape.
-      if (e.key === 'Escape' && !s.searchOpen && !s.embed && !e.defaultPrevented) s.back();
+      if (e.key === 'Escape' && !s.searchOpen && !s.embed && !s.healthOpen && !e.defaultPrevented) s.back();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -107,6 +108,7 @@ export default function CampusApp() {
         )}
         <SearchCommand />
         <EmbedModal />
+        <HealthBoard />
         <DigestPanel />
       </main>
     </TooltipProvider>
