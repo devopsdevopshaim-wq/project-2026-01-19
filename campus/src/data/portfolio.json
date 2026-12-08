@@ -332,7 +332,7 @@
    "title": "My Academy — DevOps ו־AI",
    "desc": "קורס דו־לשוני עם שני מסלולים: DevOps ו־AI Architect, שיעור אחרי שיעור מהבסיס ועד פרויקט.",
    "category": "study",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/devops-course-he/",
    "features": [
     "12 שיעורים בכל מסלול",
     "מצגות, מטרות וחומר קריאה לכל שיעור",
@@ -350,7 +350,7 @@
    "title": "מצפן בריאות",
    "desc": "כלי אישי לניהול משקל, נפיחות ובעיות עיכול: אוסף נתונים, מסכם המלצות מרופאים ומנתח את המקרה שלכם.",
    "category": "ai",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/health-compass/",
    "features": [
     "סינון דגלים אדומים לפני הכול",
     "שאלון נתונים עם שמירת טיוטה",
@@ -367,7 +367,7 @@
    "title": "פענוח אסטרולוגי",
    "desc": "מחשב מפת לידה מדויקת עם גלגל, בתים והיבטים, ומשווה אותה לטרנזיטים של השמיים עכשיו.",
    "category": "ai",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/astrology-decoder/%D7%A4%D7%A2%D7%A0%D7%95%D7%97-%D7%90%D7%A1%D7%98%D7%A8%D7%95%D7%9C%D7%95%D7%92%D7%99-%D7%9E%D7%A9%D7%95%D7%A4%D7%A8.html",
    "features": [
     "גלגל מפה ומיקומי כוכבים ובתים",
     "היבטים, יסודות ומופע ירח",
@@ -385,7 +385,7 @@
    "title": "JARVIS — עוזר רב־סוכנים",
    "desc": "עוזר אישי בדפדפן שמפנה כל בקשה למחלקה המתאימה: מחקר, תכנון משימות, עזרה בקוד או דעה שנייה.",
    "category": "ai",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/jarvis-web/",
    "features": [
     "מחלקות סוכנים לפי סוג המשימה",
     "דעה שנייה מ־Claude",
@@ -403,7 +403,7 @@
    "title": "DiraFinder — חיפוש דירות",
    "desc": "כל הדירות עד רמת השכונה בדף אחד, עם שמונה שכבות ניתוח לכל נכס ומחשבון משכנתא.",
    "category": "ai",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/housing-system/",
    "features": [
     "מכירה, השכרה, כינוס נכסים וחו״ל",
     "מחיר מול השוק ומגמה בשכונה",
@@ -420,7 +420,7 @@
    "title": "PRO Network Host",
    "desc": "לוח בקרה לאירוח קבצים ולניטור רשת: מעלים קובץ, מפעילים שרת ועוקבים אחרי המצב בזמן אמת.",
    "category": "devops",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/project-2026-01-03-new/",
    "features": [
     "העלאה והפעלה של קובץ בלחיצה",
     "שרת אוטומטי עם Dockerfile",
@@ -438,7 +438,7 @@
    "title": "ProDev Host",
    "desc": "מערכת אירוח לקבצי HTML: גוררים קובץ, מפעילים שרת וסורקים את הרשת, עם גרפים של הפעילות.",
    "category": "devops",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/project-2026-01-03-new2/",
    "features": [
     "גרירת קובץ HTML והפעלה מיידית",
     "סריקת רשת ואיתור כתובת IP",
@@ -455,7 +455,7 @@
    "title": "מערכת אירוח קבצי HTML",
    "desc": "מעלים קבצי HTML, מנהלים אותם ומפרסמים: שרת מקומי, Docker או AWS, עם לוגים וגיבוי.",
    "category": "devops",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/files-management/",
    "features": [
     "העלאה, צפייה והעתקת קישור",
     "פריסה מקומית, ב־Docker או ל־AWS",
@@ -474,7 +474,7 @@
    "title": "Archivum Pro",
    "desc": "מערכת ניהול קבצים בסגנון ענן: לוח בקרה, סייר קבצים, הרשאות משתמשים ואינטגרציות.",
    "category": "data",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/manage-files/",
    "features": [
     "לוח בקרה עם סטטיסטיקות",
     "העלאת קובץ, קבצים או תיקייה שלמה",
@@ -492,7 +492,7 @@
    "title": "הורדת קבצי וידאו",
    "desc": "כלי פשוט להורדת קבצי וידאו מקישור ישיר, עם היסטוריית הורדות.",
    "category": "tools",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/",
    "features": [
     "הורדה מקישור ישיר",
     "יצירת קובץ וידאו לדוגמה",
@@ -507,7 +507,7 @@
    "title": "ProDev Host מורחב",
    "desc": "הגרסה המורחבת של ProDev Host: בחירת סביבת הפעלה (Docker, Node.js, Python, PHP, Nginx), לוגים וייצוא.",
    "category": "devops",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/data-management/index2.html",
    "features": [
     "חמש סביבות הפעלה לבחירה",
     "גרפים וסטטיסטיקות",
@@ -525,7 +525,7 @@
    "title": "WMS חכם — ניהול מחסן",
    "desc": "מערכת ניהול מחסן מלאה: מדפים, פריטים וספקים, סריקת ברקוד במצלמה, ייבוא וייצוא Excel וגרפים.",
    "category": "data",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/warehouse-management/",
    "features": [
     "סריקת ברקוד ו־QR במצלמה",
     "מפת מדפים ופריטים בכל מדף",
@@ -544,7 +544,7 @@
    "title": "ניהול מלאי וחלפים",
    "desc": "ניהול מלאי, חלקי חילוף, הזמנות וספקים, עם התחלה מהירה מקובץ Excel ודוחות.",
    "category": "data",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/warehouse-management-v2/",
    "features": [
     "מלאי, חלפים, הזמנות וספקים",
     "התחלה מהירה מ־Excel עם קובץ לדוגמה",
@@ -561,7 +561,7 @@
    "title": "Mantis WMS",
    "desc": "הגרסה הראשונה של מערכת המחסן: מלאי עם תמונות והערות, חלקי חילוף, הזמנות וייצוא ל־Excel.",
    "category": "data",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/warehouse-management-v1/",
    "features": [
     "פריטים עם תמונות והערות",
     "העלאה מרובה וייבוא מ־Excel",
@@ -578,7 +578,7 @@
    "title": "ספר המתכונים",
    "desc": "מחשבון שמתאים כמויות מצרכים לכל מספר סועדים, ושומר את המתכונים עם תמונות וסרטונים.",
    "category": "tools",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/recipe-calculator/",
    "features": [
     "חישוב כמויות לפי מספר מנות",
     "ספר מתכונים שמור עם מדיה",
@@ -596,7 +596,7 @@
    "title": "VocalizePro — תרגום ודיבוב",
    "desc": "מתרגם טקסט ומקריא אותו בקול, עם אווטאר מדבר שבוחרים לו דמות וקול.",
    "category": "tools",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/translate-dub/",
    "features": [
     "תרגום טקסט",
     "אווטאר מדבר עם בחירת דמות",
@@ -613,7 +613,7 @@
    "title": "לוח שנה עברי תשפ״ו",
    "desc": "לוח שנה עברי מדויק עם כל החגים והמועדים ופרשות השבוע, ופירוש מלא לכל פרשה.",
    "category": "tools",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/hebrew-calendar/",
    "features": [
     "לוח חודשי עברי ולועזי",
     "חגים ומועדים לשנה",
@@ -629,7 +629,7 @@
    "title": "דפדפן חגי ישראל",
    "desc": "כל חג במקום אחד: הסבר, תפילות, קריאת התורה, מקורות מהתנ״ך, הגמרא והזוהר, וזמני כניסה ויציאה.",
    "category": "tools",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/israel-holidays/",
    "features": [
     "זמני כניסה ויציאה לפי מיקום",
     "תפילות וקריאת התורה",
@@ -647,7 +647,7 @@
    "title": "Lotto Predictor",
    "desc": "מאגר תוצאות לוטו עם חיזוי מבוסס משקלים שאפשר לכוונן, גרפים וייבוא וייצוא.",
    "category": "lotto",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/lotto/",
    "features": [
     "מאגר הגרלות עם ייבוא CSV ו־JSON",
     "חיזוי לפי משקלים מכווננים",
@@ -666,7 +666,7 @@
    "title": "לוטו — מערכת חכמה",
    "desc": "הגרסה המעוצבת של מערכת הלוטו: יצירת ניחושים, בדיקת דיוק מול תוצאות, סינון ומיון.",
    "category": "lotto",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/lotto-new/",
    "features": [
     "יצירת ניחושים",
     "בדיקת דיוק מול הגרלות קודמות",
@@ -685,7 +685,7 @@
    "title": "חיזוי סדרות לוטו",
    "desc": "חיזוי סדרות של 6 מספרים ומספר נוסף, מתוך מאגר ההגרלות.",
    "category": "lotto",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/lotto-series/",
    "features": [
     "ייבוא מאגר מ־CSV",
     "הפקת ניבויים לסדרות",
@@ -703,7 +703,7 @@
    "title": "Lotto Pro — הסתברויות",
    "desc": "הגרסה המתקדמת: חיזוי לפי הסתברויות, ניתוח רצפים, משקלים שנשמרים והיסטוריית חיזויים.",
    "category": "lotto",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/lotto-series-pro/",
    "features": [
     "חיזוי לפי הסתברויות",
     "ניתוח רצפים",
@@ -722,7 +722,7 @@
    "title": "לוח שנה עם פירושי הפרשות",
    "desc": "לוח שנה עברי עם חיפוש, חגים ומועדים, ופירושים מלאים לכל 54 פרשות השבוע.",
    "category": "study",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/zohar/index10.html",
    "features": [
     "פירוש מלא לכל 54 הפרשות",
     "חגים ומועדים",
@@ -738,7 +738,7 @@
    "title": "פירושי הזוהר והקבלה",
    "desc": "מאגר מאמרים ופירושים על הזוהר, מסודר לפי פרשה, ספר ונושא, עם אפשרות לשאול שאלה.",
    "category": "study",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/zohar-v1/",
    "features": [
     "פירושים לפי פרשה וספר",
     "נושאים: פריון, שפע, משפחה ובריאות",
@@ -754,7 +754,7 @@
    "title": "מעבדת גרפולוגיה",
    "desc": "מעבדה לניתוח כתב יד שרצה כולה בדפדפן: מסמנים את מאפייני הכתב ומקבלים דו״ח עם ארכיטיפ, ממדים ודיוקן אישי.",
    "category": "ai",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/graphology/",
    "features": [
     "סימון מאפייני כתב היד",
     "דו״ח עם ארכיטיפ, ממדים ורמת ביטחון",
@@ -774,7 +774,7 @@
    "title": "Parkomat",
    "desc": "טופס שמעלה קובץ למערכת Parkomat ב־n8n Cloud: סוכן Claude קורא אותו וכותב סיכום, והקובץ נשמר ב־Google Drive או נשלח ל־Slack לפי המחלקה, עם עותק במייל. אותם סוכנים עונים גם על השאלונים בפארק־פלאן.",
    "category": "web",
-   "url": "",
+   "url": "https://devopsdevopshaim-wq.github.io/parkomat/",
    "features": [
     "העלאת קובץ בטופס פשוט",
     "סיכום אוטומטי של כל קובץ על ידי Claude",
