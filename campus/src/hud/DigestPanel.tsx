@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlarmClock, CalendarDays, ExternalLink, FolderInput, Inbox, KeyRound, Link2, Lock, Mail, Pin, ShieldCheck, Siren, Star, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useDigest, type Digest, type DigestItem } from '@/lib/digest';
+import { personalLink, useDigest, type Digest, type DigestItem } from '@/lib/digest';
 import { cn } from '@/lib/utils';
 
 /** The morning digest as a system message (opened from the garden board or the bell). */
@@ -350,12 +350,38 @@ function Report({ d }: { d: Digest }) {
           <Items rows={d.fyi} dot="bg-slate-400" empty="" />
         </Card>
       )}
+      {source === 'gmail' && <PhoneLink />}
       <div className="flex items-center justify-between pt-1 text-[11px] text-slate-500">
         <span>{d.sentAt ? `נשלח ${new Date(d.sentAt).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}` : ''}</span>
         <button className="cursor-pointer underline-offset-2 hover:underline" onClick={() => useDigest.getState().lock()}>
           {source === 'gmail' ? 'נתק את Gmail במכשיר הזה' : 'נעל ושכח את הסיסמה במכשיר הזה'}
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Copies the personal link that opens the reports on another device without typing anything. */
+function PhoneLink() {
+  const [done, setDone] = useState(false);
+  const copy = async () => {
+    const link = personalLink();
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      window.prompt('העתק את הקישור:', link);
+    }
+    setDone(true);
+    setTimeout(() => setDone(false), 4000);
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/8 bg-white/[0.03] p-3 text-xs text-slate-400">
+      <Link2 className="size-4 text-emerald-300" />
+      <span className="min-w-0 flex-1">רוצה את הדו״חות גם בטלפון בלי להקליד כלום? העתק את הקישור האישי, שלח אותו לעצמך ופתח אותו שם פעם אחת. אל תשתף אותו: מי שיש לו את הקישור רואה את הדו״חות.</span>
+      <Button size="sm" variant="outline" onClick={copy}>
+        {done ? 'הועתק ✓' : 'העתק קישור אישי'}
+      </Button>
     </div>
   );
 }
