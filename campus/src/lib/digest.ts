@@ -48,15 +48,22 @@ interface Encrypted {
 const URL_ = 'https://raw.githubusercontent.com/devopsdevopshaim-wq/project-2026-01-19/digest-data/digest.enc.json';
 const LS = 'campus.digest.pass';
 
-type Status = 'loading' | 'none' | 'locked' | 'wrong' | 'ready' | 'error';
+type Status = 'loading' | 'none' | 'locked' | 'wrong' | 'ready' | 'error' | 'badkey';
 
 interface DigestState {
   status: Status;
   data: Digest | null;
+  /** The last reports (newest first) when read straight from Gmail. */
+  history: Digest[];
+  /** Where the data came from: the owner's Gmail (live) or the published encrypted copy. */
+  source: 'gmail' | 'file' | null;
   published: number | null;
   open: boolean;
   setOpen: (v: boolean) => void;
+  select: (i: number) => void;
   unlock: (pass: string, remember: boolean) => Promise<boolean>;
+  /** Connect this browser to Gmail through Maton (the key stays in this browser only). */
+  connect: (key: string) => Promise<boolean>;
   lock: () => void;
   load: () => Promise<void>;
 }
@@ -72,21 +79,90 @@ async function decrypt(file: Encrypted, pass: string): Promise<Digest> {
 }
 
 let file: Encrypted | null = null;
-const stored = () => {
+const MATON_LS = 'campus.digest.maton';
+const read = (k: string) => {
   try {
-    return localStorage.getItem(LS);
+    return localStorage.getItem(k);
   } catch {
     return null;
   }
 };
+const write = (k: string, v: string | null) => {
+  try {
+    if (v === null) localStorage.removeItem(k);
+    else localStorage.setItem(k, v);
+  } catch {
+    /* private mode: works for this visit only */
+  }
+};
+const stored = () => read(LS);
+
+// a personal link (…/3d/#key=<passphrase>) unlocks this device once and is then removed from the address bar
+if (typeof window !== 'undefined' && /^#key=/.test(window.location.hash)) {
+  write(LS, decodeURIComponent(window.location.hash.slice(5)));
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+}
+
+/**
+ * Reads the last daily reports straight from the owner's Gmail, in their browser, through
+ * Maton's gateway (it allows browser requests). The reports carry their data embedded as
+ * <!--DIGEST:base64(json)-->, so nothing is ever published anywhere.
+ */
+async function fromGmail(key: string): Promise<Digest[]> {
+  // ?matonBase=<host> points at another Maton host (used by the end-to-end test)
+  const base = new URLSearchParams(location.search).get('matonBase') || 'https://gateway.maton.ai';
+  const G = `${base}/google-mail/gmail/v1/users/me`;
+  const get = async (path: string) => {
+    const r = await fetch(`${G}/${path}`, { headers: { Authorization: `Bearer ${key}` } });
+    if (r.status === 401 || r.status === 403) throw new Error('badkey');
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  };
+  const q = encodeURIComponent('from:me to:me subject:"הדו״ח היומי" newer_than:14d');
+  const list = await get(`messages?q=${q}&maxResults=10`);
+  const b64 = (d: string) => new TextDecoder().decode(Uint8Array.from(atob(d.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
+  type Part = { mimeType?: string; body?: { data?: string }; parts?: Part[] };
+  const html = (p: Part): string => {
+    if (p.mimeType === 'text/html' && p.body?.data) return b64(p.body.data);
+    for (const c of p.parts ?? []) {
+      const h = html(c);
+      if (h) return h;
+    }
+    return '';
+  };
+  const msgs = await Promise.all(((list.messages ?? []) as { id: string }[]).slice(0, 8).map((m) => get(`messages/${m.id}?format=full`)));
+  const out: Digest[] = [];
+  for (const m of msgs) {
+    const hit = html(m.payload).match(/<!--DIGEST:([A-Za-z0-9+/=]+)-->/);
+    if (!hit) continue;
+    try {
+      out.push({ ...(JSON.parse(b64(hit[1])) as Digest), sentAt: Number(m.internalDate) });
+    } catch {
+      /* a malformed report: skip it */
+    }
+  }
+  return out.sort((x, y) => (y.sentAt ?? 0) - (x.sentAt ?? 0));
+}
 
 export const useDigest = create<DigestState>((set, get) => ({
   status: 'loading',
   data: null,
+  history: [],
+  source: null,
   published: null,
   open: false,
   setOpen: (v) => set({ open: v }),
+  select: (i) => set((s) => (s.history[i] ? { data: s.history[i] } : {})),
   load: async () => {
+    const key = read(MATON_LS);
+    if (key) {
+      try {
+        const hist = await fromGmail(key);
+        if (hist.length) return set({ status: 'ready', data: hist[0], history: hist, source: 'gmail' });
+      } catch (e) {
+        if ((e as Error).message === 'badkey') return set({ status: 'badkey', source: null });
+      }
+    }
     try {
       // ?digest=<url> points at another copy (used by the end-to-end test)
       const src = new URLSearchParams(location.search).get('digest') || URL_;
@@ -102,16 +178,26 @@ export const useDigest = create<DigestState>((set, get) => ({
       set({ status: 'error' });
     }
   },
+  connect: async (key) => {
+    const k = key.trim();
+    if (!k) return false;
+    try {
+      const hist = await fromGmail(k);
+      write(MATON_LS, k);
+      if (hist.length) set({ status: 'ready', data: hist[0], history: hist, source: 'gmail' });
+      else set({ status: 'none', source: 'gmail' });
+      return true;
+    } catch {
+      set({ status: 'badkey' });
+      return false;
+    }
+  },
   unlock: async (pass, remember) => {
     if (!file) return false;
     try {
       const data = await decrypt(file, pass);
-      try {
-        if (remember) localStorage.setItem(LS, pass);
-      } catch {
-        /* private mode: unlocked for this visit only */
-      }
-      set({ data, status: 'ready' });
+      if (remember) write(LS, pass);
+      set({ data, history: [data], status: 'ready', source: 'file' });
       return true;
     } catch {
       set({ status: 'wrong' });
@@ -119,11 +205,8 @@ export const useDigest = create<DigestState>((set, get) => ({
     }
   },
   lock: () => {
-    try {
-      localStorage.removeItem(LS);
-    } catch {
-      /* nothing stored */
-    }
-    set({ data: null, status: file ? 'locked' : 'none' });
+    write(LS, null);
+    write(MATON_LS, null);
+    set({ data: null, history: [], source: null, status: file ? 'locked' : 'none' });
   },
 }));

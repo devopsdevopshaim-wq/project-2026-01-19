@@ -219,7 +219,7 @@ function Conditions() {
 function DigestBell() {
   const status = useDigest((s) => s.status);
   const urgent = useDigest((s) => s.data?.stats.urgent ?? 0);
-  const waiting = status === 'locked' || status === 'wrong';
+  const waiting = status === 'locked' || status === 'wrong' || status === 'badkey' || status === 'none';
   return (
     <Tip label={status === 'ready' ? (urgent ? `${urgent} התראות דחופות בדו״ח היומי` : 'הדו״ח היומי: הכל רגוע') : 'הדו״ח היומי (הודעת מערכת בגינה)'} side="bottom">
       <Button variant="outline" size="icon" className="glass relative" onClick={() => useDigest.getState().setOpen(true)} aria-label="הדו״ח היומי">
