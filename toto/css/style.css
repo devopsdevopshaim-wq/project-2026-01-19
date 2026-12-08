@@ -447,3 +447,7 @@ body { background:
 .score-hero em { font: 800 2rem var(--f-display); color: var(--muted); font-style: normal; }
 .spark { max-width: 260px; }
 h3.sec { margin: 4px 2px -6px; }
+
+/* real record first; backtest visibly secondary */
+.hero-kpi.hk-real { border-color: color-mix(in srgb, var(--pitch-ink) 32%, transparent); }
+.hero-kpi.hk-back b { opacity: .7; }
