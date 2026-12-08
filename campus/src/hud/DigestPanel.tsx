@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlarmClock, CalendarDays, ExternalLink, FolderInput, Inbox, KeyRound, Lock, Mail, Pin, ShieldCheck, Siren, Star, Users, X } from 'lucide-react';
+import { AlarmClock, CalendarDays, ExternalLink, FolderInput, Inbox, KeyRound, Link2, Lock, Mail, Pin, ShieldCheck, Siren, Star, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDigest, type Digest, type DigestItem } from '@/lib/digest';
 import { cn } from '@/lib/utils';
@@ -65,46 +65,75 @@ export default function DigestPanel() {
 }
 
 function Gate({ status }: { status: string }) {
+  const [key, setKey] = useState('');
   const [pass, setPass] = useState('');
-  const [remember, setRemember] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [showPass, setShowPass] = useState(false);
   if (status === 'loading') return <p className="py-10 text-center text-slate-400">טוען את הדו״ח…</p>;
-  if (status === 'none' || status === 'error')
-    return (
-      <div className="mx-auto max-w-md py-8 text-center">
-        <Mail className="mx-auto mb-3 size-10 text-slate-500" />
-        <p className="font-bold">{status === 'none' ? 'עוד לא פורסם דו״ח לקמפוס' : 'לא הצלחתי לטעון את הדו״ח'}</p>
-        <p className="mt-2 text-sm text-slate-400">
-          {status === 'none' ? 'הדו״ח היומי מגיע כל בוקר ב-07:15 במייל, ואחרי כמה דקות מופיע כאן, מוצפן.' : 'אין כרגע חיבור. נסה שוב בעוד רגע.'}
-        </p>
-      </div>
-    );
-  const submit = async (e: React.FormEvent) => {
+  const connect = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    await useDigest.getState().unlock(pass, remember);
+    await useDigest.getState().connect(key);
     setBusy(false);
   };
+  const unlock = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    await useDigest.getState().unlock(pass, true);
+    setBusy(false);
+  };
+  const hasFile = status === 'locked' || status === 'wrong';
   return (
-    <form onSubmit={submit} className="mx-auto max-w-sm py-6 text-center">
-      <span className="mx-auto mb-3 grid size-14 place-items-center rounded-2xl bg-white/5">
-        <Lock className="size-6 text-sky-300" />
+    <div className="mx-auto max-w-md py-4 text-center">
+      <span className="mx-auto mb-3 grid size-14 place-items-center rounded-2xl bg-emerald-400/10">
+        <Link2 className="size-6 text-emerald-300" />
       </span>
-      <p className="font-bold">הדו״ח מוצפן</p>
-      <p className="mt-1 text-sm text-slate-400">האתר ציבורי, ולכן הדו״ח שלך מתפרסם רק מוצפן ונפתח כאן, בדפדפן שלך, עם הסיסמה שקבעת.</p>
-      <label className="mt-4 flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3">
-        <KeyRound className="size-4 text-slate-400" />
-        <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="סיסמת הדו״ח" aria-label="סיסמת הדו״ח" className="h-11 w-full bg-transparent text-sm outline-none" autoFocus />
-      </label>
-      {status === 'wrong' && <p className="mt-2 text-sm text-rose-300">הסיסמה לא נכונה.</p>}
-      <label className="mt-3 flex items-center justify-center gap-2 text-xs text-slate-400">
-        <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-        זכור במכשיר הזה
-      </label>
-      <Button type="submit" className="mt-4 w-full" disabled={!pass || busy}>
-        {busy ? 'פותח…' : 'פתח את הדו״ח'}
-      </Button>
-    </form>
+      <p className="text-lg font-extrabold">חיבור חד-פעמי ל-Gmail</p>
+      <p className="mt-1 text-sm text-slate-400">
+        הדו״חות נקראים ישר מה-Gmail שלך, בדפדפן הזה בלבד, דרך Maton. בלי סיסמה ובלי לפרסם כלום. מתחברים פעם אחת בכל מכשיר.
+      </p>
+      <form onSubmit={connect} className="mt-4 space-y-2 text-start">
+        <ol className="space-y-1 text-sm text-slate-300">
+          <li>
+            1. פתח את{' '}
+            <a href="https://maton.ai/settings" target="_blank" rel="noopener noreferrer" className="font-bold text-sky-300 underline">
+              ההגדרות ב-Maton
+            </a>{' '}
+            והעתק את ה-API Key.
+          </li>
+          <li>2. הדבק אותו כאן ולחץ „חבר״.</li>
+        </ol>
+        <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3">
+          <KeyRound className="size-4 text-slate-400" />
+          <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="הדבק כאן את מפתח Maton" aria-label="מפתח Maton" dir="ltr" className="h-11 w-full bg-transparent text-sm outline-none" autoComplete="off" spellCheck={false} />
+        </label>
+        {status === 'badkey' && <p className="text-sm text-rose-300">המפתח לא עבד. בדוק שהעתקת את כולו.</p>}
+        <Button type="submit" className="w-full" disabled={!key.trim() || busy}>
+          {busy ? 'מתחבר…' : 'חבר'}
+        </Button>
+      </form>
+      {hasFile && (
+        <div className="mt-5 border-t border-white/8 pt-4">
+          {!showPass ? (
+            <button className="cursor-pointer text-xs text-slate-400 underline-offset-2 hover:underline" onClick={() => setShowPass(true)}>
+              יש לי סיסמה לעותק המוצפן
+            </button>
+          ) : (
+            <form onSubmit={unlock} className="space-y-2">
+              <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3">
+                <Lock className="size-4 text-slate-400" />
+                <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="סיסמת הדו״ח" aria-label="סיסמת הדו״ח" className="h-10 w-full bg-transparent text-sm outline-none" />
+              </label>
+              {status === 'wrong' && <p className="text-sm text-rose-300">הסיסמה לא נכונה.</p>}
+              <Button type="submit" variant="outline" className="w-full" disabled={!pass || busy}>
+                פתח את הדו״ח
+              </Button>
+            </form>
+          )}
+        </div>
+      )}
+      {(status === 'none' || status === 'error') && <Mail className="mx-auto mt-4 size-6 text-slate-600" />}
+    </div>
   );
 }
 
@@ -150,8 +179,33 @@ function Items({ rows, dot, empty }: { rows?: DigestItem[]; dot: string; empty: 
   );
 }
 
+function Days() {
+  const hist = useDigest((s) => s.history);
+  const cur = useDigest((s) => s.data);
+  if (hist.length < 2) return null;
+  return (
+    <div className="-mt-1 mb-1 flex gap-1.5 overflow-x-auto pb-1 scrollbar-thin" role="tablist" aria-label="ימים">
+      {hist.map((h, i) => {
+        const day = h.sentAt ? new Date(h.sentAt).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' }) : h.date_title;
+        return (
+          <button
+            key={i}
+            role="tab"
+            aria-selected={h === cur}
+            onClick={() => useDigest.getState().select(i)}
+            className={cn('shrink-0 cursor-pointer rounded-full px-3 py-1 text-xs', h === cur ? 'bg-emerald-400/20 font-bold text-emerald-200' : 'bg-white/5 text-slate-300 hover:bg-white/10')}
+          >
+            {i === 0 ? `האחרון · ${day}` : day}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function Report({ d }: { d: Digest }) {
   const s = d.stats;
+  const source = useDigest((st) => st.source);
   const tiles = [
     { label: 'מיילים אתמול', v: s.received, c: 'text-slate-100' },
     { label: 'לא נקראו', v: s.unread, c: 'text-sky-300' },
@@ -162,6 +216,7 @@ function Report({ d }: { d: Digest }) {
   const cal = d.calendar;
   return (
     <div className="space-y-3">
+      <Days />
       {d.today_alert && (
         <div className="flex items-center gap-3 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-3">
           <AlarmClock className="size-5 shrink-0 text-amber-300" />
@@ -298,7 +353,7 @@ function Report({ d }: { d: Digest }) {
       <div className="flex items-center justify-between pt-1 text-[11px] text-slate-500">
         <span>{d.sentAt ? `נשלח ${new Date(d.sentAt).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })}` : ''}</span>
         <button className="cursor-pointer underline-offset-2 hover:underline" onClick={() => useDigest.getState().lock()}>
-          נעל ושכח את הסיסמה במכשיר הזה
+          {source === 'gmail' ? 'נתק את Gmail במכשיר הזה' : 'נעל ושכח את הסיסמה במכשיר הזה'}
         </button>
       </div>
     </div>
