@@ -204,6 +204,10 @@ function renderHome() {
   const season = accOf(T.filter(r => r.d >= seasonStart()));
   const lastW = T.filter(r => r.d >= addDays(todayISO(), -7));
   const lw = accOf(lastW);
+  const realDone = realLog().filter(r => r.res);
+  const real = accOf(realDone);
+  const realW = realDone.filter(r => r.d >= addDays(todayISO(), -7));
+  const wk = realW.length ? { n: realW.length, hits: realW.filter(r => r.hit).length, real: true } : { n: lw.n, hits: lastW.filter(r => r.hit).length, real: false };
   const sure = games.slice().sort((a, b) => Math.max(...Object.values(b.P)) - Math.max(...Object.values(a.P))).slice(0, 8);
   const open = games.slice().sort((a, b) => Math.max(...Object.values(a.P)) - Math.max(...Object.values(b.P))).slice(0, 6);
   const surprises = lastW.filter(r => !r.hit && r.conf >= 0.55).sort((a, b) => b.conf - a.conf).slice(0, 5);
@@ -233,11 +237,11 @@ function renderHome() {
         <h1>הניחושים של סוף השבוע</h1>
         <p>${games.length} משחקים בליגות שבמערכת. לכל משחק יש ניחוש מנומק לפי כוח הקבוצות, הטבלה, הכושר, בית/חוץ וראש בראש, והמערכת בודקת את עצמה מול התוצאות כל שבוע.</p>
       </div>
-      <div class="hero-kpis">
-        <div class="hero-kpi"><b>${pct(season.acc)}</b><span>פגיעה בניחוש בודד העונה (${season.n} משחקים)</span></div>
-        <div class="hero-kpi"><b>${pct(season.acc2)}</b><span>פגיעה בכפול העונה</span></div>
-        <div class="hero-kpi"><b>${lw.n ? `${lastW.filter(r => r.hit).length}/${lw.n}` : '–'}</b><span>פגיעות בשבוע שעבר</span></div>
-        <div class="hero-kpi"><b>33%</b><span>ניחוש אקראי, לשם השוואה</span></div>
+      <div class="hero-kpis" aria-label="דיוק המערכת">
+        <div class="hero-kpi hk-real"><b>${real.n ? pct(real.acc) : '–'}</b><span>${real.n ? `פגיעה אמיתית: ${real.n} משחקים, ניחוש נעול לפני המשחק${real.n < 100 ? '. מדגם קטן עדיין, האחוז תנודתי' : ''}` : 'פגיעה אמיתית: הספירה התחילה, עוד אין משחקים שהסתיימו'}</span></div>
+        <div class="hero-kpi"><b>${real.n ? pct(real.acc2) : '–'}</b><span>פגיעה אמיתית בכפול${real.n ? ` (${real.n} משחקים)` : ''}</span></div>
+        <div class="hero-kpi"><b>${wk.n ? `${wk.hits}/${wk.n}` : '–'}</b><span>${wk.n ? `פגיעות ב־7 הימים האחרונים${wk.real ? '' : ' (בדיקה לאחור)'}` : 'אין משחקים שהסתיימו ב־7 הימים האחרונים'}</span></div>
+        <div class="hero-kpi hk-back"><b>${pct(season.acc)}</b><span>בדיקה לאחור העונה (${season.n} משחקים, עם ידיעה בדיעבד). אקראי: 33%</span></div>
       </div>
       <div class="actions">
         <button class="btn" data-go="form">${toto ? 'לטופס ווינר 16' : 'לבניית הטופס'}</button>
@@ -1172,12 +1176,33 @@ function renderInfo() {
 }
 
 // ---------- sheet ----------
+let sheetOpener = null;
 function openSheet(html) {
-  $('#sheet-body').innerHTML = html;
-  $('#sheet').hidden = false; $('#sheet-back').hidden = false;
-  $('#sheet-body').scrollTop = 0; document.body.style.overflow = 'hidden';
+  const sheet = $('#sheet'), body = $('#sheet-body');
+  if (sheet.hidden) sheetOpener = document.activeElement;
+  body.innerHTML = html;
+  const head = body.querySelector('h1, h2, h3');
+  if (head) { head.id = head.id || 'sheet-title'; sheet.setAttribute('aria-labelledby', head.id); sheet.removeAttribute('aria-label'); }
+  else { sheet.removeAttribute('aria-labelledby'); sheet.setAttribute('aria-label', 'פרטים'); }
+  sheet.hidden = false; $('#sheet-back').hidden = false;
+  body.scrollTop = 0; document.body.style.overflow = 'hidden';
+  if (!sheet.contains(document.activeElement)) $('#sheet-close').focus({ preventScroll: true });
 }
-function closeSheet() { $('#sheet').hidden = true; $('#sheet-back').hidden = true; document.body.style.overflow = ''; }
+function closeSheet() {
+  const sheet = $('#sheet'); if (sheet.hidden) return;
+  sheet.hidden = true; $('#sheet-back').hidden = true; document.body.style.overflow = '';
+  if (sheetOpener && sheetOpener.isConnected && typeof sheetOpener.focus === 'function') sheetOpener.focus({ preventScroll: true });
+  sheetOpener = null;
+}
+function trapSheetTab(e) {
+  const sheet = $('#sheet'); if (e.key !== 'Tab' || sheet.hidden) return;
+  const f = [...sheet.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (!sheet.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
 
 // ---------- events ----------
 function bind() {
@@ -1197,8 +1222,16 @@ function bind() {
     if (mt) { const [c, i] = mt.dataset.match.split('|'); const m = DB.leagues[c].m[+i]; openMatch(c, m.h, m.a, m); }
   });
   window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS.includes(h) && h !== S.tab) go(h, false); });
+  // rows that open a game are divs: give them keyboard access (Enter / Space) and a button role
+  const KEYABLE = '[data-match]:not(button):not(a), [data-go]:not(button):not(a), [data-frozen]:not(button):not(a), [data-saved]:not(button):not(a), [data-team]:not(button):not(a)';
+  const keyable = root => root.querySelectorAll(KEYABLE).forEach(el => { if (!el.hasAttribute('tabindex')) { el.tabIndex = 0; if (el.tagName !== 'TR') el.setAttribute('role', 'button'); } });
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches(KEYABLE)) keyable(n.parentNode); else keyable(n); } }))).observe(document.body, { childList: true, subtree: true });
+  keyable(document);
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches(KEYABLE)) { e.preventDefault(); e.target.click(); }
+  });
   $('#sheet-close').onclick = closeSheet; $('#sheet-back').onclick = closeSheet;
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); else trapSheetTab(e); });
   $('#btn-official').onclick = loadToto;
   $('#btn-autofill').onclick = autofill;
   $('#btn-add-manual').onclick = openAddDialog;
@@ -1243,13 +1276,28 @@ function bind() {
   $('#table-box').onclick = e => { const tr = e.target.closest('[data-team]'); if (tr) openTeam(S.tLeague, +tr.dataset.team); };
 }
 
+const STALE_HOURS = 6; // the data job runs every 2 hours
+function dataAgeHours() { // updatedAt is Israel local time ("YYYY-MM-DD HH:MM"), as written by tools/train.js
+  const u = DB.model && DB.model.updatedAt; if (!u || !/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(u)) return null;
+  const nowIL = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+  const asUTC = x => Date.parse(x.slice(0, 16).replace(' ', 'T') + ':00Z');
+  return (asUTC(nowIL) - asUTC(u)) / 3600000;
+}
 function setStatus() {
   const latest = Object.values(DB.leagues).map(L => L.lastResult).filter(Boolean).sort().pop();
   const el = $('#status');
   const ok = Object.values(DB.live).some(x => x.ok);
   const auto = DB.model && DB.model.updatedAt ? `עדכון אוטומטי ${dmy(DB.model.updatedAt.slice(0, 10))} ${DB.model.updatedAt.slice(11)}` : (DB.model ? `למידה ${dmy(DB.model.updated)}` : '');
-  el.textContent = `${ok ? 'חי · ' : ''}תוצאות עד ${latest ? dmy(latest) : '–'}${auto ? ' · ' + auto : ''}`;
-  el.className = 'fresh' + (latest && daysBetween(latest, todayISO()) > 6 ? ' warn' : '');
+  const local = /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname);
+  const fallback = !local && Object.values(DATA.src).some(v => v === 'local');
+  const age = dataAgeHours();
+  const stale = !local && age != null && age > STALE_HOURS;
+  const warns = [];
+  if (stale) warns.push(`הנתונים לא עודכנו ${age < 48 ? Math.round(age) + ' שעות' : Math.round(age / 24) + ' ימים'}`);
+  if (fallback) warns.push('שרת הנתונים לא ענה, מוצג עותק שמור');
+  el.textContent = `${warns.length ? '⚠ ' + warns.join(' · ') + ' · ' : ''}${ok ? 'חי · ' : ''}תוצאות עד ${latest ? dmy(latest) : '–'}${auto ? ' · ' + auto : ''}`;
+  el.className = 'fresh' + (warns.length || (latest && daysBetween(latest, todayISO()) > 6) ? ' warn' : '');
+  el.title = stale || fallback ? 'העדכון האוטומטי רץ כל שעתיים. אם ההודעה נשארת, בדוק את תהליך "Toto data update" ב־GitHub Actions.' : '';
 }
 
 let refreshing = false;

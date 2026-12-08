@@ -1,0 +1,40 @@
+# Toto Smart: end-to-end check on every change to the site (spec: specs/002-toto-honest-numbers).
+# Runs the site as if on GitHub Pages with the production data path, and fails on a page error,
+# a misleading number, a missing data warning, a font CDN request or a broken game sheet.
+name: Toto check
+
+on:
+  pull_request:
+    paths: ['toto/**', '.github/workflows/toto-check.yml']
+  push:
+    branches: [main]
+    paths: ['toto/**', '.github/workflows/toto-check.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax check of the site scripts
+        run: for f in toto/js/*.js; do node --check "$f" || exit 1; done
+      - name: Install Playwright
+        run: |
+          npm i --no-save --prefix /tmp/pw playwright@1
+          /tmp/pw/node_modules/.bin/playwright install --with-deps chromium
+      - name: End-to-end check
+        run: |
+          mkdir -p shots
+          NODE_PATH=/tmp/pw/node_modules timeout 600 node toto/tools/e2e.cjs shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: toto-screenshots
+          path: shots/
