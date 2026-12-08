@@ -1,0 +1,14 @@
+/* The ARCHI suite bar above מתאר: one site, the same tools everywhere. */
+.suite { display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap; padding: 7px 22px; background: #111214; color: #ecebe8; font: 500 13px/1.4 'Heebo', system-ui, sans-serif; position: relative; z-index: 30; }
+.suite a { color: #b9b6af; text-decoration: none; white-space: nowrap; }
+.suite a:hover { color: #f0c66e; }
+.suite a.on { color: #f0c66e; }
+.suite .suite-brand { color: #ecebe8; margin-inline-end: 10px; letter-spacing: .4px; }
+.suite .suite-brand b { color: #d9a441; font-weight: 800; }
+.archi-btn { background: #111214 !important; color: #f0c66e !important; border-color: #111214 !important; margin-inline-end: 8px; }
+.archi-cta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0 0; }
+.archi-cta span { color: var(--muted, #6b6f6c); font-size: .9rem; }
+.btn-archi { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 10px; border: 0; background: #111214; color: #f0c66e; cursor: pointer; }
+.btn-archi:hover { background: #26231c; }
+@media print { .suite, .archi-btn, .archi-cta { display: none !important; } }
+@media (max-width: 760px) { .suite { padding: 6px 12px; gap: 2px 12px; font-size: 12px; } .archi-btn span { display: none; } }

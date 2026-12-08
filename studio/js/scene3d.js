@@ -1018,6 +1018,7 @@ export class Studio {
   /** Switch to a multi-room apartment (raw or normalized plan); null returns to the single room. */
   setApartment(plan) {
     this.select(null);
+    delete this.room.basePlan;
     if (!plan) {
       delete this.room.plan;
       Object.assign(this.room, { w: 7, d: 6, h: 3 });
@@ -1028,6 +1029,8 @@ export class Studio {
       if (this.underlay) { this.underlay.x = +(this.underlay.x - sh.x).toFixed(3); this.underlay.z = +(this.underlay.z - sh.z).toFixed(3); }
       this.room.plan = np;
       this.room.ceiling = true;
+      // the plan as built: renovation changes are measured against it
+      if (np.rooms.length) this.room.basePlan = JSON.parse(JSON.stringify(np));
     }
     this.buildRoom();
     this.setLighting(this.lighting);
@@ -1044,6 +1047,8 @@ export class Studio {
       if (Math.abs(sh.x) > 1e-4 || Math.abs(sh.z) > 1e-4) {
         for (const [id, g] of this.items) { const it = g.userData.item; this.updateItem(id, { x: +(it.x - sh.x).toFixed(3), z: +(it.z - sh.z).toFixed(3) }, true); }
         if (this.underlay) { this.underlay.x -= sh.x; this.underlay.z -= sh.z; }
+        const bp = this.room.basePlan;
+        if (bp) { for (const r of bp.rooms) { r.x -= sh.x; r.z -= sh.z; } for (const o of bp.openings) { o.x -= sh.x; o.z -= sh.z; } }
         for (const m of this.measures) { m.a.x -= sh.x; m.a.z -= sh.z; m.b.x -= sh.x; m.b.z -= sh.z; }
         // move the view with the model, so nothing jumps on screen (and the plan camera keeps its orientation)
         const d = new THREE.Vector3(-sh.x, 0, -sh.z);
@@ -1229,7 +1234,7 @@ export class Studio {
     this.clearItems();
     this.measures = [];
     const base = { ...this.room };
-    delete base.plan;
+    delete base.plan; delete base.basePlan;
     this.room = { ...base, ...JSON.parse(JSON.stringify(data.room)) };
     if ('underlay' in data) this.underlay = data.underlay ? { ...data.underlay } : null;
     this.buildRoom();

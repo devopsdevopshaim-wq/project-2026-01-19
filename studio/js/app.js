@@ -7,9 +7,12 @@ import { OPTS, buildPrompts, find, RENDER_MODES, renderInstruction } from './pro
 import { availableModels, getSettings, saveSettings, hasKey, generateImage, generateVideo, testKey, AIError, nearestRatio, analyzePlan } from './ai.js';
 import { galleryAdd, galleryList, galleryDelete, projectsList, projectSave, projectDelete, kvGet, kvSet, storageInfo, persistStorage } from './store.js';
 import { blenderScript } from './blender.js';
+import { planAreas, WALL_T } from './areas.js';
 import { ROOM_TYPES, OPENING_KINDS, roomRect, roomAt, wallPieces, samplePlan, describePlan, homePlan, HOME_UNDERLAY, orlozorovPlan, ORLOZOROV_UNDERLAY } from './apartment.js';
 import { furnishApartment, FURNISH_STYLES } from './furnish.js';
 import { readPlanLocal } from './planvision.js';
+import { renoEstimate, renoPrices, setRenoPrice, canBreak, breakWall, splitRoom } from './reno.js';
+import { furnitureEstimate, productsFor, storeCard, regions, TIERS, dataReady, checkedDates } from './costs.js';
 import { apartmentTour, walkTo, play as playTour, apply as applyTour, setFocus as setTourFocus } from './tour.js';
 
 // ---------------------------------------------------------------- utils
@@ -81,8 +84,20 @@ document.addEventListener('click', async (e) => {
 const ago = (t) => new Date(t).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
 
 // ---------------------------------------------------------------- router
-const views = ['home', 'studio', 'plan', 'render', 'prompts', 'video', 'blender', 'gallery', 'settings'];
+const views = ['home', 'studio', 'plan', 'costs', 'render', 'prompts', 'video', 'blender', 'gallery', 'settings'];
+/** A layout planned in מתאר (design/) arrives through localStorage and opens as an apartment. */
+function importFromMetar() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem('archi-import') || 'null'); } catch { /* ignore */ }
+  localStorage.removeItem('archi-import');
+  if (!d?.plan?.rooms?.length) { location.hash = '#plan'; return; }
+  const style = { scandi: 'scandi', japandi: 'japandi', classic: 'luxe' }[d.style] || 'warm';
+  const p = buildFromRaw(d.plan, { furnish: true, style });
+  $('aptName').value = d.name || 'תכנון ממתאר';
+  toast(`התכנון ממתאר נפתח בסטודיו: ${p.rooms.length} חללים. לחיצה על קיר: שבירה / דלת / חלון. לחיצה על רצפה: חלוקה לחדרים. "עלויות וספקים" מחשב את הכול.`, false, 8000);
+}
 function route() {
+  if (location.hash === '#import') { importFromMetar(); return; }
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   for (const n of views) $('v-' + n).classList.toggle('on', n === v);
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.view === v));
@@ -92,6 +107,7 @@ function route() {
   if (v === 'prompts') updatePrompts();
   if (v === 'render') updateRenderPrompt();
   if (v === 'plan') syncPlanPage();
+  if (v === 'costs') renderCosts();
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
@@ -558,6 +574,17 @@ function buildAptUI() {
   $('tourStop').onclick = stopTour;
   syncAptPanel();
 }
+/** The apartment's area: built (gross, max) and living (net, min), balconies apart. */
+function areaCard(A, full = false) {
+  if (!A) return '';
+  const bal = A.balconies.length ? A.balconies.map((b) => `${esc(b.name)} ${fmtA(b.area)}`).join(' · ') + ' מ״ר' : 'אין מרפסת';
+  return `<div class="area-card${full ? ' full' : ''}">
+    <div class="ar"><small>בנוי · מקסימום (ברוטו)</small><b>${fmtA(A.built)}</b><span>מ״ר</span></div>
+    <div class="ar"><small>למגורים · מינימום (נטו)</small><b>${fmtA(A.net)}</b><span>מ״ר</span></div>
+    <div class="ar bal"><small>מרפסות · לא כלולות</small><b>${fmtA(A.balcony)}</b><span>מ״ר</span></div>
+    <p>${bal}. ההפרש בין בנוי לנטו (${fmtA(A.walls)} מ״ר) הוא הקירות. בנוי: עד הפנים החיצוניים של קירות החוץ, כולל קירות פנים – לפי צו המכר קיר משותף לשכן או לחדר מדרגות נמדד רק עד אמצעו, ולכן השטח בחוזה יכול להיות קטן מעט יותר. נטו: הרצפה בין הקירות, חדר־חדר. עובי קירות מוערך: חוץ ${WALL_T.exterior * 100} ס״מ, פנים ${WALL_T.interior * 100}, ממ״ד ${WALL_T.safe * 100}.</p>
+  </div>`;
+}
 function syncAptPanel() {
   if (!studio || !$('aptOn')) return;
   const p = studio.apartment;
@@ -565,13 +592,14 @@ function syncAptPanel() {
   for (const id of ['roomW', 'roomD']) $(id).closest('.field').hidden = !!p;
   $('winToggles').closest('.field').hidden = !!p;
   if (!p) return;
-  const built = p.rooms.filter((r) => r.type !== 'balcony').reduce((a, r) => a + r.w * r.d, 0);
-  const balc = p.rooms.filter((r) => r.type === 'balcony').reduce((a, r) => a + r.w * r.d, 0);
+  const AR = planAreas(p);
   $('aptSum').innerHTML = p.rooms.length
-    ? `<b>${p.rooms.length} חללים</b> · ${Math.round(built)} מ״ר${balc ? ` + מרפסת ${fmtA(balc)} מ״ר` : ''} · תקרה ${(+p.h).toFixed(2)} מ׳ · ${studio.items.size} פריטים`
+    ? areaCard(AR) + `<b>${p.rooms.length} חללים</b> · תקרה ${(+p.h).toFixed(2)} מ׳ · ${studio.items.size} פריטים`
     : 'עדיין אין חדרים. לחצו "+ שרטוט חדר" וגררו מלבן מעל התוכנית בתצוגת 2D.';
   const sel = studio.selected?.key;
-  $('aptRooms').innerHTML = p.rooms.map((r) => `<div class="room-row ${sel === 'floor:' + r.id ? 'on' : ''}" data-room="${r.id}"><div><b>${esc(r.name)}</b><small>${esc(ROOM_TYPES[r.type].he)} · ${fmtA(r.w * r.d)} מ״ר · \u2066${r.w.toFixed(2)} × ${r.d.toFixed(2)}\u2069</small></div><button data-walk="${r.id}" title="הליכה לחדר">הליכה</button><button data-fur="${r.id}" title="ריהוט מומלץ לחדר הזה">ריהוט</button></div>`).join('');
+  $('aptRooms').innerHTML = p.rooms.map((r) => `<div class="room-row ${sel === 'floor:' + r.id ? 'on' : ''}" data-room="${r.id}"><div><b>${esc(r.name)}</b><small>${esc(ROOM_TYPES[r.type].he)} · ${fmtA(AR?.rooms[r.id] ?? r.w * r.d)} מ״ר נטו · \u2066${r.w.toFixed(2)} × ${r.d.toFixed(2)}\u2069 בציר הקירות</small></div><button data-walk="${r.id}" title="הליכה לחדר">הליכה</button><button data-fur="${r.id}" title="ריהוט מומלץ לחדר הזה">ריהוט</button></div>`).join('');
+  const R = renoNow();
+  $('aptReno').innerHTML = R && studio.room.basePlan ? (R.changes.length ? `<b>${R.changes.length} שינויי שיפוץ</b> · כ־${nis(R.total)}` : 'אין שינויי שיפוץ') + ` · <a href="#costs">עלויות וספקים ←</a>` : `<a href="#costs">עלויות וספקים ←</a>`;
   $('aptUnder').hidden = !studio.underlay;
   if (studio.underlay) { $('ulOp').value = Math.round(studio.underlay.opacity * 100); $('oUl').textContent = $('ulOp').value + '%'; }
   $('aptDraw').classList.toggle('primary', studio.planTool === 'room');
@@ -601,12 +629,29 @@ function renderAptInspector(s) {
       </div>
       <div class="slot on"><img src="${swatchURL(cur)}" alt=""><div><b>רצפה</b><small>${esc(getMaterialDef(cur).he)}</small></div></div>
       <label class="check"><input type="checkbox" id="allFloors"> חומר הרצפה הבא – לכל החדרים</label>
-      <p class="hint">${fmtA(r.w * r.d)} מ״ר. בתוכנית 2D אפשר לגרור את החדר; רוחב ועומק משתנים מהפינה השמאלית־עליונה.</p>`;
+      <p class="hint">${fmtA(planAreas(p)?.rooms[r.id] ?? r.w * r.d)} מ״ר נטו (בין הקירות). בתוכנית 2D אפשר לגרור את החדר; רוחב ועומק משתנים מהפינה השמאלית־עליונה.</p>
+      <div class="cat-h">שיפוץ: חלוקה לשני חדרים</div>
+      <div class="ins-grid">
+        <div class="field"><label>הקיר החדש</label><select data-s="dir"><option value="z">לאורך (חותך את הרוחב ${r.w.toFixed(2)})</option><option value="x">לרוחב (חותך את העומק ${r.d.toFixed(2)})</option></select></div>
+        <div class="field"><label>גודל החדר החדש (מ׳)</label><input type="number" step="0.05" min="0.9" data-s="size" value="${(Math.max(r.w, r.d) / 2 > 2.6 ? 2.6 : Math.max(0.9, Math.max(r.w, r.d) / 2)).toFixed(2)}"></div>
+        <div class="field"><label>ייעוד החדר החדש</label><select data-s="type">${Object.entries(ROOM_TYPES).filter(([k]) => k !== 'balcony').map(([k, v]) => `<option value="${k}" ${k === 'bedroom' ? 'selected' : ''}>${v.he}</option>`).join('')}</select></div>
+      </div>
+      <button class="btn block" data-a="split"><svg><use href="#i-plan"/></svg>חלוקה: קיר גבס חדש + דלת</button>
+      ${r.type === 'balcony' ? '<p class="hint">סגירת מרפסת: משנים את הייעוד למעלה לחדר (למשל "חדר עבודה"). העלות וההיתר מופיעים ב"עלויות וספקים".</p>' : ''}`;
     ins.onclick = (e) => {
       const a = e.target.closest('[data-a]')?.dataset.a;
       if (a === 'walk') walkToRoom(r.id);
       if (a === 'fur') doFurnish([r.id]);
       if (a === 'mat') showLibTab('mats');
+      if (a === 'split') {
+        const dir = ins.querySelector('[data-s="dir"]').value, size = +ins.querySelector('[data-s="size"]').value, type = ins.querySelector('[data-s="type"]').value;
+        const total = dir === 'x' ? r.d : r.w;
+        if (total < 1.9) { toast('החדר צר מדי לחלוקה בכיוון הזה', true); return; }
+        let nr = null;
+        studio.updatePlan((q) => { nr = splitRoom(q, r.id, dir, size, type); });
+        if (nr) { studio.select({ kind: 'surface', key: 'floor:' + nr.id }); studio.emit('change'); syncAptPanel(); toast(`נוסף ${nr.name} (${fmtA(nr.w * nr.d)} מ״ר) עם קיר גבס ודלת. "ריהוט" בחדר מוסיף לו ריהוט.`, false, 6000); }
+        return;
+      }
       if (a === 'del' && confirm(`למחוק את "${r.name}" ואת הרהיטים שבו?`)) {
         const b = roomRect(r);
         for (const [id, g] of [...studio.items]) { const it = g.userData.item; if (it.x > b.x0 && it.x < b.x1 && it.z > b.z0 && it.z < b.z1) studio.removeItem(id); }
@@ -647,6 +692,8 @@ function renderAptInspector(s) {
   $('insName').textContent = w.exterior ? `קיר חיצוני – ${names[0]}` : `קיר בין ${names.join(' ל')}`;
   const near = w.openings.find((q) => along > q.r0 - 0.35 && along < q.r1 + 0.35)?.o;
   const balc = [w.neg, w.pos].some((r) => r?.type === 'balcony');
+  const noBreak = canBreak(w);
+  const breakHtml = `<div class="cat-h">שיפוץ</div>${noBreak ? `<p class="hint warn">${noBreak}</p>` : `<button class="btn block danger" data-a="break"><svg><use href="#i-trash"/></svg>שבירת הקיר (${(w.a1 - w.a0).toFixed(2)} מ׳)</button><p class="hint">החדרים משני הצדדים יהפכו לחלל אחד. העלות מחושבת ב"עלויות וספקים".</p>`}`;
   const kinds = [['door', 'דלת'], ['opening', 'מעבר פתוח'], ['window', 'חלון']].concat(balc || w.exterior ? [['balcony_door', 'דלת מרפסת / ויטרינה']] : []).concat(w.exterior && !balc ? [['entrance', 'דלת כניסה']] : []);
   ins.innerHTML = near ? `
       <div class="slot on"><div><b>${OPENING_KINDS[near.kind]}</b><small>רוחב ${near.w.toFixed(2)} מ׳</small></div></div>
@@ -655,9 +702,11 @@ function renderAptInspector(s) {
         <div class="field"><label>רוחב (מ׳)</label><input type="number" step="0.05" min="0.5" max="6" data-o="w" value="${near.w.toFixed(2)}"></div>
       </div>
       <button class="btn block" data-a="delop"><svg><use href="#i-trash"/></svg>הסרת הפתח</button>
+      ${breakHtml}
       <div class="cat-h">קירות</div>${wallMatHtml}`
     : `<p class="hint">הוספה בנקודה שנלחצה בקיר:</p>
       <div class="op-btns">${kinds.map(([k, he]) => `<button class="btn sm" data-add="${k}">${he}</button>`).join('')}</div>
+      ${breakHtml}
       <div class="cat-h">קירות</div>${wallMatHtml}`;
   ins.onclick = (e) => {
     if (e.target.closest('[data-a="mat"]')) showLibTab('mats');
@@ -669,6 +718,13 @@ function renderAptInspector(s) {
       const a = Math.min(w.a1 - ow / 2 - 0.08, Math.max(w.a0 + ow / 2 + 0.08, along));
       studio.updatePlan((q) => { if (add === 'entrance') q.openings = q.openings.filter((o) => o.kind !== 'entrance'); q.openings.push({ kind: add, axis: w.axis, x: w.axis === 'x' ? a : w.c, z: w.axis === 'x' ? w.c : a, w: ow }); });
       studio.emit('change'); renderInspector();
+    }
+    if (e.target.closest('[data-a="break"]')) {
+      studio.updatePlan((q) => breakWall(q, w));
+      studio.select(null);
+      studio.emit('change'); syncAptPanel();
+      toast(`הקיר הוסר: ${names.join(' ו')} הם עכשיו חלל אחד. ביטול: Ctrl+Z, או "החזרת הקיר" בעלויות.`, false, 6000);
+      return;
     }
     if (e.target.closest('[data-a="delop"]')) { studio.updatePlan((q) => { q.openings = q.openings.filter((o) => o.id !== near.id); }); studio.emit('change'); renderInspector(); }
   };
@@ -722,6 +778,84 @@ function doFurnish(ids) {
     } catch (e) { toast(e.message, true); } finally { busy(false); syncAptPanel(); }
   }, 30);
 }
+
+// ---------------------------------------------------------------- costs & suppliers
+const nis = (v) => '₪' + Math.round(v).toLocaleString('he-IL');
+const nisR = (lo, hi) => `\u2066${nis(lo)}–${nis(hi)}\u2069`;
+const costOpts = () => ({ tier: getSettings().costTier || 'mid', region: getSettings().costRegion || 'center', paint: !!getSettings().costPaint, floor: !!getSettings().costFloor });
+function renoNow() {
+  const p = studio?.apartment;
+  if (!p) return null;
+  const o = costOpts();
+  return renoEstimate(studio.room.basePlan, p, { extras: { paint: o.paint, floor: o.floor } });
+}
+function renderCosts() {
+  const p = studio?.apartment;
+  $('cEmpty').hidden = !!p?.rooms.length; $('cBody').hidden = !p?.rooms.length;
+  const o = costOpts();
+  if (!$('cTier').options.length) {
+    $('cTier').innerHTML = TIERS.map(([k, he]) => `<option value="${k}">${he}</option>`).join('');
+    $('cRegion').innerHTML = regions().map(([k, he]) => `<option value="${k}">${he}</option>`).join('');
+  }
+  $('cTier').value = o.tier; $('cRegion').value = o.region; $('cPaint').checked = o.paint; $('cFloor').checked = o.floor;
+  if (!p?.rooms.length) return;
+  if (!dataReady()) { $('cFurn').innerHTML = '<p class="hint">נתוני הספקים עדיין נטענים…</p>'; setTimeout(renderCosts, 400); return; }
+  $('cSub').textContent = `${$('aptName').value || 'הדירה'} · ${p.rooms.length} חללים · ${studio.items.size} פריטים. הערכות לתכנון תקציב, לא הצעות מחיר.`;
+  // renovation
+  const R = renoNow();
+  const hasBase = !!studio.room.basePlan;
+  $('cChanges').innerHTML = !hasBase ? '<p class="hint">לדירה הזו אין "תוכנית מקורית" לשמירה (היא שורטטה ידנית). <button class="btn sm" data-c="base">המצב הנוכחי הוא התוכנית המקורית</button></p>'
+    : R.changes.length ? `<div class="chg-h">${R.changes.length} שינויים מהתוכנית המקורית <button class="btn ghost sm" data-c="revert">החזרת התוכנית המקורית</button> <button class="btn ghost sm" data-c="base">אישור השינויים כמצב קיים</button></div><ul>${R.changes.map((c) => `<li class="chg-${c.kind}">${esc(c.he)}</li>`).join('')}</ul>`
+    : '<p class="hint">עוד לא שיניתם את הדירה. בסטודיו: לחיצה על קיר → "שבירת הקיר" או הוספת דלת/חלון/מעבר; לחיצה על רצפת חדר → "חלוקה לשני חדרים" או שינוי ייעוד (למשל סגירת מרפסת).</p>';
+  $('cReno').innerHTML = R.lines.length ? `<thead><tr><th>עבודה</th><th>פירוט</th><th>כמות</th><th>מחיר ליחידה (₪)</th><th>סה״כ</th><th>טווח בשוק</th></tr></thead><tbody>${R.lines.map((l) => `<tr><td>${esc(l.he)}</td><td class="muted">${esc(l.what)}</td><td>${l.qty} ${esc(l.unit)}</td><td><input type="number" min="1" step="10" data-price="${l.key}" value="${l.price}"></td><td><b>${nis(l.total)}</b></td><td class="muted">${nisR(l.lo, l.hi)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4">סה״כ שיפוץ (הערכה)</td><td><b>${nis(R.total)}</b></td><td class="muted">${nisR(R.lo, R.hi)}</td></tr></tfoot>` : '';
+  $('cNotes').innerHTML = R.notes.map((n) => `<li>${esc(n)}</li>`).join('');
+  // furniture
+  const F = furnitureEstimate(studio, o.tier);
+  const ti = { eco: 0, mid: 1, prem: 2 }[o.tier];
+  $('cFurn').innerHTML = [...F.byRoom].map(([room, rows]) => `<div class="card furn-room"><div class="furn-h"><h3>${esc(room)}</h3><b>${nis(rows.reduce((a, r) => a + r.total, 0))}</b></div>
+    <div class="tbl-wrap"><table class="ctbl"><thead><tr><th>פריט</th><th>כמות</th><th>מחיר ליחידה</th><th>סה״כ</th><th>איפה קונים</th></tr></thead><tbody>${rows.map((r) => {
+      const prods = productsFor(r.key).slice(0, 4);
+      const stores = r.stores.map((id) => storeCard(id, o.region)).filter(Boolean).slice(0, 4);
+      return `<tr><td><b>${esc(r.name)}</b>${prods.length ? `<details><summary>${prods.length} דגמים אמיתיים</summary><ul class="prods">${prods.map((x) => `<li><a href="${esc(x.url || '#')}" target="_blank" rel="noopener">${esc(x.name)}</a> · ${esc(x.store)}${x.price ? ` · ${x.from ? 'החל מ־' : ''}${nis(x.price)}` : ''}</li>`).join('')}</ul></details>` : ''}</td>
+        <td>${r.qty}</td><td>${nis(r.unit)}<small class="muted"> (${nisR(r.price[0], r.price[2])})</small></td><td><b>${nis(r.total)}</b></td>
+        <td><div class="chips-cell">${stores.map((c) => `<a class="chip-s" href="${esc(c.site)}" target="_blank" rel="noopener" title="${esc(c.kind || '')}">${esc(c.name)}</a>`).join('')}</div></td></tr>`;
+    }).join('')}</tbody></table></div></div>`).join('') || '<p class="hint">אין עדיין ריהוט בדירה. בסטודיו: לשונית "דירה" → "ריהוט כל הדירה מחדש".</p>';
+  // summary
+  const tierHe = TIERS.find(([k]) => k === o.tier)[1];
+  $('cArea').innerHTML = areaCard(planAreas(p), true);
+  $('cSum').innerHTML = `
+    <div class="sum"><small>שיפוץ</small><b>${nis(R.total)}</b><span>${R.lines.length ? 'טווח ' + nisR(R.lo, R.hi) : 'אין שינויי בנייה'}</span></div>
+    <div class="sum"><small>ריהוט · ${tierHe}</small><b>${nis(F.total)}</b><span>חסכוני ${nis(F.tiers[0])} · פרימיום ${nis(F.tiers[2])}</span></div>
+    <div class="sum total"><small>סה״כ משוער</small><b>${nis(R.total + F.total)}</b><span>${p.rooms.length} חללים · ${F.list.reduce((a, r) => a + r.qty, 0)} פריטים</span></div>`;
+  // stores
+  const all = [...new Set([...F.storeIds, 'homecenter', 'ace'])];
+  $('cStores').innerHTML = all.map((id) => storeCard(id, o.region)).filter(Boolean).map((c) => `<div class="store">
+    <div class="store-h"><b>${esc(c.name)}</b><small>${esc(c.latin || '')}</small></div>
+    <p>${esc(c.kind || '')}</p>
+    ${c.phone ? `<a class="st-phone" href="tel:${esc(c.phone.replace(/[^0-9*+]/g, ''))}">☎ ${esc(c.phone)}</a>${c.phoneNote ? `<small>${esc(c.phoneNote)}</small>` : ''}` : ''}
+    ${c.branch ? `<p class="st-br">סניף קרוב: ${esc(c.branch.city)}, ${esc(c.branch.addr)}</p><div class="row"><a class="btn sm" href="${esc(c.waze)}" target="_blank" rel="noopener">Waze</a><a class="btn ghost sm" href="${esc(c.maps)}" target="_blank" rel="noopener">מפות</a><a class="btn ghost sm" href="${esc(c.site)}" target="_blank" rel="noopener">לאתר</a></div>` : `<a class="btn ghost sm" href="${esc(c.site)}" target="_blank" rel="noopener">לאתר</a>`}
+  </div>`).join('');
+  const d = checkedDates();
+  $('cDates').textContent = `טלפונים וסניפים נבדקו ב${d.stores}; מחירי דגמים נבדקו ב${d.products}. מחירים וסניפים משתנים – כל כרטיס מקשר לאתר הרשת. מחירי הריהוט הם טווחי שוק לכל רמת תקציב, לא מחיר של מוצר מסוים.`;
+}
+$('cTier').onchange = () => { saveSettings({ costTier: $('cTier').value }); renderCosts(); };
+$('cRegion').onchange = () => { saveSettings({ costRegion: $('cRegion').value }); renderCosts(); };
+$('cPaint').onchange = () => { saveSettings({ costPaint: $('cPaint').checked }); renderCosts(); };
+$('cFloor').onchange = () => { saveSettings({ costFloor: $('cFloor').checked }); renderCosts(); };
+$('cPrint').onclick = () => window.print();
+$('cReno').onchange = (e) => { const k = e.target.dataset.price; if (k) { setRenoPrice(k, +e.target.value); renderCosts(); } };
+$('cChanges').onclick = (e) => {
+  const c = e.target.closest('[data-c]')?.dataset.c;
+  if (!c || !studio?.apartment) return;
+  if (c === 'base') { studio.room.basePlan = JSON.parse(JSON.stringify(studio.apartment)); studio.emit('change'); toast('המצב הנוכחי נשמר כתוכנית המקורית'); }
+  if (c === 'revert' && confirm('להחזיר את הקירות, החדרים והפתחים לתוכנית המקורית? הריהוט נשאר במקומו.')) {
+    const bp = JSON.parse(JSON.stringify(studio.room.basePlan));
+    studio.updatePlan((q) => { q.rooms = bp.rooms; q.openings = bp.openings; });
+    studio.emit('change'); syncAptPanel();
+    toast('התוכנית המקורית הוחזרה');
+  }
+  renderCosts();
+};
 // ---- tours
 function tourCaption(room) {
   if (!room) return;

@@ -26,7 +26,7 @@ export const ROOM_TYPES = {
   balcony: { he: 'מרפסת', en: 'balcony', floor: 'concrete' },
   storage: { he: 'מחסן', en: 'storage room', floor: 'porcelain_grey' },
 };
-export const OPENING_KINDS = { door: 'דלת', entrance: 'דלת כניסה', opening: 'מעבר פתוח', window: 'חלון', balcony_door: 'דלת מרפסת' };
+export const OPENING_KINDS = { door: 'דלת', entrance: 'דלת כניסה', opening: 'מעבר פתוח', window: 'חלון', balcony_door: 'דלת מרפסת', removed: 'קיר שהוסר' };
 
 const SNAP = 0.18;       // edges closer than this are the same wall line
 const T_IN = 0.12, T_EX = 0.2;
@@ -71,7 +71,7 @@ export function normalizePlan(plan) {
   const b = bounds(p);
   const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
   for (const r of p.rooms) { r.x = round(r.x - cx); r.z = round(r.z - cz); }
-  p.openings = (p.openings || []).map((o) => ({ id: o.id || nid('o'), kind: OPENING_KINDS[o.kind] ? o.kind : 'door', axis: o.axis === 'z' ? 'z' : 'x', x: round(+o.x - (o.centered ? 0 : cx)), z: round(+o.z - (o.centered ? 0 : cz)), w: clamp(+o.w || 0.9, 0.5, 6) }));
+  p.openings = (p.openings || []).map((o) => ({ id: o.id || nid('o'), kind: OPENING_KINDS[o.kind] ? o.kind : 'door', axis: o.axis === 'z' ? 'z' : 'x', x: round(+o.x - (o.centered ? 0 : cx)), z: round(+o.z - (o.centered ? 0 : cz)), w: clamp(+o.w || 0.9, 0.5, o.kind === 'removed' ? 20 : 6) }));
   p.openings.forEach((o) => delete o.centered);
   // attach each opening to the nearest wall line of its orientation
   const lines = wallLines(p);
@@ -121,16 +121,22 @@ function wallLines(p) {
  * neg / pos: room on the -z/-x side and on the +z/+x side (null = outside).
  */
 export function wallPieces(p) {
-  const groups = new Map();
+  // edges on (almost) the same line form one wall line: cluster by distance, not by a rounded key
+  const all = [];
   for (const r of p.rooms) {
     const b = roomRect(r);
     const edges = [['x', b.z0, b.x0, b.x1, 'pos'], ['x', b.z1, b.x0, b.x1, 'neg'], ['z', b.x0, b.z0, b.z1, 'pos'], ['z', b.x1, b.z0, b.z1, 'neg']];
-    for (const [axis, c, a0, a1, side] of edges) {
-      const k = axis + ':' + c.toFixed(2);
-      if (!groups.has(k)) groups.set(k, { axis, c, edges: [] });
-      groups.get(k).edges.push({ a0, a1, side, room: r });
-    }
+    for (const [axis, c, a0, a1, side] of edges) all.push({ axis, c, a0, a1, side, room: r });
   }
+  all.sort((a, b) => (a.axis === b.axis ? a.c - b.c : a.axis < b.axis ? -1 : 1));
+  const groups = new Map();
+  let g0 = null;
+  for (const e of all) {
+    if (!g0 || g0.axis !== e.axis || e.c - g0.last > 0.03) { g0 = { axis: e.axis, c: e.c, last: e.c, sum: 0, n: 0, edges: [] }; groups.set(groups.size, g0); }
+    g0.edges.push({ a0: e.a0, a1: e.a1, side: e.side, room: e.room });
+    g0.last = e.c; g0.sum += e.c; g0.n++;
+  }
+  for (const g of groups.values()) g.c = round(g.sum / g.n);
   const pieces = [];
   for (const g of groups.values()) {
     const pts = [...new Set(g.edges.flatMap((e) => [round(e.a0), round(e.a1)]))].sort((a, b) => a - b);
@@ -153,7 +159,7 @@ export function wallPieces(p) {
     // outward normal for exterior walls (points away from the room)
     w.out = !w.exterior ? null : w.axis === 'x' ? new THREE.Vector3(0, 0, w.pos ? -1 : 1) : new THREE.Vector3(w.pos ? -1 : 1, 0, 0);
     w.openings = p.openings.filter((o) => o.axis === w.axis && Math.abs((w.axis === 'x' ? o.z : o.x) - w.c) < 0.05 && (w.axis === 'x' ? o.x : o.z) > w.a0 - 0.05 && (w.axis === 'x' ? o.x : o.z) < w.a1 + 0.05)
-      .map((o) => { const a = w.axis === 'x' ? o.x : o.z; return { o, r0: Math.max(w.a0 + 0.04, a - o.w / 2), r1: Math.min(w.a1 - 0.04, a + o.w / 2) }; })
+      .map((o) => { const a = w.axis === 'x' ? o.x : o.z, e = o.kind === 'removed' ? 0 : 0.04; return { o, r0: Math.max(w.a0 + e, a - o.w / 2), r1: Math.min(w.a1 - e, a + o.w / 2) }; })
       .filter((q) => q.r1 - q.r0 > 0.3).sort((a, b) => a.r0 - b.r0);
   }
   return pieces;
@@ -261,6 +267,7 @@ function openingMeshes(q, w, T, H, seg, M, wg, wallMat) {
   const { o, r0, r1 } = q;
   const steel = M('black_steel');
   const frame = (a0, a1, y0, y1) => seg(a0, a1, y0, y1, steel, 0.07, {});
+  if (o.kind === 'removed') return;
   if (o.kind === 'opening') {
     if (H > 2.75) seg(r0, r1, 2.6, H, wallMat, T);
     return;
@@ -316,6 +323,7 @@ export function planDrawing(p) {
   const black = new THREE.MeshBasicMaterial({ color: '#1d1e22', toneMapped: false });
   const blue = new THREE.MeshBasicMaterial({ color: '#6fbfee', toneMapped: false });
   const grey = new THREE.MeshBasicMaterial({ color: '#8a8f99', toneMapped: false });
+  const red = new THREE.MeshBasicMaterial({ color: '#e0705f', toneMapped: false, transparent: true, opacity: 0.55 });
   const lineMat = new THREE.LineBasicMaterial({ color: '#4a4f5a' });
   const rect = (axis, c, a0, a1, t, mat, dy = 0) => {
     if (a1 - a0 < 0.005) return;
@@ -333,6 +341,8 @@ export function planDrawing(p) {
     for (const q of w.openings) {
       rect(w.axis, w.c, a, q.r0, T, black);
       if (q.o.kind === 'window' || q.o.kind === 'balcony_door') rect(w.axis, w.c, q.r0, q.r1, 0.05, blue, 0.001);
+      // a knocked-down wall: its old line, faint and red
+      if (q.o.kind === 'removed') for (let d = q.r0; d < q.r1; d += 0.3) rect(w.axis, w.c, d, Math.min(q.r1, d + 0.17), 0.04, red, 0.001);
       if (q.o.kind === 'door') {
         // door swing arc
         const side = w.pos && w.pos.type !== 'balcony' ? 1 : -1, R = q.r1 - q.r0;

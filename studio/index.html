@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ARCHI Studio – עיצוב פנים, תלת־ממד והדמיות AI</title>
-<meta name="description" content="סטודיו עיצוב פנים בדפדפן: תכנון חדר בתלת־ממד, רינדור פוטוריאליסטי עם AI, מחולל פרומפטים לתמונה ולווידאו, וידאו AI וייצוא ל־Blender.">
+<title>ARCHI – סוויטת תכנון אדריכלית: תוכנית, תלת־ממד, שיפוץ ועלויות</title>
+<meta name="description" content="סוויטת תכנון אדריכלית לדירה בדפדפן: מתוכנית או מאפס לדירה בתלת־ממד עם ריהוט, שיפוץ (שבירת קירות, חלוקת חדרים, דלתות), הערכת עלויות וספקים בישראל, רינדור AI וסיור וידאו.">
 <meta name="theme-color" content="#111214">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -38,6 +38,7 @@
 <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-plan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 12h7v9M14 3v6h7"/></symbol>
 <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/><path d="M7 7V5h10v2"/></symbol>
 <symbol id="i-dims" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8v8M21 8v8M3 12h18"/><path d="m6 9-3 3 3 3M18 9l3 3-3 3"/></symbol>
 </svg>
 
@@ -47,6 +48,8 @@
     <a href="#home" data-view="home"><svg><use href="#i-home"/></svg><span>בית</span></a>
     <a href="#studio" data-view="studio"><svg><use href="#i-cube"/></svg><span>סטודיו 3D</span></a>
     <a href="#plan" data-view="plan"><svg><use href="#i-plan"/></svg><span>מתוכנית לדירה</span></a>
+    <a href="design/" class="nav-ext" title="מתאר: תכנון דירה מאפס לפי המשפחה, עם רשימת קניות"><svg><use href="#i-grid"/></svg><span>תכנון מאפס</span></a>
+    <a href="#costs" data-view="costs"><svg><use href="#i-coin"/></svg><span>עלויות וספקים</span></a>
     <a href="#render" data-view="render"><svg><use href="#i-spark"/></svg><span>רינדור AI</span></a>
     <a href="#prompts" data-view="prompts"><svg><use href="#i-text"/></svg><span>פרומפטים</span></a>
     <a href="#video" data-view="video"><svg><use href="#i-film"/></svg><span>וידאו</span></a>
@@ -63,18 +66,26 @@
   <div class="hero">
     <div class="hero-bg"><img src="img/hero.jpg" alt="" onerror="this.remove()"></div>
     <div class="hero-in">
-      <p class="eyebrow">סטודיו עיצוב פנים · תלת־ממד · AI</p>
-      <h1>מהסקיצה להדמיה <em>פוטוריאליסטית</em><br>ולסרטון – בדפדפן אחד</h1>
-      <p class="lead">מתכננים חדר בתלת־ממד עם ספריית רהיטים וחומרים אמיתיים, הופכים אותו לרינדור מציאותי בלחיצה, מייצרים פרומפטים מקצועיים לתמונה ולווידאו, ומייצאים ל־Blender לרינדור Cycles מלא.</p>
+      <p class="eyebrow">ARCHI · סוויטת תכנון אדריכלית לדירה</p>
+      <h1>מתוכנית הדירה ועד <em>המפתח ביד</em><br>– תכנון, שיפוץ, ריהוט ותקציב</h1>
+      <p class="lead">מעלים תוכנית או מתכננים מאפס, מקבלים את הדירה בתלת־ממד עם ריהוט מקצועי, משנים אותה כמו אדריכל – שוברים קיר, מחלקים חדר, מוסיפים דלת – ורואים מיד כמה זה עולה ואיפה קונים כל רהיט בישראל.</p>
       <div class="cta">
-        <a class="btn primary lg" href="#studio">פתיחת הסטודיו</a>
-        <a class="btn ghost lg" href="#plan">מתוכנית אדריכלית לדירה</a>
-        <a class="btn ghost lg" href="#render">רינדור AI מתמונה</a>
+        <a class="btn primary lg" href="#plan">יש לי תוכנית של הדירה</a>
+        <a class="btn ghost lg" href="design/">מתכננים מאפס</a>
+        <a class="btn ghost lg" href="#costs">עלויות וספקים</a>
       </div>
     </div>
   </div>
 
   <div class="wrap">
+    <h2 class="sec-title">ארבע דרכים להתחיל</h2>
+    <div class="paths">
+      <a class="path" href="#plan"><span class="path-n">01</span><h3>מתוכנית לדירה</h3><p>מעלים צילום של התוכנית מהחוברת. הדירה נבנית בתלת־ממד – קירות, דלתות, חלונות ומרפסת – עם ריהוט מומלץ וסיור בין החדרים.</p><b>פתיחה ←</b></a>
+      <a class="path" href="design/"><span class="path-n">02</span><h3>תכנון מאפס – מתאר</h3><p>כותבים שטח, מספר חדרים ומי גר בבית. מתקבלת תוכנית מרוהטת לפי כללי מעצבים, הליכה בתלת־ממד ורשימת קניות.</p><b>פתיחה ←</b></a>
+      <a class="path" href="#studio"><span class="path-n">03</span><h3>שיפוץ בתלת־ממד</h3><p>לוחצים על קיר כדי לשבור אותו או להוסיף דלת, חלון או מעבר. לוחצים על חדר כדי לחלק אותו לשניים או לסגור מרפסת.</p><b>לסטודיו ←</b></a>
+      <a class="path" href="#costs"><span class="path-n">04</span><h3>עלויות וספקים</h3><p>הערכת עלות לכל שינוי ולכל רהיט, בשלוש רמות תקציב, עם 28 רשתות ועסקים בישראל: טלפון, סניף קרוב ו־Waze.</p><b>לחישוב ←</b></a>
+    </div>
+
     <h2 class="sec-title">איך זה עובד</h2>
     <ol class="steps">
       <li><span>1</span><h3>מתכננים בתלת־ממד</h3><p>מידות חדר, חלונות, רצפה וקירות. גוררים רהיטים מהספרייה ומחליפים חומרים: שיש, עץ אגוז, בוקלה, פליז.</p></li>
@@ -90,6 +101,8 @@
     <div class="feat-grid">
       <a class="feat" href="#studio"><svg><use href="#i-cube"/></svg><h3>סטודיו 3D</h3><p>55 פריטים (כולל רחצה ואביזרי סטיילינג) ו־53 חומרי PBR, תאורת HDRI אמיתית, הצללה רכה ו־Ambient Occlusion. הצמדה לקירות ולרהיטים, מניעת חפיפות, קווי מידה בס״מ, כלי מדידה ותוכנית 2D.</p></a>
       <a class="feat" href="#plan"><svg><use href="#i-plan"/></svg><h3>מתוכנית לדירה</h3><p>מעלים תוכנית אדריכלית, וה־AI בונה את כל הדירה בתלת־ממד: חדרים, קירות, דלתות, חלונות ומרפסת. ריהוט מומלץ לכל חדר וסיור הליכה דרך כל הדלתות, שאפשר גם להקליט לווידאו.</p></a>
+      <a class="feat" href="design/"><svg><use href="#i-grid"/></svg><h3>תכנון מאפס – מתאר</h3><p>מנתוני הבית והמשפחה לתוכנית מרוהטת עם מידות, הליכה 360°, צילום מציאותי במעקב קרניים, עיצוב חצר ורשימת קניות עם 120 מוצרים אמיתיים.</p></a>
+      <a class="feat" href="#costs"><svg><use href="#i-coin"/></svg><h3>עלויות וספקים</h3><p>הערכת עלות שיפוץ מכל שינוי בדירה (הריסה, גבס, דלתות, חלונות, סגירת מרפסת, צבע וריצוף) וריהוט בשלוש רמות, עם רשתות בישראל, סניף קרוב ו־Waze.</p></a>
       <a class="feat" href="#render"><svg><use href="#i-spark"/></svg><h3>רינדור AI</h3><p>הדמיה → פוטוריאליסטי במצב קפדני שנועל מצלמה, מיקומים ופרופורציות. ריהוט חדר ריק, החלפת סגנון, עריכה וטקסט → תמונה.</p></a>
       <a class="feat" href="#prompts"><svg><use href="#i-text"/></svg><h3>מחולל פרומפטים</h3><p>פרומפט תמונה, פרומפט וידאו עם תנועת מצלמה, גרסת Midjourney ופרומפט שלילי – מוכנים להעתקה.</p></a>
       <a class="feat" href="#video"><svg><use href="#i-film"/></svg><h3>וידאו</h3><p>Veo מתמונה או מטקסט, ובחינם: אנימציית מצלמה על תמונה וסיור מצלמה בסצנת התלת־ממד.</p></a>
@@ -143,6 +156,7 @@
             <button class="btn" id="aptRec"><svg><use href="#i-rec"/></svg>הקלטת הסיור</button>
           </div>
           <div class="cat-h">שמירה</div>
+          <p class="apt-reno" id="aptReno"></p>
           <div class="row"><input id="aptName" placeholder="שם הדירה"><button class="btn" id="aptSave"><svg><use href="#i-save"/></svg>שמירת הדירה</button></div>
           <p class="hint">נשמרת בדפדפן הזה עם התוכנית, הריהוט והחומרים. פותחים אותה שוב מ"הדירות שלי" בעמוד "מתוכנית לדירה" או מלשונית פרויקט.</p>
           <div class="cat-h">חדרים</div>
@@ -469,6 +483,53 @@
 </section>
 
 <!-- ============ SETTINGS ============ -->
+<!-- ============ COSTS ============ -->
+<section class="view" id="v-costs">
+  <div class="wrap costs">
+    <div class="costs-head">
+      <div>
+        <p class="eyebrow">שיפוץ · ריהוט · ספקים</p>
+        <h1>כמה זה יעלה, ואיפה קונים</h1>
+        <p class="lead" id="cSub">הערכת עלות לשינויים שעשיתם בדירה בסטודיו, ולכל רהיט שעומד בה – עם ספקים בישראל, טלפון, סניף קרוב ו־Waze.</p>
+      </div>
+      <div class="costs-ctl">
+        <div class="field"><label>רמת תקציב לריהוט</label><select id="cTier"></select></div>
+        <div class="field"><label>אזור (לסניף הקרוב)</label><select id="cRegion"></select></div>
+        <button class="btn" id="cPrint"><svg><use href="#i-down"/></svg>הדפסה / PDF</button>
+      </div>
+    </div>
+    <div id="cEmpty" class="card" hidden>
+      <h2>עדיין אין דירה פתוחה</h2>
+      <p>פותחים דירה מ"הדירות שלי" או בונים אחת מתוכנית, ואז חוזרים לכאן.</p>
+      <a class="btn primary" href="#plan"><svg><use href="#i-plan"/></svg>מתוכנית לדירה</a>
+    </div>
+    <div id="cBody">
+      <div id="cArea"></div>
+      <div class="sum-cards" id="cSum"></div>
+
+      <h2 class="sec-title">שיפוץ – מה השתנה מהתוכנית המקורית</h2>
+      <div class="card">
+        <div id="cChanges" class="chg-list"></div>
+        <div class="row wrap-row">
+          <label class="check"><input type="checkbox" id="cPaint"> צביעת כל הדירה</label>
+          <label class="check"><input type="checkbox" id="cFloor"> ריצוף חדש בכל הדירה</label>
+          <a class="btn ghost sm" href="#studio" id="cToStudio"><svg><use href="#i-cube"/></svg>לשינויים בסטודיו</a>
+        </div>
+        <div class="tbl-wrap"><table class="ctbl" id="cReno"></table></div>
+        <ul class="c-notes" id="cNotes"></ul>
+        <p class="hint">מחירי היחידה הם הערכה לשוק בישראל (2026) כולל עבודה, חומרים ומע״מ – לא הצעת מחיר. אפשר לשנות כל מחיר יחידה, והוא נשמר בדפדפן. לפני שמתחילים: 3 הצעות מחיר מקבלנים רשומים.</p>
+      </div>
+
+      <h2 class="sec-title">ריהוט וציוד – חדר אחר חדר</h2>
+      <div id="cFurn"></div>
+
+      <h2 class="sec-title">ספקים בישראל</h2>
+      <div class="store-grid" id="cStores"></div>
+      <p class="hint" id="cDates"></p>
+    </div>
+  </div>
+</section>
+
 <section class="view" id="v-settings">
   <div class="wrap narrow">
     <div class="card">
@@ -496,6 +557,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="busy" id="busy" hidden><div class="spin"></div><p id="busyText">עובד…</p></div>
 
+<script src="design/js/stores.js" defer></script>
+<script src="design/js/catalog.js" defer></script>
+<script src="design/js/products.js" defer></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
