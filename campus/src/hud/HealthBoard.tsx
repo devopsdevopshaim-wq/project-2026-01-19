@@ -43,11 +43,15 @@ function Row({ site, status }: { site: MonitoredSite; status: SiteStatus }) {
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold">{site.name}</span>
         <span className="block truncate text-xs text-slate-400">{site.place}</span>
+        <span className="flex items-center gap-1.5 truncate text-xs sm:hidden" style={{ color }}>
+          <span className="size-1.5 shrink-0 rounded-full" style={{ background: color }} aria-hidden />
+          {statusText(status)}
+        </span>
       </span>
       <span className="hidden w-28 shrink-0 text-start text-[11px] text-slate-500 tabular-nums md:block">
         {'checkedAt' in status ? `נבדק ${time(status.checkedAt)}` : ''}
       </span>
-      <span className="flex w-36 shrink-0 items-center gap-1.5 text-xs sm:w-44" style={{ color }} title={STATUS_HINT[status.state]}>
+      <span className="hidden w-44 shrink-0 items-center gap-1.5 text-xs sm:flex" style={{ color }} title={STATUS_HINT[status.state]}>
         <span className={cn('size-2 shrink-0 rounded-full', status.state === 'checking' && 'animate-pulse')} style={{ background: color }} aria-hidden />
         <span className="truncate">{statusText(status)}</span>
       </span>
@@ -126,13 +130,13 @@ export default function HealthBoard() {
             </span>
             <div className="min-w-0 flex-1">
               <Dialog.Title className="text-lg font-extrabold">מצב מערכות</Dialog.Title>
-              <p id="health-desc" className="text-xs leading-relaxed text-slate-400">
+              <p id="health-desc" className="text-xs leading-relaxed text-slate-400 max-sm:sr-only">
                 כל הבניינים והקומות בקמפוס ({rows.length}). אתרים באותו שרת של הקמפוס נבדקים עם קוד התשובה האמיתי; באתרים חיצוניים רואים רק שהשרת ענה.
               </p>
             </div>
             <Button variant="outline" size="sm" onClick={() => recheckAll(monitoredUrls)}>
               <RefreshCw />
-              בדוק הכל
+              <span className="max-sm:sr-only">בדוק הכל</span>
             </Button>
             <Dialog.Close asChild>
               <Button variant="ghost" size="iconSm" aria-label="סגור את מצב המערכות">
@@ -190,7 +194,7 @@ export default function HealthBoard() {
             {shown.length === 0 && <li className="p-8 text-center text-sm text-slate-400">אין אתרים שמתאימים לסינון.</li>}
           </ul>
 
-          <footer className="border-t border-white/10 px-4 py-2.5 text-[11px] leading-relaxed text-slate-500">
+          <footer className="border-t border-white/10 px-4 py-2.5 max-sm:hidden text-[11px] leading-relaxed text-slate-500">
             <span style={{ color: STATUS_COLOR.ok }}>{STATUS_LABEL.ok}</span> = קוד תקין ·{' '}
             <span style={{ color: STATUS_COLOR.answered }}>{STATUS_LABEL.answered}</span> = שרת חיצוני ענה, בלי אישור שהעמוד תקין
             {answered > 0 && ` (${answered})`} · <span style={{ color: STATUS_COLOR.fault }}>{STATUS_LABEL.fault}</span> = עמוד שגיאה (למשל 404) ·{' '}
