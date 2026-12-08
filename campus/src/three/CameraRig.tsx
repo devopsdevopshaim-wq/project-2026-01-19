@@ -82,7 +82,9 @@ export default function CameraRig() {
     anchor.current.copy(view.target);
     panRadius.current = view.panRadius;
 
-    // First load: a short establishing move from far away instead of a hard cut.
+    const calm = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // First load: a short establishing move from far away instead of a hard cut (skipped for reduced motion).
+    if (first.current && calm) first.current = false;
     if (first.current) {
       first.current = false;
       camera.position.set(view.pos.x * 1.5 + 60, view.pos.y * 1.8, view.pos.z * 1.5);
@@ -101,7 +103,8 @@ export default function CameraRig() {
         setFlying(false);
       },
     });
-    const dur = 1.5;
+    // reduced motion: a near-instant move instead of a camera flight
+    const dur = calm ? 0.3 : 1.5;
     tl.to(camera.position, { x: view.pos.x, y: view.pos.y, z: view.pos.z, duration: dur, ease: 'power3.inOut' }, 0);
     tl.to(c.target, { x: view.target.x, y: view.target.y, z: view.target.z, duration: dur, ease: 'power3.inOut', onUpdate: () => c.update() }, 0);
     return () => {

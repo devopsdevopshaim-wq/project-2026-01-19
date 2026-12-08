@@ -47,6 +47,8 @@ interface CampusState {
   /** Floor whose panel is open (after a visit, or from the directory). */
   activeFloor: number | null;
   directoryOpen: boolean;
+  /** The 2D "מצב מערכות" board (all sites and their real status). */
+  healthOpen: boolean;
 
   goCampus: () => void;
   goBuilding: (id: string) => void;
@@ -75,6 +77,7 @@ interface CampusState {
   endVisit: () => void;
   setActiveFloor: (i: number | null) => void;
   setDirectoryOpen: (v: boolean) => void;
+  setHealthOpen: (v: boolean) => void;
 }
 
 let visitCounter = 0;
@@ -100,6 +103,7 @@ export const useCampus = create<CampusState>((set, get) => ({
   visit: null,
   activeFloor: null,
   directoryOpen: false,
+  healthOpen: false,
 
   goCampus: () => set({ buildingId: null, roomId: null, hoveredRoom: null, activeFloor: null }),
   goBuilding: (id) => {
@@ -112,8 +116,9 @@ export const useCampus = create<CampusState>((set, get) => ({
     set({ buildingId, roomId, hoveredBuilding: null, hoveredRoom: null });
   },
   back: () => {
-    const { roomId, buildingId, embed, visit, activeFloor, directoryOpen } = get();
-    if (visit) set({ visit: { ...visit, skip: true } });
+    const { roomId, buildingId, embed, visit, activeFloor, directoryOpen, healthOpen } = get();
+    if (healthOpen) set({ healthOpen: false });
+    else if (visit) set({ visit: { ...visit, skip: true } });
     else if (embed) set({ embed: null });
     else if (directoryOpen) set({ directoryOpen: false });
     else if (activeFloor !== null) set({ activeFloor: null });
@@ -160,6 +165,7 @@ export const useCampus = create<CampusState>((set, get) => ({
   endVisit: () => set({ visit: null }),
   setActiveFloor: (i) => set({ activeFloor: i }),
   setDirectoryOpen: (v) => set({ directoryOpen: v }),
+  setHealthOpen: (v) => set({ healthOpen: v }),
 }));
 
 export function levelOf(s: { buildingId: string | null; roomId: string | null }): Level {

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Bell, Building2, Check, ChevronLeft, Cloud, CloudRain, Gauge, House, MapPin, Moon, Radio, Search, Snowflake, Sun, SunMedium } from 'lucide-react';
+import { Activity, Bell, Building2, Check, ChevronLeft, Cloud, CloudRain, Gauge, House, MapPin, Moon, Radio, Search, Snowflake, Sun, SunMedium } from 'lucide-react';
 import { floors } from '@/data/floors';
 import { districts } from '@/data/districts';
 import { motion } from 'framer-motion';
@@ -10,6 +10,7 @@ import { buildingById, findRoom } from '@/lib/layout';
 import { useCampus } from '@/store/useCampus';
 import { cn } from '@/lib/utils';
 import { useDigest } from '@/lib/digest';
+import { useProblemCount } from './HealthBoard';
 
 function Crumb({ label, active, onClick, color, className }: { label: string; active: boolean; onClick: () => void; color?: string; className?: string }) {
   return (
@@ -94,6 +95,7 @@ export default function TopBar() {
             <span className="max-sm:hidden">בניינים</span>
           </Button>
         </Tip>
+        <HealthButton />
         <DigestBell />
         <Conditions />
         <Tip label={quality === 'high' ? 'איכות גבוהה (צללים רכים + AO). לחץ למצב חסכוני' : 'מצב חסכוני. לחץ לאיכות גבוהה'} side="bottom">
@@ -228,6 +230,25 @@ function DigestBell() {
           <span className="absolute -top-1 -end-1 grid min-w-4.5 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{urgent}</span>
         )}
         {waiting && <span className="absolute -top-0.5 -end-0.5 size-2 animate-pulse rounded-full bg-sky-400" />}
+      </Button>
+    </Tip>
+  );
+}
+
+/** Opens the "מצב מערכות" board; the badge counts sites with a real problem (fault or no answer). */
+function HealthButton() {
+  const problems = useProblemCount();
+  const label = problems ? `מצב מערכות: ${problems} אתרים בתקלה או לא זמינים` : 'מצב מערכות: כל האתרים והסטטוס האמיתי שלהם';
+  return (
+    <Tip label={label} side="bottom">
+      <Button variant="outline" className="glass relative gap-1.5 px-3" onClick={() => useCampus.getState().setHealthOpen(true)} aria-label={label}>
+        <Activity className="text-sky-300" />
+        <span className="max-lg:hidden">מצב מערכות</span>
+        {problems > 0 && (
+          <span className="absolute -top-1.5 -left-1.5 grid min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white tabular-nums" aria-hidden>
+            {problems}
+          </span>
+        )}
       </Button>
     </Tip>
   );

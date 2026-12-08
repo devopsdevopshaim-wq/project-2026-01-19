@@ -9,6 +9,11 @@ export function useHashRoute() {
     const apply = () => {
       const [b, r] = window.location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
       const s = useCampus.getState();
+      if (b === 'health') {
+        if (!s.healthOpen) s.setHealthOpen(true);
+        return;
+      }
+      if (s.healthOpen) s.setHealthOpen(false);
       if (b === 'floor') {
         // deep link to a tower floor: send a person there
         const f = r ? floorById.get(r) : undefined;
@@ -27,6 +32,16 @@ export function useHashRoute() {
     window.addEventListener('hashchange', apply);
 
     const unsub = useCampus.subscribe((s, prev) => {
+      if (s.healthOpen !== prev.healthOpen) {
+        const onBoard = window.location.hash === '#/health';
+        if (s.healthOpen && !onBoard) history.pushState(null, '', '#/health');
+        // closing: back to the place the board was opened from (or a clean URL on a direct link)
+        if (!s.healthOpen && onBoard) {
+          const parts = [s.buildingId, s.roomId].filter(Boolean) as string[];
+          history.replaceState(null, '', parts.length ? `#/${parts.map(encodeURIComponent).join('/')}` : window.location.pathname + window.location.search);
+        }
+        return;
+      }
       if (s.buildingId === prev.buildingId && s.roomId === prev.roomId) return;
       const parts = [s.buildingId, s.roomId].filter(Boolean) as string[];
       const next = parts.length ? `#/${parts.map(encodeURIComponent).join('/')}` : '';
