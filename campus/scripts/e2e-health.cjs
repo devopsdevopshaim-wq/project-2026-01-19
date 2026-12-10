@@ -95,8 +95,10 @@ const check = (c, m) => {
 
   // Esc closes the board and clears #/health
   await page.keyboard.press('Control+k');
+  await page.locator('[cmdk-input]').waitFor();
   await page.fill('[cmdk-input]', 'מצב מערכות');
-  await page.waitForTimeout(300);
+  // slow runners: press Enter only once the matching result is listed and selected
+  await page.locator('[cmdk-item][data-selected="true"]', { hasText: 'מצב מערכות' }).first().waitFor();
   await page.keyboard.press('Enter');
   await dialog.waitFor();
   check((await page.evaluate(() => location.hash)) === '#/health', 'Ctrl+K opens the board');
