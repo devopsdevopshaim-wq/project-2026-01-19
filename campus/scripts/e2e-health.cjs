@@ -55,7 +55,7 @@ const check = (c, m) => {
   check(true, '#/health opens the board');
 
   // wait until no row is still being checked
-  await page.waitForFunction(() => !document.querySelector('[role="dialog"] [role="status"]')?.textContent?.includes('בבדיקה'), null, { timeout: 120000 });
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"] [role="status"]')?.textContent?.includes('בבדיקה'), null, { timeout: 420000 }); // 65 sites, 6 at a time: slow runners need minutes
   const total = Number(await dialog.locator('[aria-pressed]').first().locator('span').first().textContent());
   const sum = await dialog.locator('[data-group]').evaluateAll((els) => els.reduce((n, e) => n + Number(e.querySelector('span')?.textContent || 0), 0));
   const rows = await dialog.locator('ul[aria-label="רשימת האתרים"] > li').count();
