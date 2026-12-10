@@ -100,7 +100,7 @@ async function listAccounts(): Promise<Account[]> {
   const r = await fetch(`${controlBase()}/connections?status=ACTIVE`, { headers: { Authorization: `Bearer ${key}` } });
   if (!r.ok) throw new Error('unavailable');
   const { connections } = (await r.json()) as {
-    connections: { connection_id: string; app: string; status: string; last_updated_time: string; metadata?: { email?: string } }[];
+    connections: { connection_id: string; app: string; status: string; creation_time: string; last_updated_time: string; metadata?: { email?: string } }[];
   };
   const slot = { 'google-mail': 'mail', 'google-drive': 'drive', 'google-calendar': 'calendar' } as const;
   const byEmail = new Map<string, Account>();
@@ -113,7 +113,9 @@ async function listAccounts(): Promise<Account[]> {
     acc[s] ??= c.connection_id;
     byEmail.set(email, acc);
   }
-  return [...byEmail.values()].filter((a) => a.mail || a.drive || a.calendar);
+  // the account connected first (the owner's) leads; later ones follow in the order they joined
+  const since = (email: string) => connections.filter((c) => c.metadata?.email === email).reduce((m, c) => (c.creation_time < m ? c.creation_time : m), '9');
+  return [...byEmail.values()].filter((a) => a.mail || a.drive || a.calendar).sort((a, b) => since(a.email).localeCompare(since(b.email)));
 }
 
 const TYPE: [RegExp, string][] = [
