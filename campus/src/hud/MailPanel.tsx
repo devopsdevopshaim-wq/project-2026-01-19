@@ -168,7 +168,9 @@ function MailView() {
   const listing = useMailbox((s) => s.listing);
   const account = useMailbox((s) => s.account);
   const acc = useMailbox((s) => s.accounts.find((a) => a.email === s.account));
+  const failed = useMailbox((s) => s.mailError);
   if (acc && !acc.mail) return <NotConnected what="הדואר" />;
+  if (failed && !folders.length) return <Note>לא הצלחתי לקרוא את הדואר של החשבון הזה. נסה לרענן בעוד רגע.</Note>;
   if (!folders.length) return <Spinner />;
   const cur = folders.find((f) => f.id === current);
   const gmail = `https://mail.google.com/mail/u/${account ? encodeURIComponent(account) : 0}/`;
