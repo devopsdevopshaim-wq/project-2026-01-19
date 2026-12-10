@@ -4,16 +4,12 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { Billboard, Text } from '@react-three/drei';
 import type { PlacedBuilding } from '@/lib/layout';
-import { STATUS_COLOR, STATUS_LABEL, type SiteStatus } from '@/lib/status';
+import { STATUS_COLOR, statusText, type SiteStatus } from '@/lib/status';
 import { FONT_BOLD, FONT_MEDIUM, PLANE } from './shared';
 
 const panelMat = new THREE.MeshBasicMaterial({ color: '#070d1a', transparent: true, opacity: 0.78, depthWrite: false });
 const noRay = () => null;
 
-function statusText(s: SiteStatus) {
-  if (s.state === 'online') return `${STATUS_LABEL.online} · ${s.ms}ms`;
-  return STATUS_LABEL[s.state];
-}
 
 /** Floating holographic sign above a building: name, live status, and (on hover) the tagline. */
 export default function HoloSign({

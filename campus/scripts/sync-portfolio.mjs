@@ -29,6 +29,17 @@ try {
   clearTimeout(t);
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const d = await r.json();
+  const owner = d.owner || 'devopsdevopshaim-wq';
+  /**
+   * The address SPIDER itself opens: an explicit https `url`, or else the project's GitHub Pages
+   * site built from `repo` (+ `start` page). Same rule as SPIDER's cards and its link check, so a
+   * project that is live in SPIDER is never shown as "under construction" in the campus.
+   */
+  const addressOf = (p) => {
+    if (typeof p.url === 'string' && p.url.startsWith('https://')) return p.url;
+    if (p.private || p.localhost || typeof p.repo !== 'string' || !/^[\w.-]+$/.test(p.repo)) return '';
+    return `https://${owner}.github.io/${p.repo}/${p.start ? encodeURIComponent(p.start) : ''}`;
+  };
   const projects = (d.projects ?? [])
     .filter((p) => !p.private)
     .map((p) => ({
@@ -36,7 +47,7 @@ try {
       title: clean(p.title ?? p.id),
       desc: clean(p.desc),
       category: String(p.category ?? 'other'),
-      url: typeof p.url === 'string' && p.url.startsWith('https://') ? p.url : '',
+      url: addressOf(p),
       features: Array.isArray(p.features) ? p.features.map(clean).slice(0, 4) : [],
       tech: Array.isArray(p.tech) ? p.tech.map(clean).slice(0, 6) : [],
     }));

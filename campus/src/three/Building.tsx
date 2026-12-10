@@ -23,7 +23,7 @@ export default function Building({ p }: { p: PlacedBuilding }) {
   const setHovered = useCampus((s) => s.setHoveredBuilding);
   const goBuilding = useCampus((s) => s.goBuilding);
   const { status } = useSiteStatus(p.def.url);
-  const offline = status.state === 'unconfigured' || status.state === 'offline';
+  const offline = status.state === 'unconfigured' || status.state === 'offline' || status.state === 'fault';
 
   const kit = useMemo(() => createKit(p.def.color, quality === 'high'), [p.def.color, quality]);
   const glassBase = useMemo(() => ({ glass: kit.glass.opacity }), [kit]);
