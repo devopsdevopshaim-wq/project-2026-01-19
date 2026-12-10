@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Activity, Bell, Building2, Check, ChevronLeft, Cloud, CloudRain, Gauge, House, MapPin, Moon, Radio, Search, Snowflake, Sun, SunMedium } from 'lucide-react';
+import { Activity, Bell, Mail, Building2, Check, ChevronLeft, Cloud, CloudRain, Gauge, House, MapPin, Moon, Radio, Search, Snowflake, Sun, SunMedium } from 'lucide-react';
 import { floors } from '@/data/floors';
 import { districts } from '@/data/districts';
 import { motion } from 'framer-motion';
@@ -10,6 +10,7 @@ import { buildingById, findRoom } from '@/lib/layout';
 import { useCampus } from '@/store/useCampus';
 import { cn } from '@/lib/utils';
 import { useDigest } from '@/lib/digest';
+import { useMailbox } from '@/lib/mailbox';
 import { useProblemCount } from './HealthBoard';
 
 function Crumb({ label, active, onClick, color, className }: { label: string; active: boolean; onClick: () => void; color?: string; className?: string }) {
@@ -96,6 +97,11 @@ export default function TopBar() {
           </Button>
         </Tip>
         <HealthButton />
+        <Tip label="תיבת הדואר: כל התיקיות, ההודעות והאחסון" side="bottom">
+          <Button variant="outline" size="icon" className="glass" onClick={() => useMailbox.getState().setOpen(true)} aria-label="תיבת הדואר">
+            <Mail className="text-sky-300" />
+          </Button>
+        </Tip>
         <DigestBell />
         <Conditions />
         <Tip label={quality === 'high' ? 'איכות גבוהה (צללים רכים + AO). לחץ למצב חסכוני' : 'מצב חסכוני. לחץ לאיכות גבוהה'} side="bottom">

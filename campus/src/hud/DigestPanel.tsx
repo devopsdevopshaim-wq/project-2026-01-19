@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { AlarmClock, CalendarDays, ExternalLink, FolderInput, Inbox, KeyRound, Link2, Lock, Mail, Pin, ShieldCheck, Siren, Star, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { personalLink, useDigest, type Digest, type DigestItem } from '@/lib/digest';
+import { useMailbox } from '@/lib/mailbox';
 import { cn } from '@/lib/utils';
 
 /** The morning digest as a system message (opened from the garden board or the bell). */
@@ -349,6 +350,19 @@ function Report({ d }: { d: Digest }) {
         <Card icon={Pin} title="לידיעה" tone="bg-slate-500/20 text-slate-300">
           <Items rows={d.fyi} dot="bg-slate-400" empty="" />
         </Card>
+      )}
+      {source === 'gmail' && (
+        <Button
+          variant="outline"
+          className="w-full"
+          onClick={() => {
+            useDigest.getState().setOpen(false);
+            useMailbox.getState().setOpen(true);
+          }}
+        >
+          <Mail />
+          פתח את תיבת הדואר: כל התיקיות וההודעות
+        </Button>
       )}
       {source === 'gmail' && <PhoneLink />}
       <div className="flex items-center justify-between pt-1 text-[11px] text-slate-500">
