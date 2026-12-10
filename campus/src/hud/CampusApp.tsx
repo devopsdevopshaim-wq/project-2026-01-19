@@ -6,6 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { useHashRoute } from '@/lib/useHashRoute';
 import { useLiveConditions } from '@/lib/live';
 import DigestPanel from './DigestPanel';
+import MailPanel from './MailPanel';
 import { useCampus } from '@/store/useCampus';
 import TopBar from './TopBar';
 import Dock from './Dock';
@@ -110,6 +111,7 @@ export default function CampusApp() {
         <EmbedModal />
         <HealthBoard />
         <DigestPanel />
+        <MailPanel />
       </main>
     </TooltipProvider>
   );

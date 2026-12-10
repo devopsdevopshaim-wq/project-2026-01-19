@@ -97,10 +97,34 @@ const write = (k: string, v: string | null) => {
 };
 const stored = () => read(LS);
 
-// a personal link (…/3d/#key=<passphrase>) unlocks this device once and is then removed from the address bar
-if (typeof window !== 'undefined' && /^#key=/.test(window.location.hash)) {
-  write(LS, decodeURIComponent(window.location.hash.slice(5)));
-  history.replaceState(null, '', window.location.pathname + window.location.search);
+// personal links: …/3d/#maton=<key> connects this device to Gmail, …/3d/#key=<passphrase> unlocks the
+// encrypted copy. Each is stored on the device once and removed from the address bar right away.
+if (typeof window !== 'undefined') {
+  const m = window.location.hash.match(/^#(maton|key)=(.+)$/);
+  if (m) {
+    write(m[1] === 'maton' ? MATON_LS : LS, decodeURIComponent(m[2]));
+    // the framework's router restores the URL it loaded with, so clear the link once it has started
+    const clear = () => {
+      if (/^#(maton|key)=/.test(window.location.hash)) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    };
+    clear();
+    [0, 500, 2000, 6000].forEach((t) => setTimeout(clear, t));
+  }
+}
+
+/** The Maton key this device was connected with (null when not connected). */
+export function matonKey() {
+  return read(MATON_LS);
+}
+/** Maton gateway base (?matonBase=<host> points elsewhere, used by the end-to-end test). */
+export function matonBase() {
+  return new URLSearchParams(location.search).get('matonBase') || 'https://gateway.maton.ai';
+}
+
+/** A link that connects another device (e.g. the phone) without typing: open it there once. */
+export function personalLink() {
+  const k = read(MATON_LS);
+  return k ? `${window.location.origin}${window.location.pathname}#maton=${encodeURIComponent(k)}` : null;
 }
 
 /**
