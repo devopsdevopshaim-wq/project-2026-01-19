@@ -277,8 +277,9 @@ function windowTextures() {
   };
   const r = rng(4242);
   // plaster grain (relief and a little colour)
-  for (let i = 0; i < 9000; i++) {
-    const v = 120 + Math.floor(r() * 40);
+  // (kept faint: strong grain reads as pitted stucco from a distance)
+  for (let i = 0; i < 6000; i++) {
+    const v = 137 + Math.floor(r() * 7);
     h.fillStyle = `rgb(${v},${v},${v})`;
     h.fillRect(r() * size, r() * size, 1 + r() * 2, 1 + r() * 2);
     g.fillStyle = `rgba(0,0,0,${r() * 0.035})`;
