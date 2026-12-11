@@ -5,10 +5,10 @@ import { useCampus } from '@/store/useCampus';
 import { useSun } from './world/Atmosphere';
 
 /**
- * Post-processing. Always: outline on hover, bloom, AgX tone mapping, SMAA, vignette.
+ * Post-processing. Always: outline on hover, bloom, neutral tone mapping, SMAA, vignette.
  * The composer switches the renderer's own tone mapping off, so it has to happen here: without
  * it, bright light is simply clipped (flat, washed-out highlights) instead of rolling off as a
- * camera would. AgX keeps hues true in strong light (sunset orange stays orange, not yellow).
+ * camera would. Khronos PBR Neutral keeps the materials’ own colours and only rolls off the highlights.
  * Full quality adds ambient occlusion (dropped only while the device struggles) and,
  * in daylight, god-rays from the low golden-hour sun when it is in view.
  */
@@ -29,7 +29,7 @@ export default function Effects() {
   );
   const occlusion = <N8AO halfRes quality="medium" aoRadius={2.4} distanceFalloff={1} intensity={day ? 2.4 : 2} color={day ? '#1a1208' : '#01030a'} />;
   const godRays = sun ? <GodRays sun={sun} samples={48} density={0.94} decay={0.93} weight={0.35} exposure={0.45} clampMax={1} blur /> : <></>;
-  const tone = <ToneMapping mode={ToneMappingMode.AGX} />;
+  const tone = <ToneMapping mode={ToneMappingMode.NEUTRAL} />;
   const key = `${ao}-${rays}-${day}`;
 
   if (ao && rays) {
