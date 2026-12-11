@@ -72,6 +72,14 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
         if (new URLSearchParams(window.location.search).has('debug')) Object.assign(window as object, { __scene: scene, __store: useCampus, __camera: camera });
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
+        // A software renderer (SwiftShader, llvmpipe: no GPU, or a blocklisted driver) can't keep up
+        // with AO and full resolution, so it starts in the lighter profile unless ?quality pins one.
+        if (!forced) {
+          const ctx = gl.getContext();
+          const info = ctx.getExtension('WEBGL_debug_renderer_info');
+          const name = String(ctx.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : ctx.RENDERER) || '');
+          if (/swiftshader|llvmpipe|softpipe|software/i.test(name)) setQuality('low');
+        }
         onReady?.();
       }}
       onPointerMissed={() => {
