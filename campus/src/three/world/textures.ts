@@ -58,7 +58,7 @@ function fbm(size: number, seed: number, cells = [64, 24, 8, 3]) {
   return out;
 }
 
-function normalFromHeight(h: Float32Array, size: number, strength: number) {
+export function normalFromHeight(h: Float32Array, size: number, strength: number) {
   const c = makeCanvas(size);
   const ctx = c.getContext('2d')!;
   const img = ctx.createImageData(size, size);

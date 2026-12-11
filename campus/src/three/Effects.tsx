@@ -27,7 +27,7 @@ export default function Effects() {
   ) : (
     <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.25} intensity={0.85} radius={0.75} />
   );
-  const occlusion = <N8AO halfRes quality="medium" aoRadius={2.4} distanceFalloff={1} intensity={day ? 2.4 : 2} color={day ? '#1a1208' : '#01030a'} />;
+  const occlusion = <N8AO halfRes quality="high" aoRadius={2.4} distanceFalloff={1} intensity={day ? 2.4 : 2} color={day ? '#1a1208' : '#01030a'} />;
   const godRays = sun ? <GodRays sun={sun} samples={48} density={0.94} decay={0.93} weight={0.35} exposure={0.45} clampMax={1} blur /> : <></>;
   const tone = <ToneMapping mode={ToneMappingMode.NEUTRAL} />;
   const key = `${ao}-${rays}-${day}`;

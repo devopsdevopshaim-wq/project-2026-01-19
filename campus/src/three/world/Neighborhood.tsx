@@ -7,7 +7,7 @@ import { BOULEVARD, DB, districts, forecourtLen, planterSpots, type District } f
 import { useCampus } from '@/store/useCampus';
 import { FONT_BOLD, FONT_MEDIUM, glow } from '../shared';
 import SmartBuilding from '../district/SmartBuilding';
-import { asphaltSet, paverSet } from './textures';
+import { asphaltSet, normalFromHeight, paverSet } from './textures';
 import { BLOCKS, CONNECTORS, CONNECTOR_W, OUTER, PITCH, PLAYGROUND, SHORE, connectorEnd, inLake, type Block } from './plan';
 import { rng } from './site';
 import { WX, addSnow } from './weather';
@@ -247,24 +247,43 @@ const FLOOR = 3.1;
 const BAY = 3.4;
 const TILE = 8;
 
-/** One 8 × 8 tile of windows (rendered as façade colour + glass), and the same tile's lit windows. */
+/**
+ * One 8 × 8 tile of windows: façade colour, relief (glass set back, frames and sills proud
+ * of the plaster), roughness (glossy glass that reflects the sky, matte plaster) and the
+ * same tile's lit windows for the night. Rain streaks under the sills, as on real blocks.
+ */
 function windowTextures() {
   const size = 512;
   const cell = size / TILE;
-  const make = () => {
+  const make = (fill: string) => {
     const c = document.createElement('canvas');
     c.width = c.height = size;
-    return c;
+    const x = c.getContext('2d')!;
+    x.fillStyle = fill;
+    x.fillRect(0, 0, size, size);
+    return [c, x] as const;
   };
-  const wall = make();
-  const lit = make();
-  const g = wall.getContext('2d')!;
-  const l = lit.getContext('2d')!;
-  g.fillStyle = '#ffffff';
-  g.fillRect(0, 0, size, size);
-  l.fillStyle = '#000000';
-  l.fillRect(0, 0, size, size);
+  const [wall, g] = make('#ffffff');
+  const [lit, l] = make('#000000');
+  // height: 0 = deepest (glass), 1 = most proud (sill); plaster sits at ~0.55
+  const [hc, h] = make('rgb(140,140,140)');
+  // roughness: white = matte
+  const [rc, ro] = make('rgb(232,232,232)');
+  const both = (fill: [string, string], x: number, y: number, w: number, hh: number) => {
+    h.fillStyle = fill[0];
+    h.fillRect(x, y, w, hh);
+    ro.fillStyle = fill[1];
+    ro.fillRect(x, y, w, hh);
+  };
   const r = rng(4242);
+  // plaster grain (relief and a little colour)
+  for (let i = 0; i < 9000; i++) {
+    const v = 120 + Math.floor(r() * 40);
+    h.fillStyle = `rgb(${v},${v},${v})`;
+    h.fillRect(r() * size, r() * size, 1 + r() * 2, 1 + r() * 2);
+    g.fillStyle = `rgba(0,0,0,${r() * 0.035})`;
+    g.fillRect(r() * size, r() * size, 1 + r() * 3, 1 + r() * 3);
+  }
   for (let y = 0; y < TILE; y++) {
     for (let x = 0; x < TILE; x++) {
       const px = x * cell;
@@ -276,29 +295,47 @@ function windowTextures() {
       // subtle plaster variation per bay
       g.fillStyle = `rgba(0,0,0,${0.02 + r() * 0.04})`;
       g.fillRect(px, py, cell, cell);
+      // rain streaks: dirt washed down from the sill, fading towards the next floor
+      const streak = g.createLinearGradient(0, oy + wh + 8, 0, py + cell + cell * 0.18);
+      streak.addColorStop(0, `rgba(40,34,26,${0.1 + r() * 0.1})`);
+      streak.addColorStop(1, 'rgba(40,34,26,0)');
+      g.fillStyle = streak;
+      for (let k = 0; k < 3; k++) g.fillRect(ox + r() * ww, oy + wh + 8, 2 + r() * 5, cell * (0.35 + r() * 0.3));
+      // slab line between floors
+      g.fillStyle = 'rgba(0,0,0,0.05)';
+      g.fillRect(px, py + cell - 2, cell, 2);
+      both(['rgb(160,160,160)', 'rgb(220,220,220)'], px, py + cell - 3, cell, 3);
       // frame, glass with a sky gradient, mullion
       g.fillStyle = '#5f6670';
       g.fillRect(ox - 3, oy - 3, ww + 6, wh + 6);
+      both(['rgb(185,185,185)', 'rgb(110,110,110)'], ox - 3, oy - 3, ww + 6, wh + 6);
       const grad = g.createLinearGradient(0, oy, 0, oy + wh);
       grad.addColorStop(0, '#9fb3c8');
       grad.addColorStop(1, '#2c3a4b');
       g.fillStyle = grad;
       g.fillRect(ox, oy, ww, wh);
+      both(['rgb(40,40,40)', 'rgb(14,14,14)'], ox, oy, ww, wh);
       g.fillStyle = '#5f6670';
       g.fillRect(ox + ww / 2 - 1.5, oy, 3, wh);
+      both(['rgb(120,120,120)', 'rgb(110,110,110)'], ox + ww / 2 - 1.5, oy, 3, wh);
       // shutters (תריסים) half down on some windows
       const shut = r();
       if (shut < 0.35) {
+        const sh = wh * (0.3 + r() * 0.6);
         g.fillStyle = '#c9c4ba';
-        g.fillRect(ox, oy, ww, wh * (0.3 + r() * 0.6));
-        for (let k = oy; k < oy + wh * 0.9; k += 4) {
+        g.fillRect(ox, oy, ww, sh);
+        both(['rgb(95,95,95)', 'rgb(150,150,150)'], ox, oy, ww, sh);
+        for (let k = oy; k < oy + sh - 2; k += 4) {
           g.fillStyle = 'rgba(0,0,0,0.08)';
           g.fillRect(ox, k, ww, 1);
+          h.fillStyle = 'rgb(70,70,70)';
+          h.fillRect(ox, k, ww, 1);
         }
       }
       // sill
       g.fillStyle = '#d8d3c9';
       g.fillRect(ox - 6, oy + wh + 3, ww + 12, 5);
+      both(['rgb(240,240,240)', 'rgb(190,190,190)'], ox - 6, oy + wh + 3, ww + 12, 5);
       // lit at night (warm or cool)
       if (r() < 0.42 && shut > 0.2) {
         l.fillStyle = r() < 0.7 ? '#ffcf8a' : '#cfe3ff';
@@ -306,6 +343,9 @@ function windowTextures() {
       }
     }
   }
+  const px = h.getImageData(0, 0, size, size).data;
+  const height = new Float32Array(size * size);
+  for (let i = 0; i < height.length; i++) height[i] = px[i * 4] / 255;
   const t = (c: HTMLCanvasElement, srgb: boolean) => {
     const x = new THREE.CanvasTexture(c);
     if (srgb) x.colorSpace = THREE.SRGBColorSpace;
@@ -313,7 +353,7 @@ function windowTextures() {
     x.anisotropy = 8;
     return x;
   };
-  return { map: t(wall, true), emissive: t(lit, true) };
+  return { map: t(wall, true), emissive: t(lit, true), normal: t(normalFromHeight(height, size, 2.4), false), rough: t(rc, false) };
 }
 
 const SKINS = ['#efeae0', '#e2d3b1', '#d6d1c8'].map((c) => new THREE.Color(c));
@@ -376,11 +416,15 @@ function Residential() {
       new THREE.MeshStandardMaterial({
         map: tex.map,
         vertexColors: true,
-        roughness: 0.85,
+        // relief and glossy glass: windows sit back in the wall and reflect the sky
+        normalMap: tex.normal,
+        normalScale: new THREE.Vector2(1, 1),
+        roughnessMap: tex.rough,
+        roughness: 1,
         emissiveMap: tex.emissive,
         emissive: new THREE.Color('#ffffff'),
         emissiveIntensity: 0,
-        envMapIntensity: 0.6,
+        envMapIntensity: 0.9,
       }),
     [tex],
   );
