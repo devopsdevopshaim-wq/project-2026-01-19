@@ -36,6 +36,8 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
   const degraded = useCampus((s) => s.degraded);
   const setQuality = useCampus((s) => s.setQuality);
   const setDegraded = useCampus((s) => s.setDegraded);
+  // The status board covers the whole scene behind a blur: stop drawing frames nobody sees.
+  const paused = useCampus((s) => s.healthOpen);
 
   const forced = useMemo(() => {
     if (typeof window === 'undefined') return null;
@@ -63,6 +65,7 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
 
   return (
     <Canvas
+      frameloop={paused ? 'demand' : 'always'}
       shadows="percentage"
       dpr={[1, maxDpr]}
       camera={{ position: [160, 170, 200], fov: 42, near: 0.5, far: 2000 }}
