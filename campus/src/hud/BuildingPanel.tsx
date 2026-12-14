@@ -24,7 +24,7 @@ export default function BuildingPanel() {
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: 40, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-          className="glass pointer-events-auto absolute z-20 flex flex-col overflow-hidden rounded-2xl max-sm:inset-x-3 max-sm:bottom-[84px] max-sm:max-h-[42vh] sm:top-20 sm:right-4 sm:w-[340px] sm:max-h-[calc(100vh-190px)]"
+          className="glass pointer-events-auto absolute z-20 flex flex-col overflow-hidden rounded-2xl max-sm:inset-x-3 max-sm:bottom-[84px] max-sm:max-h-[42vh] sm:top-20 sm:right-4 lg:right-[5.5rem] sm:w-[340px] sm:max-h-[calc(100vh-190px)]"
           aria-label={`בניין ${b.def.name}`}
         >
           <div className="h-1 w-full" style={{ background: `linear-gradient(90deg, transparent, ${b.def.color})` }} />

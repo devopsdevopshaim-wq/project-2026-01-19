@@ -9,6 +9,7 @@ import DigestPanel from './DigestPanel';
 import MailPanel from './MailPanel';
 import { useCampus } from '@/store/useCampus';
 import TopBar from './TopBar';
+import SidePanel from './SidePanel';
 import Dock from './Dock';
 import Minimap from './Minimap';
 import BuildingPanel from './BuildingPanel';
@@ -95,6 +96,8 @@ export default function CampusApp() {
 
         {ready && (
           <>
+            {/* the rail comes first: its buttons are the visible ones on large screens */}
+            <SidePanel />
             <TopBar />
             <BuildingPanel />
             <RoomPanel />

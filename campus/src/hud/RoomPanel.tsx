@@ -22,7 +22,7 @@ export default function RoomPanel() {
           animate={{ x: 0, opacity: 1, filter: 'blur(0px)' }}
           exit={{ x: 60, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 240, damping: 28, delay: 0.35 }}
-          className="glass pointer-events-auto absolute z-20 flex flex-col overflow-hidden rounded-2xl max-sm:inset-x-3 max-sm:bottom-[84px] max-sm:max-h-[50vh] sm:top-20 sm:right-4 sm:w-[380px] sm:max-h-[calc(100vh-190px)]"
+          className="glass pointer-events-auto absolute z-20 flex flex-col overflow-hidden rounded-2xl max-sm:inset-x-3 max-sm:bottom-[84px] max-sm:max-h-[50vh] sm:top-20 sm:right-4 lg:right-[5.5rem] sm:w-[380px] sm:max-h-[calc(100vh-190px)]"
           aria-label={`חדר ${cell.room.name}`}
         >
           <div className="h-1 w-full" style={{ background: `linear-gradient(90deg, transparent, ${b.def.color})` }} />

@@ -69,6 +69,7 @@ export default function CameraRig() {
   const buildingId = useCampus((s) => s.buildingId);
   const roomId = useCampus((s) => s.roomId);
   const resetTick = useCampus((s) => s.resetTick);
+  const tour = useCampus((s) => s.tour && !s.buildingId);
   const setFlying = useCampus((s) => s.setFlying);
   const anchor = useRef(new THREE.Vector3());
   const panRadius = useRef(60);
@@ -166,6 +167,10 @@ export default function CameraRig() {
       minPolarAngle={0.12}
       maxPolarAngle={Math.PI / 2 - 0.12}
       screenSpacePanning={false}
+      autoRotate={tour}
+      autoRotateSpeed={0.55}
+      // the viewer grabs the camera: the tour ends
+      onStart={() => useCampus.getState().tour && useCampus.getState().setTour(false)}
     />
   );
 }

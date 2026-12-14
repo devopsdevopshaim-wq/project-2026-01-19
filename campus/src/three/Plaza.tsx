@@ -55,13 +55,13 @@ function Lawn() {
       normalScale: new THREE.Vector2(0.6, 0.6),
       aoMap: macro,
       aoMapIntensity: 0.45,
-      color: '#a6c478',
+      color: '#a9d07a',
       roughness: 0.95,
       envMapIntensity: 0.4,
     }), 1);
   }, [grass, soilNormal]);
   // winter: rain darkens and wets the grass, snow covers it
-  const base = useMemo(() => new THREE.Color('#a6c478'), []);
+  const base = useMemo(() => new THREE.Color('#a9d07a'), []);
   const wet = useMemo(() => new THREE.Color('#71904f'), []);
   useFrame(() => {
     mat.color.copy(base).lerp(wet, WX.rain * 0.7);
