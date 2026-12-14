@@ -132,11 +132,13 @@ interface Lot {
 const TINTS = ['#f1ede4', '#e9e3d6', '#dcdcd8', '#f4f1ea', '#d8d2c4', '#cfd6dc', '#e6dfcf'].map((c) => new THREE.Color(c));
 
 function lots(dense: boolean): Lot[] {
+  // the light profile (phones, software rendering) keeps the nearer city and lets the haze do the rest
+  const reach = dense ? BUILD_R : 820;
   const r = rng(77031);
   const out: Lot[] = [];
   const keep = dense ? 1 : 0.55;
-  for (let bx = -BUILD_R; bx < BUILD_R; bx += BLOCK) {
-    for (let bz = -BUILD_R; bz < BUILD_R; bz += BLOCK) {
+  for (let bx = -reach; bx < reach; bx += BLOCK) {
+    for (let bz = -reach; bz < reach; bz += BLOCK) {
       // lots line the inside of the block, clear of the streets
       const x0 = Math.floor(bx / BLOCK) * BLOCK + STREET + 3;
       const z0 = Math.floor(bz / BLOCK) * BLOCK + STREET + 3;
@@ -149,7 +151,7 @@ function lots(dense: boolean): Lot[] {
         const x = x0 + w / 2 + r() * (inner - w);
         const z = z0 + d / 2 + r() * (inner - d);
         const dist = Math.hypot(x, z);
-        if (dist < INNER + 12 || dist > BUILD_R) continue;
+        if (dist < INNER + 12 || dist > reach) continue;
         if (keepOffLake(x, z, 34)) continue;
         // low near the campus, a skyline of towers further out
         const near = THREE.MathUtils.clamp((dist - INNER) / 260, 0, 1);
@@ -260,12 +262,13 @@ export default function Skyline() {
     // street trees along the block edges and in courtyards
     const r = rng(5150);
     const trees: [number, number, number][] = [];
-    const want = dense ? 5200 : 2200;
+    const want = dense ? 5200 : 1100;
+    const reach = dense ? BUILD_R : 820;
     for (let i = 0; trees.length < want && i < want * 6; i++) {
-      const x = (r() * 2 - 1) * BUILD_R;
-      const z = (r() * 2 - 1) * BUILD_R;
+      const x = (r() * 2 - 1) * reach;
+      const z = (r() * 2 - 1) * reach;
       const d = Math.hypot(x, z);
-      if (d < INNER + 8 || d > BUILD_R) continue;
+      if (d < INNER + 8 || d > reach) continue;
       if (keepOffLake(x, z, 30)) continue;
       const lx = ((x % BLOCK) + BLOCK) % BLOCK;
       const lz = ((z % BLOCK) + BLOCK) % BLOCK;
