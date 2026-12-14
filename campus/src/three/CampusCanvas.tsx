@@ -89,7 +89,7 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
       frameloop={paused ? 'demand' : 'always'}
       shadows="percentage"
       dpr={[1, maxDpr]}
-      camera={{ position: [160, 170, 200], fov: 42, near: 0.5, far: 2000 }}
+      camera={{ position: [160, 170, 200], fov: 42, near: 0.5, far: 6000 }}
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
       onCreated={({ gl, scene, camera }) => {
         // ?debug exposes the scene for inspection from the browser console / tests
@@ -144,7 +144,9 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
         <Suspense fallback={null}>
           <Neighborhood />
         </Suspense>
-        <Skyline />
+        <Suspense fallback={null}>
+          <Skyline />
+        </Suspense>
         <Suspense fallback={null}>
           <Waterfront />
         </Suspense>

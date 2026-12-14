@@ -2,6 +2,8 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
+import { useTexture } from '@react-three/drei';
+import { asset } from '@/lib/utils';
 import { useCampus } from '@/store/useCampus';
 import { inLake, SHORE } from './plan';
 import { rng } from './site';
@@ -25,14 +27,14 @@ const keepOffLake = (x: number, z: number, m: number) => inLake(x, z, SHORE.prom
 
 /* ── ground: streets, pavements, roofs and green courtyards, one tile = one block ── */
 
-function groundTexture() {
-  const S = 512;
+function groundTexture(grass: CanvasImageSource) {
+  const S = 1024;
   const c = document.createElement('canvas');
   c.width = c.height = S;
   const g = c.getContext('2d')!;
   const px = S / BLOCK;
   // pavement
-  g.fillStyle = '#b9b4aa';
+  g.fillStyle = '#a39e95';
   g.fillRect(0, 0, S, S);
   // street along two edges (the tile repeats, so every block is ringed by streets)
   g.fillStyle = '#6f7276';
@@ -57,8 +59,20 @@ function groundTexture() {
   }
   // inner block: a green courtyard with lawn variation and tree canopies
   const m = (STREET + 3) * px;
-  g.fillStyle = '#7fa45a';
+  // courtyard: the photographed lawn, a little muted (seen from far away)
+  g.save();
+  g.beginPath();
+  g.rect(m, m, S - m - 3 * px, S - m - 3 * px);
+  g.clip();
+  const pat = g.createPattern(grass, 'repeat');
+  if (pat) {
+    pat.setTransform(new DOMMatrix().scale(0.22));
+    g.fillStyle = pat;
+  } else g.fillStyle = '#6f8f4e';
   g.fillRect(m, m, S - m - 3 * px, S - m - 3 * px);
+  g.fillStyle = 'rgba(120,120,100,0.18)';
+  g.fillRect(m, m, S - m - 3 * px, S - m - 3 * px);
+  g.restore();
   const r = rng(4242);
   for (let i = 0; i < 900; i++) {
     g.fillStyle = `rgba(${60 + r() * 50},${110 + r() * 50},${40 + r() * 30},0.35)`;
@@ -171,13 +185,25 @@ function lots(dense: boolean): Lot[] {
   return kept;
 }
 
-/** Window grid from world position: storeys of 3.2 m, bays of 3 m; glass, frames and slabs. */
-function facadeMaterial(night: { value: number }) {
+const CITY_TEX = [asset('/textures/city/office.jpg'), asset('/textures/city/night_windows.jpg'), asset('/textures/city/curtain_wall.jpg')];
+
+/**
+ * Façades from world position, so every box gets real-scale windows whatever its size:
+ * - housing: plaster with a 3 m × 3.2 m window grid (procedural, tinted per building);
+ * - offices: a photographed ribbon-window façade (ambientCG Facade006, CC0);
+ * - towers: a photographed glass curtain wall (ambientCG Facade002, CC0);
+ * - at night: photographed lit windows with people and blinds (ambientCG Facade009, CC0).
+ */
+function facadeMaterial(night: { value: number }, tex: THREE.Texture[]) {
+  const [office, nightWin, curtain] = tex;
   const m = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, envMapIntensity: 0.7 });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = night;
+    sh.uniforms.uOffice = { value: office };
+    sh.uniforms.uNightWin = { value: nightWin };
+    sh.uniforms.uCurtain = { value: curtain };
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWp;\nvarying vec3 vWn;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWp;\nvarying vec3 vWn;\nvarying float vKind;')
       .replace(
         '#include <worldpos_vertex>',
         `#include <worldpos_vertex>
@@ -190,10 +216,18 @@ function facadeMaterial(night: { value: number }) {
         #ifdef USE_INSTANCING
           nm = nm * mat3(instanceMatrix);
         #endif
-        vWn = normalize(nm * objectNormal);`,
+        vWn = normalize(nm * objectNormal);
+        // 0 = housing, 1 = office, 2 = glass tower: from the building's height and position
+        float kh = 0.0;
+        #ifdef USE_INSTANCING
+          float bh = length(instanceMatrix[1].xyz);
+          float hs = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
+          kh = bh > 45.0 ? 2.0 : (hs < 0.34 ? 1.0 : 0.0);
+        #endif
+        vKind = kh;`,
       );
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWp;\nvarying vec3 vWn;\nuniform float uNight;\nfloat hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWp;\nvarying vec3 vWn;\nvarying float vKind;\nuniform float uNight;\nuniform sampler2D uOffice;\nuniform sampler2D uNightWin;\nuniform sampler2D uCurtain;\nfloat hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
@@ -206,18 +240,40 @@ function facadeMaterial(night: { value: number }) {
         vec3 glass = mix(vec3(0.22, 0.31, 0.40), vec3(0.42, 0.55, 0.66), hash2(cellId));
         diffuseColor.rgb = mix(diffuseColor.rgb, glass, win * 0.92);
         diffuseColor.rgb *= 1.0 - slab * 0.18;
+        // photographed façades for offices (one ribbon-window tile ≈ 20 m × 25.6 m) and towers
+        float isOffice = wall * step(0.5, vKind) * (1.0 - step(1.5, vKind));
+        float isTower = wall * step(1.5, vKind);
+        vec3 officeC = texture2D(uOffice, f / vec2(20.0, 25.6)).rgb;
+        vec3 towerC = texture2D(uCurtain, f / vec2(36.0, 36.0)).rgb;
+        diffuseColor.rgb = mix(diffuseColor.rgb, officeC * 1.08, isOffice);
+        diffuseColor.rgb = mix(diffuseColor.rgb, towerC * 1.15, isTower);
+        win = mix(win, 0.0, isOffice + isTower);
         // roofs: light grey membrane
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.72, 0.70), step(0.5, vWn.y));
-        float lit = step(0.55, hash2(cellId + 17.0)) * win;`,
+        float roofV = hash2(floor(vWp.xz / 9.0));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.3, 0.3) + roofV * 0.1, step(0.5, vWn.y));
+        // night: photographed lit windows (blinds, people, desk lamps), a different crop per building
+        vec2 nuv = f / vec2(30.0, 32.0) + vec2(hash2(floor(vWp.xz / 40.0)), 0.0);
+        vec3 lit = texture2D(uNightWin, nuv).rgb * wall * step(3.0, vWp.y);`,
       )
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, win);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.78, 0.48) * lit * uNight * 1.6;');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, win);\nroughnessFactor = mix(roughnessFactor, 0.35, isOffice);\nroughnessFactor = mix(roughnessFactor, 0.08, isTower);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lit * uNight * 2.2;');
   };
   return m;
 }
 
+/** A clumpy canopy: a subdivided sphere with its surface pushed in and out (smooth-shaded). */
 function treeGeometry() {
-  const g = new THREE.IcosahedronGeometry(1, 1);
+  const g = new THREE.IcosahedronGeometry(1, 3);
+  const p = g.attributes.position;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const n = 1 + 0.16 * Math.sin(v.x * 5.1 + v.y * 3.3) * Math.cos(v.z * 4.7 - v.y * 2.1) + 0.08 * Math.sin(v.x * 11 + v.z * 9);
+    v.multiplyScalar(n);
+    v.y *= 0.85;
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals();
   g.translate(0, 1, 0);
   return g;
 }
@@ -227,23 +283,37 @@ export default function Skyline() {
   const night = useCampus((s) => s.timeOfDay === 'night');
   const dense = quality === 'high';
 
+  const grassTex = useTexture(asset('/textures/grass_cc0.jpg'));
   const ground = useMemo(() => {
-    const map = groundTexture();
+    const map = groundTexture(grassTex.image as CanvasImageSource);
     const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.95, envMapIntensity: 0.3 });
-    return { geo: groundGeometry(), mat, map };
-  }, []);
+    // a ring past the modelled city, with the same city-block UVs (its local y is world −z)
+    const ring = new THREE.RingGeometry(OUTER_R - 30, 5600, 96, 1);
+    const p = ring.attributes.position;
+    const uv = ring.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / BLOCK, p.getY(i) / BLOCK);
+    return { geo: groundGeometry(), mat, map, ring };
+  }, [grassTex]);
   useEffect(() => () => {
     ground.geo.dispose();
+    ground.ring.dispose();
     ground.mat.dispose();
     ground.map.dispose();
   }, [ground]);
 
   const nightU = useMemo(() => ({ value: 0 }), []);
+  const tex = useTexture(CITY_TEX);
   const city = useMemo(() => {
+    tex.forEach((t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+      t.needsUpdate = true;
+    });
     const list = lots(dense);
     const geo = new THREE.BoxGeometry(1, 1, 1);
     geo.translate(0, 0.5, 0);
-    const mat = facadeMaterial(nightU);
+    const mat = facadeMaterial(nightU, tex);
     const mesh = new THREE.InstancedMesh(geo, mat, list.length);
     const o = new THREE.Object3D();
     list.forEach((l, i) => {
@@ -277,9 +347,9 @@ export default function Skyline() {
       trees.push([x, z, 2.6 + r() * 2.6]);
     }
     const tgeo = treeGeometry();
-    const tmat = new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true, envMapIntensity: 0.4 });
+    const tmat = new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.35 });
     const tm = new THREE.InstancedMesh(tgeo, tmat, trees.length);
-    const greens = ['#4d7d33', '#5b8f3a', '#3f6e2c', '#6a9a45'].map((c) => new THREE.Color(c));
+    const greens = ['#4a6e32', '#58803a', '#3e6230', '#66884a', '#52743e', '#6f8c4f'].map((c) => new THREE.Color(c));
     trees.forEach(([x, z, s], i) => {
       o.position.set(x, 1.2, z);
       o.rotation.set(0, r() * 6, 0);
@@ -293,7 +363,7 @@ export default function Skyline() {
     tm.frustumCulled = false;
     tm.raycast = noRay;
     return { mesh, geo, mat, tm, tgeo, tmat };
-  }, [dense, nightU]);
+  }, [dense, nightU, tex]);
   useEffect(() => () => {
     city.geo.dispose();
     city.mat.dispose();
@@ -310,6 +380,8 @@ export default function Skyline() {
   return (
     <group>
       <mesh geometry={ground.geo} material={ground.mat} position={[0, 0.03, 0]} receiveShadow raycast={noRay} />
+      {/* beyond the modelled city: the same ground out to where the haze swallows it */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} geometry={ground.ring} material={ground.mat} raycast={noRay} />
       <primitive object={city.mesh} />
       <primitive object={city.tm} />
     </group>

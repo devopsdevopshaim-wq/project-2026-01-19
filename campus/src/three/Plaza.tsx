@@ -36,14 +36,14 @@ function pbr(set: PbrSet, rx: number, ry: number, extra: THREE.MeshStandardMater
 /* ───────────────────────────────── ground ───────────────────────────────── */
 
 function Lawn() {
-  const [grass, soilNormal] = useTexture([asset('/textures/grass.jpg'), asset('/textures/dirt_normal.jpg')]);
+  const [grass, soilNormal] = useTexture([asset('/textures/grass_cc0.jpg'), asset('/textures/grass_cc0_normal.jpg')]);
   const mat = useMemo(() => {
     const map = grass.clone();
     const normalMap = soilNormal.clone();
     map.colorSpace = THREE.SRGBColorSpace;
     for (const t of [map, normalMap]) {
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(330, 330); // ≈ 4.2 m per tile
+      t.repeat.set(560, 560); // ≈ 2.5 m per tile (photographed lawn, ambientCG Grass001, CC0)
       t.anisotropy = 8;
       t.needsUpdate = true;
     }
@@ -52,21 +52,21 @@ function Lawn() {
     return addSnow(new THREE.MeshStandardMaterial({
       map,
       normalMap,
-      normalScale: new THREE.Vector2(0.6, 0.6),
+      normalScale: new THREE.Vector2(0.8, 0.8),
       aoMap: macro,
       aoMapIntensity: 0.45,
-      color: '#a9d07a',
+      color: '#e4f0cf',
       roughness: 0.95,
       envMapIntensity: 0.4,
     }), 1);
   }, [grass, soilNormal]);
   // winter: rain darkens and wets the grass, snow covers it
-  const base = useMemo(() => new THREE.Color('#a9d07a'), []);
+  const base = useMemo(() => new THREE.Color('#e4f0cf'), []);
   const wet = useMemo(() => new THREE.Color('#71904f'), []);
   useFrame(() => {
     mat.color.copy(base).lerp(wet, WX.rain * 0.7);
     mat.roughness = 0.95 - WX.rain * 0.35;
-    mat.normalScale.setScalar(0.6 - WX.snow * 0.45);
+    mat.normalScale.setScalar(0.8 - WX.snow * 0.6);
   });
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={mat} raycast={noRay}>
@@ -291,4 +291,4 @@ export default function Plaza() {
   );
 }
 
-useTexture.preload([asset('/textures/grass.jpg'), asset('/textures/dirt_normal.jpg')]);
+useTexture.preload([asset('/textures/grass_cc0.jpg'), asset('/textures/grass_cc0_normal.jpg')]);
