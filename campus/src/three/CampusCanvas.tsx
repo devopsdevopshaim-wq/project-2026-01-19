@@ -1,7 +1,7 @@
 'use client';
-import { Suspense, useEffect, useMemo } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import { Selection } from '@react-three/postprocessing';
 import { placedBuildings } from '@/lib/layout';
@@ -14,6 +14,7 @@ import Water from './world/Water';
 import People from './world/People';
 import Life from './world/Life';
 import Neighborhood from './world/Neighborhood';
+import Skyline from './world/Skyline';
 import Waterfront from './world/Waterfront';
 import WeatherFx from './world/weather';
 import Garden from './world/Garden';
@@ -22,6 +23,26 @@ import Plaza from './Plaza';
 import Building from './Building';
 import CameraRig from './CameraRig';
 import Effects from './Effects';
+
+/**
+ * Large screens have the navigation rail on the start (right) edge: shift the projection so the
+ * scene is centred in the space left beside it, easing when the rail folds or unfolds.
+ */
+function RailOffset() {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const size = useThree((s) => s.size);
+  const folded = useCampus((s) => !!s.buildingId || s.directoryOpen || !!s.activeFloor);
+  const cur = useRef(0);
+  useEffect(() => () => camera.clearViewOffset(), [camera]);
+  useFrame(() => {
+    const want = size.width >= 1024 ? ((folded ? 64 : 248) + 16) / 2 : 0;
+    if (Math.abs(want - cur.current) < 0.25 && camera.view?.offsetX === cur.current) return;
+    cur.current += (want - cur.current) * 0.12;
+    if (Math.abs(want - cur.current) < 0.25) cur.current = want;
+    camera.setViewOffset(size.width, size.height, cur.current, 0, size.width, size.height);
+  });
+  return null;
+}
 
 /** Advances the one shared shader clock. */
 function Clock() {
@@ -68,7 +89,7 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
       frameloop={paused ? 'demand' : 'always'}
       shadows="percentage"
       dpr={[1, maxDpr]}
-      camera={{ position: [160, 170, 200], fov: 42, near: 0.5, far: 2000 }}
+      camera={{ position: [160, 170, 200], fov: 42, near: 0.5, far: 6000 }}
       gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
       onCreated={({ gl, scene, camera }) => {
         // ?debug exposes the scene for inspection from the browser console / tests
@@ -105,6 +126,7 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
         />
       )}
       <Clock />
+      <RailOffset />
       <Suspense fallback={null}>
         <Atmosphere />
       </Suspense>
@@ -121,6 +143,9 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
         </Suspense>
         <Suspense fallback={null}>
           <Neighborhood />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Skyline />
         </Suspense>
         <Suspense fallback={null}>
           <Waterfront />

@@ -47,6 +47,8 @@ interface CampusState {
   /** Floor whose panel is open (after a visit, or from the directory). */
   activeFloor: number | null;
   directoryOpen: boolean;
+  /** 360° tour: the camera circles the campus slowly until the viewer takes over. */
+  tour: boolean;
   /** The 2D "מצב מערכות" board (all sites and their real status). */
   healthOpen: boolean;
 
@@ -55,6 +57,7 @@ interface CampusState {
   goRoom: (buildingId: string, roomId: string) => void;
   back: () => void;
   resetCamera: () => void;
+  setTour: (v: boolean) => void;
   setHoveredBuilding: (id: string | null) => void;
   setHoveredRoom: (id: string | null) => void;
   setFlying: (v: boolean) => void;
@@ -103,6 +106,7 @@ export const useCampus = create<CampusState>((set, get) => ({
   visit: null,
   activeFloor: null,
   directoryOpen: false,
+  tour: false,
   healthOpen: false,
 
   goCampus: () => set({ buildingId: null, roomId: null, hoveredRoom: null, activeFloor: null }),
@@ -126,6 +130,7 @@ export const useCampus = create<CampusState>((set, get) => ({
     else if (buildingId) set({ buildingId: null });
   },
   resetCamera: () => set((s) => ({ resetTick: s.resetTick + 1 })),
+  setTour: (v) => set({ tour: v }),
   setHoveredBuilding: (id) => set({ hoveredBuilding: id }),
   setHoveredRoom: (id) => set({ hoveredRoom: id }),
   setFlying: (v) => set({ flying: v }),

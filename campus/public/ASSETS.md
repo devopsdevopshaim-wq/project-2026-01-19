@@ -13,5 +13,10 @@ Regenerate with `node scripts/fetch-assets.mjs && node scripts/generate-trees.cj
 | `models/stork.glb`, `models/parrot.glb`, `models/flamingo.glb` | three.js examples (from the "ro.me" project) | Distributed with three.js examples; check the original terms before commercial use |
 | `textures/waternormals.jpg` | three.js examples | Distributed with three.js (MIT repository) |
 | `hdr/city.exr` | @pmndrs/assets (Poly Haven HDRI) | CC0 |
+| `hdr/sky_day.jpg`, `hdr/sky_day_1k.hdr` | Poly Haven "Kloofendal 48d Partly Cloudy (Pure Sky)" by Greg Zaal, 2K HDR downsampled to a 1K HDR (lighting) and a tone-mapped 2K JPG (background) | CC0 |
+| `textures/grass_cc0*.jpg` | ambientCG "Grass001" (Color, NormalGL), resized | CC0 |
+| `textures/city/office.jpg` | ambientCG "Facade006" (Color), resized | CC0 |
+| `textures/city/curtain_wall.jpg` | ambientCG "Facade002" (Color), resized | CC0 |
+| `textures/city/night_windows.jpg` | ambientCG "Facade009" (Color, lit windows at night), resized | CC0 |
 
 Procedural (no third-party content): paver, concrete, asphalt and hedge PBR textures (`src/three/world/textures.ts`).

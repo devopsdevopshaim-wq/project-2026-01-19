@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Tip } from '@/components/ui/tooltip';
 import { buildingById, findRoom } from '@/lib/layout';
-import { useCampus } from '@/store/useCampus';
+import { useCampus, useCameraHud } from '@/store/useCampus';
 import { cn } from '@/lib/utils';
 import { useDigest } from '@/lib/digest';
 import { useMailbox } from '@/lib/mailbox';
@@ -35,6 +35,8 @@ export default function TopBar() {
   const buildingId = useCampus((s) => s.buildingId);
   const roomId = useCampus((s) => s.roomId);
   const quality = useCampus((s) => s.quality);
+  // on large screens the side rail sits at the start edge: the crumbs move past it
+  const folded = useCampus((s) => !!s.buildingId || s.directoryOpen || !!s.activeFloor);
   const { goCampus, goBuilding, setSearchOpen, setQuality } = useCampus.getState();
 
   const b = buildingId ? buildingById.get(buildingId) : undefined;
@@ -45,7 +47,7 @@ export default function TopBar() {
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
-      className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-3 sm:p-4"
+      className={cn('pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-3 sm:p-4', folded ? 'lg:ps-[6.5rem]' : 'lg:ps-[18rem]')}
     >
       <nav aria-label="מיקום בקמפוס" className="glass pointer-events-auto flex min-w-0 items-center gap-1 rounded-2xl p-1.5 pe-2">
         <Tip label="חזרה למתחם הראשי" side="bottom">
@@ -73,7 +75,7 @@ export default function TopBar() {
       </nav>
 
       <div className="pointer-events-auto flex shrink-0 items-center gap-2">
-        <Button variant="outline" className="glass hidden sm:inline-flex" onClick={() => setSearchOpen(true)}>
+        <Button variant="outline" className="glass hidden sm:inline-flex lg:hidden" onClick={() => setSearchOpen(true)}>
           <Search />
           <span>חיפוש אתר או חדר</span>
           <kbd className="rounded-md border border-white/15 px-1.5 text-[10px] text-slate-400">Ctrl K</kbd>
@@ -84,7 +86,7 @@ export default function TopBar() {
         <Tip label={`שכונת SPIDER: ${districts.length} בניינים חכמים, ${floors.length} קומות, קומה לכל אתר`} side="bottom">
           <Button
             variant="outline"
-            className="glass gap-1.5 px-3"
+            className="glass gap-1.5 px-3 lg:hidden"
             onClick={() => {
               const st = useCampus.getState();
               if (st.buildingId) st.goCampus();
@@ -98,11 +100,12 @@ export default function TopBar() {
         </Tip>
         <HealthButton />
         <Tip label="תיבת הדואר: כל התיקיות, ההודעות והאחסון" side="bottom">
-          <Button variant="outline" size="icon" className="glass" onClick={() => useMailbox.getState().setOpen(true)} aria-label="תיבת הדואר">
+          <Button variant="outline" size="icon" className="glass lg:hidden" onClick={() => useMailbox.getState().setOpen(true)} aria-label="תיבת הדואר">
             <Mail className="text-sky-300" />
           </Button>
         </Tip>
         <DigestBell />
+        <Compass />
         <Conditions />
         <Tip label={quality === 'high' ? 'איכות גבוהה (צללים רכים + AO). לחץ למצב חסכוני' : 'מצב חסכוני. לחץ לאיכות גבוהה'} side="bottom">
           <Button
@@ -117,6 +120,36 @@ export default function TopBar() {
         </Tip>
       </div>
     </motion.header>
+  );
+}
+
+/** Which way the camera looks: the needle points north (−z), like the compass of a site plan. */
+function Compass() {
+  const heading = useCameraHud((h) => Math.round((Math.atan2(h.tx - h.x, h.tz - h.z) * 180) / Math.PI / 5) * 5);
+  const tour = useCampus((s) => s.tour);
+  // camera looking along −z (north) → needle straight up
+  const rot = 180 - heading;
+  return (
+    <Tip label={tour ? 'סיור 360° פעיל. לחץ לעצירה' : 'מצפן. לחץ לסיור 360° סביב המתחם'} side="bottom">
+      <Button
+        variant="outline"
+        className="glass hidden gap-2 px-2.5 sm:inline-flex"
+        onClick={() => {
+          const st = useCampus.getState();
+          if (st.buildingId) st.goCampus();
+          st.setTour(!st.tour);
+        }}
+        aria-label="סיור 360°"
+        aria-pressed={tour}
+      >
+        <svg viewBox="0 0 24 24" className="size-5" aria-hidden style={{ transform: `rotate(${rot}deg)`, transition: 'transform 0.3s' }}>
+          <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" strokeOpacity="0.35" />
+          <path d="M12 3.5 L14.6 12 H9.4 Z" fill="#f87171" />
+          <path d="M12 20.5 L9.4 12 H14.6 Z" fill="#e2e8f0" />
+        </svg>
+        <span className={cn('text-xs font-bold tabular-nums', tour && 'text-sky-300')}>360°</span>
+      </Button>
+    </Tip>
   );
 }
 
@@ -209,7 +242,7 @@ function Conditions() {
           <div className="px-2.5 pt-2 pb-1 text-[11px] text-slate-500">שעה ידנית</div>
           {item(!live && time === 'day', () => st.setTimeOfDay('day'), (
             <>
-              <Sun className="size-4 text-amber-300" /> יום (שעת זהב)
+              <Sun className="size-4 text-amber-300" /> יום
             </>
           ))}
           {item(!live && time === 'night', () => st.setTimeOfDay('night'), (
@@ -230,7 +263,7 @@ function DigestBell() {
   const waiting = status === 'locked' || status === 'wrong' || status === 'badkey' || status === 'none';
   return (
     <Tip label={status === 'ready' ? (urgent ? `${urgent} התראות דחופות בדו״ח היומי` : 'הדו״ח היומי: הכל רגוע') : 'הדו״ח היומי (הודעת מערכת בגינה)'} side="bottom">
-      <Button variant="outline" size="icon" className="glass relative" onClick={() => useDigest.getState().setOpen(true)} aria-label="הדו״ח היומי">
+      <Button variant="outline" size="icon" className="glass relative lg:hidden" onClick={() => useDigest.getState().setOpen(true)} aria-label="הדו״ח היומי">
         <Bell className={status === 'ready' && urgent ? 'text-rose-300' : 'text-emerald-300'} />
         {status === 'ready' && urgent > 0 && (
           <span className="absolute -top-1 -end-1 grid min-w-4.5 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{urgent}</span>
@@ -247,7 +280,7 @@ function HealthButton() {
   const label = problems ? `מצב מערכות: ${problems} אתרים בתקלה או לא זמינים` : 'מצב מערכות: כל האתרים והסטטוס האמיתי שלהם';
   return (
     <Tip label={label} side="bottom">
-      <Button variant="outline" className="glass relative gap-1.5 px-3" onClick={() => useCampus.getState().setHealthOpen(true)} aria-label={label}>
+      <Button variant="outline" className="glass relative gap-1.5 px-3 lg:hidden" onClick={() => useCampus.getState().setHealthOpen(true)} aria-label={label}>
         <Activity className="text-sky-300" />
         <span className="max-lg:hidden">מצב מערכות</span>
         {problems > 0 && (

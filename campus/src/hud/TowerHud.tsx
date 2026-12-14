@@ -83,7 +83,7 @@ export function FloorPanel() {
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: 40, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-          className="glass pointer-events-auto absolute z-20 flex flex-col overflow-hidden rounded-2xl max-sm:inset-x-3 max-sm:bottom-[84px] max-sm:max-h-[48vh] sm:top-20 sm:right-4 sm:w-[360px] sm:max-h-[calc(100vh-190px)]"
+          className="glass pointer-events-auto absolute z-20 flex flex-col overflow-hidden rounded-2xl max-sm:inset-x-3 max-sm:bottom-[84px] max-sm:max-h-[48vh] sm:top-20 sm:right-4 lg:right-[5.5rem] sm:w-[360px] sm:max-h-[calc(100vh-190px)]"
           aria-label={`קומה ${f.number}: ${f.title}`}
         >
           <div className="h-1 w-full" style={{ background: `linear-gradient(90deg, transparent, ${f.color})` }} />
@@ -177,7 +177,7 @@ export function TowerDirectory() {
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: 40, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-          className="glass pointer-events-auto absolute z-20 flex flex-col overflow-hidden rounded-2xl max-sm:inset-x-3 max-sm:bottom-[84px] max-sm:top-20 sm:top-20 sm:right-4 sm:w-[360px] sm:bottom-24"
+          className="glass pointer-events-auto absolute z-20 flex flex-col overflow-hidden rounded-2xl max-sm:inset-x-3 max-sm:bottom-[84px] max-sm:top-20 sm:top-20 sm:right-4 lg:right-[5.5rem] sm:w-[360px] sm:bottom-24"
           aria-label="מדריך בנייני שכונת SPIDER"
         >
           <header className="flex items-center gap-2 p-4 pb-2">

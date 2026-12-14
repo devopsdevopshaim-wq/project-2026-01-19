@@ -124,10 +124,10 @@ function mat4(x: number, y: number, z: number, s: number | [number, number, numb
 
 type Variant = 'oak_a' | 'oak_b' | 'ash' | 'aspen' | 'pine' | 'bush_a' | 'bush_b';
 const VARIANTS: Record<Variant, { bark: 'oak' | 'birch' | 'pine'; repeat: [number, number]; leaf: 'oak' | 'ash' | 'aspen' | 'pine'; tint: string; alphaTest: number }> = {
-  oak_a: { bark: 'oak', repeat: [1, 0.1], leaf: 'oak', tint: '#d5d5cd', alphaTest: 0.5 },
-  oak_b: { bark: 'oak', repeat: [1, 0.1], leaf: 'oak', tint: '#c9d6b8', alphaTest: 0.5 },
+  oak_a: { bark: 'oak', repeat: [1, 0.1], leaf: 'oak', tint: '#e2f0cf', alphaTest: 0.5 },
+  oak_b: { bark: 'oak', repeat: [1, 0.1], leaf: 'oak', tint: '#d4ecbc', alphaTest: 0.5 },
   ash: { bark: 'oak', repeat: [0.5, 0.2], leaf: 'ash', tint: '#ffffff', alphaTest: 0.5 },
-  aspen: { bark: 'birch', repeat: [1, 1], leaf: 'aspen', tint: '#fff7a0', alphaTest: 0.5 },
+  aspen: { bark: 'birch', repeat: [1, 1], leaf: 'aspen', tint: '#e8f7b0', alphaTest: 0.5 },
   pine: { bark: 'pine', repeat: [1, 1], leaf: 'pine', tint: '#ffffff', alphaTest: 0.3 },
   bush_a: { bark: 'oak', repeat: [0.5, 0.2], leaf: 'ash', tint: '#e0ffd5', alphaTest: 0.5 },
   bush_b: { bark: 'oak', repeat: [0.5, 0.2], leaf: 'aspen', tint: '#e0ffd5', alphaTest: 0.5 },
@@ -183,8 +183,8 @@ function useTreeParts() {
           alphaTest: cfg.alphaTest,
           side: THREE.DoubleSide,
           roughness: 0.75,
-          // a little emissive lift fakes light passing through the leaves at golden hour
-          emissive: new THREE.Color('#2a3a12'),
+          // a little emissive lift fakes sunlight passing through the leaves
+          emissive: new THREE.Color('#253f14'),
           emissiveMap: leafTex[cfg.leaf],
           emissiveIntensity: 0.35,
         }),
@@ -240,25 +240,26 @@ function plan(): Plant[] {
   // 2. Groups of trees on the lawns between the buildings.
   let guard = 0;
   let placed = 0;
-  while (placed < 60 && guard++ < 5000) {
+  while (placed < 95 && guard++ < 7000) {
     const a = r() * Math.PI * 2;
     const rad = PLAZA_R + 6 + r() * 40;
     const [x, z] = polar(rad, a);
     if (occupied(x, z, 2.5) || !free(x, z, 3)) continue;
     const pick = r();
-    const v: Variant = pick < 0.35 ? 'aspen' : pick < 0.65 ? 'oak_b' : pick < 0.85 ? 'ash' : 'pine';
+    const v: Variant = pick < 0.12 ? 'aspen' : pick < 0.55 ? 'oak_b' : pick < 0.8 ? 'oak_a' : pick < 0.95 ? 'ash' : 'pine';
     add(v, x, z, v === 'aspen' ? 11 + r() * 4 : v === 'pine' ? 12 + r() * 5 : 9 + r() * 4, 3);
     placed++;
   }
-  // 3. Outer groves (mostly pine) that close the horizon.
+  // 3. Outer groves (mostly broadleaf) between the ring road and the outer street.
   guard = 0;
   placed = 0;
-  while (placed < 70 && guard++ < 6000) {
+  while (placed < 110 && guard++ < 8000) {
     const a = r() * Math.PI * 2;
     const rad = ROAD_R + ROAD_W / 2 + 9 + Math.pow(r(), 0.8) * 60;
     const [x, z] = polar(rad, a);
     if (occupied(x, z, 2) || !free(x, z, 3.4)) continue;
-    const v: Variant = r() < 0.6 ? 'pine' : r() < 0.5 ? 'oak_a' : 'aspen';
+    const pick = r();
+    const v: Variant = pick < 0.15 ? 'pine' : pick < 0.55 ? 'oak_a' : pick < 0.85 ? 'oak_b' : 'aspen';
     add(v, x, z, v === 'pine' ? 13 + r() * 7 : 10 + r() * 5, 3.4);
     placed++;
   }
@@ -305,7 +306,8 @@ function plan(): Plant[] {
     const rad = OUTER.r + 8 + r() * 70;
     const [x, z] = polar(rad, a);
     if (occupied(x, z, 2) || !free(x, z, 3.6)) continue;
-    const v: Variant = r() < 0.55 ? 'pine' : 'aspen';
+    const pick = r();
+    const v: Variant = pick < 0.2 ? 'pine' : pick < 0.6 ? 'oak_a' : pick < 0.85 ? 'oak_b' : 'aspen';
     add(v, x, z, v === 'pine' ? 13 + r() * 7 : 11 + r() * 4, 3.6);
     placed++;
   }
