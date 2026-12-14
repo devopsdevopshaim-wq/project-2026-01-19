@@ -63,7 +63,7 @@ interface Part {
   castShadow?: boolean;
 }
 
-function Instanced({ part, matrices }: { part: Part; matrices: THREE.Matrix4[] }) {
+function Instanced({ part, matrices, shadow = true }: { part: Part; matrices: THREE.Matrix4[]; shadow?: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
     const m = ref.current;
@@ -78,7 +78,7 @@ function Instanced({ part, matrices }: { part: Part; matrices: THREE.Matrix4[] }
     <instancedMesh
       ref={ref}
       args={[part.geometry, part.material, matrices.length]}
-      castShadow={part.castShadow !== false}
+      castShadow={shadow && part.castShadow !== false}
       receiveShadow
       customDepthMaterial={part.depth}
       raycast={() => null}
@@ -331,18 +331,21 @@ function Trees() {
   const parts = useTreeParts();
   const plants = useMemo(plan, []);
   const light = useCampus((s) => s.quality === 'low');
+  // Without a GPU every canopy costs ~15k vertices per tree on the CPU, twice with shadows:
+  // keep one tree in three and let them receive (not cast) shadows.
+  const software = useCampus((s) => s.software);
   const byVariant = useMemo(() => {
     const g = {} as Record<Variant, THREE.Matrix4[]>;
     (Object.keys(VARIANTS) as Variant[]).forEach((v) => (g[v] = []));
-    plants.forEach((p) => (!light || !p.extra) && g[p.v].push(p.m));
+    plants.forEach((p, i) => (!light || !p.extra) && (!software || i % 3 === 0) && g[p.v].push(p.m));
     return g;
-  }, [plants, light]);
+  }, [plants, light, software]);
   return (
     <group>
       {(Object.keys(VARIANTS) as Variant[]).map((v) => (
         <group key={v}>
-          <Instanced part={parts[v].branches} matrices={byVariant[v]} />
-          <Instanced part={parts[v].leaves} matrices={byVariant[v]} />
+          <Instanced part={parts[v].branches} matrices={byVariant[v]} shadow={!software} />
+          <Instanced part={parts[v].leaves} matrices={byVariant[v]} shadow={!software} />
         </group>
       ))}
     </group>
