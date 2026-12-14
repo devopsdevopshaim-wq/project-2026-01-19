@@ -155,6 +155,9 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
           </Suspense>
         )}
         <Suspense fallback={null}>
+          <Skyline />
+        </Suspense>
+        <Suspense fallback={null}>
           <Waterfront />
         </Suspense>
         <Suspense fallback={null}>
