@@ -59,6 +59,7 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
   const setDegraded = useCampus((s) => s.setDegraded);
   // The status board covers the whole scene behind a blur: stop drawing frames nobody sees.
   const paused = useCampus((s) => s.healthOpen);
+  const software = useCampus((s) => s.software);
 
   const forced = useMemo(() => {
     if (typeof window === 'undefined') return null;
@@ -102,7 +103,10 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
           const ctx = gl.getContext();
           const info = ctx.getExtension('WEBGL_debug_renderer_info');
           const name = String(ctx.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : ctx.RENDERER) || '');
-          if (/swiftshader|llvmpipe|softpipe|software/i.test(name)) setQuality('low');
+          if (/swiftshader|llvmpipe|softpipe|software/i.test(name)) {
+            setQuality('low');
+            useCampus.getState().setSoftware(true);
+          }
         }
         onReady?.();
       }}
@@ -144,6 +148,12 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
         <Suspense fallback={null}>
           <Neighborhood />
         </Suspense>
+        {/* the far city is thousands of instances and a heavy façade shader: too much without a GPU */}
+        {!software && (
+          <Suspense fallback={null}>
+            <Skyline />
+          </Suspense>
+        )}
         <Suspense fallback={null}>
           <Skyline />
         </Suspense>

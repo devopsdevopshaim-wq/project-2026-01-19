@@ -28,6 +28,9 @@ interface CampusState {
   quality: 'high' | 'low';
   /** Set by the performance monitor: only lowers resolution and drops AO, never materials. */
   degraded: boolean;
+  /** no GPU (SwiftShader / llvmpipe): skip the far city and other heavy extras */
+  software: boolean;
+  setSoftware: (v: boolean) => void;
   /** Golden-hour daylight or twilight night. */
   timeOfDay: 'day' | 'night';
   /** Warm sunny weather, overcast, a winter rain storm, or snow. */
@@ -94,6 +97,8 @@ export const useCampus = create<CampusState>((set, get) => ({
   resetTick: 0,
   quality: 'high',
   degraded: false,
+  software: false,
+  setSoftware: (v) => set({ software: v }),
   timeOfDay: 'day',
   weather: 'sunny',
   live: true,
