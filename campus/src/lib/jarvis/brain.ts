@@ -3,7 +3,8 @@ import { useCampus } from '@/store/useCampus';
 import { useMailbox } from '../mailbox';
 import { getMarket, findQuote, fmtPrice, sayPct, unit, screen, stats, type Market, type Quote, type Stats } from './market';
 import { unreadSummary, searchMail, hasMail, MailError, type JMail } from './mail';
-import { geminiKey, route, type Routed } from './gemini';
+import { geminiKey, route, answerWith, type Routed } from './gemini';
+import { catalog, checkAllSites, gatherSites, siteList, type SiteInfo } from './sites';
 import { getFunds, parseFundQuery, isFundRequest, selectFunds, KIND_NAME, METRIC, periodName, type Fund, type FundQuery } from './funds';
 
 /** What Jarvis shows in its hologram next to the spoken answer. */
@@ -15,10 +16,13 @@ export type Visual =
   | { kind: 'go'; name: string; color: string }
   | { kind: 'funds'; title: string; funds: Fund[]; sort: FundQuery['sort'] }
   | { kind: 'fund'; fund: Fund }
-  | { kind: 'picks'; picks: Stats[]; title: string };
+  | { kind: 'picks'; picks: Stats[]; title: string }
+  | { kind: 'sites'; sites: SiteInfo[] };
 
 export interface Reply {
   text: string;
+  /** a button under the answer: 'gemini' opens the key settings */
+  action?: 'gemini';
   visual?: Visual;
   /** extra lines shown (not spoken), e.g. the data source */
   note?: string;
@@ -95,12 +99,13 @@ function localRoute(raw: string, lastQuote: Quote | null): Routed | null {
 
   if (has(t, 'עלו', 'ירדו', 'עולות', 'יורדות', 'מובילות', 'הכי עלתה', 'הכי ירדה', 'מנצחות', 'מפסידות')) return { intent: 'movers' };
   // "which shares should I buy / what will make me money": answer that question, with the data
-  if (has(t, 'לקנות', 'לרכוש', 'להשקיע', 'להרוויח', 'רווח', 'מומלצ', 'המלצ', 'שווה', 'כדאי', 'הזדמנו', 'לשים כסף'))
+  // only when the sentence is about shares or investing: "which site should I build" is not a stock question
+  if (has(t, 'מני', 'בורסה', 'שוק ההון', 'להשקיע', 'השקעה', 'תיק השקעות') && has(t, 'לקנות', 'לרכוש', 'להשקיע', 'להרוויח', 'רווח', 'מומלצ', 'המלצ', 'שווה', 'כדאי', 'הזדמנו'))
     return { intent: 'picks', arg: raw };
-  if (has(t, 'תחזית', 'יעלה', 'ירד מחר', 'צפי', 'כדאי לקנות', 'כדאי למכור', 'להשקיע', 'המלצה'))
+  if (has(t, 'מני', 'בורסה', 'מדד') && has(t, 'תחזית', 'יעלה', 'ירד מחר', 'צפי', 'כדאי לקנות', 'כדאי למכור'))
     return { intent: 'stock', arg: raw, answer: 'forecast' };
   if (has(t, 'דולר', 'אירו', 'יורו', 'מטבע', 'שער החליפין')) return { intent: 'fx' };
-  if (has(t, 'בורסה', 'מדד', 'מדדים', 'שוק ההון', 'ת"א', 'תל אביב 35', 'מניות', 'מניה', 'שוק')) return { intent: 'stock', arg: raw, answer: 'maybe' };
+  if (has(t, 'בורסה', 'מדד', 'מדדים', 'שוק ההון', 'ת"א', 'תל אביב 35', 'מניות', 'מניה')) return { intent: 'stock', arg: raw, answer: 'maybe' };
   // a bare share name ("טבע", "מה עם לאומי") or a follow-up about the last one ("ובחודש האחרון?")
   if (lastQuote && has(t, 'חודש', 'שבוע', 'שנה', 'מגמה', 'גרף')) return { intent: 'stock', arg: lastQuote.name };
   return null;
@@ -194,6 +199,24 @@ const mailFail = (e: unknown): Reply => {
   return { text: 'לא הצלחתי להגיע לג׳ימייל כרגע. נסה שוב בעוד רגע.' };
 };
 
+/** Checks the sites the question is about (live status, what their pages say) and answers from that. */
+async function sitesReply(question: string, ids: string, history: { who: string; text: string }[]): Promise<Reply> {
+  checkAllSites();
+  await new Promise((res) => setTimeout(res, 1500)); // let the live checks report
+  const { sites, facts } = await gatherSites(
+    ids
+      .split(/[,\s]+/)
+      .map((x) => x.replace(/[[\]]/g, '').trim())
+      .filter(Boolean),
+  );
+  try {
+    const text = await answerWith(question, facts, history);
+    return { text: text || 'לא הצלחתי לנסח תשובה. נסה לשאול שוב.', visual: { kind: 'sites', sites }, note: `בדקתי ${sites.length} אתרים: מצב חי, ומה שכתוב בדפים שנמצאים באותו דומיין.` };
+  } catch (e) {
+    return { text: (e as Error).message === 'badkey' ? 'מפתח ה־Gemini לא התקבל. בדוק אותו בהגדרות.' : 'לא הצלחתי להגיע ל־Gemini כרגע. נסה שוב.', visual: { kind: 'sites', sites } };
+  }
+}
+
 const pc = (x: number | null) => (x == null ? 'לא ידוע' : `${x.toFixed(1)} אחוז`);
 /** average annual return with its period, e.g. "8.8 אחוז בשנה בממוצע ב־5 שנים" */
 const avg = (f: Fund) => (f.y5 != null ? `${pc(f.y5)} בשנה בממוצע ב־5 שנים` : f.y3 != null ? `${pc(f.y3)} בשנה בממוצע ב־3 שנים (המסלול צעיר מ־5 שנים)` : 'אין עדיין תשואה רב־שנתית');
@@ -252,12 +275,14 @@ async function fundsReply(text: string, advice: boolean): Promise<Reply> {
   };
 }
 
-async function run(r: Routed, lastQuote: Quote | null): Promise<Reply> {
+async function run(r: Routed, lastQuote: Quote | null, question = '', history: { who: string; text: string }[] = []): Promise<Reply> {
   switch (r.intent) {
     case 'answer':
       return { text: r.answer || 'לא בטוח שהבנתי. ' + HELP };
     case 'funds':
       return fundsReply(r.arg ?? '', r.answer === 'advice');
+    case 'sites':
+      return sitesReply(question, r.arg ?? '', history);
     case 'health':
       useCampus.getState().setHealthOpen(true);
       return { text: 'פתחתי את לוח מצב המערכות: כל האתרים והמצב האמיתי שלהם.' };
@@ -347,7 +372,7 @@ async function run(r: Routed, lastQuote: Quote | null): Promise<Reply> {
 }
 
 export async function campusContext() {
-  let ctx = `בניינים בקמפוס: ${placedBuildings.map((p) => p.def.name).join(', ')}.`;
+  let ctx = '';
   try {
     const m = await getMarket();
     ctx += ` בורסת תל אביב (${new Date(m.updated).toLocaleString('he-IL')}): ${[...m.indices, ...m.fx, ...m.stocks]
@@ -362,6 +387,17 @@ export async function campusContext() {
 
 /** Understands a request and carries it out. */
 export async function think(text: string, history: { who: string; text: string }[], lastQuote: Quote | null): Promise<Reply> {
+  // with a Gemini key every request is understood by the model, which has the live data and the tools;
+  // the built-in rules are the fallback (no key, or Gemini unreachable)
+  if (geminiKey()) {
+    try {
+      const r = await route(text, await campusContext(), history, catalog());
+      return await run(r, lastQuote, text, history);
+    } catch (e) {
+      if ((e as Error).message === 'badkey') return { text: 'מפתח ה־Gemini לא התקבל. בדוק אותו בהגדרות.', action: 'gemini' };
+      // fall through to the built-in rules
+    }
+  }
   let r = localRoute(text, lastQuote);
   if (!r) {
     // a share's name on its own
@@ -374,16 +410,16 @@ export async function think(text: string, history: { who: string; text: string }
     if (b && text.trim().split(/\s+/).length <= 3) r = { intent: 'go', arg: b.def.id };
   }
   if (!r) {
-    if (!geminiKey())
-      return {
-        text: 'לא הבנתי את הבקשה. ' + HELP,
-        note: 'להבנה חופשית של כל בקשה אפשר לחבר מפתח Gemini אישי בהגדרות (גלגל השיניים).',
-      };
-    try {
-      r = await route(text, await campusContext(), history);
-    } catch (e) {
-      return { text: (e as Error).message === 'badkey' ? 'מפתח ה־Gemini לא התקבל. בדוק אותו בהגדרות.' : 'לא הצלחתי להגיע ל־Gemini כרגע. נסה שוב.' };
-    }
+    const t = norm(text);
+    const aboutSites = has(t, 'אתר', 'אתרים', 'מערכת', 'מערכות', 'בניין', 'פרויקט', 'רעיון', 'לבנות', 'לעשות');
+    if (aboutSites) checkAllSites();
+    return {
+      text: aboutSites
+        ? `על שאלה כזאת אני רוצה לענות לך באמת: לבדוק את ${siteList().length} האתרים שלך, מה יש בהם ומה המצב שלהם, ולתת דעה מנומקת. בשביל זה אני צריך מוח של מודל שפה: מפתח Gemini חינמי. לחץ על "חבר Gemini", הדבק את המפתח, ושאל שוב.`
+        : 'את השאלה הזאת אני לא יודע לענות בלי מודל שפה. אני יודע בלעדיו: בורסה, מניות, קרנות פנסיה וגמל, מייל וניווט בקמפוס. כדי שאבין כל שאלה ואנהל שיחה אמיתית, חבר מפתח Gemini חינמי.',
+      action: 'gemini',
+      note: 'מפתח חינמי: נכנסים ל־aistudio.google.com/apikey עם חשבון Google, לוחצים Create API key ומעתיקים. המפתח נשמר רק בדפדפן שלך.',
+    };
   }
-  return run(r, lastQuote);
+  return run(r, lastQuote, text, history);
 }

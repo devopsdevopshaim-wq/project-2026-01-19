@@ -996,9 +996,9 @@
     "semantic_hash": "6e1cdd03fcfb35962d15059453c9bdce"
   },
   "campus/README.md": {
-    "mtime": 1797335903.3986366,
-    "seen": 1797336800.004184,
-    "ast_hash": "c84f8420ccdaa5a132c389ba8bc700a8",
+    "mtime": 1797338328.9233634,
+    "seen": 1797338330.4147081,
+    "ast_hash": "14629be1cfca9547b557ac13ee173fba",
     "semantic_hash": ""
   },
   "game/index.html": {
@@ -1146,27 +1146,27 @@
     "semantic_hash": ""
   },
   "campus/src/hud/JarvisPanel.tsx": {
-    "mtime": 1797335258.7001367,
-    "seen": 1797336800.004052,
-    "ast_hash": "09d9c04a95b750df58fb6e0d0f8937f7",
+    "mtime": 1797337969.672117,
+    "seen": 1797338330.414579,
+    "ast_hash": "863366a0018c350f2b31abe253c57b68",
     "semantic_hash": ""
   },
   "campus/src/hud/JarvisScene.tsx": {
-    "mtime": 1797336786.837902,
-    "seen": 1797336800.0040534,
-    "ast_hash": "4e8bc42ba06c5539b861ff9c02039df8",
+    "mtime": 1797337969.6725082,
+    "seen": 1797338330.41458,
+    "ast_hash": "849e316ffb44e8a7c3d91821a4cf929a",
     "semantic_hash": ""
   },
   "campus/src/lib/jarvis/brain.ts": {
-    "mtime": 1797335674.0133505,
-    "seen": 1797336800.0040653,
-    "ast_hash": "0884b2c26f6bb3d3a92160bca16cde72",
+    "mtime": 1797337948.2764523,
+    "seen": 1797338330.4145927,
+    "ast_hash": "444f1f49effc76dbf80a98dbb08a444c",
     "semantic_hash": ""
   },
   "campus/src/lib/jarvis/gemini.ts": {
-    "mtime": 1797335619.022694,
-    "seen": 1797336800.004068,
-    "ast_hash": "07a5e39f9f700aac2580e813a227ee20",
+    "mtime": 1797337919.6342607,
+    "seen": 1797338330.4145947,
+    "ast_hash": "e489eb7b6dfacaf0f2872a5957ec3a40",
     "semantic_hash": ""
   },
   "campus/src/lib/jarvis/mail.ts": {
@@ -1188,9 +1188,9 @@
     "semantic_hash": ""
   },
   "campus/src/store/useJarvis.ts": {
-    "mtime": 1797331144.2003095,
-    "seen": 1797334099.4691513,
-    "ast_hash": "5b5f2c0dda80ed32ad78e46911f88b55",
+    "mtime": 1797337969.6716206,
+    "seen": 1797338330.4146101,
+    "ast_hash": "6ef5be1d6df1aadfe89fd9ca24dfd0c1",
     "semantic_hash": ""
   },
   ".github/scripts/funds.mjs": {
@@ -1209,6 +1209,12 @@
     "mtime": 1797336786.838326,
     "seen": 1797336800.0040662,
     "ast_hash": "737d86e9b42a727d50a227ec1bf46f91",
+    "semantic_hash": ""
+  },
+  "campus/src/lib/jarvis/sites.ts": {
+    "mtime": 1797337896.6076822,
+    "seen": 1797338330.4145982,
+    "ast_hash": "4eaf3e809684ff95620a6a46701672b7",
     "semantic_hash": ""
   },
   "campus/package-lock.json": {

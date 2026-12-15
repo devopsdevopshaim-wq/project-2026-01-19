@@ -8,6 +8,7 @@ export interface Line {
   who: 'אתה' | "ג'רוויס";
   text: string;
   note?: string;
+  action?: 'gemini';
 }
 
 interface JarvisState {
@@ -65,7 +66,7 @@ export const useJarvis = create<JarvisState>((set, get) => ({
       reply = { text: 'משהו השתבש. נסה שוב.' };
     }
     set((s) => ({
-      log: [...s.log, { who: "ג'רוויס" as const, text: reply.text, note: reply.note }].slice(-30),
+      log: [...s.log, { who: "ג'רוויס" as const, text: reply.text, note: reply.note, action: reply.action }].slice(-30),
       visual: reply.visual ?? s.visual,
       lastQuote: reply.visual?.kind === 'stock' ? reply.visual.quote : s.lastQuote,
       mood: get().muted ? 'idle' : 'speaking',

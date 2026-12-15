@@ -9,6 +9,7 @@ import type { Visual } from '@/lib/jarvis/brain';
 import { fmtPct, fmtPrice, type Market, type Quote, type Stats } from '@/lib/jarvis/market';
 import type { JMail } from '@/lib/jarvis/mail';
 import { periodName, shortName, type Fund, type FundQuery } from '@/lib/jarvis/funds';
+import type { SiteInfo } from '@/lib/jarvis/sites';
 
 const UP = new THREE.Color('#34d399');
 const DOWN = new THREE.Color('#fb7185');
@@ -426,6 +427,43 @@ function PicksPodium({ picks, title }: { picks: Stats[]; title: string }) {
   );
 }
 
+/** The owner's sites as planets circling the core; the ring around each shows its live state. */
+function SitesOrbit({ sites }: { sites: SiteInfo[] }) {
+  const g = useRef<THREE.Group>(null);
+  useFrame((_, dt) => g.current && (g.current.rotation.y += dt * 0.15));
+  const R = 2.7;
+  return (
+    <group ref={g}>
+      {sites.map((s, i) => {
+        const a = (i / sites.length) * Math.PI * 2;
+        const y = Math.sin(i * 1.7) * 0.6;
+        const ring = s.up === true ? '#34d399' : s.up === false ? '#fb7185' : '#94a3b8';
+        return (
+          <group key={s.id} position={[Math.cos(a) * R, y, Math.sin(a) * R]}>
+            <mesh>
+              <sphereGeometry args={[0.2, 20, 20]} />
+              <meshBasicMaterial color={new THREE.Color(s.color).multiplyScalar(1.1)} toneMapped={false} />
+            </mesh>
+            <mesh rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.32, 0.02, 8, 48]} />
+              <meshBasicMaterial color={ring} toneMapped={false} />
+            </mesh>
+            <Html position={[0, 0.5, 0]} center zIndexRange={[20, 0]}>
+              <div dir="rtl" className={tag} style={{ fontSize: 10, color: '#e2e8f0' }}>
+                {s.name}
+              </div>
+            </Html>
+          </group>
+        );
+      })}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[R - 0.01, R + 0.01, 128]} />
+        <meshBasicMaterial color={CYAN} toneMapped={false} transparent opacity={0.35} side={THREE.DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
 function Hologram({ v }: { v: Visual }) {
   switch (v.kind) {
     case 'market':
@@ -469,6 +507,13 @@ function Hologram({ v }: { v: Visual }) {
             <Orb scale={0.5} />
           </group>
           <FundBars f={v.fund} />
+        </>
+      );
+    case 'sites':
+      return (
+        <>
+          <Orb scale={0.8} />
+          <SitesOrbit sites={v.sites} />
         </>
       );
     case 'picks':

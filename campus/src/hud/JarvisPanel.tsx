@@ -25,6 +25,15 @@ function SettingsBox({ onClose }: { onClose: () => void }) {
         <p className="mb-2 text-xs text-slate-400">
           בלי מפתח ג׳רוויס מבין את הפקודות המובנות (בורסה, מניות, מייל, בניינים). עם מפתח Gemini אישי הוא מבין כל ניסוח ועונה גם על שאלות אחרות. המפתח נשמר רק בדפדפן הזה ונשלח רק ל־Google.
         </p>
+        {!src && (
+          <p className="mb-2 text-xs text-sky-200">
+            מפתח חינמי:{' '}
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="underline">
+              aistudio.google.com/apikey
+            </a>{' '}
+            → Create API key → העתק והדבק כאן.
+          </p>
+        )}
         {src && <p className="mb-2 text-xs text-emerald-300">{src === 'studio' ? 'משתמש במפתח של סטודיו העיצוב.' : 'מפתח אישי מחובר.'}</p>}
         <div className="flex gap-2">
           <input
@@ -161,6 +170,11 @@ export default function JarvisPanel() {
                   <span className={cn('me-1 text-xs font-bold', l.who === 'אתה' ? 'text-slate-400' : 'text-sky-300')}>{l.who}:</span>
                   {l.text}
                   {l.note && <p className="mt-1 text-[11px] text-slate-400">{l.note}</p>}
+                  {l.action === 'gemini' && (
+                    <button onClick={() => setSettings(true)} className="mt-2 rounded-lg bg-sky-500/80 px-3 py-1.5 text-xs font-bold hover:bg-sky-500 cursor-pointer">
+                      חבר Gemini
+                    </button>
+                  )}
                 </div>
               ))}
               {partial && <p className="ms-8 italic text-slate-400">{partial}…</p>}
