@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>רשת הקוד · חי</title>
+<script src="vendor/vis-network.min.js"></script>
+<style>
+  :root { --bg:#0e1117; --panel:#161b22; --line:#30363d; --ink:#e6edf3; --muted:#8b949e; --add:#3fb950; --del:#f85149; }
+  * { box-sizing: border-box; }
+  body { margin:0; height:100vh; display:flex; background:var(--bg); color:var(--ink); font-family:system-ui,'Segoe UI',Arial,sans-serif; overflow:hidden; }
+  #net { flex:1; height:100vh; }
+  aside { width:340px; max-width:42vw; height:100vh; overflow:auto; background:var(--panel); border-inline-start:1px solid var(--line); padding:16px; }
+  h1 { font-size:1.15rem; margin:0 0 2px; } h2 { font-size:.95rem; margin:18px 0 8px; color:var(--muted); font-weight:600; }
+  .sub { color:var(--muted); font-size:.85rem; margin:0 0 12px; }
+  .seg { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:10px; }
+  .seg button { flex:1; background:none; border:0; color:var(--ink); padding:7px 4px; cursor:pointer; font:inherit; font-size:.85rem; }
+  .seg button[aria-pressed=true] { background:#1f6feb; }
+  label.row { display:flex; gap:8px; align-items:center; font-size:.85rem; margin:6px 0; cursor:pointer; }
+  input[type=search] { width:100%; padding:7px 9px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:.82rem; }
+  .legend span::before { content:''; display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--c); margin-inline-end:5px; vertical-align:-1px; }
+  .legend span { cursor:pointer; } .legend span.off { opacity:.35; }
+  #info { font-size:.88rem; line-height:1.5; } #info ul { padding-inline-start:18px; margin:4px 0; } #info code { direction:ltr; unicode-bidi:embed; font-size:.8rem; color:#a5d6ff; }
+  #status { font-size:.82rem; color:var(--muted); } #status b { color:var(--ink); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--add); margin-inline-end:6px; animation:pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity:.25; } }
+  #feed { font-size:.82rem; } #feed div { border-top:1px solid var(--line); padding:6px 0; } #feed .p { color:var(--add); } #feed .m { color:var(--del); }
+  a { color:#58a6ff; }
+  @media (max-width:700px) { body { flex-direction:column; } aside { width:100%; max-width:none; height:42vh; border-inline-start:0; border-top:1px solid var(--line); } #net { height:58vh; } }
+</style>
+</head>
+<body>
+<div id="net" aria-label="רשת הקוד"></div>
+<aside>
+  <h1>רשת הקוד · חי</h1>
+  <p class="sub">כל עיגול הוא חלק בקוד. קו בין שניים: הם קוראים זה לזה או מייבאים זה מזה. הרשת זזה כל הזמן, ומתעדכנת לבד כשנדחף קוד חדש ל-main.</p>
+  <div class="seg" role="group" aria-label="רמת פירוט">
+    <button id="v-groups" aria-pressed="true">קבוצות</button>
+    <button id="v-files" aria-pressed="false">קבצים</button>
+  </div>
+  <input type="search" id="q" placeholder="חיפוש: קובץ, קבוצה או פונקציה" aria-label="חיפוש">
+  <label class="row"><input type="checkbox" id="motion" checked> תנועה רציפה</label>
+  <div class="seg"><button id="fit">להציג הכל</button></div>
+  <label class="row"><input type="checkbox" id="weak"> להציג גם קשרים חלשים</label>
+  <h2>חלקי האתר (לחיצה מסתירה ומציגה)</h2>
+  <div class="legend" id="legend"></div>
+  <h2>פרטים</h2>
+  <div id="info">לחיצה על עיגול מציגה מה יש בו ועם מה הוא קשור.</div>
+  <h2>עדכון חי</h2>
+  <div id="status"><span class="dot"></span>טוען…</div>
+  <div id="feed"></div>
+  <h2>עוד</h2>
+  <p class="sub"><a href="graph.html">המפה המלאה (כל הצמתים)</a> · <a href="changes.html">היסטוריית שינויים</a></p>
+</aside>
+<script>
+'use strict';
+const APPS = [
+  ['טוטו', '#f0883e', /^toto\//], ['קמפוס', '#58a6ff', /^campus\//], ['סטודיו', '#d2a8ff', /^studio\/(?!design\/)/],
+  ['עיצוב', '#ff7b72', /^studio\/design\//], ['משחק', '#3fb950', /^game\//], ['אוטומציה', '#e3b341', /^\.github\//],
+  ['Spec Kit', '#8b949e', /^(\.specify|specs)\//], ['אחר', '#6e7681', /./],
+];
+const appOf = (file) => { file = file || ''; for (let i = 0; i < APPS.length; i++) if (APPS[i][2].test(file)) return i; return APPS.length - 1; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let G = null, view = 'groups', hiddenApps = new Set(), showWeak = false, lastCommit = null, net = null;
+const nodes = new vis.DataSet(), edges = new vis.DataSet();
+
+function model(g) {
+  const byId = new Map(g.nodes.map((n) => [n.id, n]));
+  const key = view === 'groups' ? (n) => 'c' + n.community : (n) => 'f' + (n.source_file || '?');
+  const items = new Map();
+  for (const n of g.nodes) {
+    if (!n.source_file || n.source_file.startsWith('ref_')) continue;
+    const k = key(n);
+    let it = items.get(k);
+    if (!it) {
+      it = { id: k, members: [], files: new Map(), apps: new Array(APPS.length).fill(0),
+        label: view === 'groups' ? (n.community_name || 'קבוצה ' + n.community) : n.source_file.split('/').slice(-2).join('/'),
+        title: view === 'groups' ? (n.community_name || '') : n.source_file };
+      items.set(k, it);
+    }
+    it.members.push(n);
+    it.files.set(n.source_file, (it.files.get(n.source_file) || 0) + 1);
+    it.apps[appOf(n.source_file)]++;
+  }
+  for (const it of items.values()) it.app = it.apps.indexOf(Math.max(...it.apps));
+  const links = new Map();
+  for (const e of g.links) {
+    const a = byId.get(e.source), b = byId.get(e.target);
+    if (!a || !b || !items.has(key(a)) || !items.has(key(b))) continue;
+    const ka = key(a), kb = key(b);
+    if (ka === kb) continue;
+    const id = ka < kb ? ka + '|' + kb : kb + '|' + ka;
+    links.set(id, (links.get(id) || 0) + 1);
+  }
+  return { items, links };
+}
+
+function draw(fresh) {
+  const { items, links } = model(G);
+  const minLink = showWeak ? 1 : (view === 'groups' ? 2 : 1);
+  const want = new Map();
+  for (const it of items.values()) {
+    if (hiddenApps.has(it.app)) continue;
+    const size = view === 'groups' ? 8 + Math.sqrt(it.members.length) * 3.2 : 5 + Math.sqrt(it.members.length) * 1.6;
+    want.set(it.id, { id: it.id, label: it.label, value: it.members.length, size, title: it.title + ' · ' + it.members.length + ' צמתים',
+      color: { background: APPS[it.app][1], border: APPS[it.app][1], highlight: { background: '#fff', border: APPS[it.app][1] } },
+      font: { color: '#e6edf3', size: view === 'groups' ? 14 : 10, strokeWidth: 3, strokeColor: '#0e1117' }, shape: 'dot', _it: it });
+  }
+  const wantE = new Map();
+  for (const [id, w] of links) {
+    if (w < minLink) continue;
+    const [a, b] = id.split('|');
+    if (!want.has(a) || !want.has(b)) continue;
+    wantE.set(id, { id, from: a, to: b, value: w, title: w + ' קשרים', color: { color: 'rgba(139,148,158,.35)', highlight: '#58a6ff' } });
+  }
+  const added = [], removed = [];
+  for (const id of nodes.getIds()) if (!want.has(id)) { removed.push(id); }
+  for (const id of want.keys()) if (!nodes.get(id)) added.push(id);
+  if (fresh) { nodes.clear(); edges.clear(); nodes.add([...want.values()]); edges.add([...wantE.values()]); if (net) [1500, 4000].forEach((t) => setTimeout(() => net.fit({ animation: { duration: 800 } }), t)); return { added: [], removed: [] }; }
+  // live update: flash new nodes green and removed ones red, then settle
+  removed.forEach((id) => nodes.update({ id, color: { background: '#f85149', border: '#f85149' } }));
+  setTimeout(() => nodes.remove(removed), 2500);
+  nodes.update([...want.values()].map((n) => added.includes(n.id) ? { ...n, color: { background: '#3fb950', border: '#ffffff' }, borderWidth: 4 } : n));
+  setTimeout(() => nodes.update(added.map((id) => want.get(id))), 6000);
+  for (const id of edges.getIds()) if (!wantE.has(id)) edges.remove(id);
+  edges.update([...wantE.values()]);
+  return { added, removed };
+}
+
+function info(id) {
+  const n = nodes.get(id); if (!n) return;
+  const it = n._it;
+  const files = [...it.files.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const fns = it.members.filter((m) => /\(\)$/.test(m.label)).slice(0, 10).map((m) => m.label);
+  const nb = net.getConnectedNodes(id).map((x) => nodes.get(x)).filter(Boolean)
+    .map((o) => [o, (edges.get(id < o.id ? id + '|' + o.id : o.id + '|' + id) || {}).value || 0]).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  document.getElementById('info').innerHTML = `<b>${esc(it.label)}</b> <span style="color:${APPS[it.app][1]}">● ${APPS[it.app][0]}</span><br>${it.members.length} צמתים
+    <ul>${files.map(([f, c]) => `<li><code>${esc(f)}</code> (${c})</li>`).join('')}</ul>
+    ${fns.length ? '<b>פונקציות לדוגמה:</b> ' + fns.map((f) => `<code>${esc(f)}</code>`).join(', ') : ''}
+    ${nb.length ? '<br><b>הכי קשור ל:</b><ul>' + nb.map(([o, w]) => `<li>${esc(o.label)} (${w})</li>`).join('') + '</ul>' : ''}`;
+}
+
+function legend() {
+  const el = document.getElementById('legend');
+  el.innerHTML = APPS.map(([name, c], i) => `<span style="--c:${c}" data-i="${i}" class="${hiddenApps.has(i) ? 'off' : ''}">${esc(name)}</span>`).join('');
+  el.querySelectorAll('span').forEach((s) => s.onclick = () => { const i = +s.dataset.i; hiddenApps.has(i) ? hiddenApps.delete(i) : hiddenApps.add(i); legend(); draw(true); });
+}
+
+function setupNet() {
+  net = new vis.Network(document.getElementById('net'), { nodes, edges }, {
+    physics: { solver: 'forceAtlas2Based', forceAtlas2Based: { gravitationalConstant: -60, centralGravity: 0.006, springLength: 120, springConstant: 0.05, damping: 0.55, avoidOverlap: 0.4 },
+      stabilization: false, minVelocity: 0.05, maxVelocity: 30, timestep: 0.4 },
+    edges: { smooth: false, scaling: { min: 0.5, max: 6 } },
+    interaction: { hover: true, tooltipDelay: 120, navigationButtons: false },
+  });
+  net.on('click', (p) => { if (p.nodes.length) info(p.nodes[0]); });
+  // keep the network breathing: nudge a few nodes so the simulation never fully stops
+  setInterval(() => {
+    if (!document.getElementById('motion').checked || document.hidden) return;
+    const ids = nodes.getIds(); if (!ids.length) return;
+    const pos = net.getPositions(ids.slice(0, 400));
+    for (let i = 0; i < Math.min(6, ids.length); i++) {
+      const id = ids[(Math.random() * ids.length) | 0], p = pos[id]; if (!p) continue;
+      net.moveNode(id, p.x + (Math.random() - 0.5) * 40, p.y + (Math.random() - 0.5) * 40);
+    }
+    net.startSimulation();
+  }, 1800);
+}
+
+async function load(first) {
+  const st = document.getElementById('status');
+  try {
+    const r = await fetch('graph.json?t=' + Date.now(), { cache: 'no-store' });
+    const g = await r.json();
+    const commit = g.built_at_commit || '';
+    const time = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+    if (first || commit !== lastCommit) {
+      G = g;
+      const res = draw(first);
+      if (!first) {
+        const d = document.createElement('div');
+        d.innerHTML = `${time} · עדכון חדש <code>${esc(String(commit).slice(0, 7))}</code>: <span class="p">+${res.added.length}</span> <span class="m">−${res.removed.length}</span>`;
+        document.getElementById('feed').prepend(d);
+      }
+      lastCommit = commit;
+    }
+    st.innerHTML = `<span class="dot"></span>מחובר · <b>${g.nodes.length}</b> צמתים · נבדק לאחרונה ${time}. בודק שוב כל דקה.`;
+  } catch (e) {
+    st.textContent = 'לא הצלחתי לטעון את graph.json (' + e.message + '). מנסה שוב בעוד דקה.';
+  }
+}
+
+document.getElementById('v-groups').onclick = () => { view = 'groups'; document.getElementById('v-groups').setAttribute('aria-pressed', 'true'); document.getElementById('v-files').setAttribute('aria-pressed', 'false'); draw(true); };
+document.getElementById('v-files').onclick = () => { view = 'files'; document.getElementById('v-files').setAttribute('aria-pressed', 'true'); document.getElementById('v-groups').setAttribute('aria-pressed', 'false'); draw(true); };
+document.getElementById('weak').onchange = (e) => { showWeak = e.target.checked; draw(true); };
+document.getElementById('q').oninput = (e) => {
+  const q = e.target.value.trim().toLowerCase(); if (q.length < 2) { net.unselectAll(); return; }
+  const hit = nodes.get().filter((n) => n.label.toLowerCase().includes(q) || n._it.members.some((m) => (m.label || '').toLowerCase().includes(q) || (m.source_file || '').toLowerCase().includes(q))).map((n) => n.id);
+  net.selectNodes(hit); if (hit.length) { net.focus(hit[0], { scale: 1.1, animation: true }); info(hit[0]); }
+};
+document.getElementById('fit').onclick = () => net.fit({ animation: { duration: 800 } });
+legend(); setupNet(); load(true); setInterval(() => load(false), 60000);
+</script>
+</body>
+</html>
