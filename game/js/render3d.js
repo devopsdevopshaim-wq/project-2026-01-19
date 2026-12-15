@@ -1,12 +1,12 @@
 /* ===== Neon Warfront – real-time 3D renderer (Three.js / WebGL) ===== */
 import * as THREE from 'three';
-import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { EffectComposer } from '../vendor/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from '../vendor/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from '../vendor/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from '../vendor/addons/postprocessing/OutputPass.js';
-import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
-import * as SkeletonUtils from '../vendor/addons/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const G = window.G;
 const S = 1 / 26;           // map px -> world units (hex radius = 1)

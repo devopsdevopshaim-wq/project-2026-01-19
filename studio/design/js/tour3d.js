@@ -1,5 +1,5 @@
 /* 3D walkthrough with photographic lighting: first-person walk with 360° look-around,
-   plus a dollhouse view. ES module on three.js r160 (vendored).
+   plus a dollhouse view. ES module on three.js r164 (shared copy in /vendor/three).
    Real product-style 3D models (Khronos glTF sample assets by Wayfair and others)
    replace the generated furniture where one fits; everything else is modelled here. */
 import * as THREE from 'three';

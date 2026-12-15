@@ -1,14 +1,14 @@
 // 3D room studio: room shell, HDRI lighting, ambient occlusion, furniture placement
 // with wall/grid/object snapping and collision, live dimensions, measuring, 2D plan.
 import * as THREE from 'three';
-import { OrbitControls } from '../vendor/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from '../vendor/jsm/environments/RoomEnvironment.js';
-import { GLTFExporter } from '../vendor/jsm/exporters/GLTFExporter.js';
-import { EXRLoader } from '../vendor/jsm/loaders/EXRLoader.js';
-import { EffectComposer } from '../vendor/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from '../vendor/jsm/postprocessing/RenderPass.js';
-import { GTAOPass } from '../vendor/jsm/postprocessing/GTAOPass.js';
-import { OutputPass } from '../vendor/jsm/postprocessing/OutputPass.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { EXRLoader } from 'three/addons/loaders/EXRLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildItem, getItemDef, worldUV } from './catalog.js';
 import { getMaterial, getMaterialDef } from './materials.js';
 import { buildApartment, planDrawing, roomAt, roomRect, bounds as planBounds, normalizePlan, ROOM_TYPES, describePlan } from './apartment.js';
