@@ -97,7 +97,7 @@ header{{font-weight:600}}time{{color:#57606a;font-weight:400}}code{{direction:lt
 .tot{{color:#57606a;margin:0;font-size:.9rem}}h4{{margin:12px 0 4px}}small{{color:#57606a}}details summary{{cursor:pointer;margin-top:8px}}
 </style></head><body><main>
 <h1>שינויים במפת הקוד</h1>
-<p class="top"><a href="live.html">רשת חיה</a><a href="graph.html">המפה המלאה</a><a href="GRAPH_REPORT.md">הדוח</a></p>
+<p class="top"><a href="live3d.html">רשת חיה בתלת־ממד</a><a href="live.html">רשת חיה</a><a href="graph.html">המפה המלאה</a><a href="GRAPH_REPORT.md">הדוח</a></p>
 <p>כל דחיפה ל-main מעדכנת את המפה. כאן רואים אילו קבצים, צמתים וקשרים נוספו או נמחקו, מהחדש לישן. שיוך לקבוצות לא מוצג: הוא מחושב מחדש בכל עדכון ומשתנה גם בלי שינוי אמיתי.</p>
 {body}
 </main></body></html>
