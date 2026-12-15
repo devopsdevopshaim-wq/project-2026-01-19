@@ -68,6 +68,8 @@ export default function CampusApp() {
   useKeyboard();
   useLiveConditions();
   const [ready, setReady] = useState(false);
+  // first-person walk into a building: only the "where to / skip" banner stays on screen
+  const walking = useCampus((s) => !!s.visit && !s.visit.skip);
 
   return (
     <TooltipProvider delayDuration={250}>
@@ -97,19 +99,29 @@ export default function CampusApp() {
         {ready && (
           <>
             {/* the rail comes first: its buttons are the visible ones on large screens */}
-            <SidePanel />
-            <TopBar />
-            <BuildingPanel />
-            <RoomPanel />
-            <FloorPanel />
-            <TowerDirectory />
-            <FloorTooltip />
+            {!walking && (
+              <>
+                <SidePanel />
+                <TopBar />
+                <BuildingPanel />
+                <RoomPanel />
+                <FloorPanel />
+                <TowerDirectory />
+                <FloorTooltip />
+              </>
+            )}
             <VisitBanner />
-            <Minimap />
-            <Dock />
-            <Hints />
+            {!walking && (
+              <>
+                <Minimap />
+                <Dock />
+                <Hints />
+              </>
+            )}
           </>
         )}
+        {/* the walk ends by stepping through the apartment door into the light */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-30 bg-[#fffaf0]" style={{ opacity: 'var(--visit-fade, 0)' }} />
         <SearchCommand />
         <EmbedModal />
         <HealthBoard />

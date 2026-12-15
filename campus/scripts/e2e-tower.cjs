@@ -18,11 +18,13 @@ const check = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) proc
   await p.click('aside[aria-label="מדריך בנייני שכונת SPIDER"] button:has-text("טוטו חכם")');
   await p.waitForTimeout(3000);
   check(await p.isVisible('text=בדרך ל'), 'picking a floor starts a visit (banner)');
-  check(await p.isVisible('aside[aria-label^="קומה"] >> text=כניסה לאתר'), 'the floor panel with "enter site" opens immediately');
-  // the walk to the door is short now: skip if it is still running, else it has already opened the site
+  // first-person walk: only the banner is on screen while walking
+  check(!(await p.isVisible('aside[aria-label="ניווט ראשי"]')), 'the HUD steps aside during the first-person walk');
+  // skip the walk (lobby, lift, corridor, door) straight to the site
   await p.locator('button:has-text("דלג")').click({ timeout: 5000 }).catch(() => {});
   await p.waitForSelector('iframe[title*="טוטו חכם"]', { timeout: 120000 });
-  check(true, 'skip (or the short walk) opens the site');
+  check(true, 'skip (or the walk) opens the site');
+  check(await p.isVisible('aside[aria-label^="קומה"] >> text=כניסה לאתר'), 'the floor panel with "enter site" is there on arrival');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(3000);
   check(!(await p.isVisible('iframe')) && (await p.isVisible('aside[aria-label^="קומה"]')), 'Esc closes the site, the floor panel stays');

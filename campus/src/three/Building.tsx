@@ -9,6 +9,7 @@ import { useSiteStatus } from '@/lib/status';
 import { BOX, MAT } from './shared';
 import { createKit, disposeKit, setKitOpacity } from './materials';
 import Architecture from './architecture';
+import { useFacadeMaterial } from './district/facade';
 import HoloSign from './HoloSign';
 import BuildingInterior from './BuildingInterior';
 
@@ -26,6 +27,9 @@ export default function Building({ p }: { p: PlacedBuilding }) {
   const offline = status.state === 'unconfigured' || status.state === 'offline' || status.state === 'fault';
 
   const kit = useMemo(() => createKit(p.def.color, quality === 'high'), [p.def.color, quality]);
+  // photographed curtain-wall façade for the office volumes (shared textures, loaded with the scene)
+  const photo = useFacadeMaterial('modern');
+  kit.photo = photo;
   const glassBase = useMemo(() => ({ glass: kit.glass.opacity }), [kit]);
   useEffect(() => () => disposeKit(kit), [kit]);
 

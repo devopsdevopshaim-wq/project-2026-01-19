@@ -148,6 +148,8 @@ export interface BuildingKit {
   wire: THREE.MeshBasicMaterial;
   /** Procedural lit floors seen through the glass. */
   interior: THREE.ShaderMaterial;
+  /** Photographed façade for the office volumes (set once its textures have loaded). */
+  photo?: THREE.MeshStandardMaterial;
 }
 
 let concreteCache: { normalMap: THREE.Texture; roughnessMap: THREE.Texture } | null = null;
@@ -220,7 +222,8 @@ export function createKit(color: string, highQuality: boolean): BuildingKit {
 }
 
 export function disposeKit(kit: BuildingKit) {
-  Object.values(kit).forEach((m) => m.dispose());
+  // the photo façade belongs to its own hook (shared textures): not disposed with the kit
+  Object.entries(kit).forEach(([k, m]) => k !== 'photo' && m?.dispose());
 }
 
 /** Applies the fade of the whole exterior (cutaway / dimmed buildings). */
@@ -228,7 +231,7 @@ export function setKitOpacity(kit: BuildingKit, base: { glass: number }, o: numb
   // Opaque while solid: glass transmission only "sees" opaque objects, so the lit
   // interior and the structure must stay in the opaque pass until the cutaway starts.
   const solid = o > 0.98;
-  for (const m of [kit.facade, kit.metal, kit.alu, kit.accent, kit.green, kit.solar, kit.wire]) {
+  for (const m of [kit.facade, kit.metal, kit.alu, kit.accent, kit.green, kit.solar, kit.wire, ...(kit.photo ? [kit.photo] : [])]) {
     m.opacity = o;
     m.transparent = !solid;
     m.depthWrite = solid;
