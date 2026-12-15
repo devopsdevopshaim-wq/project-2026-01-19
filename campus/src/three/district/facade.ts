@@ -92,16 +92,18 @@ function useFacadeNight() {
  */
 export function useFacadeMaterial(kind: FacadeKind, tint = '#ffffff') {
   const [map, normalMap, roughnessMap] = useTexture(files(kind));
+  // no GPU: colour and roughness only (per-pixel normal mapping costs too much on the CPU)
+  const software = useCampus((s) => s.software);
   const mat = useMemo(() => {
     for (const t of [map, normalMap, roughnessMap]) {
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.anisotropy = 8;
+      t.anisotropy = software ? 1 : 8;
       t.needsUpdate = true;
     }
     map.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.MeshStandardMaterial({
       map,
-      normalMap,
+      normalMap: software ? null : normalMap,
       normalScale: new THREE.Vector2(1.1, 1.1),
       roughnessMap,
       roughness: 1,
@@ -133,9 +135,9 @@ export function useFacadeMaterial(kind: FacadeKind, tint = '#ffffff') {
           }`,
         );
     };
-    m.customProgramCacheKey = () => 'photo-facade';
+    m.customProgramCacheKey = () => (software ? 'photo-facade-sw' : 'photo-facade');
     return m;
-  }, [map, normalMap, roughnessMap, tint]);
+  }, [map, normalMap, roughnessMap, tint, software]);
   useEffect(() => () => mat.dispose(), [mat]);
   return mat;
 }
