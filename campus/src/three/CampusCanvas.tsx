@@ -15,6 +15,7 @@ import People from './world/People';
 import Life from './world/Life';
 import Neighborhood from './world/Neighborhood';
 import Skyline from './world/Skyline';
+import { FacadeNight } from './district/facade';
 import Waterfront from './world/Waterfront';
 import WeatherFx from './world/weather';
 import Garden from './world/Garden';
@@ -32,10 +33,12 @@ function RailOffset() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
   const folded = useCampus((s) => !!s.buildingId || s.directoryOpen || !!s.activeFloor);
+  // walking into a building in first person: the full width, no rail
+  const walking = useCampus((s) => !!s.visit && !s.visit.skip);
   const cur = useRef(0);
   useEffect(() => () => camera.clearViewOffset(), [camera]);
   useFrame(() => {
-    const want = size.width >= 1024 ? ((folded ? 64 : 248) + 16) / 2 : 0;
+    const want = size.width >= 1024 && !walking ? ((folded ? 64 : 248) + 16) / 2 : 0;
     if (Math.abs(want - cur.current) < 0.25 && camera.view?.offsetX === cur.current) return;
     cur.current += (want - cur.current) * 0.12;
     if (Math.abs(want - cur.current) < 0.25) cur.current = want;
@@ -130,6 +133,7 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
         />
       )}
       <Clock />
+      <FacadeNight />
       <RailOffset />
       <Suspense fallback={null}>
         <Atmosphere />
@@ -140,7 +144,9 @@ export default function CampusCanvas({ onReady }: { onReady?: () => void }) {
           <Plaza />
         </Suspense>
         {placedBuildings.map((p) => (
-          <Building key={p.def.id} p={p} />
+          <Suspense key={p.def.id} fallback={null}>
+            <Building p={p} />
+          </Suspense>
         ))}
         <Suspense fallback={null}>
           <Water />

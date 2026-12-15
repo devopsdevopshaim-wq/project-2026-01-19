@@ -1,15 +1,15 @@
 'use client';
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
-import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { canEmbed, floors } from '@/data/floors';
+import { floors } from '@/data/floors';
 import { DB, levelY, topY, type District } from '@/data/districts';
 import { useCampus } from '@/store/useCampus';
 import { BOX, MAT, FONT_BOLD, FONT_MEDIUM } from '../shared';
 import { createKit, disposeKit, type BuildingKit } from '../materials';
-import { MICHELLE, useAnimSwitch, useCharacter } from '../world/People';
+import { facadeGeometry, useFacadeMaterial, type FacadeKind } from './facade';
+import Walkthrough from './Walkthrough';
 
 /**
  * A smart office building of the SPIDER neighbourhood: one per SPIDER category, one floor
@@ -77,7 +77,7 @@ type Section = ReturnType<typeof useSection>;
 
 /* ─────────────────────────────── shell ─────────────────────────────── */
 
-function Lobby({ kit, s }: { kit: BuildingKit; s: Section }) {
+function Lobby({ kit, s, visiting }: { kit: BuildingKit; s: Section; visiting: boolean }) {
   const h = DB.lobbyH - 0.25;
   const posts = useMemo<Item[]>(() => {
     const out: Item[] = [];
@@ -91,8 +91,17 @@ function Lobby({ kit, s }: { kit: BuildingKit; s: Section }) {
   return (
     <group>
       {/* recessed glass lobby behind a colonnade, under the first floor's slab */}
-      <mesh geometry={BOX} material={kit.interior} position={[0, DB.base + h / 2, -0.6]} scale={[s.W - 1.6, h, s.D - 2.4]} raycast={noRay} />
-      <mesh geometry={BOX} material={kit.glass} position={[0, DB.base + h / 2, -0.6]} scale={[s.W - 1.2, h, s.D - 2]} raycast={noRay} />
+      {/* while someone walks in, the real lobby (Walkthrough) takes the place of the lit box */}
+      <mesh geometry={BOX} material={kit.interior} position={[0, DB.base + h / 2, -0.6]} scale={[s.W - 1.6, h, s.D - 2.4]} visible={!visiting} raycast={noRay} />
+      <mesh geometry={BOX} material={kit.glass} position={[0, DB.base + h / 2, -0.6]} scale={[s.W - 1.2, h, s.D - 2]} visible={!visiting} raycast={noRay} />
+      {!visiting && (
+        <group position={[s.doorX, DB.base, s.D / 2 - 0.35]}>
+          <mesh geometry={BOX} material={kit.metal} position={[0, 2.92, 0]} scale={[2.9, 0.14, 0.14]} raycast={noRay} />
+          <mesh geometry={BOX} material={kit.metal} position={[1.42, 1.45, 0]} scale={[0.1, 2.9, 0.14]} raycast={noRay} />
+          <mesh geometry={BOX} material={kit.metal} position={[-1.42, 1.45, 0]} scale={[0.1, 2.9, 0.14]} raycast={noRay} />
+          <mesh geometry={BOX} material={kit.glass} position={[0, 1.42, 0.04]} scale={[2.7, 2.8, 0.04]} raycast={noRay} />
+        </group>
+      )}
       <Batch items={posts} material={kit.metal} cast />
       {/* entrance canopy over the door */}
       <mesh geometry={BOX} material={kit.facade} position={[s.doorX, DB.base + 3.4, s.D / 2 + 1.1]} scale={[4, 0.22, 2.6]} castShadow raycast={noRay} />
@@ -101,58 +110,25 @@ function Lobby({ kit, s }: { kit: BuildingKit; s: Section }) {
   );
 }
 
-function Body({ kit, s, d }: { kit: BuildingKit; s: Section; d: District }) {
-  const bandMat = useMemo(() => new THREE.MeshBasicMaterial({ toneMapped: false }), []);
-  useEffect(() => () => bandMat.dispose(), [bandMat]);
-  const { W, D, n, y0, H } = s;
+const FACADE_OF: Record<District['style'], FacadeKind> = { fins: 'modern', bands: 'stone', balconies: 'brick' };
 
-  const slabs = useMemo<Item[]>(
-    () => Array.from({ length: n + 1 }, (_, i) => ({ p: [0, y0 + i * DB.floorH, 0], s: [W + 0.3, i === 0 ? 0.5 : 0.24, D + 0.3] })),
-    [n, y0, W, D],
-  );
-  // a light line in the building's colour along every floor (front and sides)
-  const bands = useMemo<Item[]>(
-    () =>
-      d.floors.flatMap((f) => {
-        const y = levelY(f.number) + (d.style === 'bands' ? 1.02 : 0.3);
-        const c = f.url ? d.color : '#64748b';
-        return [
-          { p: [0, y, D / 2 + 0.17], s: [W - 0.2, 0.08, 0.04], c },
-          { p: [W / 2 + 0.17, y, 0], s: [0.04, 0.08, D - 0.2], c },
-          { p: [-W / 2 - 0.17, y, 0], s: [0.04, 0.08, D - 0.2], c },
-        ];
-      }),
-    [d, W, D],
-  );
+/**
+ * The tower body: a photographed façade (real windows, piers and spandrels, one window row per
+ * floor) instead of a glass box; the balcony style adds real concrete balconies with glass rails.
+ */
+function Body({ kit, s, d }: { kit: BuildingKit; s: Section; d: District }) {
+  const { W, D, n, y0, H } = s;
+  const mat = useFacadeMaterial(FACADE_OF[d.style]);
+  const geo = useMemo(() => facadeGeometry(W, D, y0, H, DB.floorH), [W, D, y0, H]);
+  useEffect(() => () => geo.dispose(), [geo]);
+
   const parts = useMemo(() => {
-    const alu: Item[] = [];
     const concrete: Item[] = [];
     const rail: Item[] = [];
     const planters: Item[] = [];
-    if (d.style === 'fins') {
-      // deep vertical aluminium fins: shade the glass and give the tower its rhythm
-      const nx = Math.round(W / 1.1);
-      for (let i = 0; i <= nx; i++) {
-        const x = -W / 2 + (i * W) / nx;
-        alu.push({ p: [x, y0 + H / 2, D / 2 + 0.25], s: [0.09, H, 0.5] }, { p: [x, y0 + H / 2, -D / 2 - 0.25], s: [0.09, H, 0.5] });
-      }
-      const nz = Math.round(D / 1.6);
-      for (let i = 1; i < nz; i++) {
-        const z = -D / 2 + (i * D) / nz;
-        alu.push({ p: [W / 2 + 0.2, y0 + H / 2, z], s: [0.4, H, 0.09] }, { p: [-W / 2 - 0.2, y0 + H / 2, z], s: [0.4, H, 0.09] });
-      }
-    } else if (d.style === 'bands') {
-      // horizontal precast spandrels with ribbon windows between them
-      for (let i = 0; i < n; i++) {
-        concrete.push({ p: [0, y0 + i * DB.floorH + 0.55, 0], s: [W + 0.32, 0.9, D + 0.32] });
-      }
-      const nx = Math.round(W / 1.8);
-      for (let i = 0; i <= nx; i++) {
-        const x = -W / 2 + (i * W) / nx;
-        alu.push({ p: [x, y0 + H / 2, D / 2 + 0.05], s: [0.06, H, 0.1] }, { p: [x, y0 + H / 2, -D / 2 - 0.05], s: [0.06, H, 0.1] });
-      }
-    } else {
-      // a planted balcony on every floor, with frameless glass balustrades
+    // a cornice where the lobby meets the tower and a thin string course every floor
+    concrete.push({ p: [0, y0 + 0.1, 0], s: [W + 0.36, 0.3, D + 0.36] });
+    if (d.style === 'balconies') {
       const bw = W - 1.2;
       for (let i = 0; i < n; i++) {
         const y = y0 + i * DB.floorH;
@@ -161,26 +137,24 @@ function Body({ kit, s, d }: { kit: BuildingKit; s: Section; d: District }) {
         if (i % 2 === 0) planters.push({ p: [-bw / 2 + 1.2, y + 0.5, D / 2 + s.balcony - 0.35], s: [1.8, 0.55, 0.45] }, { p: [bw / 2 - 1.2, y + 0.5, D / 2 + s.balcony - 0.35], s: [1.8, 0.55, 0.45] });
         else planters.push({ p: [0, y + 0.5, D / 2 + s.balcony - 0.35], s: [2.6, 0.55, 0.45] });
       }
-      const nx = Math.round(W / 1.6);
-      for (let i = 0; i <= nx; i++) {
-        const x = -W / 2 + (i * W) / nx;
-        alu.push({ p: [x, y0 + H / 2, D / 2 + 0.04], s: [0.07, H, 0.1] });
-      }
     }
-    return { alu, concrete, rail, planters };
-  }, [d.style, W, D, n, y0, H, s.balcony]);
+    return { concrete, rail, planters };
+  }, [d.style, W, D, n, y0, s.balcony]);
 
   const railMat = useMemo(() => new THREE.MeshPhysicalMaterial({ color: '#cfe3f2', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.32, depthWrite: false }), []);
-  useEffect(() => () => railMat.dispose(), [railMat]);
+  const stone = useMemo(() => new THREE.MeshStandardMaterial({ color: '#a39d93', roughness: 0.85 }), []);
+  useEffect(
+    () => () => {
+      railMat.dispose();
+      stone.dispose();
+    },
+    [railMat, stone],
+  );
 
   return (
     <group>
-      <mesh geometry={BOX} material={kit.interior} position={[0, y0 + H / 2, 0]} scale={[W - 0.5, H, D - 0.5]} castShadow raycast={noRay} />
-      <mesh geometry={BOX} material={kit.glass} position={[0, y0 + H / 2, 0]} scale={[W, H, D]} raycast={noRay} />
-      <Batch items={slabs} material={kit.facade} cast />
-      <Batch items={bands} material={bandMat} boost={2.4} />
-      <Batch items={parts.alu} material={kit.alu} cast={d.style === 'fins'} />
-      <Batch items={parts.concrete} material={kit.facade} cast />
+      <mesh geometry={geo} material={mat} castShadow receiveShadow raycast={noRay} />
+      <Batch items={parts.concrete} material={stone} cast />
       <Batch items={parts.rail} material={railMat} />
       <Batch items={parts.planters} material={kit.green} />
     </group>
@@ -303,239 +277,6 @@ function FloorInteraction({ s, d }: { s: Section; d: District }) {
   );
 }
 
-/* ─────────────────────────────── lobby door & lift ─────────────────────────────── */
-
-const liftMat = {
-  frame: new THREE.MeshStandardMaterial({ color: '#2b3240', roughness: 0.35, metalness: 0.85 }),
-  floor: new THREE.MeshStandardMaterial({ color: '#cbd2dc', roughness: 0.4, metalness: 0.3 }),
-  door: new THREE.MeshPhysicalMaterial({ color: '#dbeafe', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.35 }),
-  light: new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff4dc').multiplyScalar(2.4), toneMapped: false }),
-};
-
-interface Rig {
-  cab: THREE.Group | null;
-  cabDoorL: THREE.Mesh | null;
-  cabDoorR: THREE.Mesh | null;
-  lobbyL: THREE.Mesh | null;
-  lobbyR: THREE.Mesh | null;
-}
-
-function Lift({ kit, s, rig }: { kit: BuildingKit; s: Section; rig: React.MutableRefObject<Rig> }) {
-  const shaftH = s.top + 1.5;
-  return (
-    <group>
-      <mesh geometry={BOX} material={kit.glass} position={[s.liftX, shaftH / 2, 0]} scale={[2.8, shaftH, 2.8]} raycast={noRay} />
-      {[
-        [1.4, 1.4],
-        [-1.4, 1.4],
-        [1.4, -1.4],
-        [-1.4, -1.4],
-      ].map(([x, z], i) => (
-        <mesh key={i} geometry={BOX} material={liftMat.frame} position={[s.liftX + x, shaftH / 2, z]} scale={[0.14, shaftH, 0.14]} castShadow raycast={noRay} />
-      ))}
-      <mesh geometry={BOX} material={liftMat.frame} position={[s.liftX, shaftH + 0.3, 0]} scale={[3.1, 0.6, 3.1]} castShadow raycast={noRay} />
-      <group ref={(g) => void (rig.current.cab = g)} position={[s.liftX, DB.base, 0]}>
-        <mesh geometry={BOX} material={liftMat.floor} position={[0, 0.05, 0]} scale={[2.3, 0.1, 2.3]} castShadow raycast={noRay} />
-        <mesh geometry={BOX} material={liftMat.frame} position={[0, 2.75, 0]} scale={[2.4, 0.12, 2.4]} raycast={noRay} />
-        <mesh geometry={BOX} material={liftMat.light} position={[0, 2.68, 0]} scale={[1.4, 0.03, 1.4]} raycast={noRay} />
-        {[
-          [1.15, 1.15],
-          [-1.15, 1.15],
-          [1.15, -1.15],
-          [-1.15, -1.15],
-        ].map(([x, z], i) => (
-          <mesh key={i} geometry={BOX} material={liftMat.frame} position={[x, 1.4, z]} scale={[0.08, 2.7, 0.08]} raycast={noRay} />
-        ))}
-        <mesh geometry={BOX} material={liftMat.door} position={[1.16, 1.4, 0]} scale={[0.03, 2.6, 2.3]} raycast={noRay} />
-        <mesh ref={(m) => void (rig.current.cabDoorL = m)} geometry={BOX} material={liftMat.door} position={[-1.16, 1.4, -0.55]} scale={[0.03, 2.6, 1.1]} raycast={noRay} />
-        <mesh ref={(m) => void (rig.current.cabDoorR = m)} geometry={BOX} material={liftMat.door} position={[-1.16, 1.4, 0.55]} scale={[0.03, 2.6, 1.1]} raycast={noRay} />
-      </group>
-      {/* lobby entrance: frame and two sliding glass panels under the canopy */}
-      <group position={[s.doorX, DB.base, s.D / 2 - 0.35]}>
-        <mesh geometry={BOX} material={liftMat.frame} position={[0, 2.85, 0]} scale={[2.9, 0.14, 0.14]} raycast={noRay} />
-        <mesh geometry={BOX} material={liftMat.frame} position={[1.45, 1.42, 0]} scale={[0.14, 2.85, 0.14]} raycast={noRay} />
-        <mesh geometry={BOX} material={liftMat.frame} position={[-1.45, 1.42, 0]} scale={[0.14, 2.85, 0.14]} raycast={noRay} />
-        <mesh ref={(m) => void (rig.current.lobbyL = m)} geometry={BOX} material={liftMat.door} position={[-0.68, 1.4, 0.02]} scale={[1.35, 2.75, 0.04]} raycast={noRay} />
-        <mesh ref={(m) => void (rig.current.lobbyR = m)} geometry={BOX} material={liftMat.door} position={[0.68, 1.4, 0.02]} scale={[1.35, 2.75, 0.04]} raycast={noRay} />
-      </group>
-    </group>
-  );
-}
-
-/* ─────────────────────────────── the visit ─────────────────────────────── */
-
-type Phase = 'approach' | 'lobby' | 'ride' | 'arrive' | 'done';
-const WALK = 1.35;
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
-function Visitor({ d, s, rig }: { d: District; s: Section; rig: React.MutableRefObject<Rig> }) {
-  const { scene, actions, gait } = useCharacter(MICHELLE, 4242);
-  const play = useAnimSwitch(actions);
-  const person = useRef<THREE.Group>(null);
-  const camera = useThree((st) => st.camera);
-  const controls = useThree((st) => st.controls) as OrbitControlsImpl | null;
-  const st = useRef({ phase: 'done' as Phase, t: 0, id: 0, rideFrom: 0, rideTo: 0, rideDur: 1 });
-  const camPos = useMemo(() => new THREE.Vector3(), []);
-  const camTarget = useMemo(() => new THREE.Vector3(), []);
-  // building-local → world (the camera lives in world space)
-  const toWorld = useMemo(() => new THREE.Matrix4().compose(new THREE.Vector3(d.position[0], 0, d.position[1]), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), d.rotationY), new THREE.Vector3(1, 1, 1)), [d]);
-
-  const doorZ = s.D / 2 - 0.35;
-  // a few steps from the door: the site should open within ~2.5 s of the click
-  const spawn = useMemo(() => new THREE.Vector3(s.doorX, DB.base, s.D / 2 + 2.4), [s]);
-  const atDoor = doorZ + 0.9;
-  const inside = doorZ - 0.6;
-
-  const finish = (floor: number) => {
-    const g = useCampus.getState();
-    const f = floors[floor];
-    g.endVisit();
-    g.setFlying(false);
-    g.setActiveFloor(floor);
-    // open the site at the end of the ride, unless the person already opened something
-    if (f.url && canEmbed(f.url) && !g.embed && g.activeFloor === floor) g.openEmbed({ url: f.url, title: `${d.name} · קומה ${f.number} · ${f.title}` });
-    if (controls) {
-      const y = levelY(f.number) + DB.floorH / 2;
-      controls.target.set(0, y, s.front).applyMatrix4(toWorld);
-      camera.position.set(9, y + 4, s.front + 27).applyMatrix4(toWorld);
-      controls.enabled = true;
-      controls.update();
-    }
-  };
-
-  useFrame((_, rawDt) => {
-    // real time, not frame-capped: on a slow device the visit keeps its length (~8 s)
-    const dt = Math.min(rawDt, 0.5);
-    const v = useCampus.getState().visit;
-    const S = st.current;
-    const p = person.current;
-    const r = rig.current;
-    if (!v || !p || floors[v.floor]?.district !== d.id) {
-      if (p) p.visible = false;
-      return;
-    }
-    if (v.id !== S.id) {
-      S.id = v.id;
-      S.phase = 'approach';
-      S.t = 0;
-      p.visible = true;
-      p.position.copy(spawn);
-      p.rotation.y = Math.PI; // facing the building (−z)
-      if (r.cab) r.cab.position.y = DB.base;
-      S.rideFrom = DB.base;
-      S.rideTo = levelY(floors[v.floor].number);
-      S.rideDur = 1.5 + Math.abs(S.rideTo - S.rideFrom) / 22;
-      useCampus.getState().setFlying(true);
-      if (controls) controls.enabled = false;
-      camTarget.copy(controls?.target ?? new THREE.Vector3());
-      camPos.copy(camera.position);
-    }
-    if (v.skip && S.phase !== 'done') {
-      if (r.cab) r.cab.position.y = S.rideTo;
-      S.phase = 'done';
-      p.visible = false;
-      finish(v.floor);
-      return;
-    }
-    S.t += dt;
-    const lobbyOpen = (k: number) => {
-      if (r.lobbyL) r.lobbyL.position.x = -0.68 - k * 1.25;
-      if (r.lobbyR) r.lobbyR.position.x = 0.68 + k * 1.25;
-    };
-    const cabOpen = (k: number) => {
-      if (r.cabDoorL) r.cabDoorL.position.z = -0.55 - k * 1.0;
-      if (r.cabDoorR) r.cabDoorR.position.z = 0.55 + k * 1.0;
-    };
-    const want = new THREE.Vector3();
-    const look = new THREE.Vector3();
-
-    switch (S.phase) {
-      case 'approach': {
-        play('walk', 0.3, WALK / gait.walk);
-        p.position.z -= WALK * dt;
-        lobbyOpen(Math.min(1, Math.max(0, (doorZ + 3 - p.position.z) / 1.5)));
-        if (p.position.z <= atDoor) {
-          S.phase = 'lobby';
-          S.t = 0;
-        }
-        look.set(s.doorX, 1.6, p.position.z - 1);
-        want.set(s.doorX + 9, 5, p.position.z + 13);
-        break;
-      }
-      case 'lobby': {
-        play('walk', 0.3, WALK / gait.walk);
-        p.position.z -= WALK * dt;
-        if (p.position.z <= inside) {
-          // through the doors: open the site now (the lift ride is not worth the wait)
-          if (r.cab) r.cab.position.y = S.rideTo;
-          S.phase = 'done';
-          p.visible = false;
-          finish(v.floor);
-          return;
-        }
-        look.set(s.doorX, 1.8, doorZ);
-        want.set(s.doorX + 9, 5.5, doorZ + 13);
-        break;
-      }
-      case 'ride': {
-        play('idle', 0.4);
-        lobbyOpen(Math.max(0, 1 - S.t * 1.5));
-        const k = ease(Math.min(1, S.t / S.rideDur));
-        const y = S.rideFrom + (S.rideTo - S.rideFrom) * k;
-        if (r.cab) r.cab.position.y = y;
-        p.position.set(s.liftX + 0.3, y + 0.1, 0);
-        if (S.t >= S.rideDur + 0.3) {
-          S.phase = 'arrive';
-          S.t = 0;
-        }
-        look.set(s.liftX - 1, y + 1.4, 0);
-        want.set(s.liftX + 15, y + 5, 19);
-        break;
-      }
-      case 'arrive': {
-        const y = S.rideTo;
-        cabOpen(Math.min(1, S.t / 0.6));
-        if (S.t > 0.5) {
-          play('walk', 0.3, WALK / gait.walk);
-          p.position.x -= WALK * dt;
-        }
-        look.set(s.liftX - 2, y + 1.5, 0);
-        want.set(s.liftX + 11, y + 3.5, 15);
-        if (p.position.x <= s.W / 2 - 1.4) {
-          p.visible = false;
-          if (S.t > 2.6) {
-            cabOpen(0);
-            S.phase = 'done';
-            finish(v.floor);
-            return;
-          }
-        }
-        break;
-      }
-      case 'done':
-        return;
-    }
-    look.applyMatrix4(toWorld);
-    want.applyMatrix4(toWorld);
-    const k = 1 - Math.exp(-dt * 2.6);
-    camTarget.lerp(look, k);
-    camPos.lerp(want, k);
-    camera.position.copy(camPos);
-    if (controls) {
-      controls.target.copy(camTarget);
-      controls.update();
-    } else {
-      camera.lookAt(camTarget);
-    }
-  });
-
-  return (
-    <group ref={person} visible={false}>
-      <primitive object={scene} />
-    </group>
-  );
-}
-
 /* ─────────────────────────────── site ─────────────────────────────── */
 
 /** Plinth, forecourt and the walk to the ring road's sidewalk. */
@@ -563,20 +304,20 @@ export default function SmartBuilding({ d }: { d: District }) {
   }, [d.color, quality]);
   useEffect(() => () => disposeKit(kit), [kit]);
   const s = useSection(d);
-  const rig = useRef<Rig>({ cab: null, cabDoorL: null, cabDoorR: null, lobbyL: null, lobbyR: null });
 
   return (
     <group position={[d.position[0], 0, d.position[1]]} rotation={[0, d.rotationY, 0]}>
       <Lot kit={kit} s={s} />
-      <Lobby kit={kit} s={s} />
-      <Body kit={kit} s={s} d={d} />
+      <Lobby kit={kit} s={s} visiting={visiting} />
+      <Suspense fallback={null}>
+        <Body kit={kit} s={s} d={d} />
+      </Suspense>
       <Roof kit={kit} s={s} d={d} />
       <Labels s={s} d={d} />
       <FloorInteraction s={s} d={d} />
-      <Lift kit={kit} s={s} rig={rig} />
       {visiting && (
         <Suspense fallback={null}>
-          <Visitor d={d} s={s} rig={rig} />
+          <Walkthrough d={d} layout={s} />
         </Suspense>
       )}
     </group>
