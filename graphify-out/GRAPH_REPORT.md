@@ -1,15 +1,18 @@
 # Graph Report - project-2026-01-19  (2026-12-15)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 183 files · ~311,419 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 95 file(s) not represented in the graph (top: .glb 76, .exr 10, (none) 5)
+- WARNING: 95 of 283 files seen (34%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
 - 2438 nodes · 5854 edges · 109 communities (86 shown, 23 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 149 edges (avg confidence: 0.84)
-- Token cost: 0 input · 0 output
+- Token cost: 167,653 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1129a195`
+- Built from commit: `49d01525`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -507,13 +510,13 @@ Nodes (11): campus-deploy.yml GitHub Actions workflow, Campus README (קמפוס
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `three` connect `קמפוס: פנים מבנים` to `עיצוב: סיור תלת־ממד`, `קמפוס: שכונות ובלוקים`, `קמפוס: הגדרות נתונים ואימות`, `קמפוס: לוח בריאות מערכות`, `סטודיו: ריהוט חדרים`, `סטודיו: חומרים וטקסטורות`, `קמפוס: רחבה ושבילים`, `קמפוס: אנשים מהלכים`, `קמפוס: קנבס ומצלמה`, `קמפוס: צמחייה`, `משחק: הכנת מודלים`, `קמפוס: תלויות פיתוח`, `סטודיו: גרף חדרים וסיור`, `קמפוס: מגרשים ומחוזות`, `סטודיו: מודל הדירה`, `קמפוס: תלויות`, `קמפוס: ארכיטקטורה`, `קמפוס: ציפורים ורחפנים`, `סטודיו: ייצוא ל-Blender`, `קמפוס: מבנים חכמים וחזיתות`, `קמפוס: טיילת ומים`, `קמפוס: מבנים וחומרים`, `קמפוס: ריהוט רחוב`, `סטודיו: אפליקציה ואחסון`?**
-  _High betweenness centrality (0.188) - this node is a cross-community bridge._
+  _High betweenness centrality (0.176) - this node is a cross-community bridge._
 - **What connects `graphify knowledge-graph usage rules`, `rtk condensed command output`, `Living world (trees, people, water, day/night)` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `טוטו: אפליקציה ראשית` be split into smaller, more focused modules?**
   _Cohesion score 0.06575133485888635 - nodes in this community are weakly interconnected._
-- **Why does `Renderer3D` connect `משחק: מנוע תלת־ממד` to `משחק: טקסטורות`, `משחק: מודלי יחידות`, `משחק: הכנת מודלים`, `משחק: בניית העולם`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `useCampus` connect `קמפוס: מעטפת הדף` to `קמפוס: פאנל פעולות`, `קמפוס: מגרשים ומחוזות`, `קמפוס: קומות ופרויקטים`, `קמפוס: שכונות ובלוקים`, `קמפוס: פנים מבנים`, `קמפוס: הגדרות נתונים ואימות`, `קמפוס: סרגל עליון ופאנלים`, `קמפוס: לוח בריאות מערכות`, `קמפוס: מבנים חכמים וחזיתות`, `קמפוס: טיילת ומים`, `קמפוס: רחבה ושבילים`, `קמפוס: מצב האפליקציה (store)`, `קמפוס: אנשים מהלכים`, `קמפוס: קנבס ומצלמה`, `קמפוס: צמחייה`, `קמפוס: מבנים וחומרים`?**
+  _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **Should `עיצוב: סיור תלת־ממד` be split into smaller, more focused modules?**
   _Cohesion score 0.06164383561643835 - nodes in this community are weakly interconnected._
 
