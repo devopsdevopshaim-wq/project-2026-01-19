@@ -1,5 +1,140 @@
 [
  {
+  "sha": "1129a195fa019d1ddcdcc73ffac45f6ee5bc7659",
+  "title": "Show only real changes on the code map page (no community reshuffles)",
+  "date": "2026-12-15 07:34",
+  "diff": {
+   "nodes_before": 2416,
+   "nodes_after": 2438,
+   "edges_before": 5832,
+   "edges_after": 5854,
+   "edges_added": 22,
+   "edges_removed": 0,
+   "nodes_added": [
+    {
+     "label": "graph-update.yml",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "concurrency",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "cancel-in-progress",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "group",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "jobs",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "update",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "name",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "on",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "push",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "workflow_dispatch",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "permissions",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "contents",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "branches",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "paths-ignore",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "name",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "run",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "uses",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "with",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "runs-on",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "steps",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "timeout-minutes",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "python-version",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    }
+   ],
+   "nodes_removed": [],
+   "nodes_added_count": 22,
+   "nodes_removed_count": 0,
+   "files_added": [
+    ".github/workflows/graph-update.yml"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    ".github/workflows/graph-update.yml"
+   ]
+  }
+ },
+ {
   "sha": "490fc9d589fbeb685a3ec3e1855f8d3fceb337a7",
   "title": "Campus walkthrough + code map setup",
   "date": "2026-12-15 07:33",
