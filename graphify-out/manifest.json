@@ -138,10 +138,10 @@
     "semantic_hash": "8a2f3db26ffa4888919d88f364e6f2c8"
   },
   "campus/scripts/e2e-tower.cjs": {
-    "mtime": 1797251778.7776694,
-    "seen": 1797318992.2314425,
-    "ast_hash": "f5b04d533b8e88de5e658bd8edbce9aa",
-    "semantic_hash": "f5b04d533b8e88de5e658bd8edbce9aa"
+    "mtime": 1797319498.91485,
+    "seen": 1797319949.66463,
+    "ast_hash": "14d84efe896d445e0ab2a649774b53d0",
+    "semantic_hash": ""
   },
   "campus/scripts/e2e.cjs": {
     "mtime": 1797251778.7776694,
@@ -252,10 +252,10 @@
     "semantic_hash": "89a94288c7f7b21f11e7c874d69c5447"
   },
   "campus/src/hud/CampusApp.tsx": {
-    "mtime": 1797251778.778882,
-    "seen": 1797318992.231456,
-    "ast_hash": "82b80cf01d0376f23a539da1988c2881",
-    "semantic_hash": "82b80cf01d0376f23a539da1988c2881"
+    "mtime": 1797319498.91485,
+    "seen": 1797319949.6646624,
+    "ast_hash": "51b1194ffbe8c02b5bc370630465011f",
+    "semantic_hash": ""
   },
   "campus/src/hud/DigestPanel.tsx": {
     "mtime": 1797251778.778882,
@@ -414,10 +414,10 @@
     "semantic_hash": "cb51fd6e41052c77ddbbaee3f93bac37"
   },
   "campus/src/three/Building.tsx": {
-    "mtime": 1797251778.779781,
-    "seen": 1797318992.2314782,
-    "ast_hash": "521cd7d029b877ab80d45acaf0cfd546",
-    "semantic_hash": "521cd7d029b877ab80d45acaf0cfd546"
+    "mtime": 1797319498.91485,
+    "seen": 1797319949.6647592,
+    "ast_hash": "d67422afac0e3ebe54542e66727aa8f5",
+    "semantic_hash": ""
   },
   "campus/src/three/BuildingInterior.tsx": {
     "mtime": 1797251778.7802067,
@@ -432,10 +432,10 @@
     "semantic_hash": "90893d83f575d6c9680eb68b43aa06e7"
   },
   "campus/src/three/CampusCanvas.tsx": {
-    "mtime": 1797251778.7802067,
-    "seen": 1797318992.2314806,
-    "ast_hash": "50eef33693bd68b224a67f5a701a666e",
-    "semantic_hash": "50eef33693bd68b224a67f5a701a666e"
+    "mtime": 1797319498.91485,
+    "seen": 1797319949.664765,
+    "ast_hash": "19ebebd2e389034762bfcce4533abde4",
+    "semantic_hash": ""
   },
   "campus/src/three/Effects.tsx": {
     "mtime": 1797251778.7802067,
@@ -456,22 +456,22 @@
     "semantic_hash": "a1f625d2920ffd22672d215f16dcacbd"
   },
   "campus/src/three/architecture.tsx": {
-    "mtime": 1797251778.7802067,
-    "seen": 1797318992.2314837,
-    "ast_hash": "e2ac6fd208a4db57ddcd64513a87a09d",
-    "semantic_hash": "e2ac6fd208a4db57ddcd64513a87a09d"
+    "mtime": 1797319498.91485,
+    "seen": 1797319949.6647725,
+    "ast_hash": "c3229b6f64691a05fb0347bf4ad58f16",
+    "semantic_hash": ""
   },
   "campus/src/three/district/SmartBuilding.tsx": {
-    "mtime": 1797251778.7802067,
-    "seen": 1797318992.2314844,
-    "ast_hash": "3fe4e99f7c1cd78277cb8d90fd809434",
-    "semantic_hash": "3fe4e99f7c1cd78277cb8d90fd809434"
+    "mtime": 1797319498.91485,
+    "seen": 1797319949.6647747,
+    "ast_hash": "a071f1b4b9e13fd5f0b79069d0c75e0d",
+    "semantic_hash": ""
   },
   "campus/src/three/materials.ts": {
-    "mtime": 1797251778.7802067,
-    "seen": 1797318992.2314854,
-    "ast_hash": "56dea0ba5cf543bf533c9cdb94d98a33",
-    "semantic_hash": "56dea0ba5cf543bf533c9cdb94d98a33"
+    "mtime": 1797319498.9169457,
+    "seen": 1797319949.6647804,
+    "ast_hash": "c2fadde939b733194985cff30e6dc295",
+    "semantic_hash": ""
   },
   "campus/src/three/props.tsx": {
     "mtime": 1797251778.7802067,
@@ -1101,6 +1101,24 @@
     "mtime": 1797251778.852561,
     "seen": 1797319469.8004556,
     "ast_hash": "ced0247f0ecb9e147970e05ed2881c7b",
+    "semantic_hash": ""
+  },
+  ".github/scripts/graph_changes.py": {
+    "mtime": 1797319931.2035344,
+    "seen": 1797319949.664578,
+    "ast_hash": "ad87b3afbb3c4f8426c2ba4899d751b9",
+    "semantic_hash": ""
+  },
+  "campus/src/three/district/Walkthrough.tsx": {
+    "mtime": 1797319498.9167967,
+    "seen": 1797319949.6647766,
+    "ast_hash": "74d1bdfd26044cbcc4927d72ed26b539",
+    "semantic_hash": ""
+  },
+  "campus/src/three/district/facade.ts": {
+    "mtime": 1797319498.9169457,
+    "seen": 1797319949.6647782,
+    "ast_hash": "147d7394d166df8c169e0ca19c020f30",
     "semantic_hash": ""
   },
   "campus/package-lock.json": {
