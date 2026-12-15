@@ -1,18 +1,15 @@
 # Graph Report - project-2026-01-19  (2026-12-15)
 
 ## Corpus Check
-- 184 files · ~312,265 words
-- Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 95 file(s) not represented in the graph (top: .glb 76, .exr 10, (none) 5)
-- WARNING: 95 of 284 files seen (33%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- cluster-only mode — file stats not available
 
 ## Summary
-- 2414 nodes · 5849 edges · 110 communities (92 shown, 18 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 149 edges (avg confidence: 0.84)
-- Token cost: 167,653 input · 0 output
+- 2526 nodes · 6118 edges · 109 communities (90 shown, 19 thin omitted)
+- Extraction: 97% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 150 edges (avg confidence: 0.84)
+- Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e038b918`
+- Built from commit: `f9136a73`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,15 +18,15 @@
 - עיצוב: סיור תלת־ממד
 - Spec Kit: עיבוד Markdown
 - עיצוב: ליבת האפליקציה
-- site.ts
+- קמפוס: ג׳רוויס עוזר קולי
 - עיצוב: עורך תמונות
-- rng
+- קמפוס: קו רקיע
 - קמפוס: פנים מבנים
 - טוטו: מנוע תחזיות
 - משחק: ממשק משתמש
 - קמפוס: הגדרות נתונים ואימות
 - קמפוס: לוח בריאות מערכות
-- furnish.js
+- סטודיו: ריהוט אוטומטי
 - קמפוס: דואר ויומן
 - Spec Kit: סקריפטים
 - Spec Kit: תהליך עבודה
@@ -44,22 +41,22 @@
 - קמפוס: קנבס ומצלמה
 - קמפוס: מעטפת הדף
 - קמפוס: צמחייה
-- glow
+- קמפוס: חיים ואנשים
 - עיצוב: עורך פריטים
-- package.json
+- קמפוס: תלויות
 - Workflow: פריסת קמפוס
 - סטודיו: AI (Gemini)
-- apartment.js
-- Neighborhood.tsx
+- סטודיו: סיור תלת־ממד
+- קמפוס: שכונה ותכנון
 - סטודיו ועיצוב: תיעוד ותכונות
 - Workflow: בדיקת טוטו
-- steps
-- ref_playwright
+- אוטומציה: תקציר מייל
+- קמפוס: בדיקות Playwright
 - קמפוס: ארכיטקטורה
-- Props.tsx
-- Renderer3D
-- SmartBuilding.tsx
-- Walkthrough.tsx
+- קמפוס: פריטי רחוב
+- משחק: מנוע תלת־ממד
+- קמפוס: בניין חכם
+- קמפוס: סיור בתוך בניין
 - קמפוס: סרגל עליון ופאנלים
 - טוטו: נתוני TheSportsDB
 - קמפוס: טיילת ומים
@@ -75,37 +72,36 @@
 - סטודיו: קריאת תוכנית דירה
 - חוקה ותיעוד קמפוס
 - Workflow: עדכון מפת הקוד
-- e2e-health.cjs
-- fetch-assets.mjs
+- קמפוס: בדיקת מצב מערכות
+- קמפוס: הורדת נכסים
 - טוטו: אימון ו-backtest
 - טוטו: דפים
 - קמפוס: מבנים וחומרים
 - טוטו: תוצאות חיות
-- קמפוס: פאנל פעולות
-- generate-trees.cjs
-- SidePanel.tsx
-- getMaterial
+- אוטומציה: נתוני בורסה
+- קמפוס: יצירת עצים
+- קמפוס: ספריות תלת־ממד
+- קמפוס: חומרים משותפים
 - Workflow: תקציר
 - סטודיו: שבירת קירות
 - טוטו: כדורסל
-- studio/js/app.js
+- סטודיו: הדמיה ב־AI
+- סטודיו: אפליקציה ראשית
+- קמפוס: הגדרות Next.js
 - קמפוס: פרסום תקציר
 - Workflow: נתוני טוטו
 - עיצוב: הדפסה וייצוא
 - טוטו: שמות קבוצות
-- RoomLayout
+- קמפוס: אנימציה GSAP
 - Workflow: שלבי נתוני טוטו
 - בדיקות E2E
 - קמפוס: סקריפטי npm
 - קמפוס: הכנת מודל אדם
-- refreshGallery
-- Garden.tsx
-- store.js
+- קמפוס: גינה
 - דף הבית: כלי וידאו
 - סטודיו: חלונית מאפיינים
-- studio/js/catalog.js
+- סטודיו: דירה וקטלוג
 - דפי HTML: משחק וטוטו
-- areas.js
 - משחק: מסך פתיחה
 - עיצוב: תוכנית דו־ממד
 - גשר עיצוב–סטודיו
@@ -117,16 +113,16 @@
 - README של קמפוס
 
 ## God Nodes (most connected - your core abstractions)
-1. `useCampus` - 77 edges
+1. `useCampus` - 78 edges
 2. `Studio` - 72 edges
 3. `Tour` - 56 edges
 4. `Renderer3D` - 43 edges
-5. `react` - 38 edges
-6. `three` - 37 edges
+5. `react` - 40 edges
+6. `three` - 38 edges
 7. `Button` - 33 edges
-8. `rng()` - 30 edges
-9. `esc()` - 28 edges
-10. `cn()` - 27 edges
+8. `cn()` - 30 edges
+9. `rng()` - 30 edges
+10. `esc()` - 28 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Google Fonts runtime stylesheet (IBM Plex Sans Hebrew)` --conceptually_related_to--> `Principle III: Static and Public (no CDN, no secrets)`  [AMBIGUOUS]
@@ -148,7 +144,7 @@
 - **Pages still loading fonts from Google Fonts CDN (vs. principle III)** — game_index_google_fonts_link, studio_design_index_google_fonts_link, studio_index_google_fonts_link, _specify_memory_constitution_static_and_public [INFERRED 0.75]
 - **Toto honest-numbers spec to implementation flow** — specs_002_toto_honest_numbers_spec_toto_honest_numbers, specs_002_toto_honest_numbers_plan_plan, specs_002_toto_honest_numbers_tasks_tasks, specs_002_toto_honest_numbers_plan_renderhome, specs_002_toto_honest_numbers_plan_setstatus, specs_002_toto_honest_numbers_plan_toto_e2e, toto_index_toto_smart_page [INFERRED 0.85]
 
-## Communities (110 total, 18 thin omitted)
+## Communities (109 total, 19 thin omitted)
 
 ### Community 0 - "טוטו: אפליקציה ראשית"
 Cohesion: 0.07
@@ -166,21 +162,21 @@ Nodes (8): _anchor(), _link_labels(), _main(), replace_section(), SectionCandida
 Cohesion: 0.09
 Nodes (62): applyHero(), bindEvents(), buildForm(), defaultRoomList(), dims(), enterImmersive(), estimate(), exitImmersive() (+54 more)
 
-### Community 4 - "site.ts"
-Cohesion: 0.13
-Nodes (26): Block, BLOCKS, CONNECTOR_W, connectorEnd(), CONNECTORS, inAmenity(), inBlock(), inLake() (+18 more)
+### Community 4 - "קמפוס: ג׳רוויס עוזר קולי"
+Cohesion: 0.06
+Nodes (70): EXAMPLES, JarvisPanel(), JarvisScene, MOOD_TEXT, SettingsBox(), CYAN, DOWN, Dust() (+62 more)
 
 ### Community 5 - "עיצוב: עורך תמונות"
 Cohesion: 0.10
 Nodes (51): applyFilter(), assignSelect(), bindStage(), cloneDab(), closeEditor(), composite(), dab(), db() (+43 more)
 
-### Community 6 - "rng"
-Cohesion: 0.31
-Nodes (9): CITY_TEX, facadeMaterial(), groundGeometry(), keepOffLake(), Lot, lots(), Skyline(), TINTS (+1 more)
+### Community 6 - "קמפוס: קו רקיע"
+Cohesion: 0.16
+Nodes (14): blockGeometry(), Residential(), windowTextures(), rng(), CITY_TEX, facadeMaterial(), groundGeometry(), groundTexture() (+6 more)
 
 ### Community 7 - "קמפוס: פנים מבנים"
-Cohesion: 0.08
-Nodes (33): @react-three/drei@^10.7.9, three@^0.187.0, SiteStatus, panelMat, Bench(), Chairs(), ChartWall(), Desk() (+25 more)
+Cohesion: 0.16
+Nodes (17): Room(), Bench(), Chairs(), ChartWall(), Desk(), HoloTable(), Monitor(), Portal() (+9 more)
 
 ### Community 8 - "טוטו: מנוע תחזיות"
 Cohesion: 0.09
@@ -191,20 +187,20 @@ Cohesion: 0.13
 Nodes (42): afterCombat(), attackDialog(), back(), bindInput(), briefing(), buildDialog(), closeModal(), deselect() (+34 more)
 
 ### Community 10 - "קמפוס: הגדרות נתונים ואימות"
-Cohesion: 0.13
-Nodes (17): errors, ids, warnings, buildings, campusLayout, ActionDef, Archetype, BuildingDef (+9 more)
+Cohesion: 0.09
+Nodes (27): errors, ids, warnings, buildings, campusLayout, floors, ActionDef, Archetype (+19 more)
 
 ### Community 11 - "קמפוס: לוח בריאות מערכות"
-Cohesion: 0.12
-Nodes (30): DockItem(), Group, groupOf(), GROUPS, HealthBoard(), ORDER, Row(), time() (+22 more)
+Cohesion: 0.07
+Nodes (51): districtById, MetricField, ActionView(), Card(), Embed(), JsonMetrics(), NotConfigured(), OpenUrl() (+43 more)
 
-### Community 12 - "furnish.js"
-Cohesion: 0.12
-Nodes (11): bedroom(), dimCache, dining(), FURNISH_STYLES, living(), PASSIVE, pt(), RECIPES (+3 more)
+### Community 12 - "סטודיו: ריהוט אוטומטי"
+Cohesion: 0.07
+Nodes (15): buildItem(), bedroom(), dimCache, dims(), dining(), extents(), FURNISH_STYLES, living() (+7 more)
 
 ### Community 13 - "קמפוס: דואר ויומן"
 Cohesion: 0.11
-Nodes (34): Bars(), CalendarView(), Card(), day(), DriveView(), FileList(), hour(), MailPanel() (+26 more)
+Nodes (31): Bars(), CalendarView(), Card(), day(), DriveView(), FileList(), hour(), MailPanel() (+23 more)
 
 ### Community 14 - "Spec Kit: סקריפטים"
 Cohesion: 0.12
@@ -215,12 +211,12 @@ Cohesion: 0.05
 Nodes (37): args, inputs, integration, spec, speckit_review_plan_verdict, speckit_review_spec_verdict, default, prompt (+29 more)
 
 ### Community 16 - "קמפוס: תקציר מוצפן"
-Cohesion: 0.12
-Nodes (25): Card(), Days(), DigestPanel(), Gate(), Items(), Open(), PhoneLink(), copy() (+17 more)
+Cohesion: 0.11
+Nodes (26): Card(), Days(), DigestPanel(), Gate(), Items(), Open(), PhoneLink(), copy() (+18 more)
 
 ### Community 17 - "סטודיו: חומרים וטקסטורות"
-Cohesion: 0.18
-Nodes (28): brushed(), cache, canvas(), fbm(), fromField(), genArt(), genFabric(), genGarden() (+20 more)
+Cohesion: 0.15
+Nodes (32): brushed(), cache, canvas(), fbm(), fromField(), genArt(), genFabric(), genGarden() (+24 more)
 
 ### Community 18 - "משחק: סאונד"
 Cohesion: 0.13
@@ -228,47 +224,47 @@ Nodes (33): _arp(), battleEnd(), boom(), buy(), capture(), click(), duck(), engi
 
 ### Community 19 - "סטודיו: ממשק דירה"
 Cohesion: 0.15
-Nodes (36): aptStyle(), areaCard(), autosave, buildAptUI(), buildFromRaw(), buildItemList(), buildLightUI(), calibrate() (+28 more)
+Nodes (33): aptStyle(), areaCard(), autosave, buildAptUI(), buildFromRaw(), buildItemList(), buildLocal(), calibrate() (+25 more)
 
 ### Community 20 - "סטודיו: סצנת תלת־ממד"
 Cohesion: 0.08
-Nodes (4): clamp(), newId(), passive(), Studio
+Nodes (7): getMaterial(), clamp(), isShown(), newId(), passive(), Studio, TUCK()
 
 ### Community 21 - "קמפוס: רחבה ושבילים"
 Cohesion: 0.15
 Nodes (26): darkMetal, G, Hardscape(), LaneDashes(), Lawn(), Paths(), pbr(), Plaza() (+18 more)
 
 ### Community 22 - "קמפוס: מצב האפליקציה (store)"
-Cohesion: 0.12
-Nodes (19): zustand@^5.1.0, describe(), FALLBACK, geolocate(), hhmm(), LiveInfo, placeName(), savedLoc() (+11 more)
+Cohesion: 0.14
+Nodes (19): districts, Minimap(), tx(), tz(), describe(), FALLBACK, geolocate(), hhmm() (+11 more)
 
 ### Community 23 - "קמפוס: אנשים מהלכים"
 Cohesion: 0.07
-Nodes (41): additiveCache, Agent, angleLerp(), Anim, boulevardRoute(), clipsForModel(), CLOTHES, CROWD (+33 more)
+Nodes (40): districtToWorld(), additiveCache, Agent, angleLerp(), Anim, boulevardRoute(), clipsForModel(), CLOTHES (+32 more)
 
 ### Community 24 - "קמפוס: קנבס ומצלמה"
-Cohesion: 0.12
-Nodes (28): @react-three/fiber@^9.8.2, @react-three/postprocessing@^3.2.2, CameraRig(), CampusCanvas(), Clock(), RailOffset(), Effects(), SKY (+20 more)
+Cohesion: 0.08
+Nodes (44): @react-three/drei@^10.7.9, @react-three/postprocessing@^3.2.2, asset(), CameraRig(), CampusCanvas(), Clock(), RailOffset(), FACADE_FILES (+36 more)
 
 ### Community 25 - "קמפוס: מעטפת הדף"
-Cohesion: 0.15
-Nodes (25): Page(), TooltipProvider, districts, canEmbed(), isSleepyHost(), CampusApp(), CampusCanvas, useKeyboard() (+17 more)
+Cohesion: 0.12
+Nodes (30): Page(), TooltipProvider, canEmbed(), categories, CATEGORY_COLOR, floorById, isSleepyHost(), levelIn (+22 more)
 
 ### Community 26 - "קמפוס: צמחייה"
-Cohesion: 0.12
-Nodes (30): districtToWorld(), applyWind(), bakedGeometry(), Bed, depthFor(), FlowerBeds(), Foliage(), GrassTufts() (+22 more)
-
-### Community 27 - "glow"
 Cohesion: 0.13
-Nodes (18): glow(), Bird(), BIRDS, Drone(), droneMat, Life(), Pod(), podMat (+10 more)
+Nodes (30): applyWind(), bakedGeometry(), Bed, depthFor(), FlowerBeds(), Foliage(), GrassTufts(), Hedges() (+22 more)
+
+### Community 27 - "קמפוס: חיים ואנשים"
+Cohesion: 0.17
+Nodes (15): Bird(), BIRDS, Drone(), droneMat, Life(), Pod(), podMat, Shelter() (+7 more)
 
 ### Community 28 - "עיצוב: עורך פריטים"
 Cohesion: 0.16
 Nodes (29): actionsHtml(), add(), apply(), bounds(), briefKey(), chaise(), choose(), commit() (+21 more)
 
-### Community 29 - "package.json"
-Cohesion: 0.05
-Nodes (56): nextConfig, dependencies, class-variance-authority@^0.7.1, clsx@^2.1.1, cmdk@^1.1.1, @fontsource/heebo@^5.3.0, framer-motion@^14.14.0, gsap@^3.15.1 (+48 more)
+### Community 29 - "קמפוס: תלויות"
+Cohesion: 0.10
+Nodes (28): devDependencies, @dgreenheck/ez-tree@^1.1.0, esbuild@^0.25.12, eslint@^9.39.5, eslint-config-next@^15.5.29, @gltf-transform/cli@^4.5.1, tailwindcss@^4.3.5, @tailwindcss/postcss@^4.3.5 (+20 more)
 
 ### Community 30 - "Workflow: פריסת קמפוס"
 Cohesion: 0.07
@@ -276,15 +272,15 @@ Nodes (27): concurrency, cancel-in-progress, group, runs-on, steps, timeout-minu
 
 ### Community 31 - "סטודיו: AI (Gemini)"
 Cohesion: 0.15
-Nodes (28): AIError, analyzePlan(), availableModels(), BLOCKED, call(), dataURLtoPart(), discoverModels(), fallbackModel() (+20 more)
+Nodes (29): AIError, analyzePlan(), availableModels(), BLOCKED, call(), dataURLtoPart(), discoverModels(), fallbackModel() (+21 more)
 
-### Community 32 - "apartment.js"
-Cohesion: 0.09
-Nodes (43): bounds(), clamp(), describePlan(), ensureConnected(), HOME_UNDERLAY, homePlan(), nid(), normalizePlan() (+35 more)
+### Community 32 - "סטודיו: סיור תלת־ממד"
+Cohesion: 0.18
+Nodes (21): roomAt(), roomGraph(), roomRect(), furnishApartment(), apartmentTour(), apply(), area(), byId() (+13 more)
 
-### Community 33 - "Neighborhood.tsx"
-Cohesion: 0.09
-Nodes (32): angleOf(), BOULEVARD, DB, District, FacadeStyle, forecourtLen(), inDistrict(), names (+24 more)
+### Community 33 - "קמפוס: שכונה ותכנון"
+Cohesion: 0.07
+Nodes (50): angleOf(), BOULEVARD, DB, District, FacadeStyle, forecourtLen(), inDistrict(), names (+42 more)
 
 ### Community 34 - "סטודיו ועיצוב: תיעוד ותכונות"
 Cohesion: 0.11
@@ -294,11 +290,11 @@ Nodes (25): ARCHI Studio – interior design, 3D and AI renders, Blender 4.x GLB
 Cohesion: 0.08
 Nodes (23): runs-on, steps, timeout-minutes, jobs, e2e, name, on, pull_request (+15 more)
 
-### Community 36 - "steps"
+### Community 36 - "אוטומציה: תקציר מייל"
 Cohesion: 0.20
 Nodes (10): DIGEST_PASSPHRASE, MATON_API_KEY, steps, env, name, run, uses, with (+2 more)
 
-### Community 37 - "ref_playwright"
+### Community 37 - "קמפוס: בדיקות Playwright"
 Cohesion: 0.25
 Nodes (3): ARGS, { chromium, devices }, { chromium }
 
@@ -306,33 +302,33 @@ Nodes (3): ARGS, { chromium, devices }, { chromium }
 Cohesion: 0.21
 Nodes (21): Antenna(), Architecture(), Arena(), Bushes(), Cantilever(), DataCenter(), DesignProps, Dish() (+13 more)
 
-### Community 39 - "Props.tsx"
-Cohesion: 0.15
-Nodes (19): campusRoute(), pt(), useGroups(), Batch(), Benches(), BOX, Cafe(), CANOPY (+11 more)
+### Community 39 - "קמפוס: פריטי רחוב"
+Cohesion: 0.18
+Nodes (15): Batch(), Benches(), BOX, Cafe(), CANOPY, CYL, M, m4() (+7 more)
 
-### Community 40 - "Renderer3D"
+### Community 40 - "משחק: מנוע תלת־ממד"
 Cohesion: 0.06
 Nodes (24): ASSETS, BUILD, BUILDINGS, canvasTex(), fromAsset(), GEO, geo(), makeUnit() (+16 more)
 
-### Community 41 - "SmartBuilding.tsx"
-Cohesion: 0.12
-Nodes (27): levelY(), topY(), FACADE_FILES, facadeGeometry(), FacadeKind, FacadeNight(), files(), NIGHT (+19 more)
+### Community 41 - "קמפוס: בניין חכם"
+Cohesion: 0.14
+Nodes (22): levelY(), topY(), facadeGeometry(), Batch(), Body(), FACADE_OF, FloorInteraction(), blocked() (+14 more)
 
-### Community 42 - "Walkthrough.tsx"
-Cohesion: 0.10
-Nodes (31): B(), Cab(), canvasTex(), clamp01(), Corridor(), Doors, inOut(), LEAF (+23 more)
+### Community 42 - "קמפוס: סיור בתוך בניין"
+Cohesion: 0.11
+Nodes (29): B(), Cab(), canvasTex(), clamp01(), Corridor(), Doors, inOut(), LEAF (+21 more)
 
 ### Community 43 - "קמפוס: סרגל עליון ופאנלים"
-Cohesion: 0.21
-Nodes (20): Button, ButtonProps, buttonVariants, Tip(), BuildingPanel(), KIND_LABEL, RoomPanel(), Compass() (+12 more)
+Cohesion: 0.23
+Nodes (19): Button, ButtonProps, buttonVariants, Tip(), JarvisButton(), useProblemCount(), Item(), SidePanel() (+11 more)
 
 ### Community 44 - "טוטו: נתוני TheSportsDB"
 Cohesion: 0.11
 Nodes (10): add(), get(), prev_bsk(), call(), current_rounds(), fetch_rounds(), merge(), prev_paths() (+2 more)
 
 ### Community 45 - "קמפוס: טיילת ומים"
-Cohesion: 0.17
-Nodes (21): asset(), shorePoint(), Batch(), Boat(), boatMat, fadeRing(), Flag(), Furniture() (+13 more)
+Cohesion: 0.14
+Nodes (21): LAKE, SHORE, shorePoint(), Batch(), Boat(), boatMat, fadeRing(), Flag() (+13 more)
 
 ### Community 46 - "משחק: לוגיקת משחק"
 Cohesion: 0.13
@@ -371,8 +367,8 @@ Cohesion: 0.20
 Nodes (13): Systems status board (#/health), Spec quality checklist 001, CameraRig.tsx reduced-motion duration, HealthBoard.tsx Radix dialog, Implementation plan 001: Systems Control Center, campus/src/lib/status.ts (rewrite with real codes, queue), useStatusStore zustand store (60 s reuse, 6-check queue), Check result entity (+5 more)
 
 ### Community 55 - "סטודיו: קריאת תוכנית דירה"
-Cohesion: 0.23
-Nodes (15): buildLocal(), analyse(), clusters(), components(), edt(), gray(), maxRect(), otsu() (+7 more)
+Cohesion: 0.21
+Nodes (16): pickMime(), recordCanvas(), analyse(), clusters(), components(), edt(), gray(), maxRect() (+8 more)
 
 ### Community 56 - "חוקה ותיעוד קמפוס"
 Cohesion: 0.22
@@ -382,11 +378,11 @@ Nodes (7): Project Constitution v1.0.0, Spec Kit workflow (specify, plan, tasks,
 Cohesion: 0.09
 Nodes (21): concurrency, cancel-in-progress, group, jobs, update, name, on, push (+13 more)
 
-### Community 58 - "e2e-health.cjs"
+### Community 58 - "קמפוס: בדיקת מצב מערכות"
 Cohesion: 0.25
 Nodes (6): ARGS, { chromium }, fs, OUT, path, TYPES
 
-### Community 59 - "fetch-assets.mjs"
+### Community 59 - "קמפוס: הורדת נכסים"
 Cohesion: 0.18
 Nodes (6): copy(), EZ, models, pub(), root, out
 
@@ -399,44 +395,52 @@ Cohesion: 0.21
 Nodes (18): bindPages(), BSK_ORDER, bskCard(), bskEntryProbs(), bskEntryResolve(), bskOutcome(), bskTeam(), bskUpcoming() (+10 more)
 
 ### Community 62 - "קמפוס: מבנים וחומרים"
-Cohesion: 0.12
-Nodes (18): Building(), BuildingInterior(), Room(), CampusEntry(), onDone(), HoloSign(), beamCache, BuildingKit (+10 more)
+Cohesion: 0.14
+Nodes (18): Building(), BuildingInterior(), CampusEntry(), onDone(), HoloSign(), beamCache, BuildingKit, canvas() (+10 more)
 
 ### Community 63 - "טוטו: תוצאות חיות"
 Cohesion: 0.27
 Nodes (13): bindLiveDock(), feedLiveIntoLeagues(), fetchLive(), formPicksFor(), groupBy(), LIVE, LIVE_SOURCES, liveLeagueOf() (+5 more)
 
-### Community 64 - "קמפוס: פאנל פעולות"
-Cohesion: 0.22
-Nodes (15): MetricField, ActionView(), Card(), Embed(), JsonMetrics(), NotConfigured(), OpenUrl(), Phase (+7 more)
+### Community 64 - "אוטומציה: נתוני בורסה"
+Cohesion: 0.07
+Nodes (29): all(), chart(), data, FX, INDICES, pct(), quote(), STOCKS (+21 more)
 
-### Community 65 - "generate-trees.cjs"
+### Community 65 - "קמפוס: יצירת עצים"
 Cohesion: 0.25
 Nodes (6): { chromium }, { join }, root, { spawn, execFileSync }, VARIANTS, { writeFileSync, unlinkSync }
 
-### Community 66 - "SidePanel.tsx"
-Cohesion: 0.11
-Nodes (20): districtById, categories, CATEGORY_COLOR, floorById, floors, levelIn, NO_EMBED_HOSTS, order (+12 more)
+### Community 66 - "קמפוס: ספריות תלת־ממד"
+Cohesion: 0.09
+Nodes (23): dependencies, class-variance-authority@^0.7.1, clsx@^2.1.1, cmdk@^1.1.1, framer-motion@^14.14.0, lucide-react@^1.85.0, postprocessing@^6.39.6, @radix-ui/react-dialog@^1.3.1 (+15 more)
 
-### Community 67 - "getMaterial"
-Cohesion: 0.29
-Nodes (8): buildItem(), getMaterial(), getMaterialDef(), luminance(), normalFromHeight(), roughFromLum(), swatchURL(), tex()
+### Community 67 - "קמפוס: חומרים משותפים"
+Cohesion: 0.13
+Nodes (14): panelMat, CYL, CYL_LOW, FONT_BOLD, FONT_MEDIUM, glowCache, pathCache, PLANE (+6 more)
 
 ### Community 68 - "Workflow: תקציר"
 Cohesion: 0.15
 Nodes (12): concurrency, cancel-in-progress, group, jobs, publish, name, on, workflow_dispatch (+4 more)
 
 ### Community 69 - "סטודיו: שבירת קירות"
-Cohesion: 0.21
-Nodes (13): breakWall(), canBreak(), isSafeRoom(), near(), onSeg(), onSegRemoved(), RENO_DEFAULTS, renoEstimate() (+5 more)
+Cohesion: 0.15
+Nodes (18): wallPieces(), cache, planAreas(), WALL_T, wallThickness(), breakWall(), canBreak(), isSafeRoom() (+10 more)
 
 ### Community 70 - "טוטו: כדורסל"
 Cohesion: 0.24
 Nodes (11): BSK, BSK_HE, BSK_LEAGUES, BSK_STOP, bskFit(), bskHe(), bskKey(), bskPredict() (+3 more)
 
-### Community 72 - "studio/js/app.js"
-Cohesion: 0.07
-Nodes (46): hasKey(), nearestRatio(), buildRoomUI(), busy(), debounce(), download(), downscale(), ease() (+38 more)
+### Community 71 - "סטודיו: הדמיה ב־AI"
+Cohesion: 0.29
+Nodes (13): hasKey(), nearestRatio(), busy(), ease(), kenBurns(), recordTour(), retryNote(), runRender() (+5 more)
+
+### Community 72 - "סטודיו: אפליקציה ראשית"
+Cohesion: 0.05
+Nodes (64): ago(), buildPromptForm(), buildRoomUI(), debounce(), download(), downscale(), el(), esc() (+56 more)
+
+### Community 73 - "קמפוס: הגדרות Next.js"
+Cohesion: 0.18
+Nodes (7): nextConfig, @fontsource/heebo@^5.3.0, next@^15.5.29, metadata, viewport, @fontsource/heebo, next
 
 ### Community 74 - "קמפוס: פרסום תקציר"
 Cohesion: 0.20
@@ -454,10 +458,6 @@ Nodes (9): blobToData(), budgetTable(), build(), doFile(), doPrint(), planSvg(),
 Cohesion: 0.24
 Nodes (10): ALIAS, DISC, GENERIC, HE, HE_KEYS, heName(), keySimilarity(), STOP (+2 more)
 
-### Community 78 - "RoomLayout"
-Cohesion: 0.15
-Nodes (3): dims(), extents(), RoomLayout
-
 ### Community 80 - "Workflow: שלבי נתוני טוטו"
 Cohesion: 0.20
 Nodes (10): PREV_DIRS, env, name, run, uses, with, working-directory, steps (+2 more)
@@ -474,37 +474,25 @@ Nodes (9): scripts, build, dev, lint, prebuild, start, sync, typecheck (+1 more)
 Cohesion: 0.25
 Nodes (3): pngjs@^7.0.0, io, pngjs
 
-### Community 84 - "refreshGallery"
-Cohesion: 0.13
-Nodes (22): ago(), buildPromptForm(), esc(), refreshGallery(), refreshProjects(), renderSavedApts(), renderTemplates(), route() (+14 more)
-
-### Community 85 - "Garden.tsx"
+### Community 85 - "קמפוס: גינה"
 Cohesion: 0.17
 Nodes (12): Batch(), BLOOM, BLOOM_COLORS, Board(), BOX, CYL, Garden(), M (+4 more)
-
-### Community 86 - "store.js"
-Cohesion: 0.29
-Nodes (11): db(), galleryDelete(), galleryList(), kvGet(), kvSet(), migrate(), persistStorage(), projectDelete() (+3 more)
 
 ### Community 87 - "דף הבית: כלי וידאו"
 Cohesion: 0.54
 Nodes (7): addToFileList(), createSampleVideo(), downloadAgain(), downloadDirect(), formatFileSize(), showStatus(), Direct video downloader page (root index.html)
 
 ### Community 88 - "סטודיו: חלונית מאפיינים"
-Cohesion: 0.54
-Nodes (8): buildMaterials(), currentMatId(), onSelect(), renderInspector(), slotName(), surfName(), updateMatHint(), getItemDef()
+Cohesion: 0.38
+Nodes (12): buildMaterials(), currentMatId(), onSelect(), renderAptInspector(), renderInspector(), showLibTab(), slotName(), surfName() (+4 more)
 
-### Community 89 - "studio/js/catalog.js"
-Cohesion: 0.30
-Nodes (10): buildApartment(), openingMeshes(), B(), C(), CATALOG, CATALOG_CATS, curvedSofa(), mesh() (+2 more)
+### Community 89 - "סטודיו: דירה וקטלוג"
+Cohesion: 0.11
+Nodes (30): bounds(), buildApartment(), clamp(), describePlan(), ensureConnected(), HOME_UNDERLAY, homePlan(), nid() (+22 more)
 
 ### Community 90 - "דפי HTML: משחק וטוטו"
 Cohesion: 0.18
 Nodes (11): Google Fonts runtime stylesheet (Rubik, Secular One), Neon Warfront game page (game/index.html), three.js importmap (vendor/three.module.min.js), Site apps nav (links to toto/ and game/), Neon Warfront – turn-based territory strategy game, US4: Accessible game sheet dialog, US3: Self-hosted fonts, no third-party host, Game sheet dialog (#sheet, aria-modal) (+3 more)
-
-### Community 92 - "areas.js"
-Cohesion: 0.50
-Nodes (4): cache, planAreas(), WALL_T, wallThickness()
 
 ### Community 93 - "משחק: מסך פתיחה"
 Cohesion: 0.47
@@ -528,20 +516,20 @@ Nodes (11): campus-deploy.yml GitHub Actions workflow, Campus README (קמפוס
 
 ## Knowledge Gaps
 - **19 isolated node(s):** `graphify knowledge-graph usage rules`, `rtk condensed command output`, `Living world (trees, people, water, day/night)`, `Locked weekly predictions (toto/data/frozen/)`, `Weekly update script (toto/tools/weekly_update.sh)` (+14 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 635 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 667 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `three` connect `קמפוס: פנים מבנים` to `עיצוב: סיור תלת־ממד`, `rng`, `furnish.js`, `סטודיו: חומרים וטקסטורות`, `קמפוס: רחבה ושבילים`, `קמפוס: מצב האפליקציה (store)`, `קמפוס: אנשים מהלכים`, `קמפוס: קנבס ומצלמה`, `קמפוס: צמחייה`, `glow`, `package.json`, `apartment.js`, `Neighborhood.tsx`, `קמפוס: ארכיטקטורה`, `Props.tsx`, `Renderer3D`, `SmartBuilding.tsx`, `Walkthrough.tsx`, `קמפוס: טיילת ומים`, `קמפוס: מבנים וחומרים`, `studio/js/app.js`, `Garden.tsx`, `studio/js/catalog.js`?**
-  _High betweenness centrality (0.169) - this node is a cross-community bridge._
+- **Why does `three` connect `קמפוס: חומרים משותפים` to `עיצוב: סיור תלת־ממד`, `קמפוס: ג׳רוויס עוזר קולי`, `קמפוס: קו רקיע`, `קמפוס: פנים מבנים`, `קמפוס: הגדרות נתונים ואימות`, `סטודיו: ריהוט אוטומטי`, `סטודיו: חומרים וטקסטורות`, `קמפוס: רחבה ושבילים`, `קמפוס: אנשים מהלכים`, `קמפוס: קנבס ומצלמה`, `קמפוס: צמחייה`, `קמפוס: חיים ואנשים`, `קמפוס: תלויות`, `סטודיו: סיור תלת־ממד`, `קמפוס: שכונה ותכנון`, `קמפוס: ארכיטקטורה`, `קמפוס: פריטי רחוב`, `משחק: מנוע תלת־ממד`, `קמפוס: בניין חכם`, `קמפוס: סיור בתוך בניין`, `קמפוס: טיילת ומים`, `קמפוס: מבנים וחומרים`, `קמפוס: ספריות תלת־ממד`, `סטודיו: אפליקציה ראשית`, `קמפוס: גינה`, `סטודיו: דירה וקטלוג`?**
+  _High betweenness centrality (0.189) - this node is a cross-community bridge._
 - **What connects `graphify knowledge-graph usage rules`, `rtk condensed command output`, `Living world (trees, people, water, day/night)` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `טוטו: אפליקציה ראשית` be split into smaller, more focused modules?**
   _Cohesion score 0.06575133485888635 - nodes in this community are weakly interconnected._
-- **Why does `Studio` connect `סטודיו: סצנת תלת־ממד` to `studio/js/app.js`, `apartment.js`, `סטודיו: ממשק דירה`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+- **Why does `react` connect `קמפוס: מעטפת הדף` to `קמפוס: ג׳רוויס עוזר קולי`, `קמפוס: קו רקיע`, `קמפוס: פנים מבנים`, `קמפוס: הגדרות נתונים ואימות`, `קמפוס: לוח בריאות מערכות`, `קמפוס: דואר ויומן`, `קמפוס: תקציר מוצפן`, `קמפוס: רחבה ושבילים`, `קמפוס: מצב האפליקציה (store)`, `קמפוס: אנשים מהלכים`, `קמפוס: קנבס ומצלמה`, `קמפוס: צמחייה`, `קמפוס: חיים ואנשים`, `קמפוס: תלויות`, `קמפוס: שכונה ותכנון`, `קמפוס: ארכיטקטורה`, `קמפוס: פריטי רחוב`, `קמפוס: בניין חכם`, `קמפוס: סיור בתוך בניין`, `קמפוס: סרגל עליון ופאנלים`, `קמפוס: טיילת ומים`, `קמפוס: מבנים וחומרים`, `קמפוס: ספריות תלת־ממד`, `קמפוס: חומרים משותפים`, `קמפוס: גינה`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `עיצוב: סיור תלת־ממד` be split into smaller, more focused modules?**
   _Cohesion score 0.06164383561643835 - nodes in this community are weakly interconnected._
 
