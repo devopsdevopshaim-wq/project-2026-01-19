@@ -17,6 +17,7 @@ Regenerate with `node scripts/fetch-assets.mjs && node scripts/generate-trees.cj
 | `textures/grass_cc0*.jpg` | ambientCG "Grass001" (Color, NormalGL), resized | CC0 |
 | `textures/city/office.jpg` | ambientCG "Facade006" (Color), resized | CC0 |
 | `textures/city/curtain_wall.jpg` | ambientCG "Facade002" (Color), resized | CC0 |
+| `textures/facade/{brick,stone,modern}_{color,normal,rough}.jpg` | ambientCG "Facade018A", "Facade019A", "Facade020A" (Color, NormalGL, Roughness), resized | CC0 |
 | `textures/city/night_windows.jpg` | ambientCG "Facade009" (Color, lit windows at night), resized | CC0 |
 
 Procedural (no third-party content): paver, concrete, asphalt and hedge PBR textures (`src/three/world/textures.ts`).

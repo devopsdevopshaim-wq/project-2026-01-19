@@ -7,6 +7,7 @@ import type { PlacedBuilding } from '@/lib/layout';
 import type { BuildingKit } from './materials';
 import { screenMaterial } from './shared';
 import { beamMaterial } from './materials';
+import { facadeGeometry } from './district/facade';
 
 /**
  * Exterior architecture. Every design is assembled from the same parts
@@ -76,6 +77,21 @@ function GlassVolume({
     return out;
   }, [w, h, d, mull]);
   const floors = Math.max(0, Math.floor((h - 0.5) / floor));
+  // office volumes (real floor heights) wear the photographed façade; podiums and pavilions stay glass
+  const photo = kit.photo && floor < 6 && h > 6 ? kit.photo : null;
+  const photoGeo = useMemo(() => (photo ? facadeGeometry(w, d, 0, h, floor) : null), [photo, w, d, h, floor]);
+  useEffect(() => () => photoGeo?.dispose(), [photoGeo]);
+  if (photo && photoGeo) {
+    return (
+      <group position={pos}>
+        <mesh geometry={photoGeo} material={photo} castShadow receiveShadow raycast={noRay} />
+        <mesh geometry={G.box} material={kit.metal} position={[0, h - 0.02, 0]} scale={[w - 0.05, 0.04, d - 0.05]} raycast={noRay} />
+        {cap > 0 && (
+          <mesh geometry={G.box} material={kit.facade} position={[0, h + cap / 2, 0]} scale={[w + capOverhang * 2, cap, d + capOverhang * 2]} castShadow receiveShadow raycast={noRay} />
+        )}
+      </group>
+    );
+  }
 
   return (
     <group position={pos}>
