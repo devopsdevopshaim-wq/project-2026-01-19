@@ -69,7 +69,7 @@ export default function CampusApp() {
   useLiveConditions();
   const [ready, setReady] = useState(false);
   // first-person walk into a building: only the "where to / skip" banner stays on screen
-  const walking = useCampus((s) => !!s.visit && !s.visit.skip);
+  const walking = useCampus((s) => (!!s.visit && !s.visit.skip) || (!!s.entry && !s.entry.skip));
 
   return (
     <TooltipProvider delayDuration={250}>

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { Select } from '@react-three/postprocessing';
@@ -12,6 +12,7 @@ import Architecture from './architecture';
 import { useFacadeMaterial } from './district/facade';
 import HoloSign from './HoloSign';
 import BuildingInterior from './BuildingInterior';
+import CampusEntry from './CampusEntry';
 
 const noRay = () => null;
 
@@ -22,7 +23,12 @@ export default function Building({ p }: { p: PlacedBuilding }) {
   const hovered = useCampus((s) => s.hoveredBuilding === id);
   const quality = useCampus((s) => s.quality);
   const setHovered = useCampus((s) => s.setHoveredBuilding);
-  const goBuilding = useCampus((s) => s.goBuilding);
+  const startEntry = useCampus((s) => s.startEntry);
+  // walking in (first person): the lobby set takes over from the shell once past the door
+  const entering = useCampus((s) => s.entry?.building === id);
+  const [inside, setInside] = useState(false);
+  const insideRef = useRef(false);
+  insideRef.current = inside && entering;
   const { status } = useSiteStatus(p.def.url);
   const offline = status.state === 'unconfigured' || status.state === 'offline' || status.state === 'fault';
 
@@ -53,7 +59,7 @@ export default function Building({ p }: { p: PlacedBuilding }) {
       applied.current = o;
     }
     if (shell.current) {
-      shell.current.visible = o > 0.01;
+      shell.current.visible = o > 0.01 && !insideRef.current;
       const lift = hovered && !anySelected ? 1.025 : 1;
       const s = shell.current.scale.y + (lift - shell.current.scale.y) * k;
       shell.current.scale.set(1, s, 1);
@@ -76,9 +82,10 @@ export default function Building({ p }: { p: PlacedBuilding }) {
   };
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    if (useCampus.getState().flying) return;
+    const st = useCampus.getState();
+    if (st.flying || st.entry || st.visit) return;
     document.body.style.cursor = '';
-    goBuilding(id);
+    startEntry(id);
   };
 
   const pw = p.width + 3;
@@ -98,13 +105,19 @@ export default function Building({ p }: { p: PlacedBuilding }) {
       </Select>
 
       {/* One cheap hit volume per building instead of raycasting every part. */}
-      {!selected && (
+      {!selected && !entering && (
         <mesh geometry={BOX} position={[0, p.height / 2, 0]} scale={[pw, p.height + 1, pd]} visible={false} onPointerOver={onOver} onPointerOut={onOut} onClick={onClick} />
       )}
 
       {selected && <BuildingInterior p={p} />}
 
-      <HoloSign p={p} status={status} visible={!anySelected} expanded={hovered} />
+      <HoloSign p={p} status={status} visible={!anySelected && !entering} expanded={hovered} />
+
+      {entering && (
+        <Suspense fallback={null}>
+          <CampusEntry p={p} onInside={setInside} />
+        </Suspense>
+      )}
     </group>
   );
 }

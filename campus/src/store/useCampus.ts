@@ -47,6 +47,8 @@ interface CampusState {
   hoveredFloor: number | null;
   /** A visit in progress: a person walks in and rides up to this floor. */
   visit: { floor: number; id: number; skip: boolean } | null;
+  /** Walking into a campus building in first person (lobby, lift, corridor) before its view opens. */
+  entry: { building: string; id: number; skip: boolean } | null;
   /** Floor whose panel is open (after a visit, or from the directory). */
   activeFloor: number | null;
   directoryOpen: boolean;
@@ -80,6 +82,8 @@ interface CampusState {
   setHoveredFloor: (i: number | null) => void;
   startVisit: (floor: number) => void;
   skipVisit: () => void;
+  startEntry: (building: string) => void;
+  endEntry: () => void;
   endVisit: () => void;
   setActiveFloor: (i: number | null) => void;
   setDirectoryOpen: (v: boolean) => void;
@@ -109,6 +113,7 @@ export const useCampus = create<CampusState>((set, get) => ({
   embed: null,
   hoveredFloor: null,
   visit: null,
+  entry: null,
   activeFloor: null,
   directoryOpen: false,
   tour: false,
@@ -125,9 +130,10 @@ export const useCampus = create<CampusState>((set, get) => ({
     set({ buildingId, roomId, hoveredBuilding: null, hoveredRoom: null });
   },
   back: () => {
-    const { roomId, buildingId, embed, visit, activeFloor, directoryOpen, healthOpen } = get();
+    const { roomId, buildingId, embed, visit, entry, activeFloor, directoryOpen, healthOpen } = get();
     if (healthOpen) set({ healthOpen: false });
     else if (visit) set({ visit: { ...visit, skip: true } });
+    else if (entry) set({ entry: { ...entry, skip: true } });
     else if (embed) set({ embed: null });
     else if (directoryOpen) set({ directoryOpen: false });
     else if (activeFloor !== null) set({ activeFloor: null });
@@ -171,7 +177,12 @@ export const useCampus = create<CampusState>((set, get) => ({
       // a fresh id for every visit (never reused, even after the previous one ended)
       visit: { floor, id: ++visitCounter, skip: false },
     })),
-  skipVisit: () => set((s) => (s.visit ? { visit: { ...s.visit, skip: true } } : {})),
+  skipVisit: () => set((s) => (s.visit ? { visit: { ...s.visit, skip: true } } : s.entry ? { entry: { ...s.entry, skip: true } } : {})),
+  startEntry: (building) => {
+    if (!buildingById.has(building)) return;
+    set({ entry: { building, id: ++visitCounter, skip: false }, visit: null, hoveredBuilding: null, directoryOpen: false, activeFloor: null, embed: null });
+  },
+  endEntry: () => set({ entry: null }),
   endVisit: () => set({ visit: null }),
   setActiveFloor: (i) => set({ activeFloor: i }),
   setDirectoryOpen: (v) => set({ directoryOpen: v }),
