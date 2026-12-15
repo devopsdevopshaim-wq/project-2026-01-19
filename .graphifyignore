@@ -1,0 +1,19 @@
+# Build output, vendored libraries and data dumps
+3d/
+**/vendor/
+toto/data/
+# Tooling copied from upstream (skills, templates)
+.claude/
+.specify/templates/
+# Media and licence files: no code knowledge in them
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.svg
+*.mp3
+*.hdr
+**/fonts/
+LICENSE*
+**/CREDITS.md
+**/ASSETS.md
