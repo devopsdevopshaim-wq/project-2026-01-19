@@ -1,5 +1,97 @@
 [
  {
+  "sha": "56e14beaef79ef16a56ae1f448e5c43e99a0760d",
+  "title": "Campus: first-person lift entry for the eight campus buildings (#25)",
+  "date": "2026-12-15 07:58",
+  "diff": {
+   "nodes_before": 2438,
+   "nodes_after": 2449,
+   "edges_before": 5854,
+   "edges_after": 5883,
+   "edges_added": 42,
+   "edges_removed": 13,
+   "nodes_added": [
+    {
+     "label": "CampusEntry.tsx",
+     "file": "campus/src/three/CampusEntry.tsx",
+     "community": "קמפוס: הגדרות נתונים ואימות"
+    },
+    {
+     "label": "CampusEntry()",
+     "file": "campus/src/three/CampusEntry.tsx",
+     "community": "קמפוס: הגדרות נתונים ואימות"
+    },
+    {
+     "label": "onDone()",
+     "file": "campus/src/three/CampusEntry.tsx",
+     "community": "קמפוס: הגדרות נתונים ואימות"
+    },
+    {
+     "label": "run()",
+     "file": "campus/src/three/CampusEntry.tsx",
+     "community": "קמפוס: הגדרות נתונים ואימות"
+    },
+    {
+     "label": "WalkDest",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "WalkDone",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "WalkIn()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "finish()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "setInside()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "WalkRun",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "onDone()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "SmartBuilding.tsx"
+    },
+    {
+     "label": "run()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "SmartBuilding.tsx"
+    }
+   ],
+   "nodes_removed": [
+    {
+     "label": "finish()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "קמפוס: מבנים חכמים וחזיתות"
+    }
+   ],
+   "nodes_added_count": 12,
+   "nodes_removed_count": 1,
+   "files_added": [
+    "campus/src/three/CampusEntry.tsx"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    "campus/src/three/CampusEntry.tsx",
+    "campus/src/three/district/Walkthrough.tsx"
+   ]
+  }
+ },
+ {
   "sha": "1129a195fa019d1ddcdcc73ffac45f6ee5bc7659",
   "title": "Show only real changes on the code map page (no community reshuffles)",
   "date": "2026-12-15 07:34",

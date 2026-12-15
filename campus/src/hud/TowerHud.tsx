@@ -8,6 +8,7 @@ import { districtById, districts } from '@/data/districts';
 
 const bName = (f: Floor) => districtById.get(f.district)?.name ?? f.categoryName;
 import { useCampus } from '@/store/useCampus';
+import { buildingById } from '@/lib/layout';
 import StatusPill from './StatusPill';
 
 /** Hovering a floor in 3D: which project it is. */
@@ -43,9 +44,30 @@ export function FloorTooltip() {
 /** While a person is on the way: where to, and a way to skip straight there. */
 export function VisitBanner() {
   const visit = useCampus((s) => s.visit);
+  const entry = useCampus((s) => (s.entry && !s.entry.skip ? s.entry : null));
   const f = visit ? floors[visit.floor] : null;
+  const b = entry ? buildingById.get(entry.building) : null;
   return (
     <AnimatePresence>
+      {b && !f && (
+        <motion.div
+          key={`e${entry!.id}`}
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          className="glass absolute left-1/2 top-20 z-30 flex max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-2xl py-2 ps-4 pe-2"
+          role="status"
+        >
+          <span className="size-2 shrink-0 animate-pulse rounded-full" style={{ background: b.def.color }} />
+          <span className="min-w-0 truncate text-sm">
+            בדרך ל{b.def.name} · לובי, מעלית וקומה <b className="tabular-nums">2</b>
+          </span>
+          <Button size="sm" variant="outline" onClick={() => useCampus.getState().skipVisit()}>
+            <FastForward />
+            דלג
+          </Button>
+        </motion.div>
+      )}
       {f && (
         <motion.div
           key={visit!.id}
