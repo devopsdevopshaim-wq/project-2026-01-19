@@ -97,3 +97,55 @@ export const sayPct = (x: number | null) =>
   x == null ? 'לא ידוע' : `${x >= 0 ? 'עלייה של' : 'ירידה של'} ${Math.abs(x).toFixed(1)} אחוז`;
 
 export const unit = (q: Quote) => (q.sym.endsWith('=X') ? 'שקלים' : q.sym.startsWith('^') || q.sym === 'TA35.TA' ? 'נקודות' : 'שקלים');
+
+/** Measurable facts about a share's recent behaviour, from its daily closes. */
+export interface Stats {
+  q: Quote;
+  /** change over ~3 months (60 trading days) and ~6 months, % */
+  m3: number | null;
+  m6: number | null;
+  /** price vs its 50-day average, % */
+  vsMa50: number | null;
+  /** annualised volatility of daily returns, % */
+  vol: number | null;
+  /** below the 52-week high, % */
+  offHigh: number | null;
+  /** 3-month change per unit of volatility: trend strength that accounts for risk */
+  score: number | null;
+}
+
+export function stats(q: Quote): Stats {
+  const c = q.closes;
+  const last = q.price;
+  const back = (n: number) => (c.length > n ? c[c.length - 1 - n] : null);
+  const ch = (a: number | null) => (a ? ((last - a) / a) * 100 : null);
+  const ma = c.length >= 50 ? c.slice(-50).reduce((s, x) => s + x, 0) / 50 : null;
+  const rets = c.slice(1).map((x, i) => Math.log(x / c[i]));
+  const mean = rets.reduce((s, x) => s + x, 0) / (rets.length || 1);
+  const sd = rets.length > 20 ? Math.sqrt(rets.reduce((s, x) => s + (x - mean) ** 2, 0) / (rets.length - 1)) : null;
+  const vol = sd != null ? sd * Math.sqrt(250) * 100 : null;
+  const m3 = ch(back(60));
+  return {
+    q,
+    m3,
+    m6: ch(c[0] ?? null),
+    vsMa50: ma ? ((last - ma) / ma) * 100 : null,
+    vol,
+    offHigh: q.high52 ? ((q.high52 - last) / q.high52) * 100 : null,
+    score: m3 != null && vol ? m3 / vol : null,
+  };
+}
+
+/**
+ * A screen, not a forecast: shares in a steady up-trend (above their 50-day average, up over 3 months),
+ * ranked by trend per unit of risk; and shares that fell hardest from their high (cheaper, but riskier).
+ */
+export function screen(m: Market) {
+  const all = m.stocks.map(stats);
+  const trend = all
+    .filter((s) => s.score != null && (s.vsMa50 ?? -1) > 0 && (s.m3 ?? -1) > 0)
+    .sort((a, b) => b.score! - a.score!);
+  const fallen = all.filter((s) => s.offHigh != null).sort((a, b) => b.offHigh! - a.offHigh!);
+  const index = m.indices.find((q) => q.sym === '^TA125.TA') ?? m.indices[0];
+  return { trend, fallen, index: index ? stats(index) : null };
+}

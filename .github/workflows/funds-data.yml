@@ -1,0 +1,46 @@
+# Israeli pension and provident funds for the campus assistant (Jarvis).
+# Once a day: the Capital Market Authority's Pensia-Net and Gemel-Net (data.gov.il, updated monthly):
+# every pension, provident, study and investment fund with its latest returns, fees and risk, plus 12
+# monthly returns. The output replaces the single commit on the 'funds-data' branch (no repository growth).
+# The campus reads https://raw.githubusercontent.com/<repo>/funds-data/funds.json.
+name: Funds data update
+
+on:
+  schedule:
+    - cron: '47 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: funds-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch funds
+        run: |
+          mkdir -p /tmp/out
+          node .github/scripts/funds.mjs /tmp/out/funds.json
+
+      - name: Publish to the data branch
+        run: |
+          cd /tmp/out
+          git init -q -b funds-data
+          git config user.name "funds-bot"
+          git config user.email "funds-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Funds data $(TZ=Asia/Jerusalem date '+%Y-%m-%d %H:%M')"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" funds-data

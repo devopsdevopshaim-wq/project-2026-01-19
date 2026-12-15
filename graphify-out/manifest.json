@@ -996,9 +996,9 @@
     "semantic_hash": "6e1cdd03fcfb35962d15059453c9bdce"
   },
   "campus/README.md": {
-    "mtime": 1797334095.7192104,
-    "seen": 1797334099.4692872,
-    "ast_hash": "ebe9cdb5aef97905ccbf92819fecb021",
+    "mtime": 1797335903.3986366,
+    "seen": 1797336800.004184,
+    "ast_hash": "c84f8420ccdaa5a132c389ba8bc700a8",
     "semantic_hash": ""
   },
   "game/index.html": {
@@ -1146,27 +1146,27 @@
     "semantic_hash": ""
   },
   "campus/src/hud/JarvisPanel.tsx": {
-    "mtime": 1797331797.1309788,
-    "seen": 1797334099.4691095,
-    "ast_hash": "357f83c671cea97f1aa27633acaba1b4",
+    "mtime": 1797335258.7001367,
+    "seen": 1797336800.004052,
+    "ast_hash": "09d9c04a95b750df58fb6e0d0f8937f7",
     "semantic_hash": ""
   },
   "campus/src/hud/JarvisScene.tsx": {
-    "mtime": 1797333734.8100107,
-    "seen": 1797334099.469111,
-    "ast_hash": "344aa5f46f9dbf8930f2884877ad8cca",
+    "mtime": 1797336786.837902,
+    "seen": 1797336800.0040534,
+    "ast_hash": "4e8bc42ba06c5539b861ff9c02039df8",
     "semantic_hash": ""
   },
   "campus/src/lib/jarvis/brain.ts": {
-    "mtime": 1797332420.9245985,
-    "seen": 1797334099.4691317,
-    "ast_hash": "54f0270301f2e65ab0d345349e9cd7b5",
+    "mtime": 1797335674.0133505,
+    "seen": 1797336800.0040653,
+    "ast_hash": "0884b2c26f6bb3d3a92160bca16cde72",
     "semantic_hash": ""
   },
   "campus/src/lib/jarvis/gemini.ts": {
-    "mtime": 1797330962.3914342,
-    "seen": 1797334099.4691334,
-    "ast_hash": "418526dc0e736f57a13efed3eca47244",
+    "mtime": 1797335619.022694,
+    "seen": 1797336800.004068,
+    "ast_hash": "07a5e39f9f700aac2580e813a227ee20",
     "semantic_hash": ""
   },
   "campus/src/lib/jarvis/mail.ts": {
@@ -1176,9 +1176,9 @@
     "semantic_hash": ""
   },
   "campus/src/lib/jarvis/market.ts": {
-    "mtime": 1797330930.283433,
-    "seen": 1797334099.4691362,
-    "ast_hash": "f9e68ed0c76ef73efe211e60cf0188a9",
+    "mtime": 1797335557.4755986,
+    "seen": 1797336800.00407,
+    "ast_hash": "303f648028183030a1d497b4f1fc5baa",
     "semantic_hash": ""
   },
   "campus/src/lib/jarvis/speech.ts": {
@@ -1191,6 +1191,24 @@
     "mtime": 1797331144.2003095,
     "seen": 1797334099.4691513,
     "ast_hash": "5b5f2c0dda80ed32ad78e46911f88b55",
+    "semantic_hash": ""
+  },
+  ".github/scripts/funds.mjs": {
+    "mtime": 1797335070.694991,
+    "seen": 1797336800.0039809,
+    "ast_hash": "36153d6418b32a143c3ebe52164ab9da",
+    "semantic_hash": ""
+  },
+  ".github/workflows/funds-data.yml": {
+    "mtime": 1797335103.9435823,
+    "seen": 1797336800.0039985,
+    "ast_hash": "e3017c0365574d59c683e888bbc505c1",
+    "semantic_hash": ""
+  },
+  "campus/src/lib/jarvis/funds.ts": {
+    "mtime": 1797336786.838326,
+    "seen": 1797336800.0040662,
+    "ast_hash": "737d86e9b42a727d50a227ec1bf46f91",
     "semantic_hash": ""
   },
   "campus/package-lock.json": {

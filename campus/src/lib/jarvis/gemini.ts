@@ -25,7 +25,7 @@ export function setGeminiKey(k: string | null) {
 }
 
 export interface Routed {
-  intent: 'market' | 'stock' | 'movers' | 'fx' | 'mail_summary' | 'mail_search' | 'go' | 'health' | 'answer';
+  intent: 'market' | 'stock' | 'movers' | 'fx' | 'mail_summary' | 'mail_search' | 'go' | 'health' | 'funds' | 'picks' | 'answer';
   /** stock name, Gmail query or building name, by intent */
   arg?: string;
   /** a short spoken Hebrew answer, for intent 'answer' */
@@ -42,14 +42,16 @@ export async function route(text: string, context: string, history: { who: strin
 - market: סקירת הבורסה בתל אביב (מדדים, דולר, מניות).
 - stock: מניה או מדד אחד. arg = השם בעברית.
 - movers: המניות שעלו או ירדו הכי הרבה היום.
+- picks: איזה מניות לקנות / איפה להשקיע / מה יכול להרוויח: סינון המניות לפי מגמה וסיכון. arg = שם מניה אם הוזכרה.
 - fx: שערי מטבע.
 - mail_summary: מה חדש בדואר, כמה מיילים לא נקראו.
 - mail_search: חיפוש בג'ימייל. arg = שאילתת Gmail (למשל from:bank newer_than:7d או מילים).
 - go: מעבר לבניין בקמפוס. arg = שם הבניין.
 - health: מצב כל האתרים והמערכות.
-- answer: כל דבר אחר. answer = תשובה קצרה בעברית (עד 3 משפטים), ישרה ומדויקת.
-כללים: אל תמציא נתונים. אסור לתת תחזית מחירים או המלצת קנייה/מכירה; על בקשת תחזית ענה שאין דרך אמינה לחזות, והצע לראות את המגמה (intent stock).
-מידע על הקמפוס: ${context}
+- funds: קרנות פנסיה, קופות גמל, קרנות השתלמות: השוואת תשואות, דמי ניהול וסיכון. arg = הבקשה במילים פשוטות (סוג הקרן, חברה, מסלול, לפי מה למיין).
+- answer: כל דבר אחר, כולל שיחה, הסבר ושאלות המשך. answer = תשובה בעברית מדוברת וטבעית (עד 5 משפטים), ישרה, ממשית ומבוססת על הנתונים למטה כשהם רלוונטיים. לא תשובה גנרית.
+כללים: אל תמציא נתונים; השתמש רק במספרים שבנתונים למטה. מותר ורצוי לנתח, להשוות ולהסביר שיקולים (מגמה, סיכון, פיזור, דמי ניהול), אבל אסור להבטיח רווח או לתת תחזית מחיר, ובשאלה אישית על פנסיה אמור שהבחירה הסופית תלויה בנתונים האישיים.
+נתונים עדכניים: ${context}
 שיחה אחרונה: ${history.slice(-4).map((h) => `${h.who}: ${h.text}`).join(' | ')}
 בקשה: ${text}`;
   let last: Error = new Error('gemini');
@@ -59,7 +61,7 @@ export async function route(text: string, context: string, history: { who: strin
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.3, maxOutputTokens: 400 },
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.3, maxOutputTokens: 700 },
       }),
     });
     if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error('badkey');

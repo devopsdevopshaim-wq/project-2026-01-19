@@ -1,9 +1,10 @@
 import { placedBuildings } from '../layout';
 import { useCampus } from '@/store/useCampus';
 import { useMailbox } from '../mailbox';
-import { getMarket, findQuote, fmtPrice, sayPct, unit, type Market, type Quote } from './market';
+import { getMarket, findQuote, fmtPrice, sayPct, unit, screen, stats, type Market, type Quote, type Stats } from './market';
 import { unreadSummary, searchMail, hasMail, MailError, type JMail } from './mail';
 import { geminiKey, route, type Routed } from './gemini';
+import { getFunds, parseFundQuery, isFundRequest, selectFunds, KIND_NAME, METRIC, periodName, type Fund, type FundQuery } from './funds';
 
 /** What Jarvis shows in its hologram next to the spoken answer. */
 export type Visual =
@@ -11,7 +12,10 @@ export type Visual =
   | { kind: 'market'; market: Market; focus?: 'movers' | 'fx' }
   | { kind: 'stock'; quote: Quote; updated: number }
   | { kind: 'mail'; title: string; mails: JMail[]; unread?: number }
-  | { kind: 'go'; name: string; color: string };
+  | { kind: 'go'; name: string; color: string }
+  | { kind: 'funds'; title: string; funds: Fund[]; sort: FundQuery['sort'] }
+  | { kind: 'fund'; fund: Fund }
+  | { kind: 'picks'; picks: Stats[]; title: string };
 
 export interface Reply {
   text: string;
@@ -30,7 +34,7 @@ const norm = (s: string) =>
 const has = (t: string, ...words: string[]) => words.some((w) => t.includes(w));
 
 const HELP =
-  'אני יכול לספר מה קורה בבורסה בתל אביב, לתת שער של מניה כמו טבע או לאומי, להראות מי עלו ומי ירדו היום, לסכם מה חדש במייל, לחפש מיילים, ולקחת אותך לכל בניין בקמפוס. פשוט תגיד, למשל: "מה המצב בבורסה", "חפש מיילים מהבנק" או "קח אותי לטוטו".';
+  'אני יכול לספר מה קורה בבורסה בתל אביב, לתת שער של מניה כמו טבע או לאומי, להראות מי עלו ומי ירדו היום, להשוות קרנות פנסיה, גמל והשתלמות, לסכם מה חדש במייל, לחפש מיילים, ולקחת אותך לכל בניין בקמפוס. פשוט תגיד, למשל: "מה המצב בבורסה", "חפש מיילים מהבנק" או "קח אותי לטוטו".';
 
 const GENERIC = new Set(['בניין', 'מערכת', 'אתר', 'של', 'ניהול', 'חכם', 'חכמה', 'מרכז', 'the']);
 const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -62,6 +66,8 @@ function localRoute(raw: string, lastQuote: Quote | null): Routed | null {
   if (has(t, 'עזרה', 'מה אתה יודע', 'מה אתה יכול', 'מי אתה', 'help')) return { intent: 'answer', answer: HELP };
   if (/^ ?(היי|שלום|הי|בוקר טוב|ערב טוב|ג'רוויס|גרוויס) ?$/.test(t)) return { intent: 'answer', answer: 'שלום, אני כאן. ' + HELP };
 
+  if (isFundRequest(t)) return { intent: 'funds', arg: raw, answer: has(t, 'המלצ', 'כדאי', 'להעביר', 'לעבור ל', 'לבחור', 'הכי טוב לי', 'תחזית', 'יהיה לי') ? 'advice' : undefined };
+
   const mailWord = has(t, 'מייל', 'מיילים', 'דואר', 'ג\'ימייל', 'גימייל', 'אימייל', 'הודעות', 'תיבה', 'gmail');
   const searchWord = has(t, 'חפש', 'תחפש', 'מצא', 'תמצא', 'חיפוש', 'יש מייל', 'יש מיילים');
   if (mailWord && searchWord) {
@@ -88,6 +94,9 @@ function localRoute(raw: string, lastQuote: Quote | null): Routed | null {
   }
 
   if (has(t, 'עלו', 'ירדו', 'עולות', 'יורדות', 'מובילות', 'הכי עלתה', 'הכי ירדה', 'מנצחות', 'מפסידות')) return { intent: 'movers' };
+  // "which shares should I buy / what will make me money": answer that question, with the data
+  if (has(t, 'לקנות', 'לרכוש', 'להשקיע', 'להרוויח', 'רווח', 'מומלצ', 'המלצ', 'שווה', 'כדאי', 'הזדמנו', 'לשים כסף'))
+    return { intent: 'picks', arg: raw };
   if (has(t, 'תחזית', 'יעלה', 'ירד מחר', 'צפי', 'כדאי לקנות', 'כדאי למכור', 'להשקיע', 'המלצה'))
     return { intent: 'stock', arg: raw, answer: 'forecast' };
   if (has(t, 'דולר', 'אירו', 'יורו', 'מטבע', 'שער החליפין')) return { intent: 'fx' };
@@ -95,6 +104,44 @@ function localRoute(raw: string, lastQuote: Quote | null): Routed | null {
   // a bare share name ("טבע", "מה עם לאומי") or a follow-up about the last one ("ובחודש האחרון?")
   if (lastQuote && has(t, 'חודש', 'שבוע', 'שנה', 'מגמה', 'גרף')) return { intent: 'stock', arg: lastQuote.name };
   return null;
+}
+
+const n1 = (x: number | null) => (x == null ? '?' : Math.abs(x).toFixed(Math.abs(x) < 1 ? 1 : 0));
+const upDown = (x: number | null, male = false) => (x == null ? 'לא ידוע' : `${x >= 0 ? (male ? 'עלה' : 'עלתה') : male ? 'ירד' : 'ירדה'} ${n1(x)} אחוז`);
+
+/** "Which shares to buy": no promise of profit, but a real screen of the data and the honest base rate. */
+function picksReply(m: Market): Reply {
+  const { trend, fallen, index } = screen(m);
+  const top = trend.slice(0, 3);
+  const parts: string[] = ['רווח אף אחד לא יכול להבטיח, ולא אמציא לך. מה שאני כן יכול זה לסנן את 20 המניות הגדולות לפי הנתונים.'];
+  if (top.length)
+    parts.push(
+      `במגמת עלייה הכי יציבה ביחס לסיכון כרגע: ${top
+        .map((x) => `${x.q.name}, ${upDown(x.m3)} בשלושה חודשים, ${n1(x.vsMa50)} אחוז מעל הממוצע של 50 יום, תנודתיות ${n1(x.vol)} אחוז בשנה`)
+        .join('; ')}.`,
+    );
+  else parts.push('כרגע אין מניה גדולה שנמצאת במגמת עלייה ברורה: כולן מתחת לממוצע של 50 יום או ירדו בשלושה חודשים.');
+  const f = fallen[0];
+  if (f && (f.offHigh ?? 0) > 10)
+    parts.push(`בצד השני, הכי רחוקה מהשיא השנתי: ${f.q.name}, ${n1(f.offHigh)} אחוז מתחתיו. זולה יותר, אבל ירידה כזאת יכולה גם להימשך.`);
+  if (index?.m6 != null)
+    parts.push(
+      `ולמבחן המציאות: מדד תל אביב 125 ${upDown(index.m6, true)} בחצי השנה האחרונה. רוב מי שבוחר מניות בודדות לא מנצח את המדד לאורך זמן, ולכן קרן מחקה מדד היא בדרך כלל הבסיס הנבון, ומניות בודדות רק חלק קטן מהתיק, בסכום שאפשר להפסיד.`,
+    );
+  return {
+    text: parts.join(' '),
+    visual: { kind: 'picks', picks: (top.length ? trend : fallen).slice(0, 8), title: top.length ? 'מגמה ביחס לסיכון (3 חודשים)' : 'הכי רחוקות מהשיא' },
+    note: 'הסינון: מעל ממוצע 50 יום ובעלייה ב־3 חודשים, מדורג לפי עלייה חלקי תנודתיות. מגמה היא עובדה על העבר, לא הבטחה לעתיד. ' + m.source,
+  };
+}
+
+/** One share, with what the numbers say about it (trend, risk, distance from the high). */
+function analysisText(q: Quote) {
+  const s = stats(q);
+  if (s.vsMa50 == null) return '';
+  const trend =
+    (s.vsMa50 ?? 0) > 0 && (s.m3 ?? 0) > 0 ? 'במגמת עלייה' : (s.vsMa50 ?? 0) < 0 && (s.m3 ?? 0) < 0 ? 'במגמת ירידה' : 'בלי מגמה ברורה';
+  return ` לפי הנתונים היא ${trend}: ${upDown(s.m3)} בשלושה חודשים, ${n1(s.vsMa50)} אחוז ${(s.vsMa50 ?? 0) >= 0 ? 'מעל ' : 'מתחת ל'}ממוצע 50 יום, תנודתיות ${n1(s.vol)} אחוז בשנה${s.offHigh != null ? `, ${n1(s.offHigh)} אחוז מתחת לשיא השנתי` : ''}.`;
 }
 
 function stockReply(q: Quote, m: Market, forecast: boolean): Reply {
@@ -105,9 +152,10 @@ function stockReply(q: Quote, m: Market, forecast: boolean): Reply {
     const pos = Math.round(((q.price - q.low52) / (q.high52 - q.low52)) * 100);
     text += ` המחיר נמצא ב־${pos} אחוז מהטווח של השנה האחרונה.`;
   }
+  if (!q.sym.endsWith('=X')) text += analysisText(q);
   if (forecast)
     text =
-      'אני לא נותן תחזית: אף אחד לא יודע לחזות שער של מניה בטווח הקרוב, ומי שמבטיח זאת מטעה. מה שאני יכול להראות זו המגמה עד היום. ' +
+      'תחזית אמינה אין לאף אחד, ומי שמבטיח מטעה; אבל הנה מה שהנתונים אומרים. ' +
       text;
   return { text, visual: { kind: 'stock', quote: q, updated: m.updated }, note: m.source };
 }
@@ -146,10 +194,70 @@ const mailFail = (e: unknown): Reply => {
   return { text: 'לא הצלחתי להגיע לג׳ימייל כרגע. נסה שוב בעוד רגע.' };
 };
 
+const pc = (x: number | null) => (x == null ? 'לא ידוע' : `${x.toFixed(1)} אחוז`);
+/** average annual return with its period, e.g. "8.8 אחוז בשנה בממוצע ב־5 שנים" */
+const avg = (f: Fund) => (f.y5 != null ? `${pc(f.y5)} בשנה בממוצע ב־5 שנים` : f.y3 != null ? `${pc(f.y3)} בשנה בממוצע ב־3 שנים (המסלול צעיר מ־5 שנים)` : 'אין עדיין תשואה רב־שנתית');
+const ORD = ['ראשונה', 'שנייה', 'שלישית', 'רביעית', 'חמישית'];
+
+async function fundsReply(text: string, advice: boolean): Promise<Reply> {
+  let data;
+  try {
+    data = await getFunds();
+  } catch {
+    return { text: 'נתוני הקרנות עוד לא זמינים. נסה שוב בעוד כמה דקות.' };
+  }
+  const q = parseFundQuery(norm(text));
+  // a company on its own: show its main tracks (largest first) rather than a ranking
+  const explicitSort = /דמי ניהול|זול|השנה|שארפ|סיכון|גדול|שנים|תשואה|הכי טוב|מוביל/.test(text);
+  if (q.company && !explicitSort) q.sort = 'assets';
+  const { kind, list, total } = selectFunds(data.funds, q, q.company ? 8 : 8);
+  const when = periodName(data.period);
+  const what = `${KIND_NAME[kind]}${q.track ? `, מסלול ${q.track}` : ''}${q.company ? ` ב${q.company}` : ''}`;
+  const pre = advice
+    ? 'אני לא יועץ פנסיוני ולא נותן המלצה אישית או תחזית: הבחירה תלויה בגיל, בשכר, בכיסויים הביטוחיים ובדמי הניהול שסיכמת, ותשואות העבר לא מבטיחות את העתיד. לבחירה אישית כדאי יועץ פנסיוני בעל רישיון. מה שאני כן יכול זה להשוות מהנתונים הרשמיים. '
+    : '';
+  if (!list.length) return { text: `${pre}לא מצאתי נתונים עבור ${what}.`, note: data.source };
+  if (list.length === 1 || (q.company && q.track)) {
+    const f = list[0];
+    return {
+      text: `${pre}${f.name}: ${avg(f)}, ${pc(f.ytd)} מתחילת השנה. דמי ניהול ממוצעים ${f.fee ?? '?'} אחוז מהצבירה. חשיפה למניות ${f.stocks ?? '?'} אחוז. היקף ${Math.round(f.assets / 1000).toLocaleString('he-IL')} מיליארד שקל. (נתוני ${when})`,
+      visual: { kind: 'fund', fund: f },
+      note: data.source,
+    };
+  }
+  const spoken = list
+    .slice(0, 3)
+    .map((f, i) =>
+      q.sort === 'fee'
+        ? `${ORD[i]}: ${f.name}, ${f.fee} אחוז`
+        : q.sort === 'assets'
+          ? `${f.name}: ${avg(f)}, דמי ניהול ${f.fee} אחוז`
+          : `${ORD[i]}: ${f.name}, ${pc(f[q.sort])}, דמי ניהול ${f.fee} אחוז`,
+    )
+    .join('. ');
+  const head =
+    q.sort === 'assets'
+      ? `ב${what.replace(` ב${q.company}`, '')} של ${q.company} יש ${total} מסלולים. הגדולים: `
+      : `ב${what}, לפי ${METRIC[q.sort]} (נתוני ${when}). `;
+  const riskNote =
+    q.sort === 'y5' || q.sort === 'y3' || q.sort === 'ytd'
+      ? ' שים לב: בראש הרשימה בדרך כלל מסלולים עם יותר מניות, כלומר יותר תנודתיות.'
+      : q.sort === 'fee'
+        ? ' אלה דמי הניהול הממוצעים שנגבו בפועל; את שלך אפשר להוריד במשא ומתן.'
+        : '';
+  return {
+    text: `${pre}${head}${spoken}.${riskNote}`,
+    visual: { kind: 'funds', title: `${what} · ${METRIC[q.sort]}`, funds: list, sort: q.sort },
+    note: `${data.source}${q.company ? '' : ' בהשוואה נכללו רק קרנות מעל 300 מיליון שקל'}${!q.company && q.sort === 'y5' ? ' ורק מסלולים עם היסטוריה של 5 שנים.' : q.company ? '' : '.'}`,
+  };
+}
+
 async function run(r: Routed, lastQuote: Quote | null): Promise<Reply> {
   switch (r.intent) {
     case 'answer':
       return { text: r.answer || 'לא בטוח שהבנתי. ' + HELP };
+    case 'funds':
+      return fundsReply(r.arg ?? '', r.answer === 'advice');
     case 'health':
       useCampus.getState().setHealthOpen(true);
       return { text: 'פתחתי את לוח מצב המערכות: כל האתרים והמצב האמיתי שלהם.' };
@@ -205,6 +313,10 @@ async function run(r: Routed, lastQuote: Quote | null): Promise<Reply> {
       if (r.intent === 'movers') return marketReply(m, 'movers');
       if (r.intent === 'fx') return marketReply(m, 'fx');
       if (r.intent === 'market') return marketReply(m);
+      if (r.intent === 'picks') {
+        const one = findQuote(m, r.arg ?? '');
+        return one && !one.sym.endsWith('=X') ? stockReply(one, m, true) : picksReply(m);
+      }
       const q = findQuote(m, r.arg ?? '') ?? (r.answer === 'forecast' ? lastQuote : null);
       if (q) return stockReply(q, m, r.answer === 'forecast');
       if (r.answer === 'forecast')
@@ -213,13 +325,39 @@ async function run(r: Routed, lastQuote: Quote | null): Promise<Reply> {
           visual: { kind: 'market', market: m },
           note: m.source,
         };
-      return marketReply(m);
+      const SECTORS: [RegExp, string][] = [[/בנק/, 'בנקים'], [/ביטוח/, 'ביטוח'], [/טכנולוג|הייטק|שבבים/, 'טכנולוגיה'], [/אנרגי|דלק|נפט/, 'אנרגיה'], [/נדל/, 'נדל"ן'], [/ביטחון|נשק/, 'ביטחון']];
+      const sector = SECTORS.find(([re]) => re.test(r.arg ?? ''))?.[1];
+      if (sector) {
+        const list = m.stocks.filter((q) => q.sector === sector).map(stats).sort((a, b) => (b.m3 ?? 0) - (a.m3 ?? 0));
+        if (list.length)
+          return {
+            text: `מניות ה${sector} הגדולות: ${list.map((x) => `${x.q.name}, ${sayPct(x.q.changePct)} היום, ${upDown(x.m3)} בשלושה חודשים`).join('; ')}.`,
+            visual: { kind: 'picks', picks: list, title: `${sector}: שינוי ב־3 חודשים` },
+            note: m.source,
+          };
+      }
+      // only a question about the market as a whole gets the overview; anything else is not guessed at
+      if (/מצב|מה קורה|סקירה|איך|היום|עכשיו|מה עם הבורסה|בורסה\s*$/.test(r.arg ?? '') || (r.arg ?? '').trim().split(/\s+/).length <= 3) return marketReply(m);
+      return {
+        text: 'לא בטוח מה בדיוק לבדוק. אפשר לשאול: "מה המצב בבורסה", "מה עם טבע", "מי עלו היום", או "איזה מניות כדאי לקנות" ואסנן לך לפי הנתונים.',
+        note: geminiKey() ? undefined : 'עם מפתח Gemini (גלגל השיניים) אני מבין כל ניסוח ומנהל שיחה חופשית.',
+      };
     }
   }
 }
 
-export function campusContext() {
-  return `בניינים: ${placedBuildings.map((p) => p.def.name).join(', ')}.`;
+export async function campusContext() {
+  let ctx = `בניינים בקמפוס: ${placedBuildings.map((p) => p.def.name).join(', ')}.`;
+  try {
+    const m = await getMarket();
+    ctx += ` בורסת תל אביב (${new Date(m.updated).toLocaleString('he-IL')}): ${[...m.indices, ...m.fx, ...m.stocks]
+      .map((q) => {
+        const s = stats(q);
+        return `${q.name} ${fmtPrice(q)} היום ${q.changePct ?? '?'}% 3ח' ${s.m3?.toFixed(1) ?? '?'}% 6ח' ${s.m6?.toFixed(1) ?? '?'}% מול ממוצע50 ${s.vsMa50?.toFixed(1) ?? '?'}% תנודתיות ${s.vol?.toFixed(0) ?? '?'}%`;
+      })
+      .join('; ')}.`;
+  } catch {}
+  return ctx;
 }
 
 /** Understands a request and carries it out. */
@@ -242,7 +380,7 @@ export async function think(text: string, history: { who: string; text: string }
         note: 'להבנה חופשית של כל בקשה אפשר לחבר מפתח Gemini אישי בהגדרות (גלגל השיניים).',
       };
     try {
-      r = await route(text, campusContext(), history);
+      r = await route(text, await campusContext(), history);
     } catch (e) {
       return { text: (e as Error).message === 'badkey' ? 'מפתח ה־Gemini לא התקבל. בדוק אותו בהגדרות.' : 'לא הצלחתי להגיע ל־Gemini כרגע. נסה שוב.' };
     }

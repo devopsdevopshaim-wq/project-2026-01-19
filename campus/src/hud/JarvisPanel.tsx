@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 const JarvisScene = dynamic(() => import('./JarvisScene'), { ssr: false });
 
 const MOOD_TEXT = { idle: 'מוכן', listening: 'מקשיב…', thinking: 'חושב…', speaking: 'מדבר' } as const;
-const EXAMPLES = ['מה המצב בבורסה?', 'מי עלו היום?', 'מה עם טבע?', 'מה חדש במייל?', 'חפש מיילים מהבנק', 'מצב מערכות'];
+const EXAMPLES = ['מה המצב בבורסה?', 'מי עלו היום?', 'מה עם טבע?', 'איזו קרן פנסיה הכי טובה?', 'קרנות השתלמות מסלול מניות', 'מה חדש במייל?', 'חפש מיילים מהבנק', 'מצב מערכות'];
 
 function SettingsBox({ onClose }: { onClose: () => void }) {
   const [key, setKey] = useState('');
@@ -66,6 +66,7 @@ function SettingsBox({ onClose }: { onClose: () => void }) {
           )}
         </p>
         <p>בורסה: נתוני Yahoo Finance לבורסת תל אביב, מתעדכנים כל רבע שעה בשעות המסחר. מידע בלבד, לא ייעוץ השקעות.</p>
+        <p>קרנות פנסיה, גמל והשתלמות: פנסיה־נט וגמל־נט של רשות שוק ההון (data.gov.il), מתעדכנים פעם בחודש. מידע בלבד, לא ייעוץ פנסיוני.</p>
       </div>
     </div>
   );

@@ -6,8 +6,9 @@ import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { useJarvis, type Mood } from '@/store/useJarvis';
 import type { Visual } from '@/lib/jarvis/brain';
-import { fmtPct, fmtPrice, type Market, type Quote } from '@/lib/jarvis/market';
+import { fmtPct, fmtPrice, type Market, type Quote, type Stats } from '@/lib/jarvis/market';
 import type { JMail } from '@/lib/jarvis/mail';
+import { periodName, shortName, type Fund, type FundQuery } from '@/lib/jarvis/funds';
 
 const UP = new THREE.Color('#34d399');
 const DOWN = new THREE.Color('#fb7185');
@@ -248,6 +249,183 @@ function MailCards({ mails, title }: { mails: JMail[]; title: string }) {
   );
 }
 
+const LOW_RISK = new THREE.Color('#38bdf8');
+const HIGH_RISK = new THREE.Color('#f59e0b');
+const riskColor = (stocks: number | null) => LOW_RISK.clone().lerp(HIGH_RISK, Math.min(1, Math.max(0, (stocks ?? 30) / 100)));
+const VAL: Record<FundQuery['sort'], (f: Fund) => number | null> = {
+  y5: (f) => f.y5,
+  y3: (f) => f.y3,
+  ytd: (f) => f.ytd,
+  fee: (f) => f.fee,
+  sharpe: (f) => f.sharpe,
+  assets: (f) => f.assets / 1000,
+};
+const fmtVal = (sort: FundQuery['sort'], x: number | null) =>
+  x == null ? '—' : sort === 'assets' ? `${x.toFixed(1)} מיליארד` : sort === 'sharpe' ? x.toFixed(2) : `${x.toFixed(sort === 'fee' ? 2 : 1)}%`;
+
+/** Funds as glowing towers in an arc: height by the chosen measure, colour by how much is in shares. */
+function FundsPodium({ funds, sort, title }: { funds: Fund[]; sort: FundQuery['sort']; title: string }) {
+  const g = useRef<THREE.Group>(null);
+  const grow = useRef(0);
+  useFrame((_, dt) => {
+    grow.current = Math.min(1, grow.current + dt * 1.1);
+    g.current?.children.forEach((c, i) => {
+      const k = Math.min(1, Math.max(0, grow.current * 1.6 - i * 0.08));
+      c.scale.y = 1 - Math.pow(1 - k, 3) || 0.001;
+    });
+  });
+  const vals = funds.map((f) => Math.max(0, VAL[sort](f) ?? 0));
+  const max = Math.max(...vals, 0.0001);
+  const n = funds.length;
+  return (
+    <>
+      <group ref={g} position={[0, -0.9, 0]}>
+        {funds.map((f, i) => {
+          const x = (i - (n - 1) / 2) * (6.6 / Math.max(n, 4));
+          const z = -Math.abs(x) * 0.35;
+          const h = 0.25 + (vals[i] / max) * 2.1;
+          const c = riskColor(f.stocks);
+          return (
+            <group key={f.id} position={[x, 0, z]}>
+              <mesh position={[0, h / 2, 0]}>
+                <cylinderGeometry args={[0.2, 0.24, h, 6]} />
+                <meshBasicMaterial color={c.clone().multiplyScalar(0.8)} toneMapped={false} transparent opacity={0.9} />
+              </mesh>
+              <mesh position={[0, h, 0]}>
+                <sphereGeometry args={[0.09, 12, 12]} />
+                <meshBasicMaterial color={c.clone().multiplyScalar(2)} toneMapped={false} />
+              </mesh>
+              <Html position={[0, h + 0.32, 0]} center zIndexRange={[20, 0]}>
+                <div dir="rtl" className={tag} style={{ fontSize: 11, color: '#f8fafc' }}>
+                  {fmtVal(sort, VAL[sort](f))}
+                </div>
+              </Html>
+              <Html position={[0, i % 2 ? -0.75 : -0.3, 0]} center zIndexRange={[20, 0]}>
+                <div dir="rtl" className={tag} style={{ fontSize: 9, width: 96, whiteSpace: 'normal', color: '#cbd5e1' }}>
+                  {i + 1}. {shortName(f)}
+                </div>
+              </Html>
+            </group>
+          );
+        })}
+      </group>
+      <Html position={[0, 2.25, 0]} center zIndexRange={[30, 0]}>
+        <div dir="rtl" className={tag} style={{ fontSize: 12, color: '#e0f2fe', whiteSpace: 'normal', width: 380 }}>
+          {title}
+          <div style={{ fontSize: 9, fontWeight: 500, color: '#94a3b8' }}>
+            צבע: <span style={{ color: '#7dd3fc' }}>מעט מניות</span> ← → <span style={{ color: '#fbbf24' }}>הרבה מניות</span>
+          </div>
+        </div>
+      </Html>
+    </>
+  );
+}
+
+/** One fund: its last 12 monthly returns as bars, with its key numbers above. */
+function FundBars({ f }: { f: Fund }) {
+  const g = useRef<THREE.Group>(null);
+  const grow = useRef(0);
+  useFrame((_, dt) => {
+    grow.current = Math.min(1, grow.current + dt * 1.2);
+    if (g.current) g.current.scale.y = 1 - Math.pow(1 - grow.current, 3) || 0.001;
+  });
+  const months = f.monthly.filter(([, v]) => v != null) as [number, number][];
+  const max = Math.max(...months.map(([, v]) => Math.abs(v)), 0.5);
+  return (
+    <>
+      <group ref={g} position={[0, -0.3, 0]}>
+        {months.map(([p, v], i) => {
+          const x = (i - (months.length - 1) / 2) * 0.55;
+          const h = Math.max(0.04, (Math.abs(v) / max) * 1.4);
+          const c = v >= 0 ? UP : DOWN;
+          return (
+            <group key={p} position={[x, 0, 0]}>
+              <mesh position={[0, v >= 0 ? h / 2 : -h / 2, 0]}>
+                <boxGeometry args={[0.34, h, 0.34]} />
+                <meshBasicMaterial color={c.clone().multiplyScalar(1.3)} toneMapped={false} transparent opacity={0.9} />
+              </mesh>
+              <Html position={[0, v >= 0 ? h + 0.18 : -h - 0.18, 0]} center zIndexRange={[20, 0]}>
+                <div dir="rtl" className={tag} style={{ fontSize: 9, color: v >= 0 ? '#a7f3d0' : '#fecdd3' }}>
+                  {v.toFixed(1)}
+                </div>
+              </Html>
+              <Html position={[0, -1.75, 0]} center zIndexRange={[20, 0]}>
+                <div dir="rtl" className={tag} style={{ fontSize: 8, color: '#94a3b8' }}>
+                  {periodName(p).split(' ')[0].slice(0, 3)}
+                </div>
+              </Html>
+            </group>
+          );
+        })}
+        <mesh>
+          <boxGeometry args={[months.length * 0.55 + 0.2, 0.01, 0.5]} />
+          <meshBasicMaterial color={CYAN} toneMapped={false} transparent opacity={0.6} />
+        </mesh>
+      </group>
+      <Html position={[0, 2.15, 0]} center zIndexRange={[30, 0]}>
+        <div dir="rtl" className={tag} style={{ fontSize: 13, color: '#f0f9ff', whiteSpace: 'normal', width: 400 }}>
+          {f.name}
+          <div style={{ fontSize: 10, fontWeight: 500, color: '#bae6fd' }}>
+            {f.y5 != null ? `5 שנים ${f.y5.toFixed(1)}% לשנה` : f.y3 != null ? `3 שנים ${f.y3.toFixed(1)}% לשנה` : ''} · מתחילת השנה {f.ytd?.toFixed(1) ?? '—'}% · דמי ניהול {f.fee ?? '—'}% · מניות {f.stocks ?? '—'}%
+          </div>
+          <div style={{ fontSize: 9, fontWeight: 500, color: '#94a3b8' }}>תשואה חודשית ב־12 החודשים האחרונים (%)</div>
+        </div>
+      </Html>
+    </>
+  );
+}
+
+/** Screened shares: tower height = 3-month move, colour = volatility (calm blue to jumpy amber). */
+function PicksPodium({ picks, title }: { picks: Stats[]; title: string }) {
+  const g = useRef<THREE.Group>(null);
+  const grow = useRef(0);
+  useFrame((_, dt) => {
+    grow.current = Math.min(1, grow.current + dt * 1.1);
+    g.current?.children.forEach((c, i) => {
+      const k = Math.min(1, Math.max(0, grow.current * 1.6 - i * 0.08));
+      c.scale.y = 1 - Math.pow(1 - k, 3) || 0.001;
+    });
+  });
+  const max = Math.max(...picks.map((p) => Math.abs(p.m3 ?? 0)), 1);
+  const n = picks.length;
+  return (
+    <>
+      <group ref={g} position={[0, -0.9, 0]}>
+        {picks.map((p, i) => {
+          const x = (i - (n - 1) / 2) * (6.6 / Math.max(n, 4));
+          const z = -Math.abs(x) * 0.35;
+          const v = p.m3 ?? 0;
+          const h = 0.15 + (Math.abs(v) / max) * 2.2;
+          const c = riskColor(Math.min(100, ((p.vol ?? 30) - 15) * 2.5));
+          return (
+            <group key={p.q.sym} position={[x, 0, z]}>
+              <mesh position={[0, v >= 0 ? h / 2 : -h / 2, 0]}>
+                <boxGeometry args={[0.36, h, 0.36]} />
+                <meshBasicMaterial color={c.clone().multiplyScalar(0.8)} toneMapped={false} transparent opacity={0.9} />
+              </mesh>
+              <Html position={[0, v >= 0 ? h + 0.3 : -h - 0.3, 0]} center zIndexRange={[20, 0]}>
+                <div dir="rtl" className={tag} style={{ fontSize: 11, color: v >= 0 ? '#a7f3d0' : '#fecdd3' }}>
+                  {p.q.name}
+                  <br />
+                  {fmtPct(p.m3)}
+                </div>
+              </Html>
+            </group>
+          );
+        })}
+      </group>
+      <Html position={[0, 2.25, 0]} center zIndexRange={[30, 0]}>
+        <div dir="rtl" className={tag} style={{ fontSize: 12, color: '#e0f2fe' }}>
+          {title}
+          <div style={{ fontSize: 9, fontWeight: 500, color: '#94a3b8' }}>
+            צבע: <span style={{ color: '#7dd3fc' }}>תנודתיות נמוכה</span> ← → <span style={{ color: '#fbbf24' }}>גבוהה</span>
+          </div>
+        </div>
+      </Html>
+    </>
+  );
+}
+
 function Hologram({ v }: { v: Visual }) {
   switch (v.kind) {
     case 'market':
@@ -273,6 +451,33 @@ function Hologram({ v }: { v: Visual }) {
             <Orb scale={0.6} />
           </group>
           <MailCards mails={v.mails} title={v.title} />
+        </>
+      );
+    case 'funds':
+      return (
+        <>
+          <group position={[0, 0.2, -3]}>
+            <Orb scale={0.5} />
+          </group>
+          <FundsPodium funds={v.funds.slice(0, 6)} sort={v.sort} title={v.title} />
+        </>
+      );
+    case 'fund':
+      return (
+        <>
+          <group position={[0, 0, -3]}>
+            <Orb scale={0.5} />
+          </group>
+          <FundBars f={v.fund} />
+        </>
+      );
+    case 'picks':
+      return (
+        <>
+          <group position={[0, 0.2, -3]}>
+            <Orb scale={0.5} />
+          </group>
+          <PicksPodium picks={v.picks} title={v.title} />
         </>
       );
     case 'go':
