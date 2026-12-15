@@ -1,5 +1,201 @@
 [
  {
+  "sha": "e038b918c2cbede0a5fdabe94bd5b3f59e0a6507",
+  "title": "Merge remote-tracking branch 'origin/main' into claude/eager-volta-nzcesq",
+  "date": "2026-12-15 08:07",
+  "diff": {
+   "nodes_before": 2449,
+   "nodes_after": 2414,
+   "edges_before": 5883,
+   "edges_after": 5849,
+   "edges_added": 1,
+   "edges_removed": 35,
+   "nodes_added": [],
+   "nodes_removed": [
+    {
+     "label": "game_vendor_addons_loaders_gltfloader",
+     "file": "",
+     "community": "משחק: הכנת מודלים"
+    },
+    {
+     "label": "game_vendor_addons_loaders_gltfloader_gltfloader",
+     "file": "",
+     "community": "משחק: הכנת מודלים"
+    },
+    {
+     "label": "game_vendor_addons_postprocessing_effectcomposer",
+     "file": "",
+     "community": "משחק: הכנת מודלים"
+    },
+    {
+     "label": "game_vendor_addons_postprocessing_effectcomposer_effectcomposer",
+     "file": "",
+     "community": "משחק: הכנת מודלים"
+    },
+    {
+     "label": "game_vendor_addons_postprocessing_outputpass",
+     "file": "",
+     "community": "משחק: הכנת מודלים"
+    },
+    {
+     "label": "game_vendor_addons_postprocessing_outputpass_outputpass",
+     "file": "",
+     "community": "משחק: הכנת מודלים"
+    },
+    {
+     "label": "game_vendor_addons_postprocessing_renderpass",
+     "file": "",
+     "community": "משחק: הכנת מודלים"
+    },
+    {
+     "label": "game_vendor_addons_postprocessing_renderpass_renderpass",
+     "file": "",
+     "community": "משחק: הכנת מודלים"
+    },
+    {
+     "label": "game_vendor_addons_postprocessing_shaderpass",
+     "file": "",
+     "community": "משחק: קרב תלת־ממד"
+    },
+    {
+     "label": "game_vendor_addons_postprocessing_shaderpass_shaderpass",
+     "file": "",
+     "community": "משחק: קרב תלת־ממד"
+    },
+    {
+     "label": "game_vendor_addons_postprocessing_unrealbloompass",
+     "file": "",
+     "community": "משחק: הכנת מודלים"
+    },
+    {
+     "label": "game_vendor_addons_postprocessing_unrealbloompass_unrealbloompass",
+     "file": "",
+     "community": "משחק: הכנת מודלים"
+    },
+    {
+     "label": "game_vendor_addons_roomenvironment",
+     "file": "",
+     "community": "משחק: קרב תלת־ממד"
+    },
+    {
+     "label": "game_vendor_addons_roomenvironment_roomenvironment",
+     "file": "",
+     "community": "משחק: קרב תלת־ממד"
+    },
+    {
+     "label": "game_vendor_addons_utils_buffergeometryutils",
+     "file": "",
+     "community": "משחק: הכנת מודלים"
+    },
+    {
+     "label": "game_vendor_addons_utils_buffergeometryutils_mergegeometries",
+     "file": "",
+     "community": "משחק: הכנת מודלים"
+    },
+    {
+     "label": "game_vendor_addons_utils_skeletonutils",
+     "file": "",
+     "community": "משחק: הכנת מודלים"
+    },
+    {
+     "label": "studio_vendor_jsm_controls_orbitcontrols",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_controls_orbitcontrols_orbitcontrols",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_environments_roomenvironment",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_environments_roomenvironment_roomenvironment",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_exporters_gltfexporter",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_exporters_gltfexporter_gltfexporter",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_geometries_roundedboxgeometry",
+     "file": "",
+     "community": "studio/js/catalog.js"
+    },
+    {
+     "label": "studio_vendor_jsm_geometries_roundedboxgeometry_roundedboxgeometry",
+     "file": "",
+     "community": "studio/js/catalog.js"
+    },
+    {
+     "label": "studio_vendor_jsm_loaders_exrloader",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_loaders_exrloader_exrloader",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_postprocessing_effectcomposer",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_postprocessing_effectcomposer_effectcomposer",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_postprocessing_gtaopass",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_postprocessing_gtaopass_gtaopass",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_postprocessing_outputpass",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_postprocessing_outputpass_outputpass",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_postprocessing_renderpass",
+     "file": "",
+     "community": "scene3d.js"
+    },
+    {
+     "label": "studio_vendor_jsm_postprocessing_renderpass_renderpass",
+     "file": "",
+     "community": "scene3d.js"
+    }
+   ],
+   "nodes_added_count": 0,
+   "nodes_removed_count": 35,
+   "files_added": [],
+   "files_removed": [],
+   "files_touched": []
+  }
+ },
+ {
   "sha": "56e14beaef79ef16a56ae1f448e5c43e99a0760d",
   "title": "Campus: first-person lift entry for the eight campus buildings (#25)",
   "date": "2026-12-15 07:58",
