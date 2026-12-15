@@ -1,0 +1,62 @@
+# Keeps the Graphify code map current: every push to main re-extracts the code
+# (AST only, no LLM, no API key), records what changed, and commits the result.
+# Pages then serves graphify-out/graph.html and graphify-out/changes.html.
+name: Code map update
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'graphify-out/**'
+      - '3d/**'
+      - 'toto/data/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: graph-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Graphify
+        run: pip install --quiet graphifyy==0.9.130
+
+      - name: Rebuild the code map
+        run: |
+          cp graphify-out/graph.json /tmp/old-graph.json || echo '{"nodes":[],"links":[]}' > /tmp/old-graph.json
+          graphify update .
+          # graph.html loads vis-network from unpkg; serve the copy in graphify-out/vendor instead (constitution III)
+          sed -i 's#https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js#vendor/vis-network.min.js#' graphify-out/graph.html
+          if grep -q 'unpkg.com' graphify-out/graph.html; then echo "graph.html still loads from unpkg (Graphify changed its vis-network version?)"; exit 1; fi
+
+      - name: Record what changed
+        run: python3 .github/scripts/graph_changes.py /tmp/old-graph.json graphify-out/graph.json "$GITHUB_SHA" "$(git log -1 --format=%s)"
+
+      - name: Commit the map to main
+        run: |
+          git config user.name "graph-bot"
+          git config user.email "graph-bot@users.noreply.github.com"
+          git add graphify-out
+          if git diff --cached --quiet; then
+            echo "Map unchanged."
+            exit 0
+          fi
+          git commit -q -m "Code map update for ${GITHUB_SHA::7}"
+          for i in 1 2 3 4; do
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((i * 5))
+            git pull --rebase -q origin main
+          done
+          exit 1

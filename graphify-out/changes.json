@@ -1,0 +1,540 @@
+[
+ {
+  "sha": "56e14beaef79ef16a56ae1f448e5c43e99a0760d",
+  "title": "Campus: first-person lift entry for the eight campus buildings (#25)",
+  "date": "2026-12-15 07:58",
+  "diff": {
+   "nodes_before": 2438,
+   "nodes_after": 2449,
+   "edges_before": 5854,
+   "edges_after": 5883,
+   "edges_added": 42,
+   "edges_removed": 13,
+   "nodes_added": [
+    {
+     "label": "CampusEntry.tsx",
+     "file": "campus/src/three/CampusEntry.tsx",
+     "community": "קמפוס: הגדרות נתונים ואימות"
+    },
+    {
+     "label": "CampusEntry()",
+     "file": "campus/src/three/CampusEntry.tsx",
+     "community": "קמפוס: הגדרות נתונים ואימות"
+    },
+    {
+     "label": "onDone()",
+     "file": "campus/src/three/CampusEntry.tsx",
+     "community": "קמפוס: הגדרות נתונים ואימות"
+    },
+    {
+     "label": "run()",
+     "file": "campus/src/three/CampusEntry.tsx",
+     "community": "קמפוס: הגדרות נתונים ואימות"
+    },
+    {
+     "label": "WalkDest",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "WalkDone",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "WalkIn()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "finish()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "setInside()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "WalkRun",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "onDone()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "SmartBuilding.tsx"
+    },
+    {
+     "label": "run()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "SmartBuilding.tsx"
+    }
+   ],
+   "nodes_removed": [
+    {
+     "label": "finish()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "קמפוס: מבנים חכמים וחזיתות"
+    }
+   ],
+   "nodes_added_count": 12,
+   "nodes_removed_count": 1,
+   "files_added": [
+    "campus/src/three/CampusEntry.tsx"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    "campus/src/three/CampusEntry.tsx",
+    "campus/src/three/district/Walkthrough.tsx"
+   ]
+  }
+ },
+ {
+  "sha": "1129a195fa019d1ddcdcc73ffac45f6ee5bc7659",
+  "title": "Show only real changes on the code map page (no community reshuffles)",
+  "date": "2026-12-15 07:34",
+  "diff": {
+   "nodes_before": 2416,
+   "nodes_after": 2438,
+   "edges_before": 5832,
+   "edges_after": 5854,
+   "edges_added": 22,
+   "edges_removed": 0,
+   "nodes_added": [
+    {
+     "label": "graph-update.yml",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "concurrency",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "cancel-in-progress",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "group",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "jobs",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "update",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "name",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "on",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "push",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "workflow_dispatch",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "permissions",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "contents",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "branches",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "paths-ignore",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "name",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "run",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "uses",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "with",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "runs-on",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "steps",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "timeout-minutes",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    },
+    {
+     "label": "python-version",
+     "file": ".github/workflows/graph-update.yml",
+     "community": "graph-update.yml"
+    }
+   ],
+   "nodes_removed": [],
+   "nodes_added_count": 22,
+   "nodes_removed_count": 0,
+   "files_added": [
+    ".github/workflows/graph-update.yml"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    ".github/workflows/graph-update.yml"
+   ]
+  }
+ },
+ {
+  "sha": "490fc9d589fbeb685a3ec3e1855f8d3fceb337a7",
+  "title": "Campus walkthrough + code map setup",
+  "date": "2026-12-15 07:33",
+  "diff": {
+   "nodes_before": 2374,
+   "nodes_after": 2416,
+   "edges_before": 5712,
+   "edges_after": 5832,
+   "edges_added": 142,
+   "edges_removed": 22,
+   "nodes_added": [
+    {
+     "label": "facade.ts",
+     "file": "campus/src/three/district/facade.ts",
+     "community": "CampusCanvas.tsx"
+    },
+    {
+     "label": "FACADE_FILES",
+     "file": "campus/src/three/district/facade.ts",
+     "community": "CampusCanvas.tsx"
+    },
+    {
+     "label": "facadeGeometry()",
+     "file": "campus/src/three/district/facade.ts",
+     "community": "Campus Smart Buildings"
+    },
+    {
+     "label": "wall()",
+     "file": "campus/src/three/district/facade.ts",
+     "community": "Campus Smart Buildings"
+    },
+    {
+     "label": "FacadeKind",
+     "file": "campus/src/three/district/facade.ts",
+     "community": "CampusCanvas.tsx"
+    },
+    {
+     "label": "FacadeNight()",
+     "file": "campus/src/three/district/facade.ts",
+     "community": "CampusCanvas.tsx"
+    },
+    {
+     "label": "files()",
+     "file": "campus/src/three/district/facade.ts",
+     "community": "CampusCanvas.tsx"
+    },
+    {
+     "label": "NIGHT",
+     "file": "campus/src/three/district/facade.ts",
+     "community": "CampusCanvas.tsx"
+    },
+    {
+     "label": "useFacadeMaterial()",
+     "file": "campus/src/three/district/facade.ts",
+     "community": "CampusCanvas.tsx"
+    },
+    {
+     "label": "useFacadeNight()",
+     "file": "campus/src/three/district/facade.ts",
+     "community": "CampusCanvas.tsx"
+    },
+    {
+     "label": "FACADE_OF",
+     "file": "campus/src/three/district/SmartBuilding.tsx",
+     "community": "Campus Smart Buildings"
+    },
+    {
+     "label": "Walkthrough.tsx",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "B()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "Cab()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "canvasTex()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "clamp01()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "Corridor()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "Doors",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "inOut()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "LEAF",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "Leg",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "LiftPortal()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "Lobby()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "makeMaterials()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "lit()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "std()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "Mats",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "mats()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "noRay()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "plan()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "Plan",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "Plant()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "rand()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "setFade()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "smooth()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "V",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "WalkLayout",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "Walkthrough()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "finish()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "WallWithDoor()",
+     "file": "campus/src/three/district/Walkthrough.tsx",
+     "community": "Walkthrough.tsx"
+    },
+    {
+     "label": "graph_changes.py",
+     "file": ".github/scripts/graph_changes.py",
+     "community": "graph_changes.py"
+    },
+    {
+     "label": "diff()",
+     "file": ".github/scripts/graph_changes.py",
+     "community": "graph_changes.py"
+    },
+    {
+     "label": "node_row()",
+     "file": ".github/scripts/graph_changes.py",
+     "community": "graph_changes.py"
+    },
+    {
+     "label": "edges_of()",
+     "file": ".github/scripts/graph_changes.py",
+     "community": "graph_changes.py"
+    },
+    {
+     "label": "load()",
+     "file": ".github/scripts/graph_changes.py",
+     "community": "graph_changes.py"
+    },
+    {
+     "label": "main()",
+     "file": ".github/scripts/graph_changes.py",
+     "community": "graph_changes.py"
+    },
+    {
+     "label": "Compare two Graphify graph.json files and record what changed. Usage:…",
+     "file": ".github/scripts/graph_changes.py",
+     "community": "graph_changes.py"
+    },
+    {
+     "label": "render()",
+     "file": ".github/scripts/graph_changes.py",
+     "community": "graph_changes.py"
+    },
+    {
+     "label": "html",
+     "file": "",
+     "community": "graph_changes.py"
+    }
+   ],
+   "nodes_removed": [
+    {
+     "label": "ease()",
+     "file": "campus/src/three/district/SmartBuilding.tsx",
+     "community": "Campus Visitors"
+    },
+    {
+     "label": "Lift()",
+     "file": "campus/src/three/district/SmartBuilding.tsx",
+     "community": "Campus Smart Buildings"
+    },
+    {
+     "label": "liftMat",
+     "file": "campus/src/three/district/SmartBuilding.tsx",
+     "community": "Campus Smart Buildings"
+    },
+    {
+     "label": "Phase",
+     "file": "campus/src/three/district/SmartBuilding.tsx",
+     "community": "Campus Smart Buildings"
+    },
+    {
+     "label": "Rig",
+     "file": "campus/src/three/district/SmartBuilding.tsx",
+     "community": "Campus Smart Buildings"
+    },
+    {
+     "label": "Visitor()",
+     "file": "campus/src/three/district/SmartBuilding.tsx",
+     "community": "Campus Visitors"
+    },
+    {
+     "label": "finish()",
+     "file": "campus/src/three/district/SmartBuilding.tsx",
+     "community": "Campus Smart Buildings"
+    }
+   ],
+   "nodes_added_count": 49,
+   "nodes_removed_count": 7,
+   "files_added": [
+    ".github/scripts/graph_changes.py",
+    "campus/src/three/district/Walkthrough.tsx",
+    "campus/src/three/district/facade.ts"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    ".github/scripts/graph_changes.py",
+    "campus/src/three/district/SmartBuilding.tsx",
+    "campus/src/three/district/Walkthrough.tsx",
+    "campus/src/three/district/facade.ts"
+   ]
+  }
+ }
+]
