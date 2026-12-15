@@ -37,6 +37,9 @@ jobs:
         run: |
           cp graphify-out/graph.json /tmp/old-graph.json || echo '{"nodes":[],"links":[]}' > /tmp/old-graph.json
           graphify update .
+          # graph.html loads vis-network from unpkg; serve the copy in graphify-out/vendor instead (constitution III)
+          sed -i 's#https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js#vendor/vis-network.min.js#' graphify-out/graph.html
+          if grep -q 'unpkg.com' graphify-out/graph.html; then echo "graph.html still loads from unpkg (Graphify changed its vis-network version?)"; exit 1; fi
 
       - name: Record what changed
         run: python3 .github/scripts/graph_changes.py /tmp/old-graph.json graphify-out/graph.json "$GITHUB_SHA" "$(git log -1 --format=%s)"
