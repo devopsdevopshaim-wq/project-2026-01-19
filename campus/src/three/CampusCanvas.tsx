@@ -34,7 +34,7 @@ function RailOffset() {
   const size = useThree((s) => s.size);
   const folded = useCampus((s) => !!s.buildingId || s.directoryOpen || !!s.activeFloor);
   // walking into a building in first person: the full width, no rail
-  const walking = useCampus((s) => !!s.visit && !s.visit.skip);
+  const walking = useCampus((s) => (!!s.visit && !s.visit.skip) || (!!s.entry && !s.entry.skip));
   const cur = useRef(0);
   useEffect(() => () => camera.clearViewOffset(), [camera]);
   useFrame(() => {

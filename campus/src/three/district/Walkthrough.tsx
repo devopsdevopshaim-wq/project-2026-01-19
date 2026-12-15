@@ -251,7 +251,7 @@ function LiftPortal({ P, x, y, z, refs, display, dir = 1 }: { P: Plan; x: number
   );
 }
 
-function Lobby({ P, d, refs, level }: { P: Plan; d: District; refs: React.MutableRefObject<Doors>; level: string }) {
+function Lobby({ P, name, refs, level }: { P: Plan; name: string; refs: React.MutableRefObject<Doors>; level: string }) {
   const M = mats();
   const y0 = DB.base;
   const ceil = y0 + DB.lobbyH - 0.35;
@@ -290,7 +290,7 @@ function Lobby({ P, d, refs, level }: { P: Plan; d: District; refs: React.Mutabl
       <LiftPortal P={P} x={eX} y={y0} z={zb + 0.08} refs={[(m) => void (refs.current.liftL = m), (m) => void (refs.current.liftR = m)]} display={level} />
       <LiftPortal P={P} x={-eX} y={y0} z={zb + 0.08} display="0" />
       <Text font={FONT_BOLD} fontSize={0.42} direction="rtl" anchorX="center" anchorY="middle" position={[0, y0 + 3.55, zb + 0.1]} material={M.brass} raycast={noRay}>
-        {d.name}
+        {name}
       </Text>
       {/* reception desk with a stone top, a bench and plants */}
       <group position={[xl + 2.4, y0, midZ + 0.6]}>
@@ -343,7 +343,7 @@ function Cab({ P, refs, level }: { P: Plan; refs: React.MutableRefObject<Doors>;
 }
 
 /** The floor's corridor: carpet, lit ceiling, neighbours' doors and the site's apartment door. */
-function Corridor({ P, y, f, refs, level }: { P: Plan; y: number; f: (typeof floors)[number]; refs: React.MutableRefObject<Doors>; level: string }) {
+function Corridor({ P, y, f, refs, level }: { P: Plan; y: number; f: WalkDest; refs: React.MutableRefObject<Doors>; level: string }) {
   const M = mats();
   const { xl, xr, zb, corrD, eX, aptX } = P;
   const zc = zb + corrD;
@@ -426,26 +426,70 @@ function setFade(v: number) {
   document.documentElement.style.setProperty('--visit-fade', v.toFixed(3));
 }
 
-export default function Walkthrough({ d, layout }: { d: District; layout: WalkLayout }) {
+export interface WalkDest {
+  number: number;
+  title: string;
+  color: string;
+}
+export interface WalkRun {
+  id: number;
+  skip: boolean;
+}
+export interface WalkDone {
+  camera: THREE.PerspectiveCamera;
+  controls: OrbitControlsImpl | null;
+  /** building-local → world */
+  toWorld: THREE.Matrix4;
+  D: number;
+}
+
+/**
+ * The walk itself, for any building: `frame` places it in the world, `run` reads the visit in
+ * progress (or null), `onDone` hands over at the end (or on skip). With `bridge`, the building's
+ * own shell is swapped for this lobby behind a short flash at the door (`onInside`).
+ */
+export function WalkIn({
+  frame,
+  layout,
+  dest,
+  run,
+  onDone,
+  bridge = false,
+  onInside,
+}: {
+  frame: { position: [number, number]; rotationY: number; name: string };
+  layout: WalkLayout;
+  dest: WalkDest;
+  run: () => WalkRun | null;
+  onDone: (h: WalkDone) => void;
+  bridge?: boolean;
+  onInside?: (inside: boolean) => void;
+}) {
   const P = useMemo(() => plan(layout), [layout]);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
-  const visit = useCampus((s) => s.visit);
-  const f = visit ? floors[visit.floor] : null;
+  const f = dest;
   const refs = useRef<Doors>({ lobbyL: null, lobbyR: null, liftL: null, liftR: null, cab: null, cabL: null, cabR: null, landL: null, landR: null, apt: null });
   const [level, setLevel] = useState('0');
   const levelRef = useRef('0');
+  const insideRef = useRef(false);
+  const cb = useRef({ onDone, onInside });
+  cb.current = { onDone, onInside };
+  const setInside = (v: boolean) => {
+    if (insideRef.current === v) return;
+    insideRef.current = v;
+    cb.current.onInside?.(v);
+  };
 
   const toWorld = useMemo(
-    () => new THREE.Matrix4().compose(new THREE.Vector3(d.position[0], 0, d.position[1]), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), d.rotationY), new THREE.Vector3(1, 1, 1)),
-    [d],
+    () => new THREE.Matrix4().compose(new THREE.Vector3(frame.position[0], 0, frame.position[1]), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), frame.rotationY), new THREE.Vector3(1, 1, 1)),
+    [frame.position, frame.rotationY],
   );
 
-  const yF = f ? levelY(f.number) : DB.base;
+  const yF = levelY(f.number);
 
   /** The whole route, as legs of a timeline. */
   const legs = useMemo<Leg[]>(() => {
-    if (!f) return [];
     const { doorX, zf, zb, eX, aptX, corrD, cabD } = P;
     const g = DB.base + EYE;
     const yr = yF + EYE;
@@ -479,7 +523,14 @@ export default function Walkthrough({ d, layout }: { d: District; layout: WalkLa
           p.set(doorX, g, startZ + (zf + 0.2 - startZ) * k);
           l.set(doorX, g - 0.15, zb);
         },
-        fx: (k) => lobbyDoors(smooth(clamp01((k - 0.45) / 0.4))),
+        fx: (k) => {
+          lobbyDoors(smooth(clamp01((k - 0.45) / 0.4)));
+          // another building's shell around this lobby: swap them behind a flash at the door
+          if (bridge) {
+            setFade(k > 0.62 ? Math.sin((Math.PI * (k - 0.62)) / 0.38) * 0.92 : 0);
+            setInside(k >= 0.81);
+          }
+        },
         ease: (k) => k,
       },
       {
@@ -591,7 +642,7 @@ export default function Walkthrough({ d, layout }: { d: District; layout: WalkLa
         ease: (k) => k,
       },
     ];
-  }, [f, P, yF]);
+  }, [f.number, P, yF, bridge]);
 
   const S = useRef({ id: -1, leg: 0, t: 0, done: true });
   const look = useMemo(() => new THREE.Vector3(), []);
@@ -599,9 +650,7 @@ export default function Walkthrough({ d, layout }: { d: District; layout: WalkLa
   const pos = useMemo(() => new THREE.Vector3(), []);
   const saved = useRef<{ fov: number; near: number } | null>(null);
 
-  const finish = (floor: number) => {
-    const g = useCampus.getState();
-    const fl = floors[floor];
+  const finish = () => {
     S.current.done = true;
     if (saved.current) {
       camera.fov = saved.current.fov;
@@ -609,18 +658,8 @@ export default function Walkthrough({ d, layout }: { d: District; layout: WalkLa
       camera.updateProjectionMatrix();
       saved.current = null;
     }
-    g.endVisit();
-    g.setFlying(false);
-    g.setActiveFloor(floor);
-    if (fl.url && canEmbed(fl.url) && !g.embed) g.openEmbed({ url: fl.url, title: `${d.name} · קומה ${fl.number} · ${fl.title}` });
-    // back outside, facing the floor we visited
-    if (controls) {
-      const y = levelY(fl.number) + DB.floorH / 2;
-      controls.target.set(0, y, P.D / 2).applyMatrix4(toWorld);
-      camera.position.set(9, y + 4, P.D / 2 + 27).applyMatrix4(toWorld);
-      controls.enabled = true;
-      controls.update();
-    }
+    setInside(false);
+    cb.current.onDone({ camera, controls, toWorld, D: P.D });
     // let the fade lift once the site is on screen
     setTimeout(() => setFade(0), 250);
   };
@@ -639,9 +678,9 @@ export default function Walkthrough({ d, layout }: { d: District; layout: WalkLa
   );
 
   useFrame((_, rawDt) => {
-    const v = useCampus.getState().visit;
+    const v = run();
     const st = S.current;
-    if (!v || !f || floors[v.floor]?.district !== d.id || !legs.length) return;
+    if (!v || !legs.length) return;
     if (v.id !== st.id) {
       st.id = v.id;
       st.leg = 0;
@@ -661,13 +700,13 @@ export default function Walkthrough({ d, layout }: { d: District; layout: WalkLa
       lookCur.copy(look);
       // reduced motion: no walk, straight to the site
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        finish(v.floor);
+        finish();
         return;
       }
     }
     if (st.done) return;
     if (v.skip) {
-      finish(v.floor);
+      finish();
       return;
     }
     if (controls) controls.enabled = false;
@@ -680,7 +719,7 @@ export default function Walkthrough({ d, layout }: { d: District; layout: WalkLa
       st.t -= leg.dur;
       st.leg += 1;
       if (st.leg >= legs.length) {
-        finish(v.floor);
+        finish();
         return;
       }
       leg = legs[st.leg];
@@ -699,12 +738,40 @@ export default function Walkthrough({ d, layout }: { d: District; layout: WalkLa
     if (controls) controls.target.copy(lw);
   });
 
-  if (!f) return null;
   return (
     <group>
-      <Lobby P={P} d={d} refs={refs} level={level} />
+      <Lobby P={P} name={frame.name} refs={refs} level={level} />
       <Cab P={P} refs={refs} level={level} />
       <Corridor P={P} y={yF} f={f} refs={refs} level={level} />
     </group>
   );
+}
+
+/** A neighbourhood tower: the visit (store `visit`) to one of its floors. */
+export default function Walkthrough({ d, layout }: { d: District; layout: WalkLayout }) {
+  const visit = useCampus((s) => s.visit);
+  const f = visit ? floors[visit.floor] : null;
+  if (!f || f.district !== d.id) return null;
+  const run = () => {
+    const v = useCampus.getState().visit;
+    return v && floors[v.floor]?.district === d.id ? v : null;
+  };
+  const onDone = ({ camera, controls, toWorld, D }: WalkDone) => {
+    const g = useCampus.getState();
+    const floor = g.visit?.floor ?? f.index;
+    const fl = floors[floor];
+    g.endVisit();
+    g.setFlying(false);
+    g.setActiveFloor(floor);
+    if (fl.url && canEmbed(fl.url) && !g.embed) g.openEmbed({ url: fl.url, title: `${d.name} · קומה ${fl.number} · ${fl.title}` });
+    // back outside, facing the floor we visited
+    if (controls) {
+      const y = levelY(fl.number) + DB.floorH / 2;
+      controls.target.set(0, y, D / 2).applyMatrix4(toWorld);
+      camera.position.set(9, y + 4, D / 2 + 27).applyMatrix4(toWorld);
+      controls.enabled = true;
+      controls.update();
+    }
+  };
+  return <WalkIn frame={d} layout={layout} dest={f} run={run} onDone={onDone} />;
 }
