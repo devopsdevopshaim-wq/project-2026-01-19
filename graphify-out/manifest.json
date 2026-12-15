@@ -666,10 +666,10 @@
     "semantic_hash": "5b1cceea39357d6723f816ab48ea6a55"
   },
   "game/sw.js": {
-    "mtime": 1797251778.8475728,
-    "seen": 1797318992.2315109,
-    "ast_hash": "439357441083d8518a59344e27ec2be5",
-    "semantic_hash": "439357441083d8518a59344e27ec2be5"
+    "mtime": 1797319423.471181,
+    "seen": 1797319469.8004,
+    "ast_hash": "1b4726d8ec259ac78fd3110ee88ef86e",
+    "semantic_hash": ""
   },
   "studio/css/app.css": {
     "mtime": 1797251778.8532112,
@@ -738,10 +738,10 @@
     "semantic_hash": "3ff8ea69a5d8e4bb4e0815d04502ff37"
   },
   "studio/design/js/print.js": {
-    "mtime": 1797251778.9586914,
-    "seen": 1797318992.23152,
-    "ast_hash": "40c04e552c1a5c1b53831bd5e46dca28",
-    "semantic_hash": "40c04e552c1a5c1b53831bd5e46dca28"
+    "mtime": 1797319423.4706998,
+    "seen": 1797319469.8004127,
+    "ast_hash": "e16930c7148d2c5b44319ccb52ff4535",
+    "semantic_hash": ""
   },
   "studio/design/js/products.js": {
     "mtime": 1797251778.9586914,
@@ -858,10 +858,10 @@
     "semantic_hash": "5c57b2d6e1a78db228e813709f8cbfd7"
   },
   "studio/sw.js": {
-    "mtime": 1797251778.9688313,
-    "seen": 1797318992.2315342,
-    "ast_hash": "fec9165799e419a92948f131205c297a",
-    "semantic_hash": "fec9165799e419a92948f131205c297a"
+    "mtime": 1797319423.4713817,
+    "seen": 1797319469.800433,
+    "ast_hash": "7689dcd256d12f66b245841cf0c9aac2",
+    "semantic_hash": ""
   },
   "toto/css/fonts.css": {
     "mtime": 1797251778.9725895,
@@ -1002,10 +1002,10 @@
     "semantic_hash": "f37f254823558b44d6725ab22e015e23"
   },
   "game/index.html": {
-    "mtime": 1797251778.826872,
-    "seen": 1797318992.2315562,
-    "ast_hash": "d5aae57958c0e2f0f215a7f2a5620823",
-    "semantic_hash": "d5aae57958c0e2f0f215a7f2a5620823"
+    "mtime": 1797319423.4687128,
+    "seen": 1797319469.8004549,
+    "ast_hash": "bb162273eabe561451d772771fca8062",
+    "semantic_hash": ""
   },
   "specs/001-systems-control-center/checklists/requirements.md": {
     "mtime": 1797251778.852979,
@@ -1062,21 +1062,51 @@
     "semantic_hash": "64d9ccba0c74648d6baef52c14b95e64"
   },
   "studio/design/index.html": {
-    "mtime": 1797251778.9582293,
-    "seen": 1797318992.231565,
-    "ast_hash": "0a371e0e69a6778563e4384064e18675",
-    "semantic_hash": "0a371e0e69a6778563e4384064e18675"
+    "mtime": 1797319423.4699457,
+    "seen": 1797319469.800467,
+    "ast_hash": "93f423b0a9d224de6a148abf81c64660",
+    "semantic_hash": ""
   },
   "studio/index.html": {
-    "mtime": 1797251778.9673867,
-    "seen": 1797318992.2315657,
-    "ast_hash": "d7a013647cc91e33dc215058b38cd644",
-    "semantic_hash": "d7a013647cc91e33dc215058b38cd644"
+    "mtime": 1797319423.4693842,
+    "seen": 1797319469.800468,
+    "ast_hash": "c3835a8279b4afba323c3a496db67dda",
+    "semantic_hash": ""
   },
   "toto/index.html": {
     "mtime": 1797251778.9855669,
     "seen": 1797318992.2315664,
     "ast_hash": "fded4bff67ea6d2144ba276491e23db0",
     "semantic_hash": "fded4bff67ea6d2144ba276491e23db0"
+  },
+  "game/fonts.css": {
+    "mtime": 1797319413.2274792,
+    "seen": 1797319469.8003855,
+    "ast_hash": "3ebd8dd8333af9bada769cff09b6b0a6",
+    "semantic_hash": ""
+  },
+  "studio/design/fonts.css": {
+    "mtime": 1797319413.2314713,
+    "seen": 1797319469.800404,
+    "ast_hash": "e9036790ac5f70cb525b384a12211027",
+    "semantic_hash": ""
+  },
+  "studio/fonts.css": {
+    "mtime": 1797319413.2289293,
+    "seen": 1797319469.8004162,
+    "ast_hash": "6aff1f38d784f760b289535b0cefab4e",
+    "semantic_hash": ""
+  },
+  "index.html": {
+    "mtime": 1797251778.852561,
+    "seen": 1797319469.8004556,
+    "ast_hash": "ced0247f0ecb9e147970e05ed2881c7b",
+    "semantic_hash": ""
+  },
+  "campus/package-lock.json": {
+    "mtime": 1797251778.729911,
+    "seen": 1797319469.80047,
+    "ast_hash": "0591be357c01bb90808d8f5febdb9fc6",
+    "semantic_hash": ""
   }
 }

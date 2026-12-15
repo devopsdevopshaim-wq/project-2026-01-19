@@ -1,15 +1,20 @@
 # Graph Report - project-2026-01-19  (2026-12-15)
 
 ## Corpus Check
-- 181 files · ~305,951 words
+- 179 files · ~306,341 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 94 file(s) not represented in the graph (top: .glb 76, .exr 10, (none) 4)
-- WARNING: 94 of 275 files seen (34%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 95 file(s) not represented in the graph (top: .glb 76, .exr 10, (none) 5)
+- WARNING: 95 of 279 files seen (34%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 2374 nodes · 5712 edges · 118 communities (93 shown, 25 thin omitted)
+- 2374 nodes · 5713 edges · 119 communities (94 shown, 25 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 147 edges (avg confidence: 0.84)
-- Token cost: 0 input · 0 output
+- Token cost: 167,653 input · 0 output
+
+## Graph Freshness
+- Built from commit: `9d028117`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Toto App Main
@@ -102,7 +107,7 @@
 - Root Page Video Tools
 - Studio Inspector
 - Campus Animation Retarget
-- Game Page & Fonts
+- Toto Smart page (toto/index.html)
 - Game Battle 3D
 - Campus ESLint Config
 - Game Title Screen
@@ -118,6 +123,7 @@
 - Toto Weekly Update
 - Graphify Rules
 - RTK Rules
+- Campus README (קמפוס דיגיטלי)
 
 ## God Nodes (most connected - your core abstractions)
 1. `Studio` - 72 edges
@@ -132,15 +138,15 @@
 10. `cn()` - 27 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Google Fonts runtime stylesheet (Rubik, Secular One)` --conceptually_related_to--> `Principle III: Static and Public (no CDN, no secrets)`  [AMBIGUOUS]
-  game/index.html → .specify/memory/constitution.md
 - `Google Fonts runtime stylesheet (IBM Plex Sans Hebrew)` --conceptually_related_to--> `Principle III: Static and Public (no CDN, no secrets)`  [AMBIGUOUS]
   studio/design/index.html → .specify/memory/constitution.md
 - `Google Fonts runtime stylesheet (Heebo, Playfair Display)` --conceptually_related_to--> `Principle III: Static and Public (no CDN, no secrets)`  [AMBIGUOUS]
   studio/index.html → .specify/memory/constitution.md
-- `Floor plan to 3D apartment (browser reading or Gemini)` --semantically_similar_to--> `Plan → apartment view`  [INFERRED] [semantically similar]
-  README.md → studio/index.html
 - `AI rendering with Gemini / Nano Banana (strict mode)` --semantically_similar_to--> `AI render view`  [INFERRED] [semantically similar]
+  README.md → studio/index.html
+- `Blender 4.x GLB + Cycles script export` --semantically_similar_to--> `Blender export + BlenderMCP view`  [INFERRED] [semantically similar]
+  README.md → studio/index.html
+- `Floor plan to 3D apartment (browser reading or Gemini)` --semantically_similar_to--> `Plan → apartment view`  [INFERRED] [semantically similar]
   README.md → studio/index.html
 
 ## Import Cycles
@@ -151,7 +157,7 @@
 - **Pages still loading fonts from Google Fonts CDN (vs. principle III)** — game_index_google_fonts_link, studio_design_index_google_fonts_link, studio_index_google_fonts_link, _specify_memory_constitution_static_and_public [INFERRED 0.75]
 - **Toto honest-numbers spec to implementation flow** — specs_002_toto_honest_numbers_spec_toto_honest_numbers, specs_002_toto_honest_numbers_plan_plan, specs_002_toto_honest_numbers_tasks_tasks, specs_002_toto_honest_numbers_plan_renderhome, specs_002_toto_honest_numbers_plan_setstatus, specs_002_toto_honest_numbers_plan_toto_e2e, toto_index_toto_smart_page [INFERRED 0.85]
 
-## Communities (118 total, 25 thin omitted)
+## Communities (119 total, 25 thin omitted)
 
 ### Community 0 - "Toto App Main"
 Cohesion: 0.07
@@ -334,8 +340,8 @@ Cohesion: 0.18
 Nodes (17): cleanRooms(), footprint(), normalize(), overlap(), planHome(), add(), addC(), check() (+9 more)
 
 ### Community 48 - "Toto Honest Numbers Spec"
-Cohesion: 0.12
-Nodes (20): Constitution Check requirement for every plan, Time-weighted Poisson (Dixon-Coles) model with H2H correction, Locked weekly predictions (toto/data/frozen/), Toto Smart – football pools prediction system, Weekly update script (toto/tools/weekly_update.sh), Requirements checklist 002, Implementation plan 002: Toto honest numbers, app.js renderHome() real-log KPIs (+12 more)
+Cohesion: 0.20
+Nodes (13): Constitution Check requirement for every plan, Status states: תקין / תקלה / השרת ענה / לא זמין / לא מחובר, Time-weighted Poisson (Dixon-Coles) model with H2H correction, US1: Honest status for every site, Requirements checklist 002, Implementation plan 002: Toto honest numbers, app.js renderHome() real-log KPIs, app.js setStatus() stale/bundled-copy warning (+5 more)
 
 ### Community 49 - "Toto Pages"
 Cohesion: 0.21
@@ -358,16 +364,16 @@ Cohesion: 0.20
 Nodes (15): addFx(), boom(), clampCam(), constructor(), drawBadges(), drawBorders(), drawFx(), frame() (+7 more)
 
 ### Community 54 - "Control Center Spec"
-Cohesion: 0.18
-Nodes (15): Status states: תקין / תקלה / השרת ענה / לא זמין / לא מחובר, Systems status board (#/health), Spec quality checklist 001, CameraRig.tsx reduced-motion duration, HealthBoard.tsx Radix dialog, Implementation plan 001: Systems Control Center, campus/src/lib/status.ts (rewrite with real codes, queue), useStatusStore zustand store (60 s reuse, 6-check queue) (+7 more)
+Cohesion: 0.20
+Nodes (13): Systems status board (#/health), Spec quality checklist 001, CameraRig.tsx reduced-motion duration, HealthBoard.tsx Radix dialog, Implementation plan 001: Systems Control Center, campus/src/lib/status.ts (rewrite with real codes, queue), useStatusStore zustand store (60 s reuse, 6-check queue), Check result entity (+5 more)
 
 ### Community 55 - "Studio Plan Vision"
 Cohesion: 0.24
 Nodes (14): buildLocal(), analyse(), clusters(), components(), edt(), gray(), maxRect(), otsu() (+6 more)
 
 ### Community 56 - "Constitution & Campus Docs"
-Cohesion: 0.17
-Nodes (13): Project Constitution v1.0.0, Spec Kit workflow (specify, plan, tasks, implement), campus-deploy.yml GitHub Actions workflow, Campus Playwright e2e (scripts/e2e.cjs, e2e-health.cjs), Campus README (קמפוס דיגיטלי), campusData.ts building/room config, Living world (trees, people, water, day/night), npm run sync from devops-hub/portfolio/projects.json (+5 more)
+Cohesion: 0.22
+Nodes (7): Project Constitution v1.0.0, Spec Kit workflow (specify, plan, tasks, implement), Campus Playwright e2e (scripts/e2e.cjs, e2e-health.cjs), campusData.ts building/room config, Quality tiers and PerformanceMonitor (economy on phones), toto/tools/e2e.cjs Playwright check with routed hosts, US5: Playwright change gate on toto/
 
 ### Community 57 - "Campus Garden"
 Cohesion: 0.17
@@ -497,9 +503,9 @@ Nodes (8): buildMaterials(), currentMatId(), onSelect(), renderInspector(), slot
 Cohesion: 0.29
 Nodes (3): clipsForModel(), retargetWorld(), withAdditiveGestures()
 
-### Community 90 - "Game Page & Fonts"
-Cohesion: 0.29
-Nodes (7): Google Fonts runtime stylesheet (Rubik, Secular One), Neon Warfront game page (game/index.html), three.js importmap (vendor/three.module.min.js), Site apps nav (links to toto/ and game/), Digital Campus – 3D management system, Neon Warfront – turn-based territory strategy game, Project README (פרויקט 19.1.26)
+### Community 90 - "Toto Smart page (toto/index.html)"
+Cohesion: 0.18
+Nodes (11): Google Fonts runtime stylesheet (Rubik, Secular One), Neon Warfront game page (game/index.html), three.js importmap (vendor/three.module.min.js), Site apps nav (links to toto/ and game/), Neon Warfront – turn-based territory strategy game, US4: Accessible game sheet dialog, US3: Self-hosted fonts, no third-party host, Game sheet dialog (#sheet, aria-modal) (+3 more)
 
 ### Community 93 - "Game Title Screen"
 Cohesion: 0.47
@@ -525,16 +531,20 @@ Nodes (4): ctx, fs, path, vm
 Cohesion: 0.50
 Nodes (4): on, schedule, workflow_dispatch, cron
 
+### Community 118 - "Campus README (קמפוס דיגיטלי)"
+Cohesion: 0.24
+Nodes (11): campus-deploy.yml GitHub Actions workflow, Campus README (קמפוס דיגיטלי), Living world (trees, people, water, day/night), npm run sync from devops-hub/portfolio/projects.json, SPIDER tower – one floor per portfolio site, npm run validate pre-build check, Digital Campus – 3D management system, Locked weekly predictions (toto/data/frozen/) (+3 more)
+
 ## Ambiguous Edges - Review These
+- `Google Fonts runtime stylesheet (IBM Plex Sans Hebrew)` → `Principle III: Static and Public (no CDN, no secrets)`  [AMBIGUOUS]
+  studio/design/index.html · relation: conceptually_related_to
+- `Google Fonts runtime stylesheet (Heebo, Playfair Display)` → `Principle III: Static and Public (no CDN, no secrets)`  [AMBIGUOUS]
+  studio/index.html · relation: conceptually_related_to
 - `Principle III: Static and Public (no CDN, no secrets)` → `Google Fonts runtime stylesheet (Rubik, Secular One)`  [AMBIGUOUS]
   game/index.html · relation: conceptually_related_to
-- `Principle III: Static and Public (no CDN, no secrets)` → `Google Fonts runtime stylesheet (IBM Plex Sans Hebrew)`  [AMBIGUOUS]
-  studio/design/index.html · relation: conceptually_related_to
-- `Principle III: Static and Public (no CDN, no secrets)` → `Google Fonts runtime stylesheet (Heebo, Playfair Display)`  [AMBIGUOUS]
-  studio/index.html · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **19 isolated node(s):** `Spec Kit workflow (specify, plan, tasks, implement)`, `graphify knowledge-graph usage rules`, `rtk condensed command output`, `Weekly update script (toto/tools/weekly_update.sh)`, `Locked weekly predictions (toto/data/frozen/)` (+14 more)
+- **19 isolated node(s):** `graphify knowledge-graph usage rules`, `rtk condensed command output`, `Hero brief form (area, rooms, home type)`, `Realistic photo via three-gpu-pathtracer`, `Print / PDF dialog` (+14 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 639 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -542,20 +552,20 @@ Nodes (4): on, schedule, workflow_dispatch, cron
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `three` connect `Campus Buildings` to `Studio 3D Tour`, `Studio App Core`, `Campus Neighborhood`, `Studio Furnishing`, `Studio Materials`, `Campus Plaza`, `Campus Minimap`, `Campus People Agents`, `Campus Canvas & Camera`, `Campus Foliage`, `Game 3D Assets`, `Campus Dev Dependencies`, `Studio Room Graph`, `Campus Smart Buildings`, `Studio Apartment Model`, `Campus Dependencies`, `Campus Architecture`, `Campus Routes & Lanes`, `Studio Scene Builder`, `Campus Waterfront`, `Campus Skyline`, `Campus Garden`, `Studio Catalog`, `Campus Materials`, `Campus Birds & Drones`?**
-  _High betweenness centrality (0.202) - this node is a cross-community bridge._
-- **What connects `Spec Kit workflow (specify, plan, tasks, implement)`, `graphify knowledge-graph usage rules`, `rtk condensed command output` to the rest of the system?**
+  _High betweenness centrality (0.211) - this node is a cross-community bridge._
+- **What connects `graphify knowledge-graph usage rules`, `rtk condensed command output`, `Hero brief form (area, rooms, home type)` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Toto App Main` be split into smaller, more focused modules?**
   _Cohesion score 0.06575133485888635 - nodes in this community are weakly interconnected._
 - **Why does `Studio` connect `Studio 3D Scene Class` to `Studio Room Graph`, `Studio App Core`, `Studio Item Editing`, `Studio Scene Builder`, `Studio Measure & Pointer`, `Studio Apartment UI`, `Studio Catalog`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
 - **Should `Studio 3D Tour` be split into smaller, more focused modules?**
   _Cohesion score 0.06164383561643835 - nodes in this community are weakly interconnected._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
 
-- **What is the exact relationship between `Principle III: Static and Public (no CDN, no secrets)` and `Google Fonts runtime stylesheet (Rubik, Secular One)`?**
+- **What is the exact relationship between `Google Fonts runtime stylesheet (IBM Plex Sans Hebrew)` and `Principle III: Static and Public (no CDN, no secrets)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **What is the exact relationship between `Principle III: Static and Public (no CDN, no secrets)` and `Google Fonts runtime stylesheet (IBM Plex Sans Hebrew)`?**
+- **What is the exact relationship between `Google Fonts runtime stylesheet (Heebo, Playfair Display)` and `Principle III: Static and Public (no CDN, no secrets)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._

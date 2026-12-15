@@ -239,7 +239,7 @@
       const body = await build(selection(), true);
       const doc = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מתאר · ${esc($('#plan-title').textContent)}</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@300;400;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="${new URL('fonts.css', location.href).href}">
 <style>body{margin:0;background:#fff}.rp{max-width:190mm;margin:0 auto;padding:12mm 10mm}@page{size:A4;margin:14mm 12mm}@media print{.rp{padding:0;max-width:none}}.rp-bar{position:sticky;top:0;background:#f4f1ea;padding:8px 12px;text-align:center;font-family:Assistant,Arial,sans-serif}@media print{.rp-bar{display:none}}${REPORT_CSS}</style>
 </head><body><div class="rp-bar"><button onclick="print()">הדפסה / שמירה כ-PDF</button></div>${body}</body></html>`;
       const a = document.createElement('a');
