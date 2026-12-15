@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Mic, MicOff, Send, Settings, Volume2, VolumeX, X } from 'lucide-react';
+import { AudioLines, Mic, MicOff, Send, Settings, Volume2, VolumeX, X } from 'lucide-react';
 import { useJarvis } from '@/store/useJarvis';
 import { useMailbox } from '@/lib/mailbox';
 import { geminiKey, keySource, setGeminiKey } from '@/lib/jarvis/gemini';
@@ -109,6 +109,11 @@ export default function JarvisPanel() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // a direct link opens Jarvis at once: …/3d/?jarvis
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has('jarvis')) useJarvis.getState().setOpen(true);
+  }, []);
+
   const send = () => {
     const t = text.trim();
     if (!t) return;
@@ -117,6 +122,24 @@ export default function JarvisPanel() {
   };
 
   return (
+    <>
+    {!open && (
+      <motion.button
+        initial={{ scale: 0.6, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.95 }}
+        onClick={() => useJarvis.getState().setOpen(true)}
+        aria-label="פתח את ג׳רוויס"
+        className="pointer-events-auto fixed bottom-[84px] left-3 z-30 flex items-center gap-2 rounded-full border border-sky-300/60 bg-slate-950/85 py-2 pe-4 ps-2 text-sm font-extrabold text-sky-100 shadow-[0_0_28px_-4px_#38bdf8] backdrop-blur cursor-pointer md:bottom-auto md:left-4 md:top-20"
+      >
+        <span className="relative grid size-9 place-items-center rounded-full bg-sky-400/25">
+          <span className="absolute inset-0 animate-ping rounded-full bg-sky-400/30" aria-hidden />
+          <AudioLines className="relative size-5 text-sky-300" />
+        </span>
+        ג׳רוויס
+      </motion.button>
+    )}
     <AnimatePresence>
       {open && (
         <motion.section
@@ -213,5 +236,6 @@ export default function JarvisPanel() {
         </motion.section>
       )}
     </AnimatePresence>
+    </>
   );
 }

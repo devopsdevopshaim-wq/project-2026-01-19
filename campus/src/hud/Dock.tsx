@@ -76,11 +76,12 @@ export default function Dock() {
       className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-3 sm:p-4"
     >
       <nav aria-label="מעבר מהיר בין בניינים" className="glass pointer-events-auto flex max-w-full items-center gap-0.5 sm:gap-1 overflow-x-auto rounded-2xl p-1.5 scrollbar-thin">
+        <JarvisButton />
+        <span className="mx-1 h-7 w-px shrink-0 bg-white/15" aria-hidden />
         {placedBuildings.map((p) => (
           <DockItem key={p.def.id} p={p} />
         ))}
         <span className="mx-1 h-7 w-px shrink-0 bg-white/15" aria-hidden />
-        <JarvisButton />
         {buildingId && (
           <Tip label="רמה אחת למעלה (Esc)">
             <button onClick={back} aria-label="חזרה" className="grid size-9 sm:size-11 shrink-0 place-items-center rounded-xl text-slate-200 hover:bg-white/8 cursor-pointer">
