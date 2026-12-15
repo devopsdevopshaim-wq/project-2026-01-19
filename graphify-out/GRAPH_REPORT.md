@@ -1,7 +1,7 @@
 # Graph Report - project-2026-01-19  (2026-12-15)
 
 ## Corpus Check
-- 184 files · ~312,265 words
+- 184 files · ~312,268 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 95 file(s) not represented in the graph (top: .glb 76, .exr 10, (none) 5)
 - WARNING: 95 of 284 files seen (33%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 167,653 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e038b918`
+- Built from commit: `f9136a73`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -535,13 +535,13 @@ Nodes (11): campus-deploy.yml GitHub Actions workflow, Campus README (קמפוס
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `three` connect `קמפוס: פנים מבנים` to `עיצוב: סיור תלת־ממד`, `rng`, `furnish.js`, `סטודיו: חומרים וטקסטורות`, `קמפוס: רחבה ושבילים`, `קמפוס: מצב האפליקציה (store)`, `קמפוס: אנשים מהלכים`, `קמפוס: קנבס ומצלמה`, `קמפוס: צמחייה`, `glow`, `package.json`, `apartment.js`, `Neighborhood.tsx`, `קמפוס: ארכיטקטורה`, `Props.tsx`, `Renderer3D`, `SmartBuilding.tsx`, `Walkthrough.tsx`, `קמפוס: טיילת ומים`, `קמפוס: מבנים וחומרים`, `studio/js/app.js`, `Garden.tsx`, `studio/js/catalog.js`?**
-  _High betweenness centrality (0.169) - this node is a cross-community bridge._
+  _High betweenness centrality (0.165) - this node is a cross-community bridge._
 - **What connects `graphify knowledge-graph usage rules`, `rtk condensed command output`, `Living world (trees, people, water, day/night)` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `טוטו: אפליקציה ראשית` be split into smaller, more focused modules?**
   _Cohesion score 0.06575133485888635 - nodes in this community are weakly interconnected._
 - **Why does `Studio` connect `סטודיו: סצנת תלת־ממד` to `studio/js/app.js`, `apartment.js`, `סטודיו: ממשק דירה`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Should `עיצוב: סיור תלת־ממד` be split into smaller, more focused modules?**
   _Cohesion score 0.06164383561643835 - nodes in this community are weakly interconnected._
 
