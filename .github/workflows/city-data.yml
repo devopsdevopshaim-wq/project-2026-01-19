@@ -1,0 +1,44 @@
+# Real Silicon Valley buildings (OpenStreetMap, free, no key) for the campus "real city" view.
+# Monthly (OSM changes slowly) and on demand. Replaces the single commit on the 'city-data' branch.
+# The campus reads https://raw.githubusercontent.com/<repo>/city-data/siliconvalley.json.
+name: City data update
+
+on:
+  schedule:
+    - cron: '23 4 3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: city-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch OpenStreetMap buildings
+        run: |
+          mkdir -p /tmp/out
+          node .github/scripts/osm-city.mjs /tmp/out/siliconvalley.json
+
+      - name: Publish to the data branch
+        run: |
+          cd /tmp/out
+          git init -q -b city-data
+          git config user.name "city-bot"
+          git config user.email "city-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "City data $(TZ=Asia/Jerusalem date '+%Y-%m-%d %H:%M')"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" city-data
