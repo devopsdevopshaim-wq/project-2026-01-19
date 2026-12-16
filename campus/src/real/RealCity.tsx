@@ -1,12 +1,14 @@
 'use client';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Canvas, useThree } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Html, MapControls, useTexture } from '@react-three/drei';
+import type { MapControls as MapControlsImpl } from 'three-stdlib';
 import { ArrowRight, Building2 } from 'lucide-react';
-import { placedBuildings } from '@/lib/layout';
-import { asset } from '@/lib/utils';
+import { asset, cn } from '@/lib/utils';
 import { SUN_DIR } from '@/three/world/Atmosphere';
+import { AREAS, assignHosts, selectSite, siteByKey, useNav, type AreaId, type Host } from './sites';
+import { NavPanel, SiteCard } from './NavPanel';
 
 /**
  * Real buildings, free: Silicon Valley (Cupertino, around Apple Park) from OpenStreetMap.
@@ -34,14 +36,15 @@ interface CityData {
   water: { o: Ring }[];
 }
 
-const DATA_URL = 'https://raw.githubusercontent.com/devopsdevopshaim-wq/project-2026-01-19/city-data/siliconvalley.json';
+const DATA_BASE = 'https://raw.githubusercontent.com/devopsdevopshaim-wq/project-2026-01-19/city-data/';
 /** One photo tile = 6 bays × 3.3 m wide, 6 floors × 3.2 m high. */
 const TILE_U = 19.8;
 const TILE_V = 19.2;
 
-function dataUrl() {
-  if (typeof window === 'undefined') return DATA_URL;
-  return new URLSearchParams(window.location.search).get('cityUrl') || DATA_URL;
+/** ?cityBase= points at another copy of the data (tests). */
+function dataUrl(area: AreaId) {
+  const base = new URLSearchParams(window.location.search).get('cityBase') || DATA_BASE;
+  return base + AREAS[area].file;
 }
 
 const signedArea = (r: Ring) => {
@@ -224,13 +227,11 @@ function buildCity(d: CityData) {
     return [x / n, z / n];
   };
   const big = d.buildings.filter((b) => b.k !== 'house').sort((a, b) => area(b) - area(a));
-  const named = big.filter((b) => b.n).slice(0, 12).map((b) => ({ name: b.n!, at: centroid(b), h: b.h }));
-  // pins on the largest unnamed buildings within a kilometre of the centre (in view from the start)
-  const hosts = big
-    .filter((b) => !b.n)
-    .map((b) => ({ at: centroid(b), h: b.h }))
-    .filter((b) => Math.hypot(b.at[0], b.at[1]) < 1000)
-    .slice(0, placedBuildings.length);
+  // sites go on the larger real buildings within 1.3 km of the centre; the biggest named ones show their real name
+  const candidates: Host[] = big
+    .map((b) => ({ at: centroid(b), h: b.h, area: area(b) }))
+    .filter((b) => b.area > 350 && Math.hypot(b.at[0], b.at[1]) < 1300);
+  const named = big.filter((b) => b.n).slice(0, 14).map((b) => ({ name: b.n!, at: centroid(b), h: b.h }));
 
   // street trees: front yards along the residential streets, and scattered over the parks
   const trees: number[] = [];
@@ -277,7 +278,7 @@ function buildCity(d: CityData) {
     green: geometry(green.pos, green.nor, green.col, green.uv),
     water: geometry(water.pos, water.nor, water.col),
     named,
-    hosts,
+    candidates,
     trees,
   };
 }
@@ -397,8 +398,9 @@ function Ground() {
   );
 }
 
-function City({ data, low }: { data: CityData; low: boolean }) {
-  const city = useMemo(() => buildCity(data), [data]);
+type City = ReturnType<typeof buildCity>;
+
+function City({ city, hosts, low }: { city: City; hosts: Map<string, Host>; low: boolean }) {
   useEffect(
     () => () => {
       for (const g of [...Object.values(city.walls), city.roof, city.road, city.green, city.water]) g.dispose();
@@ -410,6 +412,11 @@ function City({ data, low }: { data: CityData; low: boolean }) {
   const office = useFacade('modern');
   const parkGrass = useGrass(1);
   const shadow = !low;
+  // real names, but not on a building that carries a site pin
+  const named = useMemo(() => {
+    const used = [...hosts.values()];
+    return city.named.filter((n) => !used.some((h) => Math.hypot(h.at[0] - n.at[0], h.at[1] - n.at[1]) < 25));
+  }, [city, hosts]);
   return (
     <>
       <mesh geometry={city.walls.house} material={house} castShadow={shadow} receiveShadow={shadow} />
@@ -428,35 +435,72 @@ function City({ data, low }: { data: CityData; low: boolean }) {
       <mesh geometry={city.water}>
         <meshStandardMaterial color="#3d7896" roughness={0.08} metalness={0.3} vertexColors />
       </mesh>
-
-      {city.named.map((b) => (
-        <Html key={b.name + b.at.join()} position={[b.at[0], b.h + 12, b.at[1]]} center zIndexRange={[10, 0]}>
-          <div className="whitespace-nowrap rounded bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-white" dir="ltr">
+      {named.map((b) => (
+        <Html key={b.name + b.at.join()} position={[b.at[0], b.h + 10, b.at[1]]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+          <div className="whitespace-nowrap rounded bg-black/45 px-1.5 py-0.5 text-[10px] text-white/90" dir="ltr">
             {b.name}
           </div>
         </Html>
       ))}
-      {city.hosts.map((h, i) => {
-        const b = placedBuildings[i];
-        if (!b) return null;
+    </>
+  );
+}
+
+const PIN_H = 34;
+
+/** One pin per site of the area: a coloured mast over its real building; labels when close, hovered or chosen. */
+function SitePins({ hosts }: { hosts: Map<string, Host> }) {
+  const selected = useNav((s) => s.selected);
+  const hovered = useNav((s) => s.hovered);
+  const close = useNav((s) => s.close);
+  return (
+    <>
+      {[...hosts].map(([key, h]) => {
+        const s = siteByKey.get(key)!;
+        const on = selected === key;
+        const hot = on || hovered === key;
         return (
-          <group key={b.def.id} position={[h.at[0], 0, h.at[1]]}>
-            <mesh position={[0, h.h + 30, 0]}>
-              <cylinderGeometry args={[0.8, 0.8, 60, 6]} />
-              <meshBasicMaterial color={b.def.color} toneMapped={false} />
+          <group key={key} position={[h.at[0], h.h, h.at[1]]}>
+            <mesh
+              position={[0, PIN_H / 2, 0]}
+              onClick={(e) => {
+                e.stopPropagation();
+                selectSite(key);
+              }}
+              onPointerOver={(e) => {
+                e.stopPropagation();
+                useNav.setState({ hovered: key });
+                document.body.style.cursor = 'pointer';
+              }}
+              onPointerOut={() => {
+                useNav.setState({ hovered: null });
+                document.body.style.cursor = '';
+              }}
+            >
+              {/* fat invisible hit area around the thin mast */}
+              <cylinderGeometry args={[6, 6, PIN_H, 8]} />
+              <meshBasicMaterial visible={false} />
             </mesh>
-            <Html position={[0, h.h + 66, 0]} center zIndexRange={[20, 11]}>
-              <a
-                href={b.def.url || '#'}
-                target="_blank"
-                rel="noreferrer"
-                dir="rtl"
-                className="block whitespace-nowrap rounded-lg border px-2.5 py-1 text-sm font-bold text-white shadow-lg"
-                style={{ background: 'rgba(8,12,24,0.85)', borderColor: b.def.color }}
-              >
-                {b.def.name}
-              </a>
-            </Html>
+            <mesh position={[0, PIN_H / 2, 0]} raycast={() => null}>
+              <cylinderGeometry args={[on ? 1.1 : 0.6, on ? 1.1 : 0.6, PIN_H, 6]} />
+              <meshBasicMaterial color={s.color} toneMapped={false} />
+            </mesh>
+            <mesh position={[0, PIN_H + 2.5, 0]} scale={hot ? 2 : 1.2} raycast={() => null}>
+              <sphereGeometry args={[2.4, 16, 10]} />
+              <meshBasicMaterial color={s.color} toneMapped={false} />
+            </mesh>
+            {(close || hot) && (
+              <Html position={[0, PIN_H + 9, 0]} center zIndexRange={on ? [40, 30] : [25, 11]}>
+                <button
+                  onClick={() => selectSite(key)}
+                  dir="rtl"
+                  className={cn('block whitespace-nowrap rounded-lg border px-2 py-0.5 font-bold text-white shadow-lg', on ? 'text-sm' : 'text-xs')}
+                  style={{ background: on ? s.color : 'rgba(8,12,24,0.85)', borderColor: s.color, color: on ? '#020617' : '#fff' }}
+                >
+                  {s.name}
+                </button>
+              </Html>
+            )}
           </group>
         );
       })}
@@ -464,25 +508,81 @@ function City({ data, low }: { data: CityData; low: boolean }) {
   );
 }
 
-function Scene({ data, low }: { data: CityData; low: boolean }) {
+const OVERVIEW = { pos: new THREE.Vector3(-650, 520, 760), target: new THREE.Vector3(0, 0, 0) };
+
+/**
+ * Flies the camera: to the chosen site (looking at its building from the current side, ~260 m
+ * away) or back to the area overview. Any drag or zoom by the viewer takes over at once.
+ */
+function CameraFly({ hosts }: { hosts: Map<string, Host> }) {
+  const controls = useThree((s) => s.controls) as unknown as MapControlsImpl | null;
+  const camera = useThree((s) => s.camera);
+  const selected = useNav((s) => s.selected);
+  const home = useNav((s) => s.home);
+  const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+
+  useEffect(() => {
+    if (!controls) return;
+    const stop = () => (goal.current = null);
+    controls.addEventListener('start', stop);
+    return () => controls.removeEventListener('start', stop);
+  }, [controls]);
+
+  useEffect(() => {
+    const h = selected ? hosts.get(selected) : null;
+    if (h && controls) {
+      const target = new THREE.Vector3(h.at[0], h.h * 0.6, h.at[1]);
+      const dir = camera.position.clone().sub(controls.target).setY(0);
+      if (dir.lengthSq() < 1) dir.set(-0.6, 0, 0.8);
+      dir.normalize().multiplyScalar(210).setY(170);
+      goal.current = { pos: target.clone().add(dir), target };
+    } else if (!selected) {
+      goal.current = { pos: OVERVIEW.pos.clone(), target: OVERVIEW.target.clone() };
+    }
+  }, [selected, home, hosts, controls, camera]);
+
+  useFrame((_, dt) => {
+    const g = goal.current;
+    if (!g || !controls) return;
+    const k = 1 - Math.exp(-Math.min(dt, 0.1) * 2.6);
+    camera.position.lerp(g.pos, k);
+    controls.target.lerp(g.target, k);
+    controls.update();
+    if (camera.position.distanceTo(g.pos) < 0.5 && controls.target.distanceTo(g.target) < 0.5) goal.current = null;
+  });
+
+  // labels on every pin once the camera is within ~1 km
+  useFrame(() => {
+    if (!controls) return;
+    const close = camera.position.distanceTo(controls.target) < 950;
+    if (close !== useNav.getState().close) useNav.setState({ close });
+  });
+  return null;
+}
+
+function Scene({ data, area, low }: { data: CityData; area: AreaId; low: boolean }) {
   const sun = useMemo(() => SUN_DIR.clone().multiplyScalar(1500), []);
+  const city = useMemo(() => buildCity(data), [data]);
+  const hosts = useMemo(() => assignHosts(area, city.candidates), [area, city]);
   return (
     <Canvas
       shadows={!low}
       dpr={[1, low ? 1.5 : 2]}
-      camera={{ position: [-650, 520, 760], fov: 42, near: 2, far: 20000 }}
+      camera={{ position: OVERVIEW.pos.toArray(), fov: 42, near: 2, far: 20000 }}
       gl={{ antialias: true }}
       onCreated={({ gl, scene }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
-        if (new URLSearchParams(window.location.search).has('debug')) Object.assign(window as object, { __scene: scene });
+        if (new URLSearchParams(window.location.search).has('debug')) Object.assign(window as object, { __scene: scene, __nav: useNav });
       }}
+      onPointerMissed={() => useNav.setState({ hovered: null })}
     >
       <Suspense fallback={null}>
         <Sky />
         <Ground />
-        <City data={data} low={low} />
+        <City key={area} city={city} hosts={hosts} low={low} />
       </Suspense>
+      <SitePins hosts={hosts} />
       <hemisphereLight args={['#dbe8ff', '#8a8a66', 0.55]} />
       <directionalLight
         position={sun}
@@ -499,33 +599,60 @@ function Scene({ data, low }: { data: CityData; low: boolean }) {
         shadow-camera-near={100}
         shadow-camera-far={4000}
       />
-      <MapControls makeDefault enableDamping maxPolarAngle={1.45} minDistance={40} maxDistance={5000} target={[0, 0, 0]} />
+      <MapControls makeDefault enableDamping maxPolarAngle={1.45} minDistance={40} maxDistance={5000} />
+      <CameraFly hosts={hosts} />
     </Canvas>
   );
 }
 
 export default function RealCity() {
-  const [data, setData] = useState<CityData | null>(null);
+  const area = useNav((s) => s.area);
+  const [data, setData] = useState<Partial<Record<AreaId, CityData>>>({});
   const [error, setError] = useState('');
   const [low, setLow] = useState(false);
+
+  // deep links: ?site=<key> flies straight to a site, ?area=googleplex opens that area
   useEffect(() => {
     setLow(window.matchMedia('(max-width: 768px) and (pointer: coarse)').matches);
-    fetch(dataUrl(), { cache: 'no-cache' })
+    const q = new URLSearchParams(window.location.search);
+    const site = q.get('site');
+    const a = q.get('area');
+    if (site && siteByKey.has(site)) selectSite(site);
+    else if (a === 'apple' || a === 'googleplex') useNav.setState({ area: a });
+  }, []);
+
+  useEffect(() => {
+    if (data[area]) return;
+    setError('');
+    let live = true;
+    fetch(dataUrl(area), { cache: 'no-cache' })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
       })
-      .then((d: CityData) => setData(d))
-      .catch((e) => setError(String(e?.message || e)));
-  }, []);
+      .then((d: CityData) => live && setData((x) => ({ ...x, [area]: d })))
+      .catch((e) => live && setError(String(e?.message || e)));
+    return () => {
+      live = false;
+    };
+  }, [area, data]);
 
+  const d = data[area];
+  // keep showing the last loaded area while the next one loads (no canvas teardown mid-switch)
+  const [view, setView] = useState<{ area: AreaId; data: CityData } | null>(null);
+  useEffect(() => {
+    if (d) setView({ area, data: d });
+  }, [area, d]);
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-slate-900">
-      {data && <Scene data={data} low={low} />}
-      {!data && !error && (
-        <div className="absolute inset-0 grid place-items-center text-slate-300">
-          <div className="flex items-center gap-2">
-            <Building2 className="size-5 animate-pulse text-sky-300" /> טוען את הבניינים של עמק הסיליקון…
+      {/* drei's Html labels position themselves with left/top: an RTL parent shifts them off their pins */}
+      <div dir="ltr" className="absolute inset-0">
+        {view && <Scene data={view.data} area={view.area} low={low} />}
+      </div>
+      {!d && !error && (
+        <div className="pointer-events-none absolute inset-0 grid place-items-center text-slate-200">
+          <div className="flex items-center gap-2 rounded-xl bg-slate-900/80 px-4 py-2">
+            <Building2 className="size-5 animate-pulse text-sky-300" /> טוען את הבניינים של {AREAS[area].name}…
           </div>
         </div>
       )}
@@ -534,18 +661,14 @@ export default function RealCity() {
           לא הצלחתי לטעון את נתוני העיר ({error}). נסה לרענן בעוד רגע.
         </div>
       )}
+      <NavPanel />
+      <SiteCard />
       <div className="absolute end-3 top-3 z-30">
         <a href={asset('/')} className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-900/85 px-3 py-2 text-sm font-bold text-white">
           <ArrowRight className="size-4" /> חזרה לקמפוס
         </a>
       </div>
-      <div className="absolute start-3 top-3 z-30 max-w-xs rounded-xl bg-slate-900/80 px-3 py-2 text-xs leading-relaxed text-slate-200">
-        <b>עמק הסיליקון, קופרטינו</b> · בניינים אמיתיים
-        {data && <> · {data.buildings.length.toLocaleString('he-IL')} בניינים</>}
-        <br />
-        גרירה להזזה · גלגלת או צביטה לזום · קליק ימני או שתי אצבעות לסיבוב
-      </div>
-      <div className="absolute bottom-1 start-2 z-30 text-[10px] text-white/90 [text-shadow:0_1px_2px_#000]" dir="ltr">
+      <div className="absolute bottom-1 end-2 z-30 text-[10px] text-white/90 [text-shadow:0_1px_2px_#000]" dir="ltr">
         © OpenStreetMap contributors (ODbL)
       </div>
     </main>
