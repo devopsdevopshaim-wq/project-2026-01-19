@@ -1,5 +1,33 @@
 [
  {
+  "sha": "62a2bb2c6cc8c18fad77f106179b8a07281dc0b3",
+  "title": "Merge remote-tracking branch 'origin/main' into claude/eager-volta-nzcesq",
+  "date": "2026-12-16 07:38",
+  "diff": {
+   "nodes_before": 2679,
+   "nodes_after": 2680,
+   "edges_before": 6403,
+   "edges_after": 6405,
+   "edges_added": 2,
+   "edges_removed": 0,
+   "nodes_added": [
+    {
+     "label": "overpassOnce()",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "עמק הסיליקון: איסוף OSM"
+    }
+   ],
+   "nodes_removed": [],
+   "nodes_added_count": 1,
+   "nodes_removed_count": 0,
+   "files_added": [],
+   "files_removed": [],
+   "files_touched": [
+    ".github/scripts/osm-city.mjs"
+   ]
+  }
+ },
+ {
   "sha": "a38e1145b852359f827137fb8d2ed2b8e99ca500",
   "title": "City data: add the Googleplex (Mountain View) area",
   "date": "2026-12-16 07:34",
