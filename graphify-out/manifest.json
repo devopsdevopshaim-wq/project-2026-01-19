@@ -996,9 +996,9 @@
     "semantic_hash": "6e1cdd03fcfb35962d15059453c9bdce"
   },
   "campus/README.md": {
-    "mtime": 1797425839.053567,
-    "seen": 1797428514.1114883,
-    "ast_hash": "c2b8ec6fb9124e6ba2e8b1906f18e514",
+    "mtime": 1797430457.9561796,
+    "seen": 1797431074.3941705,
+    "ast_hash": "db2d60d8441902c4ec3cf93b49f89315",
     "semantic_hash": ""
   },
   "game/index.html": {
@@ -1224,9 +1224,9 @@
     "semantic_hash": ""
   },
   "campus/src/real/RealCity.tsx": {
-    "mtime": 1797422637.0284507,
-    "seen": 1797423936.4584196,
-    "ast_hash": "f5f628a55345df7eae2e9fec49bfda6f",
+    "mtime": 1797429249.580756,
+    "seen": 1797431074.3940663,
+    "ast_hash": "9f29f3d3aa467ea7f5f3dd700e0a9256",
     "semantic_hash": ""
   },
   ".github/scripts/osm-city.mjs": {
@@ -1377,6 +1377,12 @@
     "mtime": 1797425580.5250466,
     "seen": 1797428514.1113784,
     "ast_hash": "640212f004e3818fd999872cc2ca2f6a",
+    "semantic_hash": ""
+  },
+  "campus/src/real/Pedestrians.tsx": {
+    "mtime": 1797430457.9516826,
+    "seen": 1797431074.3940647,
+    "ast_hash": "43dc7cc1eb202f1e9fc53770f7d7e75c",
     "semantic_hash": ""
   },
   "campus/package-lock.json": {
