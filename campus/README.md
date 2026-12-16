@@ -119,3 +119,7 @@ npm run lint && npm run typecheck
 - אפשר לקבע: `?quality=high` או `?quality=low` בכתובת (מבטל את הניטור האוטומטי).
 
 ביצועים: גאומטריות וחומרים משותפים, ריהוט חוזר ב-instancing, טעינה עצלה של three.js (209kB בטעינה ראשונה), `PerformanceMonitor` שמוריד אוטומטית ל"מצב חסכוני" (בלי AO, רזולוציה נמוכה יותר), וטלפונים מתחילים במצב חסכוני.
+
+## בניינים אמיתיים (`/real/`)
+
+כפתור "בניינים אמיתיים" בסרגל העליון פותח את תל אביב האמיתית בתלת-ממד: Google Photorealistic 3D Tiles דרך `3d-tiles-renderer`, ומעל הבניינים יש סיכות של האתרים. צריך מפתח Google Maps Platform משלך עם Map Tiles API ו-Billing. המפתח נשמר רק ב-localStorage (`campus-google-tiles-key`). מפענח Draco נמצא ב-`public/draco/`.

@@ -1,6 +1,7 @@
 # Build output, vendored libraries and data dumps
 3d/
 **/vendor/
+campus/public/draco/
 toto/data/
 # Tooling copied from upstream (skills, templates)
 .claude/
