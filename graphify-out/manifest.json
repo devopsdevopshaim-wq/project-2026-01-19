@@ -996,9 +996,9 @@
     "semantic_hash": "6e1cdd03fcfb35962d15059453c9bdce"
   },
   "campus/README.md": {
-    "mtime": 1797422934.927036,
-    "seen": 1797423936.4585345,
-    "ast_hash": "ce83c700697f3b8921fd01b83894c607",
+    "mtime": 1797424773.813386,
+    "seen": 1797424775.5794597,
+    "ast_hash": "a2802f8876a83be8e3f401a44ef3818f",
     "semantic_hash": ""
   },
   "game/index.html": {
@@ -1320,15 +1320,33 @@
     "semantic_hash": ""
   },
   "campus/src/floors/SitesGallery.tsx": {
-    "mtime": 1797422824.0965712,
-    "seen": 1797423936.4583523,
-    "ast_hash": "f17e77b22dc60eb3d4f1236e390d90f2",
+    "mtime": 1797424704.2203393,
+    "seen": 1797424775.5793192,
+    "ast_hash": "08c603244b33b242cb397a47a1058cea",
     "semantic_hash": ""
   },
   "campus/src/floors/SkillsCatalog.tsx": {
     "mtime": 1797422788.65739,
     "seen": 1797423936.458353,
     "ast_hash": "bd1e03bdf1d995e2203d5236b9b4bfee",
+    "semantic_hash": ""
+  },
+  ".github/workflows/site-shots.yml": {
+    "mtime": 1797424671.5672681,
+    "seen": 1797424775.5792685,
+    "ast_hash": "e88cee93df634c2398f6e8508ca20f37",
+    "semantic_hash": ""
+  },
+  "campus/scripts/site-list.ts": {
+    "mtime": 1797424671.5645137,
+    "seen": 1797424775.5792985,
+    "ast_hash": "6f873d97549851b907772f262fa401ce",
+    "semantic_hash": ""
+  },
+  "campus/scripts/site-shots.cjs": {
+    "mtime": 1797424671.565971,
+    "seen": 1797424775.5792997,
+    "ast_hash": "fbe04474999cfefeca9ff68567055b40",
     "semantic_hash": ""
   },
   "campus/package-lock.json": {
