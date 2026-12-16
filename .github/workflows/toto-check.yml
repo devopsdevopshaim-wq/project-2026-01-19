@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 20
       - name: Syntax check of the site scripts
@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p shots
           NODE_PATH=/tmp/pw/node_modules timeout 600 node toto/tools/e2e.cjs shots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: toto-screenshots
