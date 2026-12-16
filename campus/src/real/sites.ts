@@ -5,15 +5,32 @@ import { districtById } from '@/data/districts';
 
 /**
  * Every site of the campus (the 8 campus buildings and every tower floor), each with a fixed
- * home in one of the two real areas: the campus buildings and the web, AI and DevOps towers
- * around Apple Park; the other towers around the Googleplex. Sites of one group (tower) sit
+ * home in one of four real areas of Silicon Valley (see HOME). Sites of one group (tower) sit
  * on neighbouring real buildings, so a group reads as a block on the map.
  */
-export type AreaId = 'apple' | 'googleplex';
+export type AreaId = 'apple' | 'googleplex' | 'paloalto' | 'mountainview';
 
 export const AREAS: Record<AreaId, { name: string; place: string; file: string }> = {
   apple: { name: 'Apple Park', place: 'קופרטינו', file: 'siliconvalley.json' },
   googleplex: { name: 'Googleplex', place: 'מאונטן וויו', file: 'googleplex.json' },
+  paloalto: { name: 'Palo Alto', place: 'מרכז פאלו אלטו', file: 'paloalto.json' },
+  mountainview: { name: 'Mountain View', place: 'מרכז מאונטן וויו', file: 'mountainview.json' },
+};
+export const AREA_IDS = Object.keys(AREAS) as AreaId[];
+export const isArea = (a: string | null): a is AreaId => !!a && a in AREAS;
+
+/** Which area each group lives in: the campus and the web tower at Apple Park, and so on. */
+const HOME: Record<string, AreaId> = {
+  campus: 'apple',
+  web: 'apple',
+  ai: 'googleplex',
+  devops: 'googleplex',
+  tools: 'paloalto',
+  home: 'paloalto',
+  data: 'mountainview',
+  lotto: 'mountainview',
+  study: 'mountainview',
+  other: 'mountainview',
 };
 
 export interface RealSite {
@@ -28,8 +45,6 @@ export interface RealSite {
   place: string;
   area: AreaId;
 }
-
-const APPLE_GROUPS = new Set(['campus', 'web', 'ai', 'devops']);
 
 export const SITES: RealSite[] = [
   ...placedBuildings.map(
@@ -53,7 +68,7 @@ export const SITES: RealSite[] = [
       group: districtById.get(f.district)?.name ?? f.categoryName,
       groupId: f.district,
       place: `קומה ${f.number}`,
-      area: APPLE_GROUPS.has(f.district) ? 'apple' : 'googleplex',
+      area: HOME[f.district] ?? 'mountainview',
     }),
   ),
 ];

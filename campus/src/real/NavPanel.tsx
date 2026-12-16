@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Home, List, MapPin, Search, X } from 'lucide-react';
 import { getStatus, requestCheck, statusText, STATUS_COLOR, useStatusStore } from '@/lib/status';
 import { cn } from '@/lib/utils';
-import { AREAS, groupsOf, selectSite, setArea, SITES, siteByKey, stepSite, useNav, type AreaId, type RealSite } from './sites';
+import { AREA_IDS, AREAS, groupsOf, selectSite, setArea, SITES, siteByKey, stepSite, useNav, type AreaId, type RealSite } from './sites';
 
 const host = (u: string) => {
   try {
@@ -74,7 +74,7 @@ export function NavPanel() {
       key={id}
       onClick={() => setArea(id)}
       aria-pressed={area === id}
-      className={cn('flex-1 rounded-lg px-2 py-1.5 text-start text-xs transition', area === id ? 'bg-sky-500/25 text-white ring-1 ring-sky-400/60' : 'bg-white/5 text-slate-300 hover:bg-white/10')}
+      className={cn('rounded-lg px-2 py-1.5 text-start text-xs transition', area === id ? 'bg-sky-500/25 text-white ring-1 ring-sky-400/60' : 'bg-white/5 text-slate-300 hover:bg-white/10')}
     >
       <div className="font-bold" dir="ltr">{AREAS[id].name}</div>
       <div className="text-[11px] text-slate-400">
@@ -109,7 +109,7 @@ export function NavPanel() {
             <X className="size-4" />
           </button>
         </div>
-        <div className="flex gap-1.5 px-3 pt-2">{(['apple', 'googleplex'] as AreaId[]).map(areaButton)}</div>
+        <div className="grid grid-cols-2 gap-1.5 px-3 pt-2">{AREA_IDS.map(areaButton)}</div>
         <div className="px-3 pt-1.5 text-[11px] text-slate-400">בניינים אמיתיים מ-OpenStreetMap · לחיצה על אתר מטיסה אליו</div>
         <label className="mx-3 mt-2 flex items-center gap-2 rounded-lg border border-white/10 bg-slate-900 px-2.5 py-1.5">
           <Search className="size-4 text-slate-400" />
@@ -129,7 +129,7 @@ export function NavPanel() {
           />
         </label>
         <div ref={list} className="mt-2 flex-1 overflow-y-auto px-1.5 pb-3">
-          {(['apple', 'googleplex'] as AreaId[]).map((a) => {
+          {AREA_IDS.map((a) => {
             const gs = groups.filter((g) => g.area === a);
             if (!gs.length) return null;
             return (

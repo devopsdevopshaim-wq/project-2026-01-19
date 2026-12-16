@@ -7,7 +7,7 @@ import type { MapControls as MapControlsImpl } from 'three-stdlib';
 import { ArrowRight, Building2 } from 'lucide-react';
 import { asset, cn } from '@/lib/utils';
 import { SUN_DIR } from '@/three/world/Atmosphere';
-import { AREAS, assignHosts, selectSite, siteByKey, useNav, type AreaId, type Host } from './sites';
+import { AREAS, assignHosts, isArea, selectSite, siteByKey, useNav, type AreaId, type Host } from './sites';
 import { NavPanel, SiteCard } from './NavPanel';
 
 /**
@@ -231,7 +231,7 @@ function buildCity(d: CityData) {
   const candidates: Host[] = big
     .map((b) => ({ at: centroid(b), h: b.h, area: area(b) }))
     .filter((b) => b.area > 350 && Math.hypot(b.at[0], b.at[1]) < 1300);
-  const named = big.filter((b) => b.n).slice(0, 14).map((b) => ({ name: b.n!, at: centroid(b), h: b.h }));
+  const named = big.filter((b) => b.n && b.n.length >= 4).slice(0, 14).map((b) => ({ name: b.n!, at: centroid(b), h: b.h }));
 
   // street trees: front yards along the residential streets, and scattered over the parks
   const trees: number[] = [];
@@ -618,7 +618,7 @@ export default function RealCity() {
     const site = q.get('site');
     const a = q.get('area');
     if (site && siteByKey.has(site)) selectSite(site);
-    else if (a === 'apple' || a === 'googleplex') useNav.setState({ area: a });
+    else if (isArea(a)) useNav.setState({ area: a });
   }, []);
 
   useEffect(() => {

@@ -996,9 +996,9 @@
     "semantic_hash": "6e1cdd03fcfb35962d15059453c9bdce"
   },
   "campus/README.md": {
-    "mtime": 1797407158.911382,
-    "seen": 1797407160.454291,
-    "ast_hash": "fbf2cd005e730ba50946c28d2a411ab0",
+    "mtime": 1797408516.1225438,
+    "seen": 1797408517.8616557,
+    "ast_hash": "4f4758acb0d941a69f2acf2aece2e12c",
     "semantic_hash": ""
   },
   "game/index.html": {
@@ -1224,33 +1224,33 @@
     "semantic_hash": ""
   },
   "campus/src/real/RealCity.tsx": {
-    "mtime": 1797406999.0400305,
-    "seen": 1797407160.4541962,
-    "ast_hash": "209530fd591b67c8516f913e63d34ccf",
+    "mtime": 1797408236.29601,
+    "seen": 1797408517.861556,
+    "ast_hash": "050fa7c5dd2915c4f3862b991121a5b2",
     "semantic_hash": ""
   },
   ".github/scripts/osm-city.mjs": {
-    "mtime": 1797406653.6583066,
-    "seen": 1797407160.4541056,
-    "ast_hash": "6050d3f068dd638c3bbe8848d1371a76",
+    "mtime": 1797407957.090988,
+    "seen": 1797408517.8614683,
+    "ast_hash": "0726fad5d6c22d0d629db98e3e8b2a08",
     "semantic_hash": ""
   },
   ".github/workflows/city-data.yml": {
-    "mtime": 1797406653.6817198,
-    "seen": 1797407160.454109,
-    "ast_hash": "2243a1750fae4de93fc016855698af4e",
+    "mtime": 1797407957.0912373,
+    "seen": 1797408517.861472,
+    "ast_hash": "4985a341fdbb4cfcac995756956f205b",
     "semantic_hash": ""
   },
   "campus/src/real/NavPanel.tsx": {
-    "mtime": 1797406988.4845374,
-    "seen": 1797407160.454195,
-    "ast_hash": "0aeb8ea8477faf8b24cc5e6a6c34f88d",
+    "mtime": 1797408002.0699513,
+    "seen": 1797408517.861555,
+    "ast_hash": "cc07ea3c1259525042c5aafe8c38b4c7",
     "semantic_hash": ""
   },
   "campus/src/real/sites.ts": {
-    "mtime": 1797406661.5238986,
-    "seen": 1797407160.454197,
-    "ast_hash": "30ba855fb5972a87cc7873deef87979d",
+    "mtime": 1797408002.0696545,
+    "seen": 1797408517.861557,
+    "ast_hash": "7c4323a78df204deb68f56e66549bfed",
     "semantic_hash": ""
   },
   "campus/package-lock.json": {
