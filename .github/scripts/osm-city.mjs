@@ -67,6 +67,20 @@ const roadW = (h) => ROAD_W[h] ?? (h.endsWith('_link') ? 7 : 6);
 
 async function overpass() {
   let last;
+  // the public servers are often busy for a minute: three rounds over all of them, waiting longer each time
+  for (let round = 0; round < 3; round++) {
+    if (round) await new Promise((r) => setTimeout(r, 45000 * round));
+    try {
+      return await overpassOnce();
+    } catch (e) {
+      last = e;
+    }
+  }
+  throw last;
+}
+
+async function overpassOnce() {
+  let last;
   for (const url of ENDPOINTS) {
     try {
       const res = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: QUERY }), headers: { 'User-Agent': 'campus-city-builder/1.0' } });
