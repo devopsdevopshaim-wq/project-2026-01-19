@@ -9,10 +9,34 @@ import { asset, cn } from '@/lib/utils';
 import { FloorShell } from './FloorShell';
 
 /**
- * The gallery floor: every site in one place. A card per site with its live state, what it does,
- * its features and technologies; a live preview inside the card on request; open it, or fly to it
+ * The gallery floor: every site in one place. A card per site with its screenshot (weekly), its live
+ * state, what it does, its features and technologies; a live preview inside the card on request; open it, or fly to it
  * on the real-city map.
  */
+
+/* ---------- screenshots (weekly, by .github/workflows/site-shots.yml, on the 'site-shots' branch) ---------- */
+
+const SHOTS = 'https://raw.githubusercontent.com/devopsdevopshaim-wq/project-2026-01-19/site-shots/';
+interface Shot {
+  file: string;
+  at: string;
+  /** false: this week's attempt failed, the picture is from an earlier week */
+  ok: boolean;
+}
+/** ?shotsBase= points at another copy (tests). */
+const shotsBase = () => (typeof location === 'undefined' ? SHOTS : new URLSearchParams(location.search).get('shotsBase') || SHOTS);
+
+function useShots() {
+  const [shots, setShots] = useState<{ base: string; v: string; shots: Record<string, Shot> } | null>(null);
+  useEffect(() => {
+    const base = shotsBase();
+    fetch(base + 'shots.json', { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.shots && setShots({ base, v: String(Date.parse(d.updated) || 0), shots: d.shots }))
+      .catch(() => {});
+  }, []);
+  return shots;
+}
 
 const hostOf = (u: string) => {
   try {
@@ -41,9 +65,10 @@ function Preview({ url }: { url: string }) {
   );
 }
 
-function Card({ s }: { s: RealSite }) {
+function Card({ s, shot, shotUrl }: { s: RealSite; shot?: Shot; shotUrl?: string }) {
   const st = useStatusStore((x) => getStatus(x.results, s.url));
   const [live, setLive] = useState(false);
+  const [broken, setBroken] = useState(false);
   const { features, tech } = useMemo(() => details(s), [s]);
   const embed = !!s.url && canEmbed(s.url);
   return (
@@ -65,8 +90,26 @@ function Card({ s }: { s: RealSite }) {
         <div className="mt-3">
           <Preview url={s.url} />
         </div>
+      ) : shotUrl && !broken ? (
+        <a href={s.url || undefined} target="_blank" rel="noreferrer" className="group relative mt-3 block aspect-[16/10] overflow-hidden rounded-lg border border-white/10 bg-slate-900">
+          {/* eslint-disable-next-line @next/next/no-img-element -- static export: plain image from the data branch */}
+          <img
+            src={shotUrl}
+            alt={`צילום מסך של ${s.name}`}
+            loading="lazy"
+            decoding="async"
+            onError={() => setBroken(true)}
+            className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
+          />
+          {shot && (
+            <span className="absolute bottom-1 start-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-slate-200">
+              {shot.ok ? '' : 'צילום קודם · '}
+              {new Date(shot.at).toLocaleDateString('he-IL')}
+            </span>
+          )}
+        </a>
       ) : (
-        <div className="mt-3 grid h-24 place-items-center rounded-lg border border-white/5 text-center" style={{ background: `linear-gradient(135deg, ${s.color}33, transparent 70%)` }}>
+        <div className="mt-3 grid aspect-[16/10] place-items-center rounded-lg border border-white/5 text-center" style={{ background: `linear-gradient(135deg, ${s.color}33, transparent 70%)` }}>
           <span className="px-3 text-sm font-bold" style={{ color: s.color }}>
             {s.name}
           </span>
@@ -122,6 +165,7 @@ export default function SitesGallery() {
   const [group, setGroup] = useState<string | null>(null);
   const [onlyUp, setOnlyUp] = useState(false);
   const results = useStatusStore((x) => x.results);
+  const shots = useShots();
   useEffect(() => {
     for (const s of SITES) if (s.url) requestCheck(s.url);
   }, []);
@@ -169,7 +213,7 @@ export default function SitesGallery() {
       {shown.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((s) => (
-            <Card key={s.key} s={s} />
+            <Card key={s.key} s={s} shot={shots?.shots[s.key]} shotUrl={shots?.shots[s.key] ? `${shots.base}${shots.shots[s.key].file}?v=${shots.v}` : undefined} />
           ))}
         </div>
       ) : (

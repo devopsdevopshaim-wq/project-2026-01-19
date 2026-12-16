@@ -1,0 +1,59 @@
+# A screenshot of every site, for the campus gallery (/3d/gallery/).
+# Weekly and on demand: opens each site in Chromium and saves a 640×400 JPEG. A site that fails
+# keeps its last screenshot. Replaces the single commit on the 'site-shots' branch; the gallery
+# reads https://raw.githubusercontent.com/<repo>/site-shots/shots.json and the images next to it.
+name: Site screenshots
+
+on:
+  schedule:
+    - cron: '47 2 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-shots
+  cancel-in-progress: false
+
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: campus
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Start from the last published screenshots
+        run: |
+          git clone -q --depth 1 -b site-shots "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/out || mkdir -p /tmp/out
+          rm -rf /tmp/out/.git
+
+      - name: List the sites
+        run: |
+          cd campus
+          npx --yes esbuild@0.25.0 scripts/site-list.ts --bundle --platform=node --loader:.json=json --log-level=error --outfile=/tmp/site-list.cjs
+          node /tmp/site-list.cjs > /tmp/sites.json
+
+      - name: Take the screenshots
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw
+          npm init -y > /dev/null
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+          NODE_PATH=/tmp/pw/node_modules node "$GITHUB_WORKSPACE/campus/scripts/site-shots.cjs" /tmp/sites.json /tmp/out
+
+      - name: Publish to the data branch
+        run: |
+          cd /tmp/out
+          git init -q -b site-shots
+          git config user.name "shots-bot"
+          git config user.email "shots-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site screenshots $(TZ=Asia/Jerusalem date '+%Y-%m-%d %H:%M')"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" site-shots
