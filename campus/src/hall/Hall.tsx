@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, LayoutGrid, List, Map, Maximize2, Search, X } from 'lucide-react';
 import JarvisPanel from '@/hud/JarvisPanel';
+import LiveAvatarPanel from '@/hud/LiveAvatarPanel';
 import { setSiteNavigator } from '@/lib/jarvis/brain';
 import { getStatus, requestCheck, statusText, STATUS_COLOR, useStatusStore } from '@/lib/status';
 import { shotUrl, useShots } from '@/lib/shots';
@@ -171,6 +172,7 @@ export default function Hall() {
       )}
       <SiteCard shots={shots} />
       <JarvisPanel examples={HALL_EXAMPLES} />
+      <LiveAvatarPanel />
     </main>
   );
 }

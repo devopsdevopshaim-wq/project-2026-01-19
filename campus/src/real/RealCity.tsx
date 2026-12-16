@@ -6,6 +6,7 @@ import { MapControls } from '@react-three/drei';
 import { ArrowRight, Building2 } from 'lucide-react';
 import { asset } from '@/lib/utils';
 import JarvisPanel from '@/hud/JarvisPanel';
+import LiveAvatarPanel from '@/hud/LiveAvatarPanel';
 import { setSiteNavigator } from '@/lib/jarvis/brain';
 import { AREAS, assignHosts, isArea, loadLinks, selectSite, siteByKey, stepSite, useNav, type AreaId } from './sites';
 import { NavPanel, SiteCard } from './NavPanel';
@@ -168,6 +169,7 @@ export default function RealCity() {
       <NavPanel />
       <SiteCard />
       <JarvisPanel examples={MAP_EXAMPLES} />
+      <LiveAvatarPanel />
       <div className="absolute end-3 top-3 z-30">
         <a href={asset('/')} className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-900/85 px-3 py-2 text-sm font-bold text-white">
           <ArrowRight className="size-4" /> חזרה לקמפוס

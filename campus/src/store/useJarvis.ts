@@ -71,6 +71,13 @@ export const useJarvis = create<JarvisState>((set, get) => ({
       lastQuote: reply.visual?.kind === 'stock' ? reply.visual.quote : s.lastQuote,
       mood: get().muted ? 'idle' : 'speaking',
     }));
+    // on a live video call the guide speaks the answer (her own voice and lips), not the browser
+    const { useLiveAvatar } = await import('@/lib/liveAvatar');
+    if (useLiveAvatar.getState().state === 'live') {
+      useLiveAvatar.getState().say(reply.text);
+      set({ mood: 'idle' });
+      return;
+    }
     if (!get().muted) {
       await speak(reply.text, () => set((s) => ({ beat: s.beat + 1 })));
       if (get().mood === 'speaking') set({ mood: 'idle' });

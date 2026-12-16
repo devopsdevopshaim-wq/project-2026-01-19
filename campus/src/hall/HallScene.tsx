@@ -8,7 +8,10 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { getStatus, STATUS_COLOR, useStatusStore } from '@/lib/status';
 import { shotUrl, type useShots } from '@/lib/shots';
 import { asset } from '@/lib/utils';
-import { humanFor, MICHELLE, useAnimSwitch, useCharacter } from '@/three/world/People';
+import { humanFor, useAnimSwitch, useCharacter } from '@/three/world/People';
+import { useLiveAvatar } from '@/lib/liveAvatar';
+
+const GUIDE = asset('/models/people/business-female-01.glb');
 import { Effects } from '@/real/World';
 import type { RealSite } from '@/real/sites';
 import { angleOf, COLS, LANE, LOOK, N, polar, R, rng, routeTo, SCREEN_H, SCREEN_W, screenY, SCREENS, selectScreen, useHall } from './layout';
@@ -345,7 +348,7 @@ function separate(id: number, pos: THREE.Vector3, dt: number) {
  * screen, stands beside it facing you and nods.
  */
 function Guide() {
-  const { scene, actions, gait } = useCharacter(MICHELLE, 4242);
+  const { scene, actions, gait } = useCharacter(GUIDE, 4242);
   const play = useAnimSwitch(actions);
   const selected = useHall((h) => h.selected);
   const pos = useMemo(() => new THREE.Vector3(0, 0, 3.4), []);
@@ -410,6 +413,45 @@ function Guide() {
 }
 
 /** Jarvis, the robot at the desk: waves when you pick a site, gives a thumbs-up when you come back. */
+/**
+ * The live guide's video (LiveAvatar) on a big screen above the desk while a call is on: a real
+ * person in the middle of the hall, turning slowly toward the camera.
+ */
+function LiveScreen() {
+  const video = useLiveAvatar((s) => s.video);
+  const tex = useMemo(() => {
+    if (!video) return null;
+    const t = new THREE.VideoTexture(video);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, [video]);
+  useEffect(() => () => tex?.dispose(), [tex]);
+  const ref = useRef<THREE.Group>(null);
+  useFrame((st, dt) => {
+    if (!ref.current) return;
+    const want = Math.atan2(st.camera.position.x, st.camera.position.z);
+    ref.current.rotation.y = turn(ref.current.rotation.y, want, dt * 2);
+  });
+  if (!tex) return null;
+  // the avatar's video is portrait-ish; the frame keeps it 3:4
+  return (
+    <group ref={ref} position={[0, 4.4, 0]}>
+      <mesh>
+        <boxGeometry args={[2.5, 3.25, 0.1]} />
+        <meshStandardMaterial color="#0f172a" emissive="#fb7185" emissiveIntensity={1.2} />
+      </mesh>
+      <mesh position={[0, 0, 0.06]}>
+        <planeGeometry args={[2.3, 3.05]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 0, -0.06]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[2.3, 3.05]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
 function Jarvis() {
   const gltf = useGLTF(ROBOT, false, true);
   const scene = useMemo(() => {
@@ -542,6 +584,7 @@ export default function HallScene({ shots, low }: { shots: Shots; low: boolean }
         ))}
         <Guide />
         <Jarvis />
+        <LiveScreen />
       </Suspense>
       <OrbitControls makeDefault autoRotate autoRotateSpeed={0.25} enableDamping maxPolarAngle={Math.PI * 0.47} minDistance={3} maxDistance={R * 1.4} target={OVERVIEW.target.toArray()} />
       <CameraFly />
