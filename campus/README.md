@@ -122,4 +122,4 @@ npm run lint && npm run typecheck
 
 ## בניינים אמיתיים (`/real/`)
 
-כפתור "בניינים אמיתיים" בסרגל העליון פותח את תל אביב האמיתית בתלת-ממד: Google Photorealistic 3D Tiles דרך `3d-tiles-renderer`, ומעל הבניינים יש סיכות של האתרים. צריך מפתח Google Maps Platform משלך עם Map Tiles API ו-Billing. המפתח נשמר רק ב-localStorage (`campus-google-tiles-key`). מפענח Draco נמצא ב-`public/draco/`.
+כפתור "בניינים אמיתיים" בסרגל העליון פותח את עמק הסיליקון (קופרטינו, סביב Apple Park) בתלת-ממד. כל בניין הוא בניין אמיתי מ-OpenStreetMap: קווי המתאר והגובה מהמפה (תגית הגובה, או מספר הקומות, או גובה טיפוסי לסוג הבניין), עם צילומי חזיתות על הקירות, וגם הכבישים, הפארקים והמים. חינם, בלי מפתח. הנתונים נאספים פעם בחודש על ידי `.github/workflows/city-data.yml` לענף `city-data`. © OpenStreetMap contributors (ODbL).

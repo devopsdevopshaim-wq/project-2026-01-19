@@ -106,7 +106,7 @@ export default function TopBar() {
         </Tip>
         <DigestBell />
         <Compass />
-        <Tip label="בניינים אמיתיים: תל אביב בתלת-ממד מצילומי Google, עם האתרים שלך" side="bottom">
+        <Tip label="בניינים אמיתיים: עמק הסיליקון בתלת-ממד מ-OpenStreetMap, חינם, עם האתרים שלך" side="bottom">
           <a href={asset('/real/')} className="glass inline-flex h-9 items-center gap-1.5 rounded-md border border-white/10 px-2.5 text-xs font-bold text-white" aria-label="בניינים אמיתיים">
             <Building2 className="size-4 text-sky-300" />
             <span className="hidden sm:inline">בניינים אמיתיים</span>
