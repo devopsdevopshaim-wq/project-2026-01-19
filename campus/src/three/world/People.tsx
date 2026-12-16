@@ -44,7 +44,24 @@ const GROUND_Y = 0.14;
  * export it as GLB, run `node scripts/prepare-human.mjs in.glb public/models/<name>.glb`
  * and add `asset('/models/<name>.glb')` here.
  */
-export const HUMAN_MODELS = [MICHELLE, MICHELLE, SOLDIER];
+/**
+ * Microsoft Rocketbox people (MIT): everyday and work clothes, children, many backgrounds.
+ * Built by scripts/prepare-rocketbox.mjs; they share the Biped skeleton of the clips in
+ * people/anim/ (female and male walk, idle, run), so no retargeting is needed.
+ */
+const ROCKETBOX = [
+  'female-adult-01', 'male-adult-01', 'business-female-01', 'male-adult-06', 'female-adult-03', 'business-male-02',
+  'female-adult-05', 'male-adult-08', 'medical-female-01', 'male-adult-09', 'female-adult-06', 'construction-male-02',
+  'female-adult-08', 'male-adult-12', 'business-female-03', 'male-adult-16', 'female-adult-12', 'business-male-04',
+  'female-adult-15', 'male-adult-18', 'female-party-02', 'male-adult-19', 'female-child-01', 'male-child-01',
+].map((n) => asset(`/models/people/${n}.glb`));
+const isRocketbox = (url: string) => url.includes('/models/people/');
+const rocketboxClips = (url: string) => {
+  const g = /\/(female|male)-/.exec(url)?.[1] === 'female' ? 'f' : 'm';
+  return ['walk', 'idle', 'run'].map((c) => asset(`/models/people/anim/${g}_${c}.glb`));
+};
+/** Every walking person model; humanFor spreads them over the seeds (the Mixamo two among them). */
+export const HUMAN_MODELS = [...ROCKETBOX.slice(0, 12), MICHELLE, ...ROCKETBOX.slice(12), SOLDIER];
 export function humanFor(seed: number) {
   return HUMAN_MODELS[seed % HUMAN_MODELS.length];
 }
@@ -137,6 +154,47 @@ const retargetCache = new Map<string, THREE.AnimationClip[]>();
  * (authored for its exact rest pose); the library skeleton uses the library as-is; any other
  * Mixamo model gets the library retargeted onto it (once, cached).
  */
+/**
+ * Rocketbox clips onto a Rocketbox person: rotations as they are; of the translations only the
+ * root's (Bip01: height and bob), scaled to this person's hip height (children are shorter) and
+ * with any drift along the ground taken out, so the walk stays in place.
+ */
+const biped = new Map<string, THREE.AnimationClip[]>();
+function bipedClips(url: string, model: THREE.Object3D, sources: THREE.AnimationClip[][]) {
+  const hit = biped.get(url);
+  if (hit) return hit;
+  let restY = 0;
+  model.traverse((o) => {
+    if (o.name === 'Bip01') restY = o.position.y;
+  });
+  const out = sources.map(([c]) => {
+    const tracks: THREE.KeyframeTrack[] = [];
+    for (const t of c.tracks) {
+      if (t.name.endsWith('.quaternion')) tracks.push(t);
+      else if (t.name === 'Bip01.position' && restY > 0) {
+        const v = Float32Array.from(t.values);
+        const n = v.length / 3;
+        let my = 0;
+        for (let k = 0; k < n; k++) my += v[k * 3 + 1];
+        const ratio = restY / (my / n || restY);
+        const dx = (v[(n - 1) * 3] - v[0]) / Math.max(1, n - 1);
+        const dz = (v[(n - 1) * 3 + 2] - v[2]) / Math.max(1, n - 1);
+        const x0 = v[0];
+        const z0 = v[2];
+        for (let k = 0; k < n; k++) {
+          v[k * 3] = (v[k * 3] - x0 - dx * k) * ratio;
+          v[k * 3 + 1] *= ratio;
+          v[k * 3 + 2] = (v[k * 3 + 2] - z0 - dz * k) * ratio;
+        }
+        tracks.push(new THREE.VectorKeyframeTrack(t.name, t.times, v));
+      }
+    }
+    return new THREE.AnimationClip(c.name, c.duration, tracks);
+  });
+  biped.set(url, out);
+  return out;
+}
+
 function clipsForModel(url: string, model: THREE.Object3D, own: THREE.AnimationClip[], library: { scene: THREE.Object3D; animations: THREE.AnimationClip[] }) {
   if (url === CLIPS) return withAdditiveGestures(library.animations);
   const has = (n: string) => own.some((c) => c.name.toLowerCase() === n);
@@ -173,8 +231,8 @@ function measureGait(url: string, model: THREE.Object3D, clips: THREE.AnimationC
   let hips: THREE.Object3D | null = null;
   const feet: THREE.Object3D[] = [];
   root.traverse((o) => {
-    if (/Hips$/.test(o.name) && !hips) hips = o;
-    if (/(Left|Right)Foot$/.test(o.name)) feet.push(o);
+    if (/Hips$|^Bip01_Pelvis$/.test(o.name) && !hips) hips = o;
+    if (/(Left|Right)Foot$|^Bip01_[LR]_Foot$/.test(o.name)) feet.push(o);
   });
   const speedOf = (name: string, fallback: number) => {
     const clip = clips.find((c) => c.name.toLowerCase() === name);
@@ -224,6 +282,8 @@ function measureGait(url: string, model: THREE.Object3D, clips: THREE.AnimationC
  */
 export function useCharacter(url: string, seed: number, recolor = false) {
   const gltf = useGLTF(url, false, true);
+  // a Rocketbox person brings its clip files; anyone else asks for the library again (already loaded)
+  const sources = useGLTF(isRocketbox(url) ? rocketboxClips(url) : [CLIPS], false, true);
   const library = useGLTF(CLIPS, false, true);
   const scene = useMemo(() => {
     const s = cloneSkinned(gltf.scene) as THREE.Object3D;
@@ -261,7 +321,10 @@ export function useCharacter(url: string, seed: number, recolor = false) {
     },
     [scene, recolor],
   );
-  const clips = useMemo(() => clipsForModel(url, gltf.scene, gltf.animations, library), [url, gltf, library]);
+  const clips = useMemo(
+    () => (isRocketbox(url) ? bipedClips(url, gltf.scene, sources.map((x) => x.animations)) : clipsForModel(url, gltf.scene, gltf.animations, library)),
+    [url, gltf, library, sources],
+  );
   const { actions } = useAnimations(clips, scene);
   const gait = useMemo(() => {
     const g = measureGait(url, gltf.scene, clips);
