@@ -1392,15 +1392,15 @@
     "semantic_hash": ""
   },
   "campus/src/hud/LiveAvatarPanel.tsx": {
-    "mtime": 1797433199.1587937,
-    "seen": 1797433908.0927756,
-    "ast_hash": "2d6bf6b4fd111ae0736d2bbe02e94de8",
+    "mtime": 1797446671.5820882,
+    "seen": 1797446810.541359,
+    "ast_hash": "d28c440e0a8edd2008e36b53588064e4",
     "semantic_hash": ""
   },
   "campus/src/lib/liveAvatar.ts": {
-    "mtime": 1797433179.9067929,
-    "seen": 1797433908.0928152,
-    "ast_hash": "6ac01cd44e6378c50f1d1a96ef45b2d5",
+    "mtime": 1797446693.6606517,
+    "seen": 1797446810.5413954,
+    "ast_hash": "ef9c91e845fae60aabbe8155c99765a9",
     "semantic_hash": ""
   },
   "campus/package-lock.json": {
