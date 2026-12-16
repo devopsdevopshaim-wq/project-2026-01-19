@@ -2,7 +2,7 @@
 // One Overpass query for Cupertino around Apple Park: every building footprint with its height
 // (height tag, else levels, else a typical height for its type), the roads, parks and water.
 // Coordinates are projected to metres around the centre: x east, z south (three.js: north = −z).
-// Usage: node osm-city.mjs <area> out.json   (area: apple | googleplex)
+// Usage: node osm-city.mjs <area> out.json   (area: apple | googleplex | paloalto | mountainview)
 import { writeFileSync } from 'node:fs';
 
 const AREAS = {
@@ -10,6 +10,10 @@ const AREAS = {
   apple: { place: 'Cupertino, Silicon Valley (Apple Park)', center: { lat: 37.3349, lon: -122.009 }, bbox: [37.3215, -122.0265, 37.3455, -121.9925] },
   // Mountain View around the Googleplex and Bay View (~3.4 × 2.5 km)
   googleplex: { place: 'Mountain View, Silicon Valley (Googleplex)', center: { lat: 37.4205, lon: -122.0835 }, bbox: [37.4085, -122.1025, 37.4325, -122.0645] },
+  // downtown Palo Alto: University Avenue (~2.7 × 2.7 km)
+  paloalto: { place: 'Palo Alto, Silicon Valley (University Avenue)', center: { lat: 37.4445, lon: -122.161 }, bbox: [37.4325, -122.176, 37.4565, -122.146] },
+  // central Mountain View: Castro Street (~2.7 × 2.7 km)
+  mountainview: { place: 'Mountain View, Silicon Valley (Castro Street)', center: { lat: 37.3935, lon: -122.0795 }, bbox: [37.3815, -122.0945, 37.4055, -122.0645] },
 };
 const AREA = AREAS[process.argv[2]];
 if (!AREA) {

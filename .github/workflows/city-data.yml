@@ -1,7 +1,7 @@
 # Real Silicon Valley buildings (OpenStreetMap, free, no key) for the campus "real city" view.
 # Monthly (OSM changes slowly) and on demand. Replaces the single commit on the 'city-data' branch.
 # The campus reads https://raw.githubusercontent.com/<repo>/city-data/siliconvalley.json (Apple Park)
-# and googleplex.json (Mountain View).
+# googleplex.json, paloalto.json (University Ave) and mountainview.json (Castro St).
 name: City data update
 
 on:
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,6 +35,10 @@ jobs:
           node .github/scripts/osm-city.mjs apple /tmp/out/siliconvalley.json
           sleep 20
           node .github/scripts/osm-city.mjs googleplex /tmp/out/googleplex.json
+          sleep 20
+          node .github/scripts/osm-city.mjs paloalto /tmp/out/paloalto.json
+          sleep 20
+          node .github/scripts/osm-city.mjs mountainview /tmp/out/mountainview.json
 
       - name: Publish to the data branch
         run: |
