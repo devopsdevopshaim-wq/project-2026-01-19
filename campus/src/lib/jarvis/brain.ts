@@ -5,6 +5,7 @@ import { getMarket, findQuote, fmtPrice, sayPct, unit, screen, stats, type Marke
 import { unreadSummary, searchMail, hasMail, MailError, type JMail } from './mail';
 import { geminiKey, route, answerWith, type Routed } from './gemini';
 import { catalog, checkAllSites, gatherSites, siteList, type SiteInfo } from './sites';
+import { AREAS, linksOf, SITES, siteByKey, useLinks, useNav, type RealSite } from '@/real/sites';
 import { getFunds, parseFundQuery, isFundRequest, selectFunds, KIND_NAME, METRIC, periodName, type Fund, type FundQuery } from './funds';
 
 /** What Jarvis shows in its hologram next to the spoken answer. */
@@ -64,6 +65,118 @@ export function findBuilding(t: string) {
   return best;
 }
 
+/* ---------- the real-city map: find a site, fly to it, follow its links ---------- */
+
+export interface SiteNavigator {
+  select: (key: string | null) => void;
+  step: (dir: 1 | -1) => void;
+  street: () => void;
+}
+let nav: SiteNavigator | null = null;
+/** The map page registers itself here while it is open, so Jarvis can fly it. */
+export function setSiteNavigator(n: SiteNavigator | null) {
+  nav = n;
+}
+
+const STOP = new Set(['איפה', 'איזה', 'אתר', 'האתר', 'אתרים', 'לאן', 'לפנות', 'צריך', 'רוצה', 'מחפש', 'אותי', 'תיקח', 'הראה', 'תראה', 'נמצא', 'יש', 'שלי', 'אני', 'לי', 'את', 'של', 'עם', 'על', 'מה', 'זה', 'הוא', 'היא', 'כדי', 'בשביל', 'באיזה', 'למי', 'משהו', 'בבקשה', 'מערכת', 'קח', 'לך', 'טוס', 'עבור', 'תעבור', 'לפנות', 'פנות', 'צריכה', 'אפשר', 'רוצים', 'מקושר', 'מקשר', 'קשור']);
+const PREFIX = /^(ו?(ה|ל|ב|מ|ש|כ)?)/;
+const FINAL: Record<string, string> = { ן: 'נ', ם: 'מ', ץ: 'צ', ף: 'פ', ך: 'כ' };
+/** Hebrew words compared loosely: final letters as regular ones, no punctuation. */
+const plain = (s: string) => s.replace(/[ןםץףך]/g, (c) => FINAL[c]);
+const stem = (w: string) => plain(w.replace(/[^\p{L}\p{N}]/gu, ''));
+const STOP_P = new Set([...STOP].map(plain));
+/** A word and its likely base forms: without a prefix letter, without a plural/feminine ending. */
+function forms(w: string) {
+  const out = new Set([w]);
+  const bare = w.length > 3 ? w.replace(PREFIX, '') : w;
+  for (const v of [w, bare]) {
+    out.add(v);
+    if (v.length >= 5) out.add(v.replace(/(ות|ים|יות)$/, ''));
+    if (v.length >= 4) out.add(v.replace(/(ה|ת)$/, ''));
+  }
+  return [...out].filter((v) => v.length >= 2 && !STOP_P.has(v));
+}
+
+/** Sites the sentence is about, best first: a whole name wins, then name words, then what the site does. */
+export function findSites(text: string): { site: RealSite; score: number }[] {
+  const t = norm(text.replace(/ספיידר/g, 'spider'));
+  const words = t
+    .split(' ')
+    .map(stem)
+    .filter((w) => w.length >= 2 && !STOP_P.has(w));
+  const out: { site: RealSite; score: number }[] = [];
+  for (const site of SITES) {
+    const rawName = norm(site.name).replace(/[^\p{L}\p{N} ]/gu, ' ');
+    const name = plain(rawName);
+    const hay = plain(norm(`${site.desc} ${site.words} ${site.group} ${site.key.slice(2).replace(/-/g, ' ')}`));
+    let sc = 0;
+    if (rawName.trim().length >= 2 && new RegExp(`[\\sלבהמו]${esc(rawName.trim())}(?=\\s)`).test(t)) sc += 100 + rawName.length;
+    for (const w of words) {
+      let best = 0;
+      for (const v of forms(w)) {
+        if (name.includes(` ${v}`)) best = Math.max(best, v.length * 3);
+        else if (v.length >= 3 && name.includes(v)) best = Math.max(best, v.length * 2);
+        else if (v.length >= 4 && new RegExp(`\\s[והלבמשכ]{0,2}${esc(v)}`).test(hay)) best = Math.max(best, v.length);
+      }
+      sc += best;
+    }
+    if (sc > 0) out.push({ site, score: sc });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+
+/** The catalogue of the map's sites, for the language model. */
+function realCatalog() {
+  const pages = useLinks.getState().data?.pages ?? {};
+  return SITES.map((s) => `[${s.key}] ${s.name}: ${(s.desc || pages[s.key]?.desc || pages[s.key]?.title || '').slice(0, 90)} (${s.group}, ${AREAS[s.area].name})`).join('\n');
+}
+
+const listHe = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ו${xs[xs.length - 1]}`);
+
+function siteReply(arg: string): Reply {
+  if (!nav) return { text: 'את האתרים על המפה האמיתית אני מראה מתוך דף הבניינים האמיתיים. פתח "בניינים אמיתיים" מהסרגל העליון ושאל שוב.' };
+  const cur = useNav.getState().selected;
+  if (arg === '__next' || arg === '__prev') {
+    nav.step(arg === '__next' ? 1 : -1);
+    const s = siteByKey.get(useNav.getState().selected ?? '');
+    return s ? { text: `${s.name}. ${s.desc}`.slice(0, 220), visual: { kind: 'go', name: s.name, color: s.color } } : { text: 'אין אתר נבחר.' };
+  }
+  if (arg === '__street') {
+    if (!cur) return { text: 'קודם בחר אתר, ואז אוריד אותך לרחוב שמולו.' };
+    nav.street();
+    return { text: `ירדתי לרחוב מול ${siteByKey.get(cur)!.name}. גרור כדי להסתכל מסביב, ולחץ על הבית בכרטיס כדי לחזור למעלה.` };
+  }
+  if (arg === '__open') {
+    const s = cur ? siteByKey.get(cur) : null;
+    if (!s?.url) return { text: 'קודם בחר אתר. אחר כך "פתח את האתר" בכרטיס פותח אותו.' };
+    window.open(s.url, '_blank', 'noopener');
+    return { text: `פותח את ${s.name}. אם הדפדפן חסם את החלון, לחץ "פתח את האתר" בכרטיס.` };
+  }
+  const exact = siteByKey.get(arg.trim());
+  const found = exact ? [{ site: exact, score: 999 }] : findSites(arg);
+  // two equally weak matches: ask rather than fly to the wrong one
+  if (found.length > 1 && found[0].score < 10 && found[1].score === found[0].score)
+    return { text: `יש כמה אתרים שמתאימים: ${listHe(found.slice(0, 3).map((f) => f.site.name))}. לאיזה מהם?` };
+  if (!found.length || found[0].score < 4)
+    return { text: 'לא מצאתי אתר שמתאים לזה. נסה במילים אחרות, למשל "איפה החניון הרובוטי" או "איזה אתר לחשבונות", או חפש ברשימה מימין.' };
+  const s = found[0].site;
+  nav.select(s.key);
+  const { out, inn } = linksOf(s.key, useLinks.getState().data);
+  const nm = (k: string) => siteByKey.get(k)!.name;
+  const first = s.desc ? s.desc.split(/(?<=[.!?:])\s/)[0].replace(/[.:]$/, '').slice(0, 140) : '';
+  const where = s.key.startsWith('b:') ? 'בניין במתחם הראשי' : `${s.place} במגדל ${s.group}`;
+  let text = `${s.name}${first ? `: ${first}` : ''}. הוא נמצא באזור ${AREAS[s.area].name}, ${where}, ומסומן במפה בצבע שלו.`;
+  if (out.length) text += ` הוא מקשר אל ${listHe(out.slice(0, 3).map(nm))}.`;
+  if (inn.length) text += ` מקשרים אליו: ${listHe(inn.slice(0, 3).map(nm))}.`;
+  const others = found.slice(1, 3).filter((f) => f.score >= found[0].score * 0.6 && f.score < 999);
+  if (others.length) text += ` אם התכוונת למשהו אחר: ${listHe(others.map((f) => f.site.name))}.`;
+  return {
+    text,
+    visual: { kind: 'go', name: s.name, color: s.color },
+    note: 'אפשר לומר: "פתח את האתר", "מבט מהרחוב", "הבא" או "הקודם".',
+  };
+}
+
 /** Built-in understanding of the common Hebrew requests; null when none fits. */
 function localRoute(raw: string, lastQuote: Quote | null): Routed | null {
   const t = norm(raw);
@@ -91,6 +204,14 @@ function localRoute(raw: string, lastQuote: Quote | null): Routed | null {
     return { intent: 'mail_summary' };
   }
 
+  if (nav) {
+    if (/^ ?(הבא|האתר הבא|אתר הבא|הלאה|תמשיך|המשך|קדימה) ?$/.test(t)) return { intent: 'site', arg: '__next' };
+    if (/^ ?(הקודם|האתר הקודם|אתר קודם|אחורה|חזור) ?$/.test(t)) return { intent: 'site', arg: '__prev' };
+    if (has(t, 'מהרחוב', 'מבט רחוב', 'ברחוב', 'רד לרחוב', 'מגובה הרחוב')) return { intent: 'site', arg: '__street' };
+    if (/^ ?(תפתח|פתח) (אותו|אותה|את האתר|את זה|אתר) ?$/.test(t)) return { intent: 'site', arg: '__open' };
+    if (has(t, 'איפה', 'איזה אתר', 'באיזה אתר', 'לאן', 'קח אותי', 'תיקח אותי', 'טוס ל', 'תראה לי', 'הראה לי', 'אני צריך', 'אני מחפש', 'צריך אתר', 'מה מקושר', 'מקשר', 'קשור ל', 'עבור ל', 'תעבור ל', 'לך ל'))
+      if (findSites(raw)[0]?.score >= 4) return { intent: 'site', arg: raw };
+  }
   if (has(t, 'מצב מערכות', 'מצב האתרים', 'בריאות', 'מה למטה', 'נפל', 'זמינות')) return { intent: 'health' };
   if (has(t, 'קח אותי', 'תיקח אותי', 'עבור ל', 'תעבור ל', 'טוס ל', 'לך ל', 'תראה לי את בניין', 'היכנס ל', 'פתח את')) {
     const b = findBuilding(t);
@@ -283,6 +404,8 @@ async function run(r: Routed, lastQuote: Quote | null, question = '', history: {
       return fundsReply(r.arg ?? '', r.answer === 'advice');
     case 'sites':
       return sitesReply(question, r.arg ?? '', history);
+    case 'site':
+      return siteReply(r.arg ?? question);
     case 'health':
       useCampus.getState().setHealthOpen(true);
       return { text: 'פתחתי את לוח מצב המערכות: כל האתרים והמצב האמיתי שלהם.' };
@@ -391,7 +514,7 @@ export async function think(text: string, history: { who: string; text: string }
   // the built-in rules are the fallback (no key, or Gemini unreachable)
   if (geminiKey()) {
     try {
-      const r = await route(text, await campusContext(), history, catalog());
+      const r = await route(text, await campusContext(), history, catalog(), nav ? realCatalog() : '');
       return await run(r, lastQuote, text, history);
     } catch (e) {
       if ((e as Error).message === 'badkey') return { text: 'מפתח ה־Gemini לא התקבל. בדוק אותו בהגדרות.', action: 'gemini' };
@@ -407,7 +530,10 @@ export async function think(text: string, history: { who: string; text: string }
       if (q) return stockReply(q, m, false);
     } catch {}
     const b = findBuilding(norm(text));
-    if (b && text.trim().split(/\s+/).length <= 3) r = { intent: 'go', arg: b.def.id };
+    if (nav) {
+      const f = findSites(text)[0];
+      if (f && f.score >= 6) r = { intent: 'site', arg: text };
+    } else if (b && text.trim().split(/\s+/).length <= 3) r = { intent: 'go', arg: b.def.id };
   }
   if (!r) {
     const t = norm(text);

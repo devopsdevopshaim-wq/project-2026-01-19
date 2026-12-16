@@ -25,7 +25,7 @@ export function setGeminiKey(k: string | null) {
 }
 
 export interface Routed {
-  intent: 'market' | 'stock' | 'movers' | 'fx' | 'mail_summary' | 'mail_search' | 'go' | 'health' | 'funds' | 'picks' | 'sites' | 'answer';
+  intent: 'market' | 'stock' | 'movers' | 'fx' | 'mail_summary' | 'mail_search' | 'go' | 'health' | 'funds' | 'picks' | 'sites' | 'site' | 'answer';
   /** stock name, Gmail query or building name, by intent */
   arg?: string;
   /** a short spoken Hebrew answer, for intent 'answer' */
@@ -33,7 +33,7 @@ export interface Routed {
 }
 
 /** Asks Gemini which tool fits the request, or for a short answer when none does. */
-export async function route(text: string, context: string, history: { who: string; text: string }[], sites = ''): Promise<Routed> {
+export async function route(text: string, context: string, history: { who: string; text: string }[], sites = '', mapSites = ''): Promise<Routed> {
   const key = geminiKey();
   if (!key) throw new Error('nokey');
   const prompt = `אתה ג'רוויס, עוזר קולי בעברית בתוך קמפוס דיגיטלי תלת־ממדי של המשתמש.
@@ -50,11 +50,18 @@ export async function route(text: string, context: string, history: { who: strin
 - health: מצב כל האתרים והמערכות.
 - funds: קרנות פנסיה, קופות גמל, קרנות השתלמות: השוואת תשואות, דמי ניהול וסיכון. arg = הבקשה במילים פשוטות (סוג הקרן, חברה, מסלול, לפי מה למיין).
 - sites: כל שאלה על האתרים והמערכות של המשתמש (מה יש, מה עובד, מה לשפר, איזה אתר חדש כדאי לבנות, רעיונות, השוואה). arg = מזהי הבניינים הרלוונטיים מופרדים בפסיק (מתוך [..] ברשימה), או ריק לכולם.
-- answer: כל דבר אחר, כולל שיחה, הסבר ושאלות המשך. answer = תשובה בעברית מדוברת וטבעית (עד 5 משפטים), ישרה, ממשית ומבוססת על הנתונים למטה כשהם רלוונטיים. לא תשובה גנרית.
+${
+    mapSites
+      ? `- site: המשתמש נמצא במפת העיר האמיתית. כל שאלה "איפה אתר X", "איזה אתר אני צריך בשביל Y", "לאן לפנות", "קח אותי ל..." או "מה מקושר ל...": בחר את האתר המתאים ביותר מהרשימה "אתרים במפה". arg = המזהה שלו בדיוק (למשל f:parkomat או b:spider). arg = "__next" לאתר הבא, "__prev" לקודם, "__street" למבט מהרחוב, "__open" לפתיחת האתר הנבחר.
+`
+      : ''
+  }- answer: כל דבר אחר, כולל שיחה, הסבר ושאלות המשך. answer = תשובה בעברית מדוברת וטבעית (עד 5 משפטים), ישרה, ממשית ומבוססת על הנתונים למטה כשהם רלוונטיים. לא תשובה גנרית.
 כללים: אל תמציא נתונים; השתמש רק במספרים שבנתונים למטה. מותר ורצוי לנתח, להשוות ולהסביר שיקולים (מגמה, סיכון, פיזור, דמי ניהול), אבל אסור להבטיח רווח או לתת תחזית מחיר, ובשאלה אישית על פנסיה אמור שהבחירה הסופית תלויה בנתונים האישיים.
 נתונים עדכניים: ${context}
 האתרים של המשתמש (בניינים בקמפוס):
-${sites}
+${sites}${mapSites ? `
+אתרים במפה (מזהה, שם, מה הוא עושה, קבוצה, אזור):
+${mapSites}` : ''}
 שיחה אחרונה: ${history.slice(-4).map((h) => `${h.who}: ${h.text}`).join(' | ')}
 בקשה: ${text}`;
   const txt = await gen(key, prompt, true, 700);

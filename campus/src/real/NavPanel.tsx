@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink, Home, List, MapPin, Search, X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ArrowDownLeft, ArrowUpLeft, ChevronLeft, ChevronRight, ExternalLink, Footprints, Home, List, MapPin, Plane, Search, X } from 'lucide-react';
 import { getStatus, requestCheck, statusText, STATUS_COLOR, useStatusStore } from '@/lib/status';
 import { cn } from '@/lib/utils';
-import { AREA_IDS, AREAS, groupsOf, selectSite, setArea, SITES, siteByKey, stepSite, useNav, type AreaId, type RealSite } from './sites';
+import { AREA_IDS, AREAS, groupsOf, linksOf, selectSite, setArea, SITES, siteByKey, stepSite, useLinks, useNav, type AreaId, type RealSite } from './sites';
 
 const host = (u: string) => {
   try {
@@ -65,7 +66,7 @@ export function NavPanel() {
   const filtered = useMemo(() => {
     const t = q.trim().toLowerCase();
     if (!t) return SITES;
-    return SITES.filter((s) => `${s.name} ${s.group} ${s.url}`.toLowerCase().includes(t));
+    return SITES.filter((s) => `${s.name} ${s.group} ${s.url} ${s.desc} ${s.words}`.toLowerCase().includes(t));
   }, [q]);
   const groups = useMemo(() => groupsOf(filtered), [filtered]);
 
@@ -183,20 +184,63 @@ export function NavPanel() {
 }
 
 /** The selected site: what it is, its live status, and the ways on (open, previous, next, overview). */
+function LinkChips({ keys, icon, label }: { keys: string[]; icon: ReactNode; label: string }) {
+  const [all, setAll] = useState(false);
+  if (!keys.length) return null;
+  const shown = all ? keys : keys.slice(0, 8);
+  return (
+    <div className="mt-2">
+      <div className="mb-1 flex items-center gap-1 text-[11px] text-slate-400">
+        {icon} {label} ({keys.length})
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {shown.map((k) => {
+          const t = siteByKey.get(k)!;
+          const away = t.area !== useNav.getState().area;
+          return (
+            <button
+              key={k}
+              onClick={() => selectSite(k)}
+              className="flex max-w-[12rem] items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] hover:bg-white/10"
+              style={{ borderColor: t.color + '88' }}
+              title={away ? `${t.name} · ${AREAS[t.area].name}` : t.name}
+            >
+              <span className="size-1.5 shrink-0 rounded-full" style={{ background: t.color }} />
+              <span className="truncate">{t.name}</span>
+              {away && <Plane className="size-3 shrink-0 text-slate-400" />}
+            </button>
+          );
+        })}
+        {keys.length > shown.length && (
+          <button onClick={() => setAll(true)} className="rounded-md px-1.5 py-0.5 text-[11px] text-sky-300 hover:bg-white/10">
+            ועוד {keys.length - shown.length}…
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The chosen site: what it is, where, its live state, its links to and from other sites; open it or look from the street. */
 export function SiteCard() {
   const key = useNav((s) => s.selected);
+  const street = useNav((s) => s.street);
+  const links = useLinks((s) => s.data);
   const s = key ? siteByKey.get(key) : null;
   const st = useStatusStore((x) => (s ? getStatus(x.results, s.url) : null));
+  const { out, inn } = useMemo(() => (key ? linksOf(key, links) : { out: [], inn: [] }), [key, links]);
   if (!s) return null;
   const i = SITES.indexOf(s);
+  const desc = s.desc || links?.pages[s.key]?.desc || '';
   return (
     <div
       role="region"
       aria-label={`האתר הנבחר: ${s.name}`}
-      className="fixed inset-x-3 top-16 z-40 mx-auto max-w-md rounded-2xl border bg-slate-950/92 p-3 text-slate-100 shadow-2xl backdrop-blur md:bottom-6 md:top-auto md:ms-[22rem]"
+      className="fixed inset-x-3 top-16 z-40 mx-auto max-h-[46dvh] max-w-md overflow-y-auto rounded-2xl border bg-slate-950/92 p-3 text-slate-100 shadow-2xl backdrop-blur md:bottom-6 md:top-auto md:max-h-[60dvh] md:ms-[22rem]"
       style={{ borderColor: s.color }}
     >
       <div className="flex items-start gap-2">
+        <span className="mt-1 h-9 w-1.5 shrink-0 rounded-full" style={{ background: s.color }} />
         <div className="min-w-0 flex-1">
           <div className="truncate text-base font-bold">{s.name}</div>
           <div className="text-xs text-slate-400">
@@ -214,6 +258,7 @@ export function SiteCard() {
           <Home className="size-4" />
         </button>
       </div>
+      {desc && <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-300">{desc}</p>}
       <div className="mt-2.5 flex gap-2">
         <button onClick={() => stepSite(-1)} className="rounded-lg border border-white/10 px-2.5 py-2 text-sm hover:bg-white/10" aria-label="האתר הקודם">
           <ChevronRight className="size-4" />
@@ -227,10 +272,21 @@ export function SiteCard() {
         >
           <ExternalLink className="size-4" /> פתח את האתר
         </a>
+        <button
+          onClick={() => useNav.setState({ street: !street })}
+          className={cn('flex items-center gap-1 rounded-lg border px-2.5 py-2 text-sm hover:bg-white/10', street ? 'border-sky-400 text-sky-200' : 'border-white/10')}
+          aria-pressed={street}
+          title={street ? 'חזרה למבט מלמעלה' : 'מבט מהרחוב מול הבניין'}
+        >
+          <Footprints className="size-4" /> <span className="hidden sm:inline">{street ? 'למעלה' : 'מהרחוב'}</span>
+        </button>
         <button onClick={() => stepSite(1)} className="rounded-lg border border-white/10 px-2.5 py-2 text-sm hover:bg-white/10" aria-label="האתר הבא">
           <ChevronLeft className="size-4" />
         </button>
       </div>
+      <LinkChips key={s.key + ">"} keys={out} icon={<ArrowUpLeft className="size-3" />} label="מקשר אל" />
+      <LinkChips key={s.key + "<"} keys={inn} icon={<ArrowDownLeft className="size-3" />} label="מקושר מ" />
+      {links && !out.length && !inn.length && <p className="mt-2 text-[11px] text-slate-500">לא נמצאו קישורים בין הדף הזה לאתרים האחרים.</p>}
     </div>
   );
 }

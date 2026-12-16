@@ -44,6 +44,9 @@ export interface RealSite {
   /** "בניין במתחם" or "קומה 3". */
   place: string;
   area: AreaId;
+  /** What the site does (one line) and words to find it by. */
+  desc: string;
+  words: string;
 }
 
 export const SITES: RealSite[] = [
@@ -57,6 +60,8 @@ export const SITES: RealSite[] = [
       groupId: 'campus',
       place: 'בניין במתחם',
       area: 'apple',
+      desc: p.def.tagline,
+      words: p.def.rooms.map((r) => r.name).join(' '),
     }),
   ),
   ...floors.map(
@@ -69,6 +74,8 @@ export const SITES: RealSite[] = [
       groupId: f.district,
       place: `קומה ${f.number}`,
       area: HOME[f.district] ?? 'mountainview',
+      desc: f.desc,
+      words: [f.categoryName, ...f.features, ...f.tech].join(' '),
     }),
   ),
 ];
@@ -93,6 +100,9 @@ export interface Host {
   at: [number, number];
   h: number;
   area: number;
+  /** The building's real footprint (outline drawn around a site's building). */
+  ring?: number[];
+  holes?: number[][];
 }
 
 /**
@@ -132,13 +142,15 @@ export const useNav = create<{
   home: number;
   /** The camera is close enough to label every pin. */
   close: boolean;
-}>(() => ({ area: 'apple', selected: null, hovered: null, home: 0, close: false }));
+  /** Street view: the camera stands on the street in front of the chosen site. */
+  street: boolean;
+}>(() => ({ area: 'apple', selected: null, hovered: null, home: 0, close: false, street: false }));
 
 export function selectSite(key: string | null) {
-  if (!key) return useNav.setState({ selected: null });
+  if (!key) return useNav.setState({ selected: null, street: false });
   const s = siteByKey.get(key);
   if (!s) return;
-  useNav.setState({ selected: key, area: s.area });
+  useNav.setState({ selected: key, area: s.area, street: false });
   const u = new URL(window.location.href);
   u.searchParams.set('site', key);
   u.searchParams.delete('area');
@@ -146,7 +158,7 @@ export function selectSite(key: string | null) {
 }
 
 export function setArea(area: AreaId) {
-  useNav.setState((st) => ({ area, selected: null, home: st.home + 1 }));
+  useNav.setState((st) => ({ area, selected: null, street: false, home: st.home + 1 }));
   const u = new URL(window.location.href);
   u.searchParams.set('area', area);
   u.searchParams.delete('site');
@@ -160,4 +172,39 @@ export function stepSite(dir: 1 | -1) {
   const n = SITES.length;
   const next = SITES[(((i < 0 ? (dir > 0 ? -1 : 0) : i) + dir) % n + n) % n];
   selectSite(next.key);
+}
+
+/* ---------- links between the sites (collected weekly from the live pages) ---------- */
+
+const LINKS_URL = 'https://raw.githubusercontent.com/devopsdevopshaim-wq/project-2026-01-19/links-data/links.json';
+
+export interface LinksData {
+  updated: string;
+  edges: [string, string][];
+  pages: Record<string, { status: number; title?: string; desc?: string }>;
+}
+
+export const useLinks = create<{ data: LinksData | null }>(() => ({ data: null }));
+
+let linksAsked = false;
+/** Loads links.json once (?linksBase= points at another copy, for tests). */
+export function loadLinks() {
+  if (linksAsked) return;
+  linksAsked = true;
+  const base = new URLSearchParams(window.location.search).get('linksBase');
+  fetch(base ? base + 'links.json' : LINKS_URL, { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d: LinksData | null) => d?.edges && useLinks.setState({ data: d }))
+    .catch(() => {});
+}
+
+/** Sites this one links to, and sites that link to it. */
+export function linksOf(key: string, d: LinksData | null) {
+  const out: string[] = [];
+  const inn: string[] = [];
+  for (const [a, b] of d?.edges ?? []) {
+    if (a === key && siteByKey.has(b) && !out.includes(b)) out.push(b);
+    if (b === key && siteByKey.has(a) && !inn.includes(a)) inn.push(a);
+  }
+  return { out, inn };
 }

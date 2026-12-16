@@ -81,7 +81,8 @@ function SettingsBox({ onClose }: { onClose: () => void }) {
   );
 }
 
-export default function JarvisPanel() {
+/** examples: the suggestion chips (the map page offers questions about the sites). */
+export default function JarvisPanel({ examples = EXAMPLES }: { examples?: string[] }) {
   const { open, mood, partial, log, muted } = useJarvis();
   const [text, setText] = useState('');
   const [settings, setSettings] = useState(false);
@@ -180,7 +181,7 @@ export default function JarvisPanel() {
                 <div className="text-slate-300">
                   <p className="mb-2">שלום. לחץ על המיקרופון ודבר, או הקלד. אפשר לנסות:</p>
                   <div className="flex flex-wrap gap-1.5">
-                    {EXAMPLES.map((e) => (
+                    {examples.map((e) => (
                       <button key={e} onClick={() => useJarvis.getState().ask(e)} className="rounded-full border border-sky-400/30 bg-sky-400/10 px-2.5 py-1 text-xs hover:bg-sky-400/20 cursor-pointer">
                         {e}
                       </button>
