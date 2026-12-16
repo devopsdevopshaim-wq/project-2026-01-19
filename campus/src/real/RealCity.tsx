@@ -11,6 +11,7 @@ import { AREAS, assignHosts, isArea, loadLinks, selectSite, siteByKey, stepSite,
 import { NavPanel, SiteCard } from './NavPanel';
 import { buildCity, type CityBuilding, type CityData } from './geometry';
 import { CityMeshes, Clock, Effects, Ground, Lights, Sky } from './World';
+import { Pedestrians } from './Pedestrians';
 import { CameraFly, LinkArcs, OVERVIEW, SignProjector, SiteMarkers, SiteSigns } from './Sites3D';
 
 /**
@@ -64,7 +65,7 @@ function Scene({ data, area, low }: { data: CityData; area: AreaId; low: boolean
         }}
         gl={{ antialias: false, powerPreference: 'high-performance' }}
         flat
-        onCreated={({ gl, scene, camera }) => {
+        onCreated={({ gl, scene, camera, get }) => {
           // tone mapping happens in the effect chain (ACES), so the renderer stays linear
           gl.toneMapping = THREE.NoToneMapping;
           if (new URLSearchParams(window.location.search).has('debug'))
@@ -72,6 +73,7 @@ function Scene({ data, area, low }: { data: CityData; area: AreaId; low: boolean
               __scene: scene,
               __nav: useNav,
               __cam: camera,
+              __get: get,
             });
         }}
         onPointerMissed={() => useNav.setState({ hovered: null })}
@@ -82,6 +84,10 @@ function Scene({ data, area, low }: { data: CityData; area: AreaId; low: boolean
           <Ground />
           <CityMeshes key={area} city={city} hosts={hosts} low={low} />
           <Effects low={low} />
+        </Suspense>
+        {/* the people load on their own, after the city is up */}
+        <Suspense fallback={null}>
+          <Pedestrians key={area} roads={data.roads} low={low} />
         </Suspense>
         <SiteMarkers hosts={hosts} />
         <LinkArcs hosts={hosts} />
