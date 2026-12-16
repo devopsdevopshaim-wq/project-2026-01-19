@@ -1,161 +1,4 @@
-"use strict";(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[518],{738:(e,t,r)=>{r.d(t,{N:()=>s});var n=r(8945),a=r(6595),i=r(2115),o=r(641);let s=i.forwardRef(({makeDefault:e,camera:t,regress:r,domElement:s,enableDamping:l=!0,keyEvents:c=!1,onChange:u,onStart:f,onEnd:v,...d},h)=>{let p=(0,a.D)(e=>e.invalidate),g=(0,a.D)(e=>e.camera),m=(0,a.D)(e=>e.gl),y=(0,a.D)(e=>e.events),b=(0,a.D)(e=>e.setEvents),x=(0,a.D)(e=>e.set),w=(0,a.D)(e=>e.get),_=(0,a.D)(e=>e.performance),M=t||g,E=s||y.connected||m.domElement,A=i.useMemo(()=>new o.N(M),[M]);return(0,a.F)(()=>{A.enabled&&A.update()},-1),i.useEffect(()=>(c&&A.connect(!0===c?E:c),A.connect(E),()=>void A.dispose()),[c,E,r,A,p]),i.useEffect(()=>{let e=e=>{p(),r&&_.regress(),u&&u(e)},t=e=>{f&&f(e)},n=e=>{v&&v(e)};return A.addEventListener("change",e),A.addEventListener("start",t),A.addEventListener("end",n),()=>{A.removeEventListener("start",t),A.removeEventListener("end",n),A.removeEventListener("change",e)}},[u,f,v,A,p,b]),i.useEffect(()=>{if(e){let e=w().controls;return x({controls:A}),()=>x({controls:e})}},[e,A]),i.createElement("primitive",(0,n.A)({ref:h,object:A,enableDamping:l},d))})},1952:(e,t,r)=>{r.d(t,{m:()=>f});var n=r(8945),a=r(2115),i=r(5339),o=r(4814),s=Object.defineProperty,l=(e,t,r)=>(((e,t,r)=>t in e?s(e,t,{enumerable:!0,configurable:!0,writable:!0,value:r}):e[t]=r)(e,"symbol"!=typeof t?t+"":t,r),r);let c=(()=>{let e={uniforms:{turbidity:{value:2},rayleigh:{value:1},mieCoefficient:{value:.005},mieDirectionalG:{value:.8},sunPosition:{value:new i.Pq0},up:{value:new i.Pq0(0,1,0)}},vertexShader:`
-      uniform vec3 sunPosition;
-      uniform float rayleigh;
-      uniform float turbidity;
-      uniform float mieCoefficient;
-      uniform vec3 up;
-
-      varying vec3 vWorldPosition;
-      varying vec3 vSunDirection;
-      varying float vSunfade;
-      varying vec3 vBetaR;
-      varying vec3 vBetaM;
-      varying float vSunE;
-
-      // constants for atmospheric scattering
-      const float e = 2.71828182845904523536028747135266249775724709369995957;
-      const float pi = 3.141592653589793238462643383279502884197169;
-
-      // wavelength of used primaries, according to preetham
-      const vec3 lambda = vec3( 680E-9, 550E-9, 450E-9 );
-      // this pre-calcuation replaces older TotalRayleigh(vec3 lambda) function:
-      // (8.0 * pow(pi, 3.0) * pow(pow(n, 2.0) - 1.0, 2.0) * (6.0 + 3.0 * pn)) / (3.0 * N * pow(lambda, vec3(4.0)) * (6.0 - 7.0 * pn))
-      const vec3 totalRayleigh = vec3( 5.804542996261093E-6, 1.3562911419845635E-5, 3.0265902468824876E-5 );
-
-      // mie stuff
-      // K coefficient for the primaries
-      const float v = 4.0;
-      const vec3 K = vec3( 0.686, 0.678, 0.666 );
-      // MieConst = pi * pow( ( 2.0 * pi ) / lambda, vec3( v - 2.0 ) ) * K
-      const vec3 MieConst = vec3( 1.8399918514433978E14, 2.7798023919660528E14, 4.0790479543861094E14 );
-
-      // earth shadow hack
-      // cutoffAngle = pi / 1.95;
-      const float cutoffAngle = 1.6110731556870734;
-      const float steepness = 1.5;
-      const float EE = 1000.0;
-
-      float sunIntensity( float zenithAngleCos ) {
-        zenithAngleCos = clamp( zenithAngleCos, -1.0, 1.0 );
-        return EE * max( 0.0, 1.0 - pow( e, -( ( cutoffAngle - acos( zenithAngleCos ) ) / steepness ) ) );
-      }
-
-      vec3 totalMie( float T ) {
-        float c = ( 0.2 * T ) * 10E-18;
-        return 0.434 * c * MieConst;
-      }
-
-      void main() {
-
-        vec4 worldPosition = modelMatrix * vec4( position, 1.0 );
-        vWorldPosition = worldPosition.xyz;
-
-        gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
-        gl_Position.z = gl_Position.w; // set z to camera.far
-
-        vSunDirection = normalize( sunPosition );
-
-        vSunE = sunIntensity( dot( vSunDirection, up ) );
-
-        vSunfade = 1.0 - clamp( 1.0 - exp( ( sunPosition.y / 450000.0 ) ), 0.0, 1.0 );
-
-        float rayleighCoefficient = rayleigh - ( 1.0 * ( 1.0 - vSunfade ) );
-
-      // extinction (absorbtion + out scattering)
-      // rayleigh coefficients
-        vBetaR = totalRayleigh * rayleighCoefficient;
-
-      // mie coefficients
-        vBetaM = totalMie( turbidity ) * mieCoefficient;
-
-      }
-    `,fragmentShader:`
-      varying vec3 vWorldPosition;
-      varying vec3 vSunDirection;
-      varying float vSunfade;
-      varying vec3 vBetaR;
-      varying vec3 vBetaM;
-      varying float vSunE;
-
-      uniform float mieDirectionalG;
-      uniform vec3 up;
-
-      const vec3 cameraPos = vec3( 0.0, 0.0, 0.0 );
-
-      // constants for atmospheric scattering
-      const float pi = 3.141592653589793238462643383279502884197169;
-
-      const float n = 1.0003; // refractive index of air
-      const float N = 2.545E25; // number of molecules per unit volume for air at 288.15K and 1013mb (sea level -45 celsius)
-
-      // optical length at zenith for molecules
-      const float rayleighZenithLength = 8.4E3;
-      const float mieZenithLength = 1.25E3;
-      // 66 arc seconds -> degrees, and the cosine of that
-      const float sunAngularDiameterCos = 0.999956676946448443553574619906976478926848692873900859324;
-
-      // 3.0 / ( 16.0 * pi )
-      const float THREE_OVER_SIXTEENPI = 0.05968310365946075;
-      // 1.0 / ( 4.0 * pi )
-      const float ONE_OVER_FOURPI = 0.07957747154594767;
-
-      float rayleighPhase( float cosTheta ) {
-        return THREE_OVER_SIXTEENPI * ( 1.0 + pow( cosTheta, 2.0 ) );
-      }
-
-      float hgPhase( float cosTheta, float g ) {
-        float g2 = pow( g, 2.0 );
-        float inverse = 1.0 / pow( 1.0 - 2.0 * g * cosTheta + g2, 1.5 );
-        return ONE_OVER_FOURPI * ( ( 1.0 - g2 ) * inverse );
-      }
-
-      void main() {
-
-        vec3 direction = normalize( vWorldPosition - cameraPos );
-
-      // optical length
-      // cutoff angle at 90 to avoid singularity in next formula.
-        float zenithAngle = acos( max( 0.0, dot( up, direction ) ) );
-        float inverse = 1.0 / ( cos( zenithAngle ) + 0.15 * pow( 93.885 - ( ( zenithAngle * 180.0 ) / pi ), -1.253 ) );
-        float sR = rayleighZenithLength * inverse;
-        float sM = mieZenithLength * inverse;
-
-      // combined extinction factor
-        vec3 Fex = exp( -( vBetaR * sR + vBetaM * sM ) );
-
-      // in scattering
-        float cosTheta = dot( direction, vSunDirection );
-
-        float rPhase = rayleighPhase( cosTheta * 0.5 + 0.5 );
-        vec3 betaRTheta = vBetaR * rPhase;
-
-        float mPhase = hgPhase( cosTheta, mieDirectionalG );
-        vec3 betaMTheta = vBetaM * mPhase;
-
-        vec3 Lin = pow( vSunE * ( ( betaRTheta + betaMTheta ) / ( vBetaR + vBetaM ) ) * ( 1.0 - Fex ), vec3( 1.5 ) );
-        Lin *= mix( vec3( 1.0 ), pow( vSunE * ( ( betaRTheta + betaMTheta ) / ( vBetaR + vBetaM ) ) * Fex, vec3( 1.0 / 2.0 ) ), clamp( pow( 1.0 - dot( up, vSunDirection ), 5.0 ), 0.0, 1.0 ) );
-
-      // nightsky
-        float theta = acos( direction.y ); // elevation --> y-axis, [-pi/2, pi/2]
-        float phi = atan( direction.z, direction.x ); // azimuth --> x-axis [-pi/2, pi/2]
-        vec2 uv = vec2( phi, theta ) / vec2( 2.0 * pi, pi ) + vec2( 0.5, 0.0 );
-        vec3 L0 = vec3( 0.1 ) * Fex;
-
-      // composition + solar disc
-        float sundisk = smoothstep( sunAngularDiameterCos, sunAngularDiameterCos + 0.00002, cosTheta );
-        L0 += ( vSunE * 19000.0 * Fex ) * sundisk;
-
-        vec3 texColor = ( Lin + L0 ) * 0.04 + vec3( 0.0, 0.0003, 0.00075 );
-
-        vec3 retColor = pow( texColor, vec3( 1.0 / ( 1.2 + ( 1.2 * vSunfade ) ) ) );
-
-        gl_FragColor = vec4( retColor, 1.0 );
-
-      #include <tonemapping_fragment>
-      #include <${o.r>=154?"colorspace_fragment":"encodings_fragment"}>
-
-      }
-    `},t=new i.BKk({name:"SkyShader",fragmentShader:e.fragmentShader,vertexShader:e.vertexShader,uniforms:i.LlO.clone(e.uniforms),side:i.hsX,depthWrite:!1});class r extends i.eaF{constructor(){super(new i.iNn(1,1,1),t)}}return l(r,"SkyShader",e),l(r,"material",t),r})();function u(e,t,r=new i.Pq0){let n=Math.PI*(e-.5),a=2*Math.PI*(t-.5);return r.x=Math.cos(a),r.y=Math.sin(n),r.z=Math.sin(a),r}let f=a.forwardRef(({inclination:e=.6,azimuth:t=.1,distance:r=1e3,mieCoefficient:o=.005,mieDirectionalG:s=.8,rayleigh:l=.5,turbidity:f=10,sunPosition:v=u(e,t),...d},h)=>{let p=a.useMemo(()=>new i.Pq0().setScalar(r),[r]),[g]=a.useState(()=>new c);return a.createElement("primitive",(0,n.A)({object:g,ref:h,"material-uniforms-mieCoefficient-value":o,"material-uniforms-mieDirectionalG-value":s,"material-uniforms-rayleigh-value":l,"material-uniforms-sunPosition-value":v,"material-uniforms-turbidity-value":f,scale:p},d))})},1955:(e,t,r)=>{r.d(t,{Q:()=>s});var n=r(8945),a=r(2115),i=r(5339),o=r(6595);let s=a.forwardRef(function({children:e,follow:t=!0,lockX:r=!1,lockY:s=!1,lockZ:l=!1,...c},u){let f=a.useRef(null),v=a.useRef(null),d=new i.PTz;return(0,o.F)(({camera:e})=>{if(!t||!v.current)return;let n=f.current.rotation.clone();v.current.updateMatrix(),v.current.updateWorldMatrix(!1,!1),v.current.getWorldQuaternion(d),e.getWorldQuaternion(f.current.quaternion).premultiply(d.invert()),r&&(f.current.rotation.x=n.x),s&&(f.current.rotation.y=n.y),l&&(f.current.rotation.z=n.z)}),a.useImperativeHandle(u,()=>v.current,[]),a.createElement("group",(0,n.A)({ref:v},c),a.createElement("group",{ref:f},e))})},2034:(e,t,r)=>{r.d(t,{_:()=>c});var n=r(8945),a=r(2115),i=r(5339),o=r(6595);let s={uniforms:{tDiffuse:{value:null},h:{value:1/512}},vertexShader:`
+"use strict";(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[518],{738:(e,t,r)=>{r.d(t,{N:()=>s});var n=r(8945),a=r(6595),i=r(2115),o=r(641);let s=i.forwardRef(({makeDefault:e,camera:t,regress:r,domElement:s,enableDamping:l=!0,keyEvents:c=!1,onChange:u,onStart:f,onEnd:v,...d},h)=>{let p=(0,a.D)(e=>e.invalidate),g=(0,a.D)(e=>e.camera),m=(0,a.D)(e=>e.gl),y=(0,a.D)(e=>e.events),b=(0,a.D)(e=>e.setEvents),x=(0,a.D)(e=>e.set),w=(0,a.D)(e=>e.get),_=(0,a.D)(e=>e.performance),M=t||g,E=s||y.connected||m.domElement,A=i.useMemo(()=>new o.N(M),[M]);return(0,a.F)(()=>{A.enabled&&A.update()},-1),i.useEffect(()=>(c&&A.connect(!0===c?E:c),A.connect(E),()=>void A.dispose()),[c,E,r,A,p]),i.useEffect(()=>{let e=e=>{p(),r&&_.regress(),u&&u(e)},t=e=>{f&&f(e)},n=e=>{v&&v(e)};return A.addEventListener("change",e),A.addEventListener("start",t),A.addEventListener("end",n),()=>{A.removeEventListener("start",t),A.removeEventListener("end",n),A.removeEventListener("change",e)}},[u,f,v,A,p,b]),i.useEffect(()=>{if(e){let e=w().controls;return x({controls:A}),()=>x({controls:e})}},[e,A]),i.createElement("primitive",(0,n.A)({ref:h,object:A,enableDamping:l},d))})},1955:(e,t,r)=>{r.d(t,{Q:()=>s});var n=r(8945),a=r(2115),i=r(5339),o=r(6595);let s=a.forwardRef(function({children:e,follow:t=!0,lockX:r=!1,lockY:s=!1,lockZ:l=!1,...c},u){let f=a.useRef(null),v=a.useRef(null),d=new i.PTz;return(0,o.F)(({camera:e})=>{if(!t||!v.current)return;let n=f.current.rotation.clone();v.current.updateMatrix(),v.current.updateWorldMatrix(!1,!1),v.current.getWorldQuaternion(d),e.getWorldQuaternion(f.current.quaternion).premultiply(d.invert()),r&&(f.current.rotation.x=n.x),s&&(f.current.rotation.y=n.y),l&&(f.current.rotation.z=n.z)}),a.useImperativeHandle(u,()=>v.current,[]),a.createElement("group",(0,n.A)({ref:v},c),a.createElement("group",{ref:f},e))})},2034:(e,t,r)=>{r.d(t,{_:()=>c});var n=r(8945),a=r(2115),i=r(5339),o=r(6595);let s={uniforms:{tDiffuse:{value:null},h:{value:1/512}},vertexShader:`
       varying vec2 vUv;
 
       void main() {
@@ -336,4 +179,161 @@ if (dashing.x + dashing.y > 0.0) {
     discard;
   }
 }
-`,_=null,M=new a._4j({color:0xffffff,side:a.$EB});class E extends a.eaF{static getGeometry(){return _||(_=new a.Ho_(1,1,1,6,64).translate(0,.5,0))}constructor(){super(E.getGeometry(),M),this.pointA=new a.Pq0,this.controlA=new a.Pq0,this.controlB=new a.Pq0,this.pointB=new a.Pq0,this.radius=.01,this.dashArray=new a.I9Y,this.dashOffset=0,this.frustumCulled=!1}get material(){let e=this._derivedMaterial,t=this._baseMaterial||this._defaultMaterial||(this._defaultMaterial=M.clone());return e&&e.baseMaterial===t||(e=this._derivedMaterial=d(t,{chained:!0,uniforms:{pointA:{value:new a.Pq0},controlA:{value:new a.Pq0},controlB:{value:new a.Pq0},pointB:{value:new a.Pq0},radius:{value:.01},dashing:{value:new a.Pq0}},vertexDefs:y,vertexTransform:b,fragmentDefs:x,fragmentMainIntro:w}),t.addEventListener("dispose",function r(){t.removeEventListener("dispose",r),e.dispose()})),e}set material(e){this._baseMaterial=e}get customDepthMaterial(){return this.material.getDepthMaterial()}set customDepthMaterial(e){}get customDistanceMaterial(){return this.material.getDistanceMaterial()}set customDistanceMaterial(e){}onBeforeRender(){let{uniforms:e}=this.material,{pointA:t,controlA:r,controlB:n,pointB:a,radius:i,dashArray:o,dashOffset:s}=this;e.pointA.value.copy(t),e.controlA.value.copy(r),e.controlB.value.copy(n),e.pointB.value.copy(a),e.radius.value=i,e.dashing.value.set(o.x,o.y,s||0)}raycast(){}}},8120:(e,t,r)=>{function n(e){let t=new Map,r=new Map,n=e.clone();return function e(t,r,n){n(t,r);for(let a=0;a<t.children.length;a++)e(t.children[a],r.children[a],n)}(e,n,function(e,n){t.set(n,e),r.set(e,n)}),n.traverse(function(e){if(!e.isSkinnedMesh)return;let n=t.get(e),a=n.skeleton.bones;e.skeleton=n.skeleton.clone(),e.bindMatrix.copy(n.bindMatrix),e.skeleton.bones=a.map(function(e){return r.get(e)}),e.bind(e.skeleton,e.bindMatrix)}),n}r.d(t,{o8:()=>n})},9576:(e,t,r)=>{r.d(t,{cw:()=>x,X8:()=>w});var n=r(8945),a=r(5339),i=r(2115),o=r(6595);let s=(e,t)=>{e.updateRanges[0]=t},l=new a.kn4,c=new a.kn4,u=[],f=new a.eaF;class v extends a.YJl{constructor(){super(),this.color=new a.Q1f("white"),this.instance={current:void 0},this.instanceKey={current:void 0}}get geometry(){var e;return null==(e=this.instance.current)?void 0:e.geometry}raycast(e,t){let r=this.instance.current;if(!r||!r.geometry||!r.material)return;f.geometry=r.geometry;let n=r.matrixWorld,i=r.userData.instances.indexOf(this.instanceKey);if(-1!==i&&!(i>r.count)){r.getMatrixAt(i,l),c.multiplyMatrices(n,l),f.matrixWorld=c,r.material instanceof a.imn?f.material.side=r.material.side:f.material.side=r.material[0].side,f.raycast(e,u);for(let e=0,r=u.length;e<r;e++){let r=u[e];r.instanceId=i,r.object=this,t.push(r)}u.length=0}}}let d=i.createContext(null),h=new a.kn4,p=new a.kn4,g=new a.kn4,m=new a.Pq0,y=new a.PTz,b=new a.Pq0,x=i.forwardRef(({context:e,children:t,...r},a)=>{i.useMemo(()=>(0,o.e)({PositionMesh:v}),[]);let s=i.useRef(null);i.useImperativeHandle(a,()=>s.current,[]);let{subscribe:l,getParent:c}=i.useContext(e||d);return i.useLayoutEffect(()=>l(s),[]),i.createElement("positionMesh",(0,n.A)({instance:c(),instanceKey:s,ref:s},r),t)}),w=i.forwardRef(({context:e,children:t,range:r,limit:l=1e3,frames:c=1/0,...u},f)=>{let[{localContext:v,instance:w}]=i.useState(()=>{let e=i.createContext(null);return{localContext:e,instance:i.forwardRef((t,r)=>i.createElement(x,(0,n.A)({context:e},t,{ref:r})))}}),_=i.useRef(null);i.useImperativeHandle(f,()=>_.current,[]);let[M,E]=i.useState([]),[[A,D]]=i.useState(()=>{let e=new Float32Array(16*l);for(let t=0;t<l;t++)g.identity().toArray(e,16*t);return[e,new Float32Array([...Array(3*l)].map(()=>1))]});i.useEffect(()=>{_.current.instanceMatrix.needsUpdate=!0});let k=0,S=0,T=i.useRef([]);i.useLayoutEffect(()=>{T.current=Object.entries(_.current.geometry.attributes).filter(([e,t])=>t.isInstancedBufferAttribute)}),(0,o.F)(()=>{if(c===1/0||k<c){_.current.updateMatrix(),_.current.updateMatrixWorld(),h.copy(_.current.matrixWorld).invert(),S=Math.min(l,void 0!==r?r:l,M.length),_.current.count=S,s(_.current.instanceMatrix,{start:0,count:16*S}),s(_.current.instanceColor,{start:0,count:3*S});for(let e=0;e<M.length;e++){let t=M[e].current;t.matrixWorld.decompose(m,y,b),p.compose(m,y,b).premultiply(h),p.toArray(A,16*e),_.current.instanceMatrix.needsUpdate=!0,t.color.toArray(D,3*e),_.current.instanceColor.needsUpdate=!0}k++}});let P=i.useMemo(()=>({getParent:()=>_,subscribe:e=>(E(t=>[...t,e]),()=>E(t=>t.filter(t=>t.current!==e.current)))}),[]);return i.createElement("instancedMesh",(0,n.A)({userData:{instances:M,limit:l,frames:c},matrixAutoUpdate:!1,ref:_,args:[null,null,0],raycast:()=>null},u),i.createElement("instancedBufferAttribute",{attach:"instanceMatrix",args:[A,16],usage:a.Vnu}),i.createElement("instancedBufferAttribute",{attach:"instanceColor",args:[D,3],usage:a.Vnu}),"function"==typeof t?i.createElement(v.Provider,{value:P},t(w)):e?i.createElement(e.Provider,{value:P},t):i.createElement(d.Provider,{value:P},t))})},9905:(e,t,r)=>{function n(){var e=Object.create(null);function t(e,t){var r=void 0;self.troikaDefine=function(e){return r=e};var n=URL.createObjectURL(new Blob(["/** "+e.replace(/\*/g,"")+" **/\n\ntroikaDefine(\n"+t+"\n)"],{type:"application/javascript"}));try{importScripts(n)}catch(e){console.error(e)}return URL.revokeObjectURL(n),delete self.troikaDefine,r}self.addEventListener("message",function(r){var n=r.data,a=n.messageId,i=n.action,o=n.data;try{"registerModule"===i&&function r(n,a){var i=n.id,o=n.name,s=n.dependencies;void 0===s&&(s=[]);var l=n.init;void 0===l&&(l=function(){});var c=n.getTransferables;if(void 0===c&&(c=null),!e[i])try{s=s.map(function(t){return t&&t.isWorkerModule&&(r(t,function(e){if(e instanceof Error)throw e}),t=e[t.id].value),t}),l=t("<"+o+">.init",l),c&&(c=t("<"+o+">.getTransferables",c));var u=null;"function"==typeof l?u=l.apply(void 0,s):console.error("worker module init function failed to rehydrate"),e[i]={id:i,value:u,getTransferables:c},a(u)}catch(e){e&&e.noLog||console.error(e),a(e)}}(o,function(e){e instanceof Error?postMessage({messageId:a,success:!1,error:e.message}):postMessage({messageId:a,success:!0,result:{isCallable:"function"==typeof e}})}),"callModule"===i&&function(t,r){var n,a=t.id,i=t.args;e[a]&&"function"==typeof e[a].value||r(Error("Worker module "+a+": not found or its 'init' did not return a function"));try{var o=(n=e[a]).value.apply(n,i);o&&"function"==typeof o.then?o.then(s,function(e){return r(e instanceof Error?e:Error(""+e))}):s(o)}catch(e){r(e)}function s(t){try{var n=e[a].getTransferables&&e[a].getTransferables(t);n&&Array.isArray(n)&&n.length||(n=void 0),r(t,n)}catch(e){console.error(e),r(e)}}}(o,function(e,t){e instanceof Error?postMessage({messageId:a,success:!1,error:e.message}):postMessage({messageId:a,success:!0,result:e},t||void 0)})}catch(e){postMessage({messageId:a,success:!1,error:e.stack})}})}r.d(t,{Qw:()=>f,kl:()=>function e(t){if((!t||"function"!=typeof t.init)&&!s)throw Error("requires `options.init` function");var r,n=t.dependencies,o=t.init,l=t.getTransferables,u=t.workerId,f=((r=function(){for(var e=[],t=arguments.length;t--;)e[t]=arguments[t];return r._getInitResult().then(function(t){if("function"==typeof t)return t.apply(void 0,e);throw Error("Worker module function was called but `init` did not return a callable function")})})._getInitResult=function(){var e=t.dependencies,n=t.init,a=Promise.all(e=Array.isArray(e)?e.map(function(e){return e&&(e=e.onMainThread||e)._getInitResult&&(e=e._getInitResult()),e}):[]).then(function(e){return n.apply(null,e)});return r._getInitResult=function(){return a},a},r);null==u&&(u="#default");var h="workerModule"+ ++i,p=t.name||h,g=null;function m(){for(var e=[],t=arguments.length;t--;)e[t]=arguments[t];if(!a())return f.apply(void 0,e);if(!g){g=d(u,"registerModule",m.workerModuleData);var r=function(){g=null,c[u].delete(r)};(c[u]||(c[u]=new Set)).add(r)}return g.then(function(t){if(t.isCallable)return d(u,"callModule",{id:h,args:e});throw Error("Worker module function was called but `init` did not return a callable function")})}return n=n&&n.map(function(t){return"function"!=typeof t||t.workerModuleData||(s=!0,t=e({workerId:u,name:"<"+p+"> function dependency: "+t.name,init:"function(){return (\n"+v(t)+"\n)}"}),s=!1),t&&t.workerModuleData&&(t=t.workerModuleData),t}),m.workerModuleData={isWorkerModule:!0,id:h,name:p,dependencies:n,init:v(o),getTransferables:l&&v(l)},m.onMainThread=f,m}}),r(5704);var a=function(){var e=!1;if("undefined"!=typeof window&&void 0!==window.document)try{new Worker(URL.createObjectURL(new Blob([""],{type:"application/javascript"}))).terminate(),e=!0}catch(e){console.log("Troika createWorkerModule: web workers not allowed; falling back to main thread execution. Cause: ["+e.message+"]")}return a=function(){return e},e},i=0,o=0,s=!1,l=Object.create(null),c=Object.create(null),u=Object.create(null);function f(e){c[e]&&c[e].forEach(function(e){e()}),l[e]&&(l[e].terminate(),delete l[e])}function v(e){var t=e.toString();return!/^function/.test(t)&&/^\w+\s*\(/.test(t)&&(t="function "+t),t}function d(e,t,r){return new Promise(function(a,i){var s=++o;u[s]=function(e){e.success?a(e.result):i(Error("Error in worker "+t+" call: "+e.error))},(function(e){var t=l[e];if(!t){var r=v(n);(t=l[e]=new Worker(URL.createObjectURL(new Blob(["/** Worker Module Bootstrap: "+e.replace(/\*/g,"")+" **/\n\n;("+r+")()"],{type:"application/javascript"})))).onmessage=function(e){var t=e.data,r=t.messageId,n=u[r];if(!n)throw Error("WorkerModule response with empty or unknown messageId");delete u[r],n(t)}}return t})(e).postMessage({messageId:s,action:t,data:r})})}}}]);
+`,_=null,M=new a._4j({color:0xffffff,side:a.$EB});class E extends a.eaF{static getGeometry(){return _||(_=new a.Ho_(1,1,1,6,64).translate(0,.5,0))}constructor(){super(E.getGeometry(),M),this.pointA=new a.Pq0,this.controlA=new a.Pq0,this.controlB=new a.Pq0,this.pointB=new a.Pq0,this.radius=.01,this.dashArray=new a.I9Y,this.dashOffset=0,this.frustumCulled=!1}get material(){let e=this._derivedMaterial,t=this._baseMaterial||this._defaultMaterial||(this._defaultMaterial=M.clone());return e&&e.baseMaterial===t||(e=this._derivedMaterial=d(t,{chained:!0,uniforms:{pointA:{value:new a.Pq0},controlA:{value:new a.Pq0},controlB:{value:new a.Pq0},pointB:{value:new a.Pq0},radius:{value:.01},dashing:{value:new a.Pq0}},vertexDefs:y,vertexTransform:b,fragmentDefs:x,fragmentMainIntro:w}),t.addEventListener("dispose",function r(){t.removeEventListener("dispose",r),e.dispose()})),e}set material(e){this._baseMaterial=e}get customDepthMaterial(){return this.material.getDepthMaterial()}set customDepthMaterial(e){}get customDistanceMaterial(){return this.material.getDistanceMaterial()}set customDistanceMaterial(e){}onBeforeRender(){let{uniforms:e}=this.material,{pointA:t,controlA:r,controlB:n,pointB:a,radius:i,dashArray:o,dashOffset:s}=this;e.pointA.value.copy(t),e.controlA.value.copy(r),e.controlB.value.copy(n),e.pointB.value.copy(a),e.radius.value=i,e.dashing.value.set(o.x,o.y,s||0)}raycast(){}}},8120:(e,t,r)=>{function n(e){let t=new Map,r=new Map,n=e.clone();return function e(t,r,n){n(t,r);for(let a=0;a<t.children.length;a++)e(t.children[a],r.children[a],n)}(e,n,function(e,n){t.set(n,e),r.set(e,n)}),n.traverse(function(e){if(!e.isSkinnedMesh)return;let n=t.get(e),a=n.skeleton.bones;e.skeleton=n.skeleton.clone(),e.bindMatrix.copy(n.bindMatrix),e.skeleton.bones=a.map(function(e){return r.get(e)}),e.bind(e.skeleton,e.bindMatrix)}),n}r.d(t,{o8:()=>n})},9571:(e,t,r)=>{r.d(t,{m:()=>f});var n=r(8945),a=r(2115),i=r(5339),o=r(4814),s=Object.defineProperty,l=(e,t,r)=>(((e,t,r)=>t in e?s(e,t,{enumerable:!0,configurable:!0,writable:!0,value:r}):e[t]=r)(e,"symbol"!=typeof t?t+"":t,r),r);let c=(()=>{let e={uniforms:{turbidity:{value:2},rayleigh:{value:1},mieCoefficient:{value:.005},mieDirectionalG:{value:.8},sunPosition:{value:new i.Pq0},up:{value:new i.Pq0(0,1,0)}},vertexShader:`
+      uniform vec3 sunPosition;
+      uniform float rayleigh;
+      uniform float turbidity;
+      uniform float mieCoefficient;
+      uniform vec3 up;
+
+      varying vec3 vWorldPosition;
+      varying vec3 vSunDirection;
+      varying float vSunfade;
+      varying vec3 vBetaR;
+      varying vec3 vBetaM;
+      varying float vSunE;
+
+      // constants for atmospheric scattering
+      const float e = 2.71828182845904523536028747135266249775724709369995957;
+      const float pi = 3.141592653589793238462643383279502884197169;
+
+      // wavelength of used primaries, according to preetham
+      const vec3 lambda = vec3( 680E-9, 550E-9, 450E-9 );
+      // this pre-calcuation replaces older TotalRayleigh(vec3 lambda) function:
+      // (8.0 * pow(pi, 3.0) * pow(pow(n, 2.0) - 1.0, 2.0) * (6.0 + 3.0 * pn)) / (3.0 * N * pow(lambda, vec3(4.0)) * (6.0 - 7.0 * pn))
+      const vec3 totalRayleigh = vec3( 5.804542996261093E-6, 1.3562911419845635E-5, 3.0265902468824876E-5 );
+
+      // mie stuff
+      // K coefficient for the primaries
+      const float v = 4.0;
+      const vec3 K = vec3( 0.686, 0.678, 0.666 );
+      // MieConst = pi * pow( ( 2.0 * pi ) / lambda, vec3( v - 2.0 ) ) * K
+      const vec3 MieConst = vec3( 1.8399918514433978E14, 2.7798023919660528E14, 4.0790479543861094E14 );
+
+      // earth shadow hack
+      // cutoffAngle = pi / 1.95;
+      const float cutoffAngle = 1.6110731556870734;
+      const float steepness = 1.5;
+      const float EE = 1000.0;
+
+      float sunIntensity( float zenithAngleCos ) {
+        zenithAngleCos = clamp( zenithAngleCos, -1.0, 1.0 );
+        return EE * max( 0.0, 1.0 - pow( e, -( ( cutoffAngle - acos( zenithAngleCos ) ) / steepness ) ) );
+      }
+
+      vec3 totalMie( float T ) {
+        float c = ( 0.2 * T ) * 10E-18;
+        return 0.434 * c * MieConst;
+      }
+
+      void main() {
+
+        vec4 worldPosition = modelMatrix * vec4( position, 1.0 );
+        vWorldPosition = worldPosition.xyz;
+
+        gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+        gl_Position.z = gl_Position.w; // set z to camera.far
+
+        vSunDirection = normalize( sunPosition );
+
+        vSunE = sunIntensity( dot( vSunDirection, up ) );
+
+        vSunfade = 1.0 - clamp( 1.0 - exp( ( sunPosition.y / 450000.0 ) ), 0.0, 1.0 );
+
+        float rayleighCoefficient = rayleigh - ( 1.0 * ( 1.0 - vSunfade ) );
+
+      // extinction (absorbtion + out scattering)
+      // rayleigh coefficients
+        vBetaR = totalRayleigh * rayleighCoefficient;
+
+      // mie coefficients
+        vBetaM = totalMie( turbidity ) * mieCoefficient;
+
+      }
+    `,fragmentShader:`
+      varying vec3 vWorldPosition;
+      varying vec3 vSunDirection;
+      varying float vSunfade;
+      varying vec3 vBetaR;
+      varying vec3 vBetaM;
+      varying float vSunE;
+
+      uniform float mieDirectionalG;
+      uniform vec3 up;
+
+      const vec3 cameraPos = vec3( 0.0, 0.0, 0.0 );
+
+      // constants for atmospheric scattering
+      const float pi = 3.141592653589793238462643383279502884197169;
+
+      const float n = 1.0003; // refractive index of air
+      const float N = 2.545E25; // number of molecules per unit volume for air at 288.15K and 1013mb (sea level -45 celsius)
+
+      // optical length at zenith for molecules
+      const float rayleighZenithLength = 8.4E3;
+      const float mieZenithLength = 1.25E3;
+      // 66 arc seconds -> degrees, and the cosine of that
+      const float sunAngularDiameterCos = 0.999956676946448443553574619906976478926848692873900859324;
+
+      // 3.0 / ( 16.0 * pi )
+      const float THREE_OVER_SIXTEENPI = 0.05968310365946075;
+      // 1.0 / ( 4.0 * pi )
+      const float ONE_OVER_FOURPI = 0.07957747154594767;
+
+      float rayleighPhase( float cosTheta ) {
+        return THREE_OVER_SIXTEENPI * ( 1.0 + pow( cosTheta, 2.0 ) );
+      }
+
+      float hgPhase( float cosTheta, float g ) {
+        float g2 = pow( g, 2.0 );
+        float inverse = 1.0 / pow( 1.0 - 2.0 * g * cosTheta + g2, 1.5 );
+        return ONE_OVER_FOURPI * ( ( 1.0 - g2 ) * inverse );
+      }
+
+      void main() {
+
+        vec3 direction = normalize( vWorldPosition - cameraPos );
+
+      // optical length
+      // cutoff angle at 90 to avoid singularity in next formula.
+        float zenithAngle = acos( max( 0.0, dot( up, direction ) ) );
+        float inverse = 1.0 / ( cos( zenithAngle ) + 0.15 * pow( 93.885 - ( ( zenithAngle * 180.0 ) / pi ), -1.253 ) );
+        float sR = rayleighZenithLength * inverse;
+        float sM = mieZenithLength * inverse;
+
+      // combined extinction factor
+        vec3 Fex = exp( -( vBetaR * sR + vBetaM * sM ) );
+
+      // in scattering
+        float cosTheta = dot( direction, vSunDirection );
+
+        float rPhase = rayleighPhase( cosTheta * 0.5 + 0.5 );
+        vec3 betaRTheta = vBetaR * rPhase;
+
+        float mPhase = hgPhase( cosTheta, mieDirectionalG );
+        vec3 betaMTheta = vBetaM * mPhase;
+
+        vec3 Lin = pow( vSunE * ( ( betaRTheta + betaMTheta ) / ( vBetaR + vBetaM ) ) * ( 1.0 - Fex ), vec3( 1.5 ) );
+        Lin *= mix( vec3( 1.0 ), pow( vSunE * ( ( betaRTheta + betaMTheta ) / ( vBetaR + vBetaM ) ) * Fex, vec3( 1.0 / 2.0 ) ), clamp( pow( 1.0 - dot( up, vSunDirection ), 5.0 ), 0.0, 1.0 ) );
+
+      // nightsky
+        float theta = acos( direction.y ); // elevation --> y-axis, [-pi/2, pi/2]
+        float phi = atan( direction.z, direction.x ); // azimuth --> x-axis [-pi/2, pi/2]
+        vec2 uv = vec2( phi, theta ) / vec2( 2.0 * pi, pi ) + vec2( 0.5, 0.0 );
+        vec3 L0 = vec3( 0.1 ) * Fex;
+
+      // composition + solar disc
+        float sundisk = smoothstep( sunAngularDiameterCos, sunAngularDiameterCos + 0.00002, cosTheta );
+        L0 += ( vSunE * 19000.0 * Fex ) * sundisk;
+
+        vec3 texColor = ( Lin + L0 ) * 0.04 + vec3( 0.0, 0.0003, 0.00075 );
+
+        vec3 retColor = pow( texColor, vec3( 1.0 / ( 1.2 + ( 1.2 * vSunfade ) ) ) );
+
+        gl_FragColor = vec4( retColor, 1.0 );
+
+      #include <tonemapping_fragment>
+      #include <${o.r>=154?"colorspace_fragment":"encodings_fragment"}>
+
+      }
+    `},t=new i.BKk({name:"SkyShader",fragmentShader:e.fragmentShader,vertexShader:e.vertexShader,uniforms:i.LlO.clone(e.uniforms),side:i.hsX,depthWrite:!1});class r extends i.eaF{constructor(){super(new i.iNn(1,1,1),t)}}return l(r,"SkyShader",e),l(r,"material",t),r})();function u(e,t,r=new i.Pq0){let n=Math.PI*(e-.5),a=2*Math.PI*(t-.5);return r.x=Math.cos(a),r.y=Math.sin(n),r.z=Math.sin(a),r}let f=a.forwardRef(({inclination:e=.6,azimuth:t=.1,distance:r=1e3,mieCoefficient:o=.005,mieDirectionalG:s=.8,rayleigh:l=.5,turbidity:f=10,sunPosition:v=u(e,t),...d},h)=>{let p=a.useMemo(()=>new i.Pq0().setScalar(r),[r]),[g]=a.useState(()=>new c);return a.createElement("primitive",(0,n.A)({object:g,ref:h,"material-uniforms-mieCoefficient-value":o,"material-uniforms-mieDirectionalG-value":s,"material-uniforms-rayleigh-value":l,"material-uniforms-sunPosition-value":v,"material-uniforms-turbidity-value":f,scale:p},d))})},9576:(e,t,r)=>{r.d(t,{cw:()=>x,X8:()=>w});var n=r(8945),a=r(5339),i=r(2115),o=r(6595);let s=(e,t)=>{e.updateRanges[0]=t},l=new a.kn4,c=new a.kn4,u=[],f=new a.eaF;class v extends a.YJl{constructor(){super(),this.color=new a.Q1f("white"),this.instance={current:void 0},this.instanceKey={current:void 0}}get geometry(){var e;return null==(e=this.instance.current)?void 0:e.geometry}raycast(e,t){let r=this.instance.current;if(!r||!r.geometry||!r.material)return;f.geometry=r.geometry;let n=r.matrixWorld,i=r.userData.instances.indexOf(this.instanceKey);if(-1!==i&&!(i>r.count)){r.getMatrixAt(i,l),c.multiplyMatrices(n,l),f.matrixWorld=c,r.material instanceof a.imn?f.material.side=r.material.side:f.material.side=r.material[0].side,f.raycast(e,u);for(let e=0,r=u.length;e<r;e++){let r=u[e];r.instanceId=i,r.object=this,t.push(r)}u.length=0}}}let d=i.createContext(null),h=new a.kn4,p=new a.kn4,g=new a.kn4,m=new a.Pq0,y=new a.PTz,b=new a.Pq0,x=i.forwardRef(({context:e,children:t,...r},a)=>{i.useMemo(()=>(0,o.e)({PositionMesh:v}),[]);let s=i.useRef(null);i.useImperativeHandle(a,()=>s.current,[]);let{subscribe:l,getParent:c}=i.useContext(e||d);return i.useLayoutEffect(()=>l(s),[]),i.createElement("positionMesh",(0,n.A)({instance:c(),instanceKey:s,ref:s},r),t)}),w=i.forwardRef(({context:e,children:t,range:r,limit:l=1e3,frames:c=1/0,...u},f)=>{let[{localContext:v,instance:w}]=i.useState(()=>{let e=i.createContext(null);return{localContext:e,instance:i.forwardRef((t,r)=>i.createElement(x,(0,n.A)({context:e},t,{ref:r})))}}),_=i.useRef(null);i.useImperativeHandle(f,()=>_.current,[]);let[M,E]=i.useState([]),[[A,D]]=i.useState(()=>{let e=new Float32Array(16*l);for(let t=0;t<l;t++)g.identity().toArray(e,16*t);return[e,new Float32Array([...Array(3*l)].map(()=>1))]});i.useEffect(()=>{_.current.instanceMatrix.needsUpdate=!0});let k=0,S=0,T=i.useRef([]);i.useLayoutEffect(()=>{T.current=Object.entries(_.current.geometry.attributes).filter(([e,t])=>t.isInstancedBufferAttribute)}),(0,o.F)(()=>{if(c===1/0||k<c){_.current.updateMatrix(),_.current.updateMatrixWorld(),h.copy(_.current.matrixWorld).invert(),S=Math.min(l,void 0!==r?r:l,M.length),_.current.count=S,s(_.current.instanceMatrix,{start:0,count:16*S}),s(_.current.instanceColor,{start:0,count:3*S});for(let e=0;e<M.length;e++){let t=M[e].current;t.matrixWorld.decompose(m,y,b),p.compose(m,y,b).premultiply(h),p.toArray(A,16*e),_.current.instanceMatrix.needsUpdate=!0,t.color.toArray(D,3*e),_.current.instanceColor.needsUpdate=!0}k++}});let P=i.useMemo(()=>({getParent:()=>_,subscribe:e=>(E(t=>[...t,e]),()=>E(t=>t.filter(t=>t.current!==e.current)))}),[]);return i.createElement("instancedMesh",(0,n.A)({userData:{instances:M,limit:l,frames:c},matrixAutoUpdate:!1,ref:_,args:[null,null,0],raycast:()=>null},u),i.createElement("instancedBufferAttribute",{attach:"instanceMatrix",args:[A,16],usage:a.Vnu}),i.createElement("instancedBufferAttribute",{attach:"instanceColor",args:[D,3],usage:a.Vnu}),"function"==typeof t?i.createElement(v.Provider,{value:P},t(w)):e?i.createElement(e.Provider,{value:P},t):i.createElement(d.Provider,{value:P},t))})},9905:(e,t,r)=>{function n(){var e=Object.create(null);function t(e,t){var r=void 0;self.troikaDefine=function(e){return r=e};var n=URL.createObjectURL(new Blob(["/** "+e.replace(/\*/g,"")+" **/\n\ntroikaDefine(\n"+t+"\n)"],{type:"application/javascript"}));try{importScripts(n)}catch(e){console.error(e)}return URL.revokeObjectURL(n),delete self.troikaDefine,r}self.addEventListener("message",function(r){var n=r.data,a=n.messageId,i=n.action,o=n.data;try{"registerModule"===i&&function r(n,a){var i=n.id,o=n.name,s=n.dependencies;void 0===s&&(s=[]);var l=n.init;void 0===l&&(l=function(){});var c=n.getTransferables;if(void 0===c&&(c=null),!e[i])try{s=s.map(function(t){return t&&t.isWorkerModule&&(r(t,function(e){if(e instanceof Error)throw e}),t=e[t.id].value),t}),l=t("<"+o+">.init",l),c&&(c=t("<"+o+">.getTransferables",c));var u=null;"function"==typeof l?u=l.apply(void 0,s):console.error("worker module init function failed to rehydrate"),e[i]={id:i,value:u,getTransferables:c},a(u)}catch(e){e&&e.noLog||console.error(e),a(e)}}(o,function(e){e instanceof Error?postMessage({messageId:a,success:!1,error:e.message}):postMessage({messageId:a,success:!0,result:{isCallable:"function"==typeof e}})}),"callModule"===i&&function(t,r){var n,a=t.id,i=t.args;e[a]&&"function"==typeof e[a].value||r(Error("Worker module "+a+": not found or its 'init' did not return a function"));try{var o=(n=e[a]).value.apply(n,i);o&&"function"==typeof o.then?o.then(s,function(e){return r(e instanceof Error?e:Error(""+e))}):s(o)}catch(e){r(e)}function s(t){try{var n=e[a].getTransferables&&e[a].getTransferables(t);n&&Array.isArray(n)&&n.length||(n=void 0),r(t,n)}catch(e){console.error(e),r(e)}}}(o,function(e,t){e instanceof Error?postMessage({messageId:a,success:!1,error:e.message}):postMessage({messageId:a,success:!0,result:e},t||void 0)})}catch(e){postMessage({messageId:a,success:!1,error:e.stack})}})}r.d(t,{Qw:()=>f,kl:()=>function e(t){if((!t||"function"!=typeof t.init)&&!s)throw Error("requires `options.init` function");var r,n=t.dependencies,o=t.init,l=t.getTransferables,u=t.workerId,f=((r=function(){for(var e=[],t=arguments.length;t--;)e[t]=arguments[t];return r._getInitResult().then(function(t){if("function"==typeof t)return t.apply(void 0,e);throw Error("Worker module function was called but `init` did not return a callable function")})})._getInitResult=function(){var e=t.dependencies,n=t.init,a=Promise.all(e=Array.isArray(e)?e.map(function(e){return e&&(e=e.onMainThread||e)._getInitResult&&(e=e._getInitResult()),e}):[]).then(function(e){return n.apply(null,e)});return r._getInitResult=function(){return a},a},r);null==u&&(u="#default");var h="workerModule"+ ++i,p=t.name||h,g=null;function m(){for(var e=[],t=arguments.length;t--;)e[t]=arguments[t];if(!a())return f.apply(void 0,e);if(!g){g=d(u,"registerModule",m.workerModuleData);var r=function(){g=null,c[u].delete(r)};(c[u]||(c[u]=new Set)).add(r)}return g.then(function(t){if(t.isCallable)return d(u,"callModule",{id:h,args:e});throw Error("Worker module function was called but `init` did not return a callable function")})}return n=n&&n.map(function(t){return"function"!=typeof t||t.workerModuleData||(s=!0,t=e({workerId:u,name:"<"+p+"> function dependency: "+t.name,init:"function(){return (\n"+v(t)+"\n)}"}),s=!1),t&&t.workerModuleData&&(t=t.workerModuleData),t}),m.workerModuleData={isWorkerModule:!0,id:h,name:p,dependencies:n,init:v(o),getTransferables:l&&v(l)},m.onMainThread=f,m}}),r(5704);var a=function(){var e=!1;if("undefined"!=typeof window&&void 0!==window.document)try{new Worker(URL.createObjectURL(new Blob([""],{type:"application/javascript"}))).terminate(),e=!0}catch(e){console.log("Troika createWorkerModule: web workers not allowed; falling back to main thread execution. Cause: ["+e.message+"]")}return a=function(){return e},e},i=0,o=0,s=!1,l=Object.create(null),c=Object.create(null),u=Object.create(null);function f(e){c[e]&&c[e].forEach(function(e){e()}),l[e]&&(l[e].terminate(),delete l[e])}function v(e){var t=e.toString();return!/^function/.test(t)&&/^\w+\s*\(/.test(t)&&(t="function "+t),t}function d(e,t,r){return new Promise(function(a,i){var s=++o;u[s]=function(e){e.success?a(e.result):i(Error("Error in worker "+t+" call: "+e.error))},(function(e){var t=l[e];if(!t){var r=v(n);(t=l[e]=new Worker(URL.createObjectURL(new Blob(["/** Worker Module Bootstrap: "+e.replace(/\*/g,"")+" **/\n\n;("+r+")()"],{type:"application/javascript"})))).onmessage=function(e){var t=e.data,r=t.messageId,n=u[r];if(!n)throw Error("WorkerModule response with empty or unknown messageId");delete u[r],n(t)}}return t})(e).postMessage({messageId:s,action:t,data:r})})}}}]);
