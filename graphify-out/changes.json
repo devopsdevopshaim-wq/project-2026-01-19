@@ -1,5 +1,247 @@
 [
  {
+  "sha": "d4d004f07252cf3865b2f8d7956f237f3e8e0e2e",
+  "title": "City data: real Silicon Valley buildings from OpenStreetMap (monthly)",
+  "date": "2026-12-16 07:16",
+  "diff": {
+   "nodes_before": 2621,
+   "nodes_after": 2664,
+   "edges_before": 6324,
+   "edges_after": 6369,
+   "edges_added": 45,
+   "edges_removed": 0,
+   "nodes_added": [
+    {
+     "label": "osm-city.mjs",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "APT",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "b",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "BBOX",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "buildings",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "CENTER",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "ENDPOINTS",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "green",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "height()",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "HOUSE",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "kind()",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "num()",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "out",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "overpass()",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "r1()",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "ring()",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "ROAD_W",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "roads",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "roadW()",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "SMALL",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "water",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "city-data.yml",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "concurrency",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "cancel-in-progress",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "group",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "jobs",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "update",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "name",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "on",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "schedule",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "workflow_dispatch",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "permissions",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "contents",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "cron",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "name",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "run",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "uses",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "with",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "runs-on",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "steps",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "timeout-minutes",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "node-version",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    },
+    {
+     "label": "sparse-checkout",
+     "file": ".github/workflows/city-data.yml",
+     "community": "osm-city.mjs"
+    }
+   ],
+   "nodes_removed": [],
+   "nodes_added_count": 43,
+   "nodes_removed_count": 0,
+   "files_added": [
+    ".github/scripts/osm-city.mjs",
+    ".github/workflows/city-data.yml"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    ".github/scripts/osm-city.mjs",
+    ".github/workflows/city-data.yml"
+   ]
+  }
+ },
+ {
   "sha": "e038b918c2cbede0a5fdabe94bd5b3f59e0a6507",
   "title": "Merge remote-tracking branch 'origin/main' into claude/eager-volta-nzcesq",
   "date": "2026-12-15 08:07",
