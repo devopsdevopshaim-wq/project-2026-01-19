@@ -1,5 +1,187 @@
 [
  {
+  "sha": "1cf5626d7e8376c72be4d6f5ae1f69f2ce863f7c",
+  "title": "Merge remote-tracking branch 'origin/main' into claude/eager-volta-nzcesq",
+  "date": "2026-12-16 09:01",
+  "diff": {
+   "nodes_before": 2706,
+   "nodes_after": 2737,
+   "edges_before": 6505,
+   "edges_after": 6544,
+   "edges_added": 39,
+   "edges_removed": 0,
+   "nodes_added": [
+    {
+     "label": "site-links.ts",
+     "file": "campus/scripts/site-links.ts",
+     "community": "site-links.ts"
+    },
+    {
+     "label": "decode()",
+     "file": "campus/scripts/site-links.ts",
+     "community": "site-links.ts"
+    },
+    {
+     "label": "get()",
+     "file": "campus/scripts/site-links.ts",
+     "community": "site-links.ts"
+    },
+    {
+     "label": "hub",
+     "file": "campus/scripts/site-links.ts",
+     "community": "site-links.ts"
+    },
+    {
+     "label": "main()",
+     "file": "campus/scripts/site-links.ts",
+     "community": "site-links.ts"
+    },
+    {
+     "label": "norm()",
+     "file": "campus/scripts/site-links.ts",
+     "community": "site-links.ts"
+    },
+    {
+     "label": "siteOf()",
+     "file": "campus/scripts/site-links.ts",
+     "community": "site-links.ts"
+    },
+    {
+     "label": "sites",
+     "file": "campus/scripts/site-links.ts",
+     "community": "site-links.ts"
+    },
+    {
+     "label": "siteUrls",
+     "file": "campus/scripts/site-links.ts",
+     "community": "site-links.ts"
+    },
+    {
+     "label": "site-links.yml",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "concurrency",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "cancel-in-progress",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "group",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "jobs",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "update",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "name",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "on",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "schedule",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "workflow_dispatch",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "permissions",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "contents",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "cron",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "name",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "run",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "uses",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "with",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "runs-on",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "steps",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "timeout-minutes",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "node-version",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    },
+    {
+     "label": "sparse-checkout",
+     "file": ".github/workflows/site-links.yml",
+     "community": "site-links.yml"
+    }
+   ],
+   "nodes_removed": [],
+   "nodes_added_count": 31,
+   "nodes_removed_count": 0,
+   "files_added": [
+    ".github/workflows/site-links.yml",
+    "campus/scripts/site-links.ts"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    ".github/workflows/site-links.yml",
+    "campus/scripts/site-links.ts"
+   ]
+  }
+ },
+ {
   "sha": "62a2bb2c6cc8c18fad77f106179b8a07281dc0b3",
   "title": "Merge remote-tracking branch 'origin/main' into claude/eager-volta-nzcesq",
   "date": "2026-12-16 07:38",
