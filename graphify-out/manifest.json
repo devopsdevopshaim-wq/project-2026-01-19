@@ -996,9 +996,9 @@
     "semantic_hash": "6e1cdd03fcfb35962d15059453c9bdce"
   },
   "campus/README.md": {
-    "mtime": 1797424773.813386,
-    "seen": 1797424775.5794597,
-    "ast_hash": "a2802f8876a83be8e3f401a44ef3818f",
+    "mtime": 1797425839.053567,
+    "seen": 1797428514.1114883,
+    "ast_hash": "c2b8ec6fb9124e6ba2e8b1906f18e514",
     "semantic_hash": ""
   },
   "game/index.html": {
@@ -1320,9 +1320,9 @@
     "semantic_hash": ""
   },
   "campus/src/floors/SitesGallery.tsx": {
-    "mtime": 1797424704.2203393,
-    "seen": 1797424775.5793192,
-    "ast_hash": "08c603244b33b242cb397a47a1058cea",
+    "mtime": 1797425755.204665,
+    "seen": 1797428514.1113403,
+    "ast_hash": "7e0057b393b5b47eb6bdb9f027b609d0",
     "semantic_hash": ""
   },
   "campus/src/floors/SkillsCatalog.tsx": {
@@ -1344,9 +1344,39 @@
     "semantic_hash": ""
   },
   "campus/scripts/site-shots.cjs": {
-    "mtime": 1797424671.565971,
-    "seen": 1797424775.5792997,
-    "ast_hash": "fbe04474999cfefeca9ff68567055b40",
+    "mtime": 1797425431.017408,
+    "seen": 1797428514.1113198,
+    "ast_hash": "70a63a3639636213a450cfb00e0090bd",
+    "semantic_hash": ""
+  },
+  "campus/src/app/hall/page.tsx": {
+    "mtime": 1797425737.9665267,
+    "seen": 1797428514.1113262,
+    "ast_hash": "3df6659447c82da4711490bf27469519",
+    "semantic_hash": ""
+  },
+  "campus/src/hall/Hall.tsx": {
+    "mtime": 1797425755.2043355,
+    "seen": 1797428514.1113424,
+    "ast_hash": "c8f7799cb5a4cf1eda2cc328f93e4879",
+    "semantic_hash": ""
+  },
+  "campus/src/hall/HallScene.tsx": {
+    "mtime": 1797427602.2578797,
+    "seen": 1797428514.1113434,
+    "ast_hash": "78c1206ee4ac5e3da9231cf207d90e33",
+    "semantic_hash": ""
+  },
+  "campus/src/hall/layout.ts": {
+    "mtime": 1797427602.2560825,
+    "seen": 1797428514.1113443,
+    "ast_hash": "595c2152cc33ae81af952b0ad9d6fb99",
+    "semantic_hash": ""
+  },
+  "campus/src/lib/shots.ts": {
+    "mtime": 1797425580.5250466,
+    "seen": 1797428514.1113784,
+    "ast_hash": "640212f004e3818fd999872cc2ca2f6a",
     "semantic_hash": ""
   },
   "campus/package-lock.json": {
