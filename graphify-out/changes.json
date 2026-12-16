@@ -1,5 +1,44 @@
 [
  {
+  "sha": "a38e1145b852359f827137fb8d2ed2b8e99ca500",
+  "title": "City data: add the Googleplex (Mountain View) area",
+  "date": "2026-12-16 07:34",
+  "diff": {
+   "nodes_before": 2680,
+   "nodes_after": 2679,
+   "edges_before": 6404,
+   "edges_after": 6403,
+   "edges_added": 1,
+   "edges_removed": 2,
+   "nodes_added": [
+    {
+     "label": "AREAS",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "עמק הסיליקון: איסוף OSM"
+    }
+   ],
+   "nodes_removed": [
+    {
+     "label": "BBOX",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "עמק הסיליקון: איסוף OSM"
+    },
+    {
+     "label": "CENTER",
+     "file": ".github/scripts/osm-city.mjs",
+     "community": "עמק הסיליקון: איסוף OSM"
+    }
+   ],
+   "nodes_added_count": 1,
+   "nodes_removed_count": 2,
+   "files_added": [],
+   "files_removed": [],
+   "files_touched": [
+    ".github/scripts/osm-city.mjs"
+   ]
+  }
+ },
+ {
   "sha": "d4d004f07252cf3865b2f8d7956f237f3e8e0e2e",
   "title": "City data: real Silicon Valley buildings from OpenStreetMap (monthly)",
   "date": "2026-12-16 07:16",
