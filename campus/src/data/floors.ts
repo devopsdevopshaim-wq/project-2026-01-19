@@ -47,10 +47,45 @@ interface PortfolioProject {
   tech: string[];
 }
 
+/**
+ * Floors served by this campus itself (not in SPIDER, so the portfolio sync never removes them):
+ * the market floor, the skills catalogue and the gallery of every site.
+ */
+const SELF = 'https://devopsdevopshaim-wq.github.io/project-2026-01-19/3d';
+export const LOCAL_PROJECTS: PortfolioProject[] = [
+  {
+    id: 'market-floor',
+    title: 'בורסה ומדדים — נתונים והמלצות',
+    desc: 'בורסת תל אביב חיה: מדדי ת"א 35 ו־125, דולר ואירו, 20 המניות הגדולות עם מגמות וסיכון, והמלצות מסוננות לפי הנתונים.',
+    category: 'data',
+    url: `${SELF}/market/`,
+    features: ['מדדים ומטבעות עם גרף 6 חודשים', 'טבלת מניות: יום, 3 ו־6 חודשים, ממוצע 50, תנודתיות', 'המלצות: מגמה יציבה ביחס לסיכון, רחוקות מהשיא, מגמת ירידה', 'מתעדכן כל רבע שעה בשעות המסחר'],
+    tech: ['Next.js', 'Yahoo Finance', 'GitHub Actions'],
+  },
+  {
+    id: 'skills-catalog',
+    title: 'קטלוג סקילים',
+    desc: 'כל הסקילים ל־Claude Code: מה מותקן בפרויקט, מה אפשר להוסיף, ופקודת התקנה מוכנה להעתקה לכל אחד.',
+    category: 'ai',
+    url: `${SELF}/skills/`,
+    features: ['הסקילים המותקנים, ישר מקבצי ה־SKILL.md', 'סקילים רשמיים של Anthropic להתקנה', 'פקודת התקנה להעתקה', 'חיפוש וסינון'],
+    tech: ['Claude Code', 'Agent Skills'],
+  },
+  {
+    id: 'sites-gallery',
+    title: 'גלריית האתרים',
+    desc: 'כל האתרים שלך במקום אחד: כרטיס לכל אתר עם תצוגה חיה, תכונות, טכנולוגיות, מצב ומעבר למפה.',
+    category: 'web',
+    url: `${SELF}/gallery/`,
+    features: ['כרטיס לכל אתר עם מצב חי', 'תצוגה חיה של האתר בתוך הכרטיס', 'סינון לפי קבוצה וחיפוש', 'מעבר לאתר במפה האמיתית'],
+    tech: ['Next.js'],
+  },
+];
+
 const categories = portfolio.categories as Record<string, string>;
 const order = Object.keys(categories);
 
-const sorted = (portfolio.projects as PortfolioProject[])
+const sorted = [...(portfolio.projects as PortfolioProject[]), ...LOCAL_PROJECTS.filter((l) => !(portfolio.projects as PortfolioProject[]).some((p) => p.id === l.id))]
   .slice()
   .sort((a, b) => {
     const ca = order.indexOf(a.category);

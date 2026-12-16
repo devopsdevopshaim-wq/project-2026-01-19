@@ -152,3 +152,70 @@ export function addGroundVariation<T extends THREE.Material>(mat: T, strength = 
   mat.customProgramCacheKey = () => `ground-var-${strength}`;
   return mat;
 }
+
+let glassTex: { map: THREE.CanvasTexture; orm: THREE.CanvasTexture } | null = null;
+/**
+ * Curtain-wall glass, 12 m × 8.6 m (4 panels, 2 floors): tall clear panes with slim aluminium
+ * mullions and a white floor slab / sun canopy at every floor, as on Apple Park. "orm" carries
+ * roughness (green) and metalness (blue): the panes are smooth mirrors, the slabs matte.
+ */
+export function glassTextures() {
+  if (glassTex) return glassTex;
+  const W = 512;
+  const H = 368; // 12 m × 8.6 m at ~42 px/m
+  const floorPx = H / 2;
+  const slab = 22;
+  const panel = W / 4;
+  const mull = 4;
+  const map = canvasTex(
+    W,
+    H,
+    (c, r) => {
+      for (let f = 0; f < 2; f++) {
+        const y0 = f * floorPx;
+        // the pane: dark blue-green glass, a little lighter towards the top (sky reflected)
+        for (let p = 0; p < 4; p++) {
+          const g = c.createLinearGradient(0, y0, 0, y0 + floorPx);
+          const k = r() * 0.06;
+          g.addColorStop(0, `rgb(${150 + k * 200},${178 + k * 200},${188 + k * 200})`);
+          g.addColorStop(1, `rgb(${96 + k * 150},${122 + k * 150},${132 + k * 150})`);
+          c.fillStyle = g;
+          c.fillRect(p * panel, y0, panel, floorPx);
+          c.fillStyle = 'rgba(205,212,218,0.95)';
+          c.fillRect(p * panel, y0, mull, floorPx); // mullion
+        }
+        // white slab and canopy edge at the floor line, with its shadow on the glass below
+        c.fillStyle = '#eef0ee';
+        c.fillRect(0, y0 + floorPx - slab, W, slab);
+        c.fillStyle = 'rgba(255,255,255,0.9)';
+        c.fillRect(0, y0 + floorPx - slab, W, 3);
+        const sh = c.createLinearGradient(0, y0, 0, y0 + 26);
+        sh.addColorStop(0, 'rgba(0,0,0,0.35)');
+        sh.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = sh;
+        c.fillRect(0, y0, W, 26);
+      }
+    },
+    71,
+  );
+  const orm = canvasTex(
+    W,
+    H,
+    (c) => {
+      // R unused, G = roughness, B = metalness
+      c.fillStyle = 'rgb(0,8,120)'; // panes: smooth, half mirror (light glass that still shows a little of what is behind)
+      c.fillRect(0, 0, W, H);
+      for (let f = 0; f < 2; f++) {
+        const y0 = f * floorPx;
+        c.fillStyle = 'rgb(0,150,0)';
+        c.fillRect(0, y0 + floorPx - slab, W, slab);
+        c.fillStyle = 'rgb(0,90,200)';
+        for (let p = 0; p < 4; p++) c.fillRect(p * panel, y0, mull, floorPx);
+      }
+    },
+    72,
+  );
+  orm.colorSpace = THREE.NoColorSpace;
+  glassTex = { map, orm };
+  return glassTex;
+}

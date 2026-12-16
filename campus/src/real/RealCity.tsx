@@ -9,7 +9,7 @@ import JarvisPanel from '@/hud/JarvisPanel';
 import { setSiteNavigator } from '@/lib/jarvis/brain';
 import { AREAS, assignHosts, isArea, loadLinks, selectSite, siteByKey, stepSite, useNav, type AreaId } from './sites';
 import { NavPanel, SiteCard } from './NavPanel';
-import { buildCity, type CityData } from './geometry';
+import { buildCity, type CityBuilding, type CityData } from './geometry';
 import { CityMeshes, Clock, Effects, Ground, Lights, Sky } from './World';
 import { CameraFly, LinkArcs, OVERVIEW, SignProjector, SiteMarkers, SiteSigns } from './Sites3D';
 
@@ -30,10 +30,26 @@ function dataUrl(area: AreaId) {
   return base + AREAS[area].file;
 }
 
+/** Apple Park and Apple's buildings around it: curtain-wall glass (not the old barn on the grounds). */
+const isAppleGlass = (b: CityBuilding) => {
+  if (b.k === 'house') return false;
+  const n = b.n ?? '';
+  if (/barn/i.test(n)) return false;
+  if (/apple|tantau/i.test(n)) return true;
+  let x = 0;
+  let z = 0;
+  for (let i = 0; i < b.o.length; i += 2) {
+    x += b.o[i];
+    z += b.o[i + 1];
+  }
+  const k = b.o.length / 2;
+  return Math.hypot(x / k, z / k) < 460;
+};
+
 const MAP_EXAMPLES = ['איפה החניון הרובוטי?', 'איזה אתר לחשבונות הבית?', 'קח אותי לטוטו', 'מה מקושר לספיידר?', 'מבט מהרחוב', 'הבא', 'מה המצב בבורסה?'];
 
 function Scene({ data, area, low }: { data: CityData; area: AreaId; low: boolean }) {
-  const city = useMemo(() => buildCity(data), [data]);
+  const city = useMemo(() => buildCity(data, area === 'apple' ? isAppleGlass : undefined), [data, area]);
   const hosts = useMemo(() => assignHosts(area, city.candidates), [area, city]);
   return (
     <>

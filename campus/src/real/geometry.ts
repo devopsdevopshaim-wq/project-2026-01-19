@@ -239,11 +239,12 @@ export interface Host {
   holes?: Ring[];
 }
 
-export function buildCity(d: CityData) {
+/** glass: which buildings get a curtain-wall glass façade (Apple Park's, in the Apple area). */
+export function buildCity(d: CityData, glass?: (b: CityBuilding) => boolean) {
   // most homes are mapped as plain "building=yes": a small, low footprint is a house
   for (const b of d.buildings) if (b.k === 'office' && b.h <= 9 && Math.abs(signedArea(b.o)) < 450) b.k = 'house';
 
-  const wall = { house: buf(), apt: buf(), office: buf() };
+  const wall = { house: buf(), apt: buf(), office: buf(), glass: buf() };
   const roofFlat = buf();
   const roofTiles = buf();
   const plant: number[] = []; // rooftop units: x, y, z, sx, sz
@@ -262,12 +263,18 @@ export function buildCity(d: CityData) {
       flat(roofTiles, b.o, b.i, y1, roofTint, 0.25);
       return;
     }
+    const isGlass = !!glass?.(b);
     const floor = b.k === 'apt' ? 3.1 : 3.6;
     tint.setHSL(0.58, 0.03, 0.82 + r * 0.18);
-    const w = wall[b.k];
-    walls(w, b.o, y0, y1, false, tint, TILE_U, floor * 6);
-    for (const h of b.i || []) walls(w, h, y0, y1, true, tint, TILE_U, floor * 6);
-    roofTint.setHSL(0.6, 0.02, 0.32 + r * 0.16);
+    const w = isGlass ? wall.glass : wall[b.k];
+    // glass tile: 4 panels × 3 m wide, 2 floors × 4.3 m high
+    const [tu, tv] = isGlass ? [GLASS_U, GLASS_V] : [TILE_U, floor * 6];
+    if (isGlass) tint.set('#ffffff');
+    walls(w, b.o, y0, y1, false, tint, tu, tv);
+    for (const h of b.i || []) walls(w, h, y0, y1, true, tint, tu, tv);
+    // glass buildings: a roof of solar panels (Apple Park), others plain grey
+    if (isGlass) roofTint.setHSL(0.6, 0.12, 0.22 + r * 0.05);
+    else roofTint.setHSL(0.6, 0.02, 0.32 + r * 0.16);
     flat(roofFlat, b.o, b.i, y1, roofTint);
     // air-handling units and vents on larger flat roofs
     const a = Math.abs(signedArea(b.o));
@@ -412,6 +419,7 @@ export function buildCity(d: CityData) {
       house: geometry(wall.house),
       apt: geometry(wall.apt),
       office: geometry(wall.office),
+      glass: geometry(wall.glass),
     },
     roofFlat: geometry(roofFlat, false),
     roofTiles: geometry(roofTiles),
@@ -433,6 +441,8 @@ export function buildCity(d: CityData) {
   };
 }
 const CELL = 50;
+const GLASS_U = 12;
+const GLASS_V = 8.6;
 export type City = ReturnType<typeof buildCity>;
 
 function near(city: City, x0: number, z0: number, x1: number, z1: number) {

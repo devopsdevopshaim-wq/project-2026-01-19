@@ -9,7 +9,7 @@ import { asset } from '@/lib/utils';
 import { TIME } from '@/three/shared';
 import { Instanced, mat4, useTreeParts, type Variant } from '@/three/world/Foliage';
 import { rand, type City } from './geometry';
-import { addGroundVariation, houseWallTexture, shingleTexture } from './textures';
+import { addGroundVariation, glassTextures, houseWallTexture, shingleTexture } from './textures';
 import type { Host } from './sites';
 
 /** Advances the shared shader clock (wind in the trees). */
@@ -278,6 +278,11 @@ export function CityMeshes({ city, hosts, low }: { city: City; hosts: Map<string
   const apt = useFacade('brick');
   const office = useFacade('modern');
   const house = useMemo(() => new THREE.MeshStandardMaterial({ map: houseWallTexture(), vertexColors: true, roughness: 0.92 }), []);
+  // real glass: mirror-smooth panes that reflect the sky, white slabs between the floors
+  const glass = useMemo(() => {
+    const { map, orm } = glassTextures();
+    return new THREE.MeshPhysicalMaterial({ map, roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1, envMapIntensity: 1.6, clearcoat: 1, clearcoatRoughness: 0.03, vertexColors: true });
+  }, []);
   const tiles = useMemo(() => new THREE.MeshStandardMaterial({ map: shingleTexture(), vertexColors: true, roughness: 0.95 }), []);
   const [parkMap, parkNormal] = useGrass(1);
   const park = useMemo(
@@ -294,6 +299,7 @@ export function CityMeshes({ city, hosts, low }: { city: City; hosts: Map<string
       <mesh geometry={city.walls.house} material={house} castShadow={shadow} receiveShadow={shadow} />
       <mesh geometry={city.walls.apt} material={apt} castShadow={shadow} receiveShadow={shadow} />
       <mesh geometry={city.walls.office} material={office} castShadow={shadow} receiveShadow={shadow} />
+      <mesh geometry={city.walls.glass} material={glass} castShadow={shadow} receiveShadow={shadow} />
       <mesh geometry={city.roofTiles} material={tiles} castShadow={shadow} receiveShadow={shadow} />
       <mesh geometry={city.roofFlat} castShadow={shadow} receiveShadow={shadow}>
         <meshStandardMaterial vertexColors roughness={0.85} />
