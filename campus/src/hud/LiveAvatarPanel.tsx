@@ -11,7 +11,7 @@ import { useJarvis } from '@/store/useJarvis';
  * on a click and ends by itself after five quiet minutes.
  */
 export default function LiveAvatarPanel({ className = 'left-3 top-36' }: { className?: string }) {
-  const { state, error, video, speaking, start, stop } = useLiveAvatar();
+  const { state, error, video, speaking, note, start, stop } = useLiveAvatar();
   const box = useRef<HTMLDivElement>(null);
   const [q, setQ] = useState('');
   useEffect(() => {
@@ -60,6 +60,7 @@ export default function LiveAvatarPanel({ className = 'left-3 top-36' }: { class
         {!video && <Loader2 className="absolute inset-0 m-auto size-6 animate-spin text-slate-400" />}
         <span className={`absolute start-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-bold ${speaking ? 'bg-rose-400 text-slate-950' : 'bg-black/60 text-slate-200'}`}>{speaking ? 'מדברת…' : 'בשידור חי'}</span>
       </div>
+      {note && <p role="status" className="px-2 pt-2 text-xs leading-snug text-amber-200">{note}</p>}
       <div className="flex items-center gap-1.5 p-2">
         <input
           value={q}

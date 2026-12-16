@@ -25,6 +25,8 @@ interface LiveAvatar {
   /** the <video> the avatar plays in (also the 3D screen's source) */
   video: HTMLVideoElement | null;
   speaking: boolean;
+  /** why the last line was not spoken (shown under the video) */
+  note: string;
   start: () => Promise<void>;
   stop: () => void;
   say: (text: string) => void;
@@ -84,7 +86,13 @@ export const useLiveAvatar = create<LiveAvatar>((set, get) => {
     const text = queue.shift()!;
     try {
       const r = await api({ action: 'speak', text });
-      if (r?.ok && r.audio) {
+      if (!r?.ok || !r.audio) {
+        const e = String(r?.error || '');
+        set({ note: /429/.test(e) ? 'מכסת הקול החינמית של Gemini נגמרה לעכשיו. התשובה מופיעה בצ׳אט של ג׳רוויס; נסה שוב מאוחר יותר.'
+          : e === 'limit' ? 'יותר מדי משפטים בדקה. חכה רגע ושאל שוב.'
+          : `הקול לא נוצר (${e.slice(0, 40) || 'שגיאה'}). התשובה מופיעה בצ׳אט של ג׳רוויס.` });
+      } else {
+        set({ note: '' });
         const bin = atob(r.audio);
         const a = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
@@ -96,7 +104,7 @@ export const useLiveAvatar = create<LiveAvatar>((set, get) => {
         await new Promise((ok) => setTimeout(ok, (a.length / 48000) * 1000));
       }
     } catch {
-      /* one line lost; the call goes on */
+      set({ note: 'הקול לא הגיע מהשרת. התשובה מופיעה בצ׳אט של ג׳רוויס.' });
     }
     playing = false;
     set({ speaking: false });
@@ -107,6 +115,7 @@ export const useLiveAvatar = create<LiveAvatar>((set, get) => {
     error: '',
     video: null,
     speaking: false,
+    note: '',
     say: (text) => {
       if (get().state !== 'live') return;
       bump();
@@ -143,7 +152,7 @@ export const useLiveAvatar = create<LiveAvatar>((set, get) => {
         set({ state: 'error', error: 'צריך להתחבר קודם לאתר SPIDER (באותו דפדפן). אחרי ההתחברות חזור לכאן ולחץ שוב.' });
         return;
       }
-      set({ state: 'connecting', error: '' });
+      set({ state: 'connecting', error: '', note: '' });
       try {
         const st = await api({ action: 'status' });
         if (!st?.available) throw new Error(REASON[st?.reason] || 'השיחה לא זמינה כרגע.');
