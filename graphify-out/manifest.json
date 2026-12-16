@@ -228,10 +228,10 @@
     "semantic_hash": "2d05b6946e306ef72f836882bb461cb9"
   },
   "campus/src/data/floors.ts": {
-    "mtime": 1797251778.7785504,
-    "seen": 1797415309.8066149,
-    "ast_hash": "c4aab43a04db4699dab01d57d780f532",
-    "semantic_hash": "c4aab43a04db4699dab01d57d780f532"
+    "mtime": 1797422654.8881204,
+    "seen": 1797423936.4583473,
+    "ast_hash": "b067d3fc7f9fe37e2bb54281923e0923",
+    "semantic_hash": ""
   },
   "campus/src/data/portfolio.json": {
     "mtime": 1797251778.7785504,
@@ -996,9 +996,9 @@
     "semantic_hash": "6e1cdd03fcfb35962d15059453c9bdce"
   },
   "campus/README.md": {
-    "mtime": 1797413029.112039,
-    "seen": 1797415309.80677,
-    "ast_hash": "d34720c6341510d84bfc3d8999b65c4f",
+    "mtime": 1797422934.927036,
+    "seen": 1797423936.4585345,
+    "ast_hash": "ce83c700697f3b8921fd01b83894c607",
     "semantic_hash": ""
   },
   "game/index.html": {
@@ -1224,9 +1224,9 @@
     "semantic_hash": ""
   },
   "campus/src/real/RealCity.tsx": {
-    "mtime": 1797414435.682998,
-    "seen": 1797415309.806662,
-    "ast_hash": "9acf51cf25d34108b493ce31a0d6b85d",
+    "mtime": 1797422637.0284507,
+    "seen": 1797423936.4584196,
+    "ast_hash": "f5f628a55345df7eae2e9fec49bfda6f",
     "semantic_hash": ""
   },
   ".github/scripts/osm-city.mjs": {
@@ -1272,21 +1272,63 @@
     "semantic_hash": ""
   },
   "campus/src/real/World.tsx": {
-    "mtime": 1797411873.180146,
-    "seen": 1797415309.8066645,
-    "ast_hash": "828f8c7000a043bca39278616edded7d",
+    "mtime": 1797422637.0281703,
+    "seen": 1797423936.4584215,
+    "ast_hash": "ebed9ac682b1468b2de4eb98378ad5ea",
     "semantic_hash": ""
   },
   "campus/src/real/geometry.ts": {
-    "mtime": 1797415026.8796651,
-    "seen": 1797415309.8066654,
-    "ast_hash": "8d81323cc122794ad3b327a521bcf282",
+    "mtime": 1797422637.0272224,
+    "seen": 1797423936.4584224,
+    "ast_hash": "176cad3330bb20259bf9833acf185731",
     "semantic_hash": ""
   },
   "campus/src/real/textures.ts": {
-    "mtime": 1797411814.388144,
-    "seen": 1797415309.8066673,
-    "ast_hash": "6e2e297dddfa82f41379d5650604bd79",
+    "mtime": 1797423361.3150506,
+    "seen": 1797423936.4584246,
+    "ast_hash": "09607da97e138eb6b3ee7c205bffa68a",
+    "semantic_hash": ""
+  },
+  "campus/src/app/gallery/page.tsx": {
+    "mtime": 1797422735.5214617,
+    "seen": 1797423936.4583347,
+    "ast_hash": "8723b15a0c38b94dd6226b585d478a3a",
+    "semantic_hash": ""
+  },
+  "campus/src/app/market/page.tsx": {
+    "mtime": 1797422735.5180228,
+    "seen": 1797423936.4583383,
+    "ast_hash": "b42fa20b2964294080f0918a5d226515",
+    "semantic_hash": ""
+  },
+  "campus/src/app/skills/page.tsx": {
+    "mtime": 1797422735.5201602,
+    "seen": 1797423936.458342,
+    "ast_hash": "db0954cfae99a2aa44fa56f0628f7f4e",
+    "semantic_hash": ""
+  },
+  "campus/src/floors/FloorShell.tsx": {
+    "mtime": 1797422718.9613876,
+    "seen": 1797423936.4583504,
+    "ast_hash": "436face075f472d50a8ee189e6a96e21",
+    "semantic_hash": ""
+  },
+  "campus/src/floors/MarketFloor.tsx": {
+    "mtime": 1797422711.5353236,
+    "seen": 1797423936.4583514,
+    "ast_hash": "1fe2daa86113d50a57eae51de9f616c5",
+    "semantic_hash": ""
+  },
+  "campus/src/floors/SitesGallery.tsx": {
+    "mtime": 1797422824.0965712,
+    "seen": 1797423936.4583523,
+    "ast_hash": "f17e77b22dc60eb3d4f1236e390d90f2",
+    "semantic_hash": ""
+  },
+  "campus/src/floors/SkillsCatalog.tsx": {
+    "mtime": 1797422788.65739,
+    "seen": 1797423936.458353,
+    "ast_hash": "bd1e03bdf1d995e2203d5236b9b4bfee",
     "semantic_hash": ""
   },
   "campus/package-lock.json": {
