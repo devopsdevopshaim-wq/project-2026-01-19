@@ -18,9 +18,28 @@ const old = fs.existsSync(manifestFile) ? JSON.parse(fs.readFileSync(manifestFil
 const fileOf = (key) => `shots/${key.replace(/[^a-z0-9-]/gi, '_')}.jpg`;
 const sleepy = (u) => /\.onrender\.com$/.test(new URL(u).hostname);
 
+/** When the page itself can't be shot, the site's own share picture (og:image) stands in. */
+async function previewImage(page, file) {
+  try {
+    const src = await page.evaluate(() => document.querySelector('meta[property="og:image"],meta[name="twitter:image"]')?.content || '');
+    if (!src) return false;
+    const r = await page.context().request.get(new URL(src, page.url()).href, { timeout: 20000 });
+    if (!r.ok()) return false;
+    const img = await page.context().newPage();
+    await img.setContent(`<body style="margin:0;background:#0b1020"><img src="data:${r.headers()['content-type'] || 'image/png'};base64,${(await r.body()).toString('base64')}" style="width:1280px;height:800px;object-fit:cover"></body>`);
+    await img.waitForTimeout(500);
+    await img.screenshot({ path: path.join(outDir, file), type: 'jpeg', quality: 72 });
+    await img.close();
+    console.log(`  ${page.url()}: used its og:image`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 0.5, locale: 'he-IL', colorScheme: 'dark', userAgent: undefined });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 0.5, locale: 'he-IL', colorScheme: 'dark' });
   const byUrl = new Map();
   for (const s of sites) {
     if (!byUrl.has(s.url)) byUrl.set(s.url, []);
@@ -35,19 +54,33 @@ const sleepy = (u) => /\.onrender\.com$/.test(new URL(u).hostname);
       const page = await ctx.newPage();
       const file = fileOf(keys[0]);
       let ok = false;
-      try {
-        // free Render services wake up slowly: give them a minute and a half
-        const r = await page.goto(url, { waitUntil: 'load', timeout: sleepy(url) ? 90000 : 40000 });
-        await page.waitForLoadState('networkidle', { timeout: 12000 }).catch(() => {});
-        await page.waitForTimeout(2500); // fonts, entrance animations
-        if (r && r.status() < 400) {
-          await page.screenshot({ path: path.join(outDir, file), type: 'jpeg', quality: 72 });
-          ok = true;
+      // free Render services answer 502/503 while they wake up: try again, up to three times
+      for (let attempt = 0; attempt < (sleepy(url) ? 3 : 2) && !ok; attempt++) {
+        try {
+          const r = await page.goto(url, { waitUntil: 'load', timeout: sleepy(url) ? 120000 : 45000 });
+          await page.waitForLoadState('networkidle', { timeout: 12000 }).catch(() => {});
+          await page.waitForTimeout(sleepy(url) ? 6000 : 2500); // fonts, entrance animations
+          const st = r ? r.status() : 0;
+          if (st && st < 400) {
+            await page.screenshot({ path: path.join(outDir, file), type: 'jpeg', quality: 72 });
+            ok = true;
+          } else {
+            console.log(`  ${url}: HTTP ${st} (try ${attempt + 1})`);
+            if (!ok && st) ok = await previewImage(page, file);
+            if (!ok) await page.waitForTimeout(20000);
+          }
+        } catch (e) {
+          console.log(`  ${url}: ${String(e.message || e).split('\n')[0]} (try ${attempt + 1})`);
         }
-      } catch (e) {
-        console.log(`  ${url}: ${String(e.message || e).split('\n')[0]}`);
       }
       await page.close();
+      // a site that refuses automated browsers can get a screenshot by hand: campus/public/shots-manual/<key>.jpg
+      const manual = keys.map((k) => path.join(__dirname, '..', 'public', 'shots-manual', `${k.replace(/[^a-z0-9-]/gi, '_')}.jpg`)).find((f) => fs.existsSync(f));
+      if (!ok && manual) {
+        fs.copyFileSync(manual, path.join(outDir, file));
+        ok = true;
+        console.log(`  ${url}: used the hand-made screenshot`);
+      }
       const at = new Date().toISOString();
       for (const k of keys) {
         if (ok) shots[k] = { file, at, ok: true };

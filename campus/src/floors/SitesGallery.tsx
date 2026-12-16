@@ -1,42 +1,19 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { ExternalLink, Eye, EyeOff, MapPin, Search } from 'lucide-react';
+import { Box, ExternalLink, Eye, EyeOff, MapPin, Search } from 'lucide-react';
 import { getStatus, isUp, requestCheck, statusText, STATUS_COLOR, useStatusStore } from '@/lib/status';
 import { canEmbed, floorById } from '@/data/floors';
 import { placedBuildings } from '@/lib/layout';
 import { SITES, type RealSite } from '@/real/sites';
 import { asset, cn } from '@/lib/utils';
 import { FloorShell } from './FloorShell';
+import { useShots, type Shot } from '@/lib/shots';
 
 /**
  * The gallery floor: every site in one place. A card per site with its screenshot (weekly), its live
  * state, what it does, its features and technologies; a live preview inside the card on request; open it, or fly to it
  * on the real-city map.
  */
-
-/* ---------- screenshots (weekly, by .github/workflows/site-shots.yml, on the 'site-shots' branch) ---------- */
-
-const SHOTS = 'https://raw.githubusercontent.com/devopsdevopshaim-wq/project-2026-01-19/site-shots/';
-interface Shot {
-  file: string;
-  at: string;
-  /** false: this week's attempt failed, the picture is from an earlier week */
-  ok: boolean;
-}
-/** ?shotsBase= points at another copy (tests). */
-const shotsBase = () => (typeof location === 'undefined' ? SHOTS : new URLSearchParams(location.search).get('shotsBase') || SHOTS);
-
-function useShots() {
-  const [shots, setShots] = useState<{ base: string; v: string; shots: Record<string, Shot> } | null>(null);
-  useEffect(() => {
-    const base = shotsBase();
-    fetch(base + 'shots.json', { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d?.shots && setShots({ base, v: String(Date.parse(d.updated) || 0), shots: d.shots }))
-      .catch(() => {});
-  }, []);
-  return shots;
-}
 
 const hostOf = (u: string) => {
   try {
@@ -179,7 +156,16 @@ export default function SitesGallery() {
   const upCount = SITES.filter((s) => s.url && isUp(getStatus(results, s.url))).length;
 
   return (
-    <FloorShell title="גלריית האתרים" subtitle={`${SITES.length} אתרים · ${upCount} פעילים עכשיו`} color="#60a5fa">
+    <FloorShell
+      title="גלריית האתרים"
+      subtitle={`${SITES.length} אתרים · ${upCount} פעילים עכשיו`}
+      color="#60a5fa"
+      actions={
+        <a href={asset('/hall/')} className="flex items-center gap-1.5 rounded-lg bg-sky-400 px-3 py-1.5 text-sm font-bold text-slate-950 hover:bg-sky-300">
+          <Box className="size-4" /> אולם בתלת ממד
+        </a>
+      }
+    >
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="relative min-w-56 flex-1">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
