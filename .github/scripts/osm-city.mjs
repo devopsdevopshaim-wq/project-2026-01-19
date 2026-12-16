@@ -2,11 +2,22 @@
 // One Overpass query for Cupertino around Apple Park: every building footprint with its height
 // (height tag, else levels, else a typical height for its type), the roads, parks and water.
 // Coordinates are projected to metres around the centre: x east, z south (three.js: north = −z).
-// Usage: node osm-city.mjs out.json
+// Usage: node osm-city.mjs <area> out.json   (area: apple | googleplex)
 import { writeFileSync } from 'node:fs';
 
-const CENTER = { lat: 37.3349, lon: -122.009 };
-const BBOX = [37.3215, -122.0265, 37.3455, -121.9925]; // S, W, N, E (~3 × 2.7 km)
+const AREAS = {
+  // Cupertino around Apple Park (~3 × 2.7 km)
+  apple: { place: 'Cupertino, Silicon Valley (Apple Park)', center: { lat: 37.3349, lon: -122.009 }, bbox: [37.3215, -122.0265, 37.3455, -121.9925] },
+  // Mountain View around the Googleplex and Bay View (~3.4 × 2.5 km)
+  googleplex: { place: 'Mountain View, Silicon Valley (Googleplex)', center: { lat: 37.4205, lon: -122.0835 }, bbox: [37.4085, -122.1025, 37.4325, -122.0645] },
+};
+const AREA = AREAS[process.argv[2]];
+if (!AREA) {
+  console.error(`unknown area "${process.argv[2]}": ${Object.keys(AREAS).join(', ')}`);
+  process.exit(1);
+}
+const CENTER = AREA.center;
+const BBOX = AREA.bbox; // S, W, N, E
 const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 const b = BBOX.join(',');
 const QUERY = `[out:json][timeout:120];
@@ -106,7 +117,7 @@ for (const el of data.elements) {
 const out = {
   updated: new Date().toISOString(),
   source: 'OpenStreetMap contributors (ODbL)',
-  place: 'Cupertino, Silicon Valley (Apple Park)',
+  place: AREA.place,
   center: CENTER,
   bbox: BBOX,
   buildings,
@@ -114,7 +125,7 @@ const out = {
   green,
   water,
 };
-writeFileSync(process.argv[2] || 'city.json', JSON.stringify(out));
+writeFileSync(process.argv[3] || 'city.json', JSON.stringify(out));
 console.log(`buildings ${buildings.length}, roads ${roads.length}, green ${green.length}, water ${water.length}; named: ${buildings.filter((x) => x.n).length}`);
 if (buildings.length < 200) {
   console.error('too few buildings: not publishing');
