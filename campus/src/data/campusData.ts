@@ -77,6 +77,7 @@ const OFFICE_URL = 'https://smart-office-assistant.onrender.com/';
 const MAGNETS_URL = `${GH}/devops-hub/frame-studio/`;
 const PARKING_URL = `${GH}/devops-hub/robotic-parking/`;
 const FINANCE_URL = `${GH}/devops-hub/finance-hub/`;
+const FREE_TOOLS_URL = `${GH}/project-2026-01-19/free-tools/`;
 
 export const buildings: BuildingDef[] = [
   {
@@ -316,6 +317,67 @@ export const buildings: BuildingDef[] = [
         kind: 'lab',
         description: '24 מחקרים: יחידות, כלכלה, צבא ויכולות מיוחדות.',
         actions: [{ type: 'status', label: 'בדיקת זמינות', url: GAME_URL }],
+      },
+    ],
+  },
+  {
+    id: 'free-tools',
+    name: 'ספריית הכלים החינמיים',
+    tagline: '69 כלים חינמיים: AI, עיצוב, עריכה ותובנות',
+    url: FREE_TOOLS_URL,
+    color: '#00a862',
+    archetype: 'terraces',
+    icon: 'Library',
+    rooms: [
+      {
+        id: 'catalog',
+        name: 'הספרייה',
+        kind: 'preview',
+        description: 'כל 69 הכלים עם חיפוש, סינון וקישור לאתר הרשמי של כל אחד.',
+        actions: [
+          { type: 'embed', label: 'תצוגה חיה בתוך הקמפוס', url: FREE_TOOLS_URL },
+          { type: 'open-url', label: 'פתח בלשונית חדשה', url: FREE_TOOLS_URL },
+          { type: 'status', label: 'בדיקת זמינות', url: FREE_TOOLS_URL },
+        ],
+      },
+      {
+        id: 'ai',
+        name: 'AI במקום מנויים',
+        kind: 'dashboard',
+        description: '14 חלופות חינמיות, כל אחת לצד הכלי בתשלום שהיא מחליפה.',
+        actions: [{ type: 'open-url', label: 'לחלופות', url: `${FREE_TOOLS_URL}#cat-ai` }],
+      },
+      {
+        id: 'content',
+        name: 'מערכת תוכן עם Claude',
+        kind: 'lab',
+        description: 'Remotion, Whisper, HyperFrames, yt-dlp ועוד: הכלים שנותנים ל-Claude לערוך, לשמוע ולהנפיש.',
+        actions: [{ type: 'open-url', label: 'לכלי מערכת התוכן', url: `${FREE_TOOLS_URL}#cat-content` }],
+      },
+      {
+        id: 'design',
+        name: 'עיצוב ועריכה',
+        kind: 'clients',
+        description: 'עיצוב וגרפיקה, עריכת תמונות, ועריכת וידאו וסאונד.',
+        actions: [
+          { type: 'open-url', label: 'עיצוב וגרפיקה', url: `${FREE_TOOLS_URL}#cat-design` },
+          { type: 'open-url', label: 'עריכת תמונות', url: `${FREE_TOOLS_URL}#cat-photo` },
+          { type: 'open-url', label: 'עריכת וידאו וסאונד', url: `${FREE_TOOLS_URL}#cat-video` },
+        ],
+      },
+      {
+        id: 'insights',
+        name: 'תובנות ואנליטיקה',
+        kind: 'analytics',
+        description: 'Google Analytics, Search Console, Trends, Clarity ועוד.',
+        actions: [{ type: 'open-url', label: 'לכלי התובנות', url: `${FREE_TOOLS_URL}#cat-insights` }],
+      },
+      {
+        id: 'local',
+        name: 'AI מקומי',
+        kind: 'data',
+        description: 'Wan2GP, ComfyUI, Ollama ו-LM Studio, שרצים על המחשב בלי מנוי.',
+        actions: [{ type: 'open-url', label: 'לכלי ה-AI המקומי', url: `${FREE_TOOLS_URL}#cat-local` }],
       },
     ],
   },
