@@ -14,6 +14,7 @@ from .router import route
 from .rules import Rules
 from .schematic import schematic_svg
 from .templates import TEMPLATES
+from . import freeform
 
 EXAMPLE = {"id": "astable555", "example": True, "title": "דוגמה: מהבהב לד עם NE555", "text": "", "created": 0}
 _cache: dict = {}
@@ -33,9 +34,107 @@ def get_design(did: str) -> dict:
 def _make(d):
     if d.get("example"):
         return astable555.build(), None
-    c = TEMPLATES[d["template"]]["fn"](**d["params"])
+    if d.get("type") == "free":
+        c, _ = freeform.build(d["spec"])
+    else:
+        c = TEMPLATES[d["template"]]["fn"](**d["params"])
     c.schematic_svg = schematic_svg(c)
     return c, "auto"
+
+
+def spec_of(did: str) -> dict:
+    """Editable free-circuit spec of any design (templates and the example included)."""
+    d = get_design(did)
+    if d.get("type") == "free":
+        return d["spec"]
+    c, *_ = build(did)
+    return freeform.to_spec(c)
+
+
+def _save_design(d):
+    saved = [x for x in store.load("designs.json", []) if x["id"] != d["id"]]
+    saved.insert(0, d)
+    store.save("designs.json", saved[:60])
+    _cache.pop(d["id"], None)
+
+
+def create_free(spec: dict, text="", source="free", understood=None, parent=None, title=None, changes=None) -> dict:
+    """Check a spec (ERC-level errors are returned, not saved) and save it as a design."""
+    try:
+        c, remarks = freeform.build(spec)
+    except (ValueError, KeyError, TypeError) as e:
+        return {"ok": False, "reason": str(e)}
+    spec = freeform.to_spec(c)
+    d = {"id": uuid.uuid4().hex[:8], "type": "free", "spec": spec, "text": text,
+         "understood": (understood or []) + remarks, "source": source, "created": time.time(),
+         "title": title or c.title_he or "מעגל חופשי", "parent": parent, "changes": changes or []}
+    _save_design(d)
+    try:
+        build(d["id"])
+    except Exception as e:
+        delete(d["id"])
+        return {"ok": False, "reason": f"לא ניתן לבנות את הכרטיס: {e}"}
+    return {"ok": True, "id": d["id"], "remarks": remarks}
+
+
+def import_kicad(filename: str, content: str) -> dict:
+    from .kicad_import import import_file
+    try:
+        spec, report = import_file(filename, content)
+    except ValueError as e:
+        return {"ok": False, "reason": str(e)}
+    spec.setdefault("title", f"ייבוא KiCad: {filename}")
+    res = create_free(spec, text=filename, source="kicad", understood=report, title=f"KiCad: {filename}")
+    return res | {"report": report}
+
+
+def _board_builder():
+    R = Rules()
+
+    def bb(c):
+        board = None
+        for spacing in (1.0, 1.6, 2.4):
+            place(c, spacing)
+            board = route(c, R)
+            if not board.unrouted:
+                break
+        return board, run_drc(board, R)
+    return bb
+
+
+def review(did: str, use_ai=False) -> dict:
+    from .review import review as rv
+    return rv(spec_of(did), use_ai, store.settings())
+
+
+def apply_recommendations(did: str, recs: list[dict]) -> dict:
+    """Apply recommendations chosen by the user -> new design version."""
+    from .review import apply_actions
+    spec, log = spec_of(did), []
+    for r in recs:
+        spec, changes = apply_actions(spec, r.get("actions", []))
+        log.append({"title": r.get("title", ""), "changes": changes, "kept": True})
+    d = get_design(did)
+    return create_free(spec, text=d.get("text", ""), source="improved", parent=did,
+                       title=(d.get("title") or "") + " (משופר)", changes=log,
+                       understood=[f"{e['title']}: " + "; ".join(e["changes"]) for e in log])
+
+
+def auto_improve(did: str, use_ai=False) -> dict:
+    from .review import auto_improve as ai_loop
+    d = get_design(did)
+    res = ai_loop(spec_of(did), _board_builder(), use_ai, store.settings())
+    out = {"before": res["before"], "after": res["after"], "log": res["log"], "changed": res["changed"],
+           "remaining": res["remaining"]}
+    if res["changed"]:
+        kept = [e for e in res["log"] if e.get("kept")]
+        made = create_free(res["spec"], text=d.get("text", ""), source="improved", parent=did,
+                           title=(d.get("title") or "") + " (שיפור אוטומטי)", changes=res["log"],
+                           understood=[f"{e['title']}: " + "; ".join(e.get("changes", [])) for e in kept])
+        out |= {"ok": made["ok"], "id": made.get("id"), "reason": made.get("reason")}
+    else:
+        out |= {"ok": True, "id": None}
+    return out
 
 
 def build(did: str = "astable555"):
@@ -67,6 +166,8 @@ def summary(did: str = "astable555") -> dict:
     return {
         "id": did, "name": c.name, "title": c.title_he, "description": c.description_he, "notes": c.notes,
         "request": d.get("text", ""), "understood": d.get("understood", []), "source": d.get("source", ""),
+        "type": d.get("type", "example" if d.get("example") else "template"), "parent": d.get("parent"),
+        "changes": d.get("changes", []),
         "board": {"w": c.board_w, "h": c.board_h, "layers": 2},
         "supply": c.supply, "lab": c.lab,
         "parts": [{"ref": p.ref, "kind": p.kind, "value": p.value, "footprint": p.footprint.name, "lcsc": p.lcsc,
@@ -103,6 +204,22 @@ def create(text: str = "", template: str | None = None, params: dict | None = No
         if res is None or (res.get("template") is None and not use_ai):
             res = parse(text)
             source = "offline"
+        if res.get("template") is None and use_ai and not info["ai_error"]:
+            from .ai import AIError, generate_free
+            try:
+                g = generate_free(text, store.settings())
+            except AIError as e:
+                info["ai_error"] = str(e); g = None
+            except Exception as e:
+                info["ai_error"] = f"תשובת ה-AI לא תקינה ({e})."; g = None
+            if g and g.get("spec"):
+                made = create_free(g["spec"], text=text, source=f"ai-free:{g.get('model', '')}",
+                                   understood=["אין תבנית מתאימה, ולכן ה-AI תכנן מעגל חופשי. המעגל נבדק (ERC, מעבדה) - בדוק את ההערות."] + g.get("understood", []))
+                if made["ok"]:
+                    return made | info
+                info["ai_error"] = "ה-AI הציע מעגל לא תקין: " + made["reason"]
+            elif g:
+                res = {"template": None, "reason": g.get("reason", ""), "understood": g.get("understood", [])}
         if res.get("template") is None:
             return {"ok": False, "reason": res.get("reason", ""), "understood": res.get("understood", []), **info}
     if res["template"] not in TEMPLATES:

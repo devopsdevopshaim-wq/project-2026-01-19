@@ -11,10 +11,12 @@
   <div class="brand"><span class="logo">⌁</span> PCBForge <small id="ver"></small></div>
   <nav>
     <button data-tab="describe" class="on">✎ תאר מעגל</button>
+    <button data-tab="free">⌗ מעגל חופשי / KiCad</button>
     <button data-tab="schem">1 · שרטוט</button>
     <button data-tab="board">2 · כרטיס</button>
     <button data-tab="lab">3 · מעבדה</button>
     <button data-tab="fab">4 · ייצור JLCPCB</button>
+    <button data-tab="improve">★ שיפור</button>
   </nav>
   <div class="proj">
     <div class="row"><select id="design" title="המעגלים שלי"></select><button id="del" class="iconbtn" title="מחק מעגל">🗑</button>
@@ -53,6 +55,49 @@
       <h2>מה התוכנה יודעת לתכנן</h2>
       <div id="tpls"></div>
       <p class="hint">כל מעגל מתוכנן בחישוב: ערכי הרכיבים נבחרים מהסדרה התקנית, נבדקים מול גבולות הרכיבים, ואחר כך נבנה כרטיס מנותב, נבדק DRC ונבדק במעבדה.</p>
+    </div>
+  </div>
+</section>
+
+<section id="free" class="tab">
+  <div class="card">
+    <h2>מעגל חופשי: רכיבים וחיבורים</h2>
+    <div class="row gap wrap">
+      <button id="f-new" class="ghost">מעגל ריק</button>
+      <button id="f-load" class="ghost">ערוך את המעגל הנוכחי</button>
+      <label class="ghost filebtn">📂 ייבוא מ-KiCad (.net / .kicad_sch)<input id="f-file" type="file" accept=".net,.kicad_sch" hidden></label>
+      <label class="fld inline">שם <input id="f-title" placeholder="המעגל שלי"></label>
+    </div>
+    <p class="hint">לכל פין רושמים את שם הרשת שהוא מחובר אליה. פינים עם אותו שם מחוברים ביחד. רשת האדמה נקראת GND, ושם רשת ההזנה כולל את המתח (למשל <span class="mono">+9V</span>). אם אין מחבר הזנה, יתווסף אחד.
+      ב-KiCad הדרך המדויקת היא לייצא Netlist (File → Export → Netlist). קובץ השרטוט <span class="mono">.kicad_sch</span> נקרא ישירות, אבל רק לשרטוט שטוח (בלי גיליונות היררכיים).</p>
+    <table id="f-parts" class="fparts"></table>
+    <datalist id="f-nets"></datalist>
+    <div class="row gap" style="margin-top:10px">
+      <select id="f-kind"></select><button id="f-add" class="ghost">+ הוסף רכיב</button>
+      <button id="f-build" class="big small">🔧 בדוק ובנה כרטיס</button>
+    </div>
+    <div id="f-result"></div>
+  </div>
+</section>
+
+<section id="improve" class="tab">
+  <div class="grid2">
+    <div class="card">
+      <h2>המלצות לשיפור התכנית</h2>
+      <p class="hint">הבדיקה מריצה את המעגל במעבדה במתח הרגיל ובמתח המקסימלי, ומפעילה כללי תכנון (קבלי ניתוק, הגנות, הספקים, רוויה, דיודות הגנה). עם AI מתווספות המלצות של מהנדס-AI, וגם אותן התוכנה מאמתת לפני שהיא מחילה.</p>
+      <div class="row gap wrap">
+        <button id="r-run" class="big small">🔍 בדוק את המעגל</button>
+        <label class="chk2"><input type="checkbox" id="r-ai"> כולל המלצות AI <span id="r-ai-state" class="muted"></span></label>
+      </div>
+      <div id="r-list"></div>
+      <div class="row gap wrap" id="r-actions" style="display:none">
+        <button id="r-apply" class="ghost">החל את הנבחרות (גרסה חדשה)</button>
+        <button id="r-auto" class="big small">⚡ בנייה אוטומטית לפי ההמלצות</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>תוצאה</h2>
+      <div id="r-out"><p class="muted">בנייה אוטומטית מחילה כל המלצה בנפרד, בונה מחדש את הכרטיס (סידור, ניתוב, DRC) ובודקת במעבדה. שינוי נשאר רק אם לא החמיר דבר. התוצאה נשמרת כגרסה חדשה, והמקור נשאר.</p></div>
     </div>
   </div>
 </section>

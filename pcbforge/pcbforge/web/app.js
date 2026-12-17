@@ -245,3 +245,131 @@ $("#download").onclick=async()=>{
   } else { location.href = "/api/fab/"+DID+".zip"; }
 };
 init();
+
+// ================= free circuit editor =================
+let KINDS = null, FS = {title:"", parts:[], parent:null, supply:null};
+const PREF = {resistor:"R", capacitor:"C", led:"D", diode:"D", npn:"Q", ne555:"U", regulator:"U", connector:"J"};
+function pinsOf(p){
+  if (p.kind==="connector"){ const n = Math.max(1, Math.min(10, parseInt(p.value)||2)); return Object.fromEntries([...Array(n)].map((_,i)=>[String(i+1), (p.pin_names||{})[String(i+1)]||String(i+1)])); }
+  return KINDS[p.kind].pins;
+}
+function specToFS(spec){
+  const pins = {};
+  for (const [net, conns] of Object.entries(spec.nets||{})) for (const [r,pin] of conns) (pins[r] ||= {})[pin] = net;
+  FS = {title: spec.title||"", parent:null, supply: spec.supply||null, lab: spec.lab||null, notes: spec.notes||[],
+        parts: (spec.parts||[]).map(p=>({...p, net: pins[p.ref]||{}}))};
+}
+function fsToSpec(){
+  const nets = {};
+  for (const p of FS.parts) for (const [pin, net] of Object.entries(p.net||{})) if (net && net.trim() && pinsOf(p)[pin]) (nets[net.trim()] ||= []).push([p.ref, pin]);
+  const spec = {name:"free", title: $("#f-title").value.trim() || "מעגל חופשי", nets, notes: FS.notes||[],
+    parts: FS.parts.map(p=>({ref:p.ref, kind:p.kind, value:p.value, label:p.label||"", pin_names:p.pin_names||{}, ...(p.nc?{nc:p.nc}:{})}))};
+  if (FS.supply) spec.supply = FS.supply;
+  if (FS.lab) spec.lab = FS.lab;
+  return spec;
+}
+function renderFS(){
+  $("#f-title").value = FS.title||"";
+  const nets = new Set(["GND"]); FS.parts.forEach(p=>Object.values(p.net||{}).forEach(n=>n&&nets.add(n)));
+  $("#f-nets").innerHTML = [...nets].map(n=>`<option value="${esc(n)}">`).join("");
+  let h = `<tr><th>מק"ט</th><th>סוג</th><th>ערך</th><th>חיבורים (שם רשת לכל פין)</th><th></th></tr>`;
+  FS.parts.forEach((p,i)=>{
+    const k = KINDS[p.kind], pins = pinsOf(p);
+    const valIn = k.values ? `<select class="val" data-i="${i}" data-f="value">${k.values.map(v=>`<option ${v===p.value?"selected":""}>${v}</option>`).join("")}</select>`
+      : p.kind==="led" ? `<select class="val" data-i="${i}" data-f="value">${["red","green","blue","yellow","white"].map(v=>`<option ${v===p.value?"selected":""}>${v}</option>`).join("")}</select>`
+      : `<input class="val" data-i="${i}" data-f="value" value="${esc(p.value)}" title="${p.kind==="connector"?"מספר פינים":"ערך, למשל 4.7k או 100nF"}">`;
+    h += `<tr><td><input class="ref" data-i="${i}" data-f="ref" value="${esc(p.ref)}"></td><td>${esc(k.he)}${p.kind==="connector"?`<br><input class="val" data-i="${i}" data-f="label" value="${esc(p.label||"")}" placeholder="תווית">`:""}</td>
+      <td>${valIn}</td><td><div class="pins">${Object.entries(pins).map(([pin,name])=>`<label class="pin">${esc(pin)} · ${esc(name)}
+      <input list="f-nets" data-i="${i}" data-pin="${pin}" value="${esc((p.net||{})[pin]||"")}" class="${(p.net||{})[pin] || (p.nc||[]).includes(pin) ? "" : "empty"}" placeholder="${(p.nc||[]).includes(pin)?"לא מחובר":""}"></label>`).join("")}</div></td>
+      <td><button class="ghost" data-del="${i}" title="מחק">✕</button></td></tr>`;
+  });
+  $("#f-parts").innerHTML = FS.parts.length ? h : `<tr><td class="muted">אין רכיבים. הוסף רכיב, טען את המעגל הנוכחי או ייבא מ-KiCad.</td></tr>`;
+  document.querySelectorAll("#f-parts [data-f]").forEach(el=>el.onchange=()=>{ const p = FS.parts[+el.dataset.i];
+    if (el.dataset.f==="ref"){ const old = p.ref; p.ref = el.value.trim().toUpperCase(); if (old!==p.ref) renderFS(); }
+    else { p[el.dataset.f] = el.value; if (p.kind==="connector" && el.dataset.f==="value") renderFS(); } });
+  document.querySelectorAll("#f-parts [data-pin]").forEach(el=>el.onchange=()=>{ const p = FS.parts[+el.dataset.i]; (p.net ||= {})[el.dataset.pin] = el.value.trim(); el.classList.toggle("empty", !el.value.trim()); renderNetsList(); });
+  document.querySelectorAll("#f-parts [data-del]").forEach(el=>el.onclick=()=>{ FS.parts.splice(+el.dataset.del,1); renderFS(); });
+}
+function renderNetsList(){ const nets = new Set(["GND"]); FS.parts.forEach(p=>Object.values(p.net||{}).forEach(n=>n&&nets.add(n))); $("#f-nets").innerHTML=[...nets].map(n=>`<option value="${esc(n)}">`).join(""); }
+function nextRef(kind){ const pre = PREF[kind]; let i=1; while (FS.parts.some(p=>p.ref===pre+i)) i++; return pre+i; }
+
+function showBuildResult(r, el, extra=""){
+  if (!r.ok){ el.innerHTML = extra + `<div class="w danger">${esc(r.reason||"הבנייה נכשלה")}</div>`; return false; }
+  el.innerHTML = extra + (r.remarks||[]).map(x=>`<div class="w warn">${esc(x)}</div>`).join("") +
+    `<div class="w good">✔ נבנה: ${P.parts.length} רכיבים, כרטיס ${P.board.w}×${P.board.h} מ"מ, DRC ${P.drc.ok?"עבר":"נכשל"}${P.erc.length?`, ${P.erc.length} הערות ERC`:""}.</div>
+     ${P.erc.map(e=>`<div class="w danger">${esc(e)}</div>`).join("")}
+     <div class="row"><button class="ghost" onclick="tab('schem')">לשרטוט ←</button><button class="ghost" onclick="tab('board')">לכרטיס ←</button>
+     <button class="ghost" onclick="tab('lab')">למעבדה ←</button><button class="ghost" onclick="tab('improve');runReview()">לשיפור ★</button></div>`;
+  return true;
+}
+async function afterNew(r, el, extra){
+  if (r.ok){ DID = r.id; await refreshDesigns(); await loadDesign(DID); }
+  showBuildResult(r, el, extra);
+}
+
+async function initFree(){
+  KINDS = await api("/api/kinds");
+  $("#f-kind").innerHTML = Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${esc(v.he)}</option>`).join("");
+  renderFS();
+  $("#f-new").onclick = ()=>{ FS = {title:"", parts:[], parent:null, supply:null}; renderFS(); $("#f-result").innerHTML=""; };
+  $("#f-load").onclick = async ()=>{ specToFS(await api("/api/spec/"+DID)); FS.parent = DID; renderFS(); $("#f-result").innerHTML = `<div class="w good">נטען: ${esc(P.title)}. שמירה יוצרת גרסה חדשה, והמקור נשאר.</div>`; };
+  $("#f-add").onclick = ()=>{ const k = $("#f-kind").value; FS.parts.push({ref: nextRef(k), kind:k, value: KINDS[k].value, label:"", pin_names:{}, net:{}}); renderFS(); };
+  $("#f-build").onclick = async ()=>{
+    if (!FS.parts.length) return;
+    $("#f-result").innerHTML = `<p><span class="spinner"></span>בודק חיבורים, מסדר רכיבים ומנתב…</p>`;
+    const r = await api("/api/free", {spec: fsToSpec(), parent: FS.parent});
+    await afterNew(r, $("#f-result"));
+  };
+  $("#f-file").onchange = async e=>{
+    const f = e.target.files[0]; if (!f) return;
+    $("#f-result").innerHTML = `<p><span class="spinner"></span>מייבא ${esc(f.name)}…</p>`;
+    const r = await api("/api/import", {filename: f.name, content: await f.text()});
+    e.target.value = "";
+    const rep = (r.report||[]).length ? `<h3>דוח ייבוא</h3>` + r.report.map(x=>`<div class="w warn">${esc(x)}</div>`).join("") : "";
+    await afterNew(r, $("#f-result"), rep);
+    if (r.ok){ specToFS(await api("/api/spec/"+DID)); renderFS(); }
+  };
+}
+
+// ================= review / auto improve =================
+let RECS = [];
+async function runReview(){
+  $("#r-list").innerHTML = `<p><span class="spinner"></span>בודק במעבדה (מתח רגיל ומקסימלי) ומריץ כללי תכנון…</p>`; $("#r-actions").style.display="none";
+  const r = await api("/api/review/"+DID, {use_ai: $("#r-ai").checked});
+  if (r.ok===false){ $("#r-list").innerHTML = `<div class="w danger">${esc(r.reason)}</div>`; return; }
+  RECS = r.recommendations;
+  let h = r.ai_error ? `<div class="w warn">AI: ${esc(r.ai_error)} ← מוצגות רק המלצות הכללים.</div>` : "";
+  h += `<p class="muted">מעבדה: ${r.metrics.danger_nominal} סכנות / ${r.metrics.warn_nominal} אזהרות במתח רגיל, ${r.metrics.danger_max} / ${r.metrics.warn_max} במתח המקסימלי.</p>`;
+  h += RECS.length ? RECS.map((x,i)=>`<label class="rec"><input type="checkbox" data-r="${i}" ${x.auto && x.severity!=="info" ? "checked" : ""} ${x.auto?"":"disabled"}>
+      <div><span class="sev ${x.severity}">${esc(x.severity_he)}</span> <b>${esc(x.title)}</b> ${x.source.startsWith("ai")?`<span class="src">AI</span>`:""}<br><small>${esc(x.why)}</small>
+      ${x.auto?"":`<br><small><i>המלצה בלבד: לא ניתן להחיל אוטומטית.</i></small>`}</div></label>`).join("")
+    : `<div class="w good">✔ לא נמצאו שיפורים נדרשים.</div>`;
+  $("#r-list").innerHTML = h;
+  $("#r-actions").style.display = RECS.some(x=>x.auto) ? "flex" : "none";
+}
+function metricsRow(label, m){ return `<tr><td>${label}</td><td>${m.danger_nominal}</td><td>${m.warn_nominal}</td><td>${m.danger_max}</td><td>${m.warn_max}</td></tr>`; }
+async function runAuto(){
+  $("#r-out").innerHTML = `<p><span class="spinner"></span>בונה ובודק כל שינוי בנפרד. זה עשוי לקחת דקה…</p>`; $("#r-auto").disabled = true;
+  const r = await api("/api/improve/"+DID, {use_ai: $("#r-ai").checked});
+  $("#r-auto").disabled = false;
+  if (r.ok===false && !r.log){ $("#r-out").innerHTML = `<div class="w danger">${esc(r.reason)}</div>`; return; }
+  const b = r.before, a = r.after;
+  let h = `<table class="cmp"><tr><th></th><th>סכנות</th><th>אזהרות</th><th>סכנות (מקס')</th><th>אזהרות (מקס')</th></tr>${metricsRow("לפני", b.metrics)}${metricsRow("אחרי", a.metrics)}</table>
+    <p>רכיבים: ${b.parts} ← ${a.parts} · כרטיס: ${b.board[0]}×${b.board[1]} ← ${a.board[0]}×${a.board[1]} מ"מ · DRC: ${a.drc?"עבר":"נכשל"}</p>
+    <h3>מה נעשה</h3><ul class="log">` + (r.log.length ? r.log.map(e=>`<li>${e.kept?"✔":"✕"} <b>${esc(e.title)}</b>${e.source&&e.source.startsWith("ai")?' <span class="src">AI</span>':""}
+      ${(e.changes||[]).length?`<br><small class="mono">${e.changes.map(esc).join(" · ")}</small>`:""}${e.reason?`<br><small class="bad">נדחה: ${esc(e.reason)}</small>`:""}</li>`).join("") : "<li>לא היה מה לשנות.</li>") + "</ul>";
+  if ((r.remaining||[]).length) h += `<h3>נשאר לטיפולך</h3>` + r.remaining.map(x=>`<div class="w warn"><b>${esc(x.title)}</b>: ${esc(x.why)}</div>`).join("");
+  if (r.id){ DID = r.id; await refreshDesigns(); await loadDesign(DID); h += `<div class="w good">נשמר כגרסה חדשה: ${esc(P.title)}. אפשר לעבור לשרטוט, לכרטיס, למעבדה ולייצור.</div>`; }
+  $("#r-out").innerHTML = h;
+}
+async function applySelected(){
+  const sel = [...document.querySelectorAll("#r-list [data-r]:checked")].map(el=>RECS[+el.dataset.r]);
+  if (!sel.length) return;
+  $("#r-out").innerHTML = `<p><span class="spinner"></span>מחיל ובונה מחדש…</p>`;
+  const r = await api("/api/apply/"+DID, {recommendations: sel});
+  await afterNew(r, $("#r-out"), sel.map(x=>`<div class="w good">✔ ${esc(x.title)}</div>`).join(""));
+}
+$("#r-run").onclick = runReview; $("#r-auto").onclick = runAuto; $("#r-apply").onclick = applySelected;
+const _refreshSettings = refreshSettings;
+refreshSettings = async function(){ await _refreshSettings(); const dis = $("#use-ai").disabled; $("#r-ai").disabled = dis; if (dis) $("#r-ai").checked = false; $("#r-ai-state").textContent = $("#ai-state").textContent; };
+initFree();

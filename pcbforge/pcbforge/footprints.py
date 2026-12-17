@@ -47,3 +47,16 @@ def sot223() -> Footprint:
     return Footprint("SOT-223", [Pad("1", -3.15, 2.3, 2.0, 1.5), Pad("2", -3.15, 0, 2.0, 1.5),
                                  Pad("3", -3.15, -2.3, 2.0, 1.5), Pad("2", 3.15, 0, 2.0, 3.8)],
                      body=(3.5, 6.5), pin1_mark=(-4.6, 3.3))
+
+
+def header_1xn(n: int) -> Footprint:
+    """1xN 2.54 mm pin header, pin 1 square at the top."""
+    if n == 2:
+        return header_1x2()
+    pads = [Pad(str(i + 1), 0, (n - 1) * 1.27 - i * 2.54, 1.7, 1.7, "rect" if i == 0 else "circle", 1.0) for i in range(n)]
+    return Footprint(f"HDR-1x{n}-2.54", pads, body=(2.54, 2.54 * n), pin1_mark=(-1.9, (n - 1) * 1.27))
+
+
+def sma() -> Footprint:
+    # KiCad D_SMA: pad 1 = cathode, pads at +-2.0 mm, 2.5 x 1.7 mm
+    return Footprint("SMA", [Pad("1", -2.0, 0, 2.5, 1.7), Pad("2", 2.0, 0, 2.5, 1.7)], body=(4.3, 2.6))

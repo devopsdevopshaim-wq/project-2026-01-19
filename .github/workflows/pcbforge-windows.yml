@@ -1,4 +1,5 @@
-# Builds the PCBForge Windows installer (PyInstaller + Inno Setup) and attaches it to the run as an artifact.
+# Builds the PCBForge Windows installer (PyInstaller + Inno Setup), attaches it to the run and publishes it
+# as a GitHub Release (tag pcbforge-v<version>) so it has a permanent download link.
 name: PCBForge Windows installer
 
 on:
@@ -9,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # create the release with the installer
 
 jobs:
   build:
@@ -28,8 +29,8 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt pyinstaller pillow
 
-      - name: Tests (routing, DRC, Gerbers, JLCPCB files, lab physics, describe-a-circuit)
-        run: python -m unittest -v tests.test_pipeline tests.test_describe
+      - name: Tests (routing, DRC, Gerbers, JLCPCB files, lab physics, describe, free circuits, KiCad import, review)
+        run: python -m unittest -v tests.test_pipeline tests.test_describe tests.test_free
 
       - name: Build app
         run: |
@@ -44,7 +45,11 @@ jobs:
           $ok = $false
           for ($i = 0; $i -lt 30; $i++) {
             Start-Sleep -Seconds 2
-            try { $r = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8799/api/fab/astable555.zip"; if ($r.StatusCode -eq 200) { $ok = $true; break } } catch {}
+            try {
+              $r = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8799/api/fab/astable555.zip"
+              $k = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8799/api/kinds"
+              if ($r.StatusCode -eq 200 -and $k.StatusCode -eq 200) { $ok = $true; break }
+            } catch {}
           }
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
           if (-not $ok) { throw "packaged app did not serve the fabrication package" }
@@ -62,3 +67,23 @@ jobs:
           name: PCBForge-Setup
           path: pcbforge/dist/PCBForge-Setup-*.exe
           if-no-files-found: error
+
+      - name: Publish release (download link)
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/claude/relaxed-wright-j0ogif' || github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ver = (Select-String -Path pcbforge\__init__.py -Pattern '__version__ = "(.+)"').Matches[0].Groups[1].Value
+          $tag = "pcbforge-v$ver"
+          $exe = Get-ChildItem dist\PCBForge-Setup-*.exe | Select-Object -First 1
+          Copy-Item $exe.FullName dist\PCBForge-Setup.exe
+          $notes = "PCBForge $ver - Windows installer. Built by GitHub Actions from commit $env:GITHUB_SHA. The installer is not code-signed, so Windows SmartScreen may warn: More info -> Run anyway."
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag $exe.FullName dist\PCBForge-Setup.exe --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "PCBForge $ver" --notes $notes --latest
+          } else {
+            gh release upload $tag $exe.FullName dist\PCBForge-Setup.exe --repo $env:GITHUB_REPOSITORY --clobber
+            gh release edit $tag --repo $env:GITHUB_REPOSITORY --notes $notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw "release failed" }

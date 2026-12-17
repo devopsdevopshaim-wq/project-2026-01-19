@@ -8,6 +8,8 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
 from . import __version__
 from . import store
+from . import project as P
+from .catalog import KINDS
 from .project import build, create, delete, designs, fabrication, summary
 from .templates import TEMPLATES
 from .sim import simulate
@@ -47,11 +49,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"version": __version__})
             if path == "/api/designs":
                 return self._json([{"id": d["id"], "title": d.get("title", ""), "text": d.get("text", ""),
-                                    "example": d.get("example", False)} for d in designs()])
+                                    "example": d.get("example", False), "type": d.get("type", ""),
+                                    "parent": d.get("parent")} for d in designs()])
             if path == "/api/templates":
                 return self._json({k: {"he": v["he"], "params": v["params"]} for k, v in TEMPLATES.items()})
             if path == "/api/settings":
                 return self._json(store.public_settings())
+            if path == "/api/kinds":
+                return self._json(KINDS)
+            if path.startswith("/api/spec/"):
+                return self._json(P.spec_of(path.rsplit("/", 1)[1]))
             if path.startswith("/api/project/"):
                 return self._json(summary(path.rsplit("/", 1)[1]))
             if path.startswith("/api/fab/"):
@@ -79,6 +86,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(create(body.get("text", ""), body.get("template"), body.get("params"), bool(body.get("use_ai"))))
             except Exception as e:
                 return self._json({"ok": False, "reason": f"שגיאה בבניית המעגל: {e}"})
+        try:
+            if path == "/api/free":
+                return self._json(P.create_free(body.get("spec") or {}, text=body.get("text", ""), source="free",
+                                                parent=body.get("parent"), title=(body.get("spec") or {}).get("title")))
+            if path == "/api/import":
+                return self._json(P.import_kicad(str(body.get("filename", "")), str(body.get("content", ""))))
+            if path.startswith("/api/review/"):
+                return self._json(P.review(path.rsplit("/", 1)[1], bool(body.get("use_ai"))))
+            if path.startswith("/api/apply/"):
+                return self._json(P.apply_recommendations(path.rsplit("/", 1)[1], body.get("recommendations") or []))
+            if path.startswith("/api/improve/"):
+                return self._json(P.auto_improve(path.rsplit("/", 1)[1], bool(body.get("use_ai"))))
+        except KeyError as e:
+            return self._json({"ok": False, "reason": f"לא נמצא: {e}"}, 404)
+        except Exception as e:
+            return self._json({"ok": False, "reason": f"שגיאה: {e}"})
         if path == "/api/delete":
             delete(body.get("id", ""))
             return self._json({"ok": True})

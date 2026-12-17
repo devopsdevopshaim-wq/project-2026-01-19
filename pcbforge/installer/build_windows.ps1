@@ -3,7 +3,7 @@
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 python -m pip install -r requirements.txt pyinstaller pillow
-python -m unittest tests.test_pipeline tests.test_describe
+python -m unittest tests.test_pipeline tests.test_describe tests.test_free
 python installer\make_icon.py
 pyinstaller --noconfirm --windowed --name PCBForge --icon installer\pcbforge.ico `
   --add-data "pcbforge\web;pcbforge\web" run_pcbforge.py

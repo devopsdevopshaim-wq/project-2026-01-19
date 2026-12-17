@@ -3,7 +3,8 @@ the generator may use. LCSC numbers are common JLCPCB library parts and must be 
 ordering; values without a known number are left blank so JLCPCB's BOM matcher asks for a choice."""
 from __future__ import annotations
 import math
-from .footprints import chip_0805, header_1x2, led_0805, soic8, sod123, sot223, sot23
+import re
+from .footprints import chip_0805, header_1x2, header_1xn, led_0805, sma, soic8, sod123, sot223, sot23
 from .model import Part
 
 E12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2]
@@ -80,9 +81,12 @@ def npn(ref, ic_needed=0.1) -> Part:
                 pin_names={"1": "B", "2": "E", "3": "C"}, params={"beta": 200, "ic_max": 1.5, "vce_max": 25, "p_max": 0.3})
 
 
-def diode(ref) -> Part:
+def diode(ref, model="1N4148W") -> Part:
+    if str(model).upper().startswith("SS"):
+        return Part(ref, "diode", "SS14", sma(), lcsc="C2480", jlc_basic=True, pin_names={"1": "K", "2": "A"},
+                    params={"if_max": 1.0, "vr_max": 40, "model": "SS14", "schottky": True})
     return Part(ref, "diode", "1N4148W", sod123(), lcsc="C81598", jlc_basic=True,
-                pin_names={"1": "K", "2": "A"}, params={"if_max": 0.3, "vr_max": 75})
+                pin_names={"1": "K", "2": "A"}, params={"if_max": 0.3, "vr_max": 75, "model": "1N4148W"})
 
 
 def ams1117(ref, vout=3.3) -> Part:
@@ -95,3 +99,80 @@ def ams1117(ref, vout=3.3) -> Part:
 def header2(ref, label, names=("+", "-")) -> Part:
     return Part(ref, "connector", label, header_1x2(), lcsc="C49257", hand_solder=True,
                 pin_names={"1": names[0], "2": names[1]})
+
+
+def header(ref, n, label="", names=None) -> Part:
+    n = max(1, min(int(n), 10))
+    names = names or {}
+    return Part(ref, "connector", label or f"Header 1x{n}", header_1xn(n) if n > 1 else header_1xn(2), lcsc="C49257" if n == 2 else "",
+                hand_solder=True, pin_names={str(i + 1): names.get(str(i + 1), "") for i in range(max(n, 2))})
+
+
+# ------------------------------------------------------------------ generic access (free circuits, import, AI)
+KINDS = {
+    "resistor": {"he": "נגד", "pins": {"1": "1", "2": "2"}, "value": "10k"},
+    "capacitor": {"he": "קבל", "pins": {"1": "1", "2": "2"}, "value": "100nF"},
+    "led": {"he": "לד", "pins": {"1": "K (קתודה)", "2": "A (אנודה)"}, "value": "red"},
+    "diode": {"he": "דיודה", "pins": {"1": "K (קתודה)", "2": "A (אנודה)"}, "value": "1N4148W", "values": ["1N4148W", "SS14"]},
+    "npn": {"he": "טרנזיסטור NPN", "pins": {"1": "B", "2": "E", "3": "C"}, "value": "MMBT3904", "values": ["MMBT3904", "SS8050"]},
+    "ne555": {"he": "טיימר NE555", "pins": {"1": "GND", "2": "TRIG", "3": "OUT", "4": "RESET", "5": "CV", "6": "THR", "7": "DIS", "8": "VCC"}, "value": "NE555"},
+    "regulator": {"he": "מייצב AMS1117", "pins": {"1": "GND", "2": "VOUT", "3": "VIN"}, "value": "3.3", "values": ["3.3", "5"]},
+    "connector": {"he": "מחבר פינים", "pins": None, "value": "2"},
+}
+_PREFIX = {"m": 1e-3, "u": 1e-6, "µ": 1e-6, "n": 1e-9, "p": 1e-12, "k": 1e3, "K": 1e3, "M": 1e6, "R": 1.0, "r": 1.0}
+
+
+def parse_value(text, unit="") -> float:
+    """'4.7k', '4k7', '10uF', '100n', '470R', '1M' -> float."""
+    s = str(text).strip().replace(" ", "").replace("Ω", "").replace("ohm", "").replace("Ohm", "")
+    s = re.sub(r"[Ff]$", "", s) if unit == "F" else s
+    m = re.fullmatch(r"(\d+)([kKMRrmunpµ])(\d+)", s)
+    if m:
+        return float(f"{m.group(1)}.{m.group(3)}") * _PREFIX[m.group(2)]
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)([kKMRrmunpµ]?)", s)
+    if not m:
+        raise ValueError(f"ערך לא מובן: {text}")
+    return float(m.group(1)) * _PREFIX.get(m.group(2), 1.0)
+
+
+def make(kind: str, ref: str, value="", label="", pin_names=None) -> Part:
+    v = str(value or KINDS.get(kind, {}).get("value", ""))
+    if kind == "resistor":
+        return resistor(ref, parse_value(v))
+    if kind == "capacitor":
+        return capacitor(ref, parse_value(v, "F"))
+    if kind == "led":
+        c = v.lower()
+        c = {"אדום": "red", "ירוק": "green", "כחול": "blue", "צהוב": "yellow", "לבן": "white"}.get(c, c)
+        return led(ref, c if c in LED_COLORS else "red")
+    if kind == "diode":
+        return diode(ref, v)
+    if kind == "npn":
+        return npn(ref, 0.5 if "8050" in v else 0.1)
+    if kind == "ne555":
+        return ne555(ref)
+    if kind == "regulator":
+        return ams1117(ref, 5.0 if v.strip().startswith("5") else 3.3)
+    if kind == "connector":
+        n = int(re.sub(r"\D", "", v) or 2)
+        return header(ref, n, label, pin_names)
+    raise ValueError(f"סוג רכיב לא נתמך: {kind}")
+
+
+def value_of(p: Part) -> str:
+    """Inverse of make(): the value string for a part."""
+    if p.kind == "resistor":
+        return fmt(p.params["ohms"])
+    if p.kind == "capacitor":
+        return fmt(p.params["farads"], "F")
+    if p.kind == "led":
+        return p.params.get("color", "red")
+    if p.kind == "diode":
+        return p.params.get("model", p.value)
+    if p.kind == "npn":
+        return p.value
+    if p.kind == "regulator":
+        return f"{p.params['vout']:g}"
+    if p.kind == "connector":
+        return str(len({pd.name for pd in p.footprint.pads}))
+    return p.value

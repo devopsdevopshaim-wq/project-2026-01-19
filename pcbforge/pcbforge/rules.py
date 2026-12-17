@@ -17,4 +17,5 @@ class Rules:
     power_nets: tuple = ("VCC", "GND", "VIN", "VOUT", "LOADN")
 
     def width(self, net: str) -> float:
-        return self.power_trace_w if net in self.power_nets else self.trace_w
+        from .freeform import is_gnd, is_power
+        return self.power_trace_w if (net in self.power_nets or is_gnd(net) or is_power(net)) else self.trace_w

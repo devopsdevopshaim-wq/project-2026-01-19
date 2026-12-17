@@ -18,7 +18,9 @@ def _clamp(v, lo, hi, notes, what):
 
 
 def _supply(vin, lo, hi):
-    return {"connector": "J1", "pos": "1", "neg": "2", "default_v": vin, "min_v": lo, "max_v": hi}
+    """lo/hi are the parts' absolute limits; the design range is the nominal input +-15% within them."""
+    return {"connector": "J1", "pos": "1", "neg": "2", "default_v": vin,
+            "min_v": round(max(lo, vin * 0.85), 2), "max_v": round(min(hi, vin * 1.15), 2), "abs_max": hi}
 
 
 def _led_resistor(v_drive, vf, i_target, notes, ref):

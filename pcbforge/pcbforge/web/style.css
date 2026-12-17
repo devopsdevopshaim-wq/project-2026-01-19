@@ -87,3 +87,21 @@ textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;
 #load input{width:100%;direction:ltr}
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid #cfd8d1;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle;margin-inline-end:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+.wrap{flex-wrap:wrap}
+.filebtn{display:inline-flex;align-items:center;cursor:pointer}
+.fld.inline{flex-direction:row;align-items:center;margin:0}.fld.inline input{width:200px}
+.fparts td{vertical-align:middle}
+.fparts input,.fparts select{padding:4px 6px;border:1px solid var(--line);border-radius:5px;font:inherit;direction:ltr}
+.fparts .ref{width:56px}.fparts .val{width:90px}
+.pins{display:flex;flex-wrap:wrap;gap:6px}
+.pin{display:flex;flex-direction:column;font-size:11px;color:var(--muted)}
+.pin input{width:104px}
+.pin input.empty{border-color:#e0b4b0;background:#fff8f7}
+.rec{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;display:flex;gap:10px;align-items:flex-start}
+.rec .sev{font-size:11px;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.sev.critical{background:#fde7e5;color:var(--danger)}.sev.important{background:#fff0d0;color:#7a5600}
+.sev.recommended{background:#e1f2e7;color:var(--acc)}.sev.info{background:#e8eee9;color:var(--muted)}
+.rec small{color:var(--muted)}.rec .src{font-size:11px;color:#6a5acd}
+.cmp td:nth-child(n+2){font-family:Consolas,monospace;direction:ltr;text-align:center}
+.log li{margin-bottom:6px}

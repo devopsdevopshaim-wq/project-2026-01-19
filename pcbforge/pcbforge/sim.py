@@ -85,7 +85,14 @@ def simulate(c: Circuit, v_supply: float | None = None, values: dict | None = No
             bjts.append({"ref": p.ref, "b": node(p.ref, "1"), "e": node(p.ref, "2"), "c": node(p.ref, "3"),
                          "bf": p.params.get("beta", 150), "p": p.params})
         elif p.kind == "ne555":
-            u555.append({pin: node(p.ref, pin) for pin in "12345678"} | {"ref": p.ref, "params": p.params})
+            pins = {}
+            for pin in "12345678":
+                if c.net_of(p.ref, pin) is None and pin != "1":   # unconnected pin: private node, not ground
+                    pins[pin] = nodes.new()
+                    res.append([f"_gmin_{p.ref}_{pin}", pins[pin], -1, 1e9])
+                else:
+                    pins[pin] = node(p.ref, pin)
+            u555.append(pins | {"ref": p.ref, "params": p.params})
         elif p.kind == "regulator":
             regs.append({"ref": p.ref, "gnd": node(p.ref, "1"), "out": node(p.ref, "2"), "in": node(p.ref, "3"), "p": p.params})
 
