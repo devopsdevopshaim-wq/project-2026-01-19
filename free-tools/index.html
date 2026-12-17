@@ -4,99 +4,227 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>כלי AI חינמיים</title>
-<meta name="claude:search" content="רשימת קישורים ל-14 כלי AI ותוכנה חינמיים או חינמיים חלקית, כל אחד לצד הכלי בתשלום שהוא מחליף. לוחצים על כרטיס ונכנסים לאתר הרשמי של הכלי, ואפשר לחפש ולסנן לפי סוג החינמיות. עיצוב לבן עם פס ירוק בראש העמוד וכרטיסים בגריד.">
+<meta name="claude:search" content="מדריך קישורים לכ-57 כלים חינמיים: AI, עיצוב וגרפיקה, עריכת תמונות, עריכת וידאו וסאונד, תובנות ואנליטיקה ו-AI שרץ מקומית. לכל כלי כרטיס עם תמונה מקדימה מאוירת, הסבר מה חינמי בו וקישור לאתר הרשמי, עם חיפוש וסינון לפי קטגוריה וסוג חינמיות. עיצוב לבן עם פס ירוק, בסגנון ספריית כלים.">
+<link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#eef7f1);--mute:light-dark(#5a6068,#9fb3a7);--line:light-dark(#e3e7ea,#1d3127);--card:light-dark(#ffffff,#0c1c14);--g:#00a862;--mist:light-dark(#eafaf2,#0f2a1d);--warn:light-dark(#9a5b00,#ffc266);--warnbg:light-dark(#fff3df,#2b2010);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fdecea,#2d1412)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f8f7,#07130d);--ink:light-dark(#0b0b10,#eef7f1);--mute:light-dark(#5a6068,#9fb3a7);--line:light-dark(#e1e6e3,#1d3127);--card:light-dark(#ffffff,#0c1c14);--g:#00a862;--gd:#008f53;--mist:light-dark(#eafaf2,#0f2a1d);--pv:light-dark(#f1f4f2,#0a1811);--warn:light-dark(#8a5200,#ffc266);--warnbg:light-dark(#fff3df,#2b2010);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fdecea,#2d1412);--ok:light-dark(#006b3e,#6fe0a8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip}
 .w{max-width:1240px;margin:0 auto;padding:0 20px}
-header{background:var(--g);color:#fff;padding:40px 0 34px}
-h1{font:800 clamp(32px,5.5vw,52px)/1.05 Heebo,sans-serif;margin:0 0 12px}
-header p{margin:0;max-width:62ch;font-size:17px;opacity:.95}
-.figs{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:26px;border-top:1px solid rgba(255,255,255,.35);padding-top:18px}
-.figs b{display:block;font:700 40px/1 'Space Grotesk',sans-serif}
-.figs span{font-size:14px}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:22px 0 8px}
-input{font:inherit;font-size:16px;flex:1 1 240px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
-button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+html{scroll-padding-top:150px}
+nav.top{background:var(--g);color:#fff}
+nav.top .w{display:flex;justify-content:space-between;align-items:center;height:56px;font-weight:700}
+nav.top span{font:700 18px 'Space Grotesk',Heebo,sans-serif}
+nav.top a{color:#fff;font-weight:500;font-size:15px}
+header{background:var(--g);color:#fff;padding:22px 0 56px;overflow:hidden}
+header .w{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+h1{font:800 clamp(34px,5.4vw,54px)/1.05 Heebo,sans-serif;margin:0 0 16px}
+header p{margin:0;max-width:52ch;font-size:18px;opacity:.95}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px;border-top:1px solid rgba(255,255,255,.35);padding-top:18px}
+.figs b{display:block;font:700 clamp(30px,4vw,42px)/1 'Space Grotesk',sans-serif}
+.figs span{font-size:14px;line-height:1.3;display:block;margin-top:4px}
+.collage{position:relative;height:380px}
+.collage .pv{position:absolute;width:62%;border-radius:14px;box-shadow:0 24px 60px rgba(0,40,20,.35);background:var(--card)}
+.collage .pv:nth-child(1){top:0;left:0;transform:rotate(-5deg)}
+.collage .pv:nth-child(2){top:70px;right:0;transform:rotate(4deg);z-index:2}
+.collage .pv:nth-child(3){bottom:0;left:16%;transform:rotate(-1deg);z-index:3}
+.pv{border-radius:12px 12px 0 0;overflow:hidden;background:var(--pv)}
+.chrome{display:flex;align-items:center;gap:5px;padding:7px 10px;background:light-dark(#e6ebe8,#13261b);font-size:11px;color:var(--mute)}
+.chrome i{width:8px;height:8px;border-radius:50%;background:light-dark(#c3ccc7,#2b4334)}
+.chrome em{font-style:normal;margin-inline-start:8px;direction:ltr;background:var(--card);padding:1px 10px;border-radius:6px;flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv svg{display:block;width:100%;height:auto}
+.tools{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0}
+input{font:inherit;font-size:16px;flex:1 1 260px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:thin}
+button{font:inherit;font-size:15px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap;flex:none}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button b{unicode-bidi:isolate;display:inline-block;font-weight:500;opacity:.6;margin-inline-start:6px}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;padding:14px 0 40px}
-a.c{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;transition:border-color .15s,transform .15s}
-a.c:hover{border-color:var(--g);transform:translateY(-2px)}
-.top{display:flex;gap:12px;align-items:center}
-.m{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 18px 'Space Grotesk',sans-serif}
-.n{font:700 20px/1.15 'Space Grotesk',Heebo,sans-serif;direction:ltr;text-align:right}
-.was{font-size:14px;color:var(--mute)}
-.was s{direction:ltr;unicode-bidi:isolate}
-.d{margin:0;font-size:15px}
-.t{align-self:start;font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--mist);color:light-dark(#006b3e,#6fe0a8)}
+section{padding:34px 0 6px}
+h2{font:800 clamp(24px,3vw,32px)/1.15 Heebo,sans-serif;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+a.c{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .15s,transform .15s,box-shadow .15s}
+a.c:hover{border-color:var(--g);transform:translateY(-3px);box-shadow:0 14px 30px light-dark(rgba(0,60,30,.1),rgba(0,0,0,.4))}
+a.c .pv{border-radius:0}
+.body{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;flex:1}
+.hd{display:flex;gap:10px;align-items:center}
+.m{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font:700 16px 'Space Grotesk',sans-serif}
+.n{font:700 18px/1.15 'Space Grotesk',Heebo,sans-serif}
+.was{font-size:13px;color:var(--mute)}
+.was s{unicode-bidi:isolate}
+.d{margin:0;font-size:15px;line-height:1.5}
+.t{align-self:start;font-size:13px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--mist);color:var(--ok)}
 .t.f2{background:var(--warnbg);color:var(--warn)}
 .t.f3,.t.f4{background:var(--redbg);color:var(--red)}
-.go{margin-top:auto;font-weight:700;color:var(--g);display:flex;justify-content:space-between;align-items:center}
-.go small{font-weight:400;color:var(--mute);direction:ltr;font-size:13px}
-.empty{padding:30px 0;color:var(--mute)}
-footer{background:var(--mist);padding:26px 0;font-size:14px;color:var(--mute)}
-footer p{margin:0 0 6px;max-width:80ch}
+.go{margin-top:auto;padding-top:6px;font-weight:700;color:var(--gd);font-size:15px}
+:root[data-theme=dark] .go{color:#3fd08b}
+.empty{padding:40px 0;color:var(--mute);font-size:18px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin:30px 0 0;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-size:15px}
+.legend div{display:flex;gap:8px;align-items:center}
+footer{background:var(--g);color:#fff;padding:30px 0;margin-top:48px;font-size:15px}
+footer p{margin:0 0 8px;max-width:85ch}
+@media(max-width:860px){header .w{grid-template-columns:minmax(0,1fr)}.collage{height:300px;max-width:520px}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){a.c{transition:none}a.c:hover{transform:none}}
 </style>
 </head>
 <body>
+<nav class="top"><div class="w"><span>Free Tools</span><a href="#lib">לספרייה ↓</a></div></nav>
 <header><div class="w">
-<h1>14 כלים חינמיים במקום מנויים</h1>
-<p>כל כרטיס פותח את האתר הרשמי של הכלי. לצד כל כלי כתוב מה הוא מחליף ומה באמת חינמי בו, כי "חינם" לא תמיד אומר חינם לגמרי.</p>
+<div>
+<h1>ספריית הכלים החינמיים</h1>
+<p>כלים חינמיים ל-AI, לעיצוב, לעריכת תמונות ווידאו ולתובנות על הקהל. כל כרטיס פותח את האתר הרשמי. על כל כלי כתוב גם מה בדיוק חינמי בו, כי "חינם" לא תמיד אומר חינם לגמרי.</p>
 <div class="figs" id="figs"></div>
-</div></header>
-<main class="w">
-<div class="bar">
-<input id="q" type="search" placeholder="חיפוש כלי, למשל: וידאו, קוד, תמלול" aria-label="חיפוש">
-<div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
 </div>
-<div class="grid" id="grid"></div>
-</main>
+<div class="collage" id="collage" aria-hidden="true"></div>
+</div></header>
+
+<div class="tools" id="lib"><div class="w">
+<div class="bar">
+<input id="q" type="search" placeholder="חיפוש: וידאו, לוגו, אנליטיקה, הסרת רקע…" aria-label="חיפוש כלי">
+<select id="st" aria-label="סינון לפי סוג חינמיות"></select>
+</div>
+<div class="scroll" id="chips"></div>
+</div></div>
+
+<main class="w" id="out"></main>
+
+<div class="w"><div class="legend" id="legend"></div></div>
+
 <footer><div class="w">
-<p>מבוסס על רשימת "Paid vs Free" של moneytrendz.ai. הסיווג (חינם / עם מגבלות) נבדק נכון לדצמבר 2026 ועשוי להשתנות. מחירים ומגבלות כדאי לבדוק באתר עצמו.</p>
-<p>Hypewave לא אומת: לא נמצא מקור אמין שמאשר מה הכלי ומה הכתובת הרשמית שלו, הקישור הוא ניחוש לכתובת hypewave.ai.</p>
+<p>הרשימה המקורית של 14 הכלים מבוססת על "Paid vs Free" של moneytrendz.ai, ושאר הכלים נוספו כאן. הסיווג נכון לדצמבר 2026, ומחירים ומגבלות משתנים, אז כדאי לבדוק באתר עצמו.</p>
+<p>Hypewave לא אומת: לא נמצא מקור אמין לכתובת הרשמית שלו. התמונות בכרטיסים הן איורים להמחשה ולא צילומי מסך של האתרים.</p>
 </div></footer>
+
 <script>
 {
 const T={f1:'חינם / קוד פתוח',f2:'חינמי עם מגבלות',f3:'דורש מנוי בפועל',f4:'לא אומת'};
+const C={
+ai:['AI במקום מנויים','14 החלופות מהרשימה המקורית, כל אחת לצד הכלי בתשלום שהיא מחליפה.'],
+design:['עיצוב וגרפיקה','עיצוב ממשקים, לוגואים, איורים, פלטות צבעים, פונטים, אייקונים ותמונות סטוק.'],
+photo:['עריכת תמונות','עורכים בסגנון פוטושופ, הסרת רקע, הגדלת רזולוציה ודחיסה.'],
+video:['עריכת וידאו וסאונד','עריכת סרטונים לרשתות, הקלטת מסך, עריכת קול והמרת קבצים.'],
+insights:['תובנות, אנליטיקה ו-SEO','מי נכנס לאתר, מה מחפשים בגוגל, מה בטרנד, ומה מאט את האתר.'],
+local:['AI מקומי על המחשב','רץ על המחשב שלך בלי מנוי ובלי מכסות, כל עוד כרטיס המסך מספיק חזק.']};
+// name, replaces, url, desc, status, color, cat, art
 const D=[
-['OpenCode','Claude Code','https://opencode.ai','סוכן קוד בטרמינל, קוד פתוח. התוכנה חינמית; את המודל משלמים לפי שימוש, או בוחרים מודלים חינמיים.','f1','#111827','קוד'],
-['Open Design','Claude Design','https://github.com/nexu-io/open-design','אלטרנטיבה בקוד פתוח לעיצוב ממשקים עם AI. רץ מקומית על סוכן הקוד שכבר יש לך.','f1','#2b6cb0','עיצוב'],
-['Nano Banana','Midjourney','https://gemini.google.com','מודל התמונות של Google בתוך Gemini. יצירה ועריכת תמונות, חינם עם מכסה יומית.','f2','#d69e00','תמונות'],
-['ViralityAI','Perplexity','https://viralityai.net','כלי לרעיונות תוכן ויראלי ממילת מפתח. לא באמת מחליף מנוע חיפוש כמו Perplexity; יש ניסיון חינם.','f2','#c2185b','תוכן'],
-['Hedra','HeyGen','https://www.hedra.com','אווטארים מדברים ווידאו מתמונה וקול. חבילה חינמית עם קרדיטים מוגבלים.','f2','#1a1a1a','וידאו'],
-['Cline','Cursor','https://cline.bot','סוכן קוד כתוסף ל-VS Code, קוד פתוח. התוסף חינמי; משלמים על ה-API של המודל.','f1','#4a5568','קוד'],
-['MiniMax','ElevenLabs','https://www.minimax.io/audio','דיבור, שיבוט קול ומוזיקה מטקסט. קרדיטים חינמיים מוגבלים.','f2','#e53e3e','קול'],
-['Hypewave','Higgsfield','https://hypewave.ai','לפי הרשימה, כלי וידאו AI. לא הצלחתי לאמת את הכלי ואת הכתובת.','f4','#dd6b20','וידאו'],
-['VistaCreate','Canva','https://create.vista.com','עורך גרפי עם תבניות לרשתות חברתיות. תוכנית חינמית עם רוב התבניות.','f2','#2d3748','עיצוב'],
-['Obsidian','Notion','https://obsidian.md','פתקים וידע אישי בקבצי Markdown על המחשב שלך. חינם לשימוש, סנכרון בתשלום.','f1','#7c3aed','פרודוקטיביות'],
-['Google Meet Transcription','Otter.ai Pro','https://meet.google.com','תמלול פגישות מובנה ב-Meet. שים לב: התמלול זמין רק בחבילות Google Workspace בתשלום.','f3','#00897b','תמלול'],
-['LanguageTool','Grammarly Pro','https://languagetool.org','בודק דקדוק וסגנון, כולל עברית בסיסית. גרסה חינמית לבדיקות בסיס.','f2','#1e5aa8','כתיבה'],
-['Ideogram','Adobe Firefly Premium','https://ideogram.ai','יצירת תמונות שטובה במיוחד בטקסט בתוך התמונה. מכסה חינמית יומית.','f2','#0f172a','תמונות'],
-['n8n','Zapier','https://n8n.io','אוטומציות ותהליכי עבודה. חינם בהתקנה עצמית (Community); הענן בתשלום.','f1','#ea4b71','אוטומציה']
+['OpenCode','Claude Code','https://opencode.ai','סוכן קוד בטרמינל, קוד פתוח. התוכנה חינמית; את המודל משלמים לפי שימוש, או בוחרים מודלים חינמיים.','f1','#111827','ai','code'],
+['Open Design','Claude Design','https://github.com/nexu-io/open-design','חלופה בקוד פתוח לעיצוב ממשקים עם AI. רצה מקומית על סוכן הקוד שכבר יש לך.','f1','#2b6cb0','ai','ui'],
+['Nano Banana','Midjourney','https://gemini.google.com','מודל התמונות של Google בתוך Gemini. יצירה ועריכה של תמונות, חינם עם מכסה יומית.','f2','#c99500','ai','image'],
+['ViralityAI','Perplexity','https://viralityai.net','כלי לרעיונות לתוכן ויראלי ממילת מפתח. הוא לא באמת מחליף מנוע חיפוש; יש תקופת ניסיון חינם.','f2','#c2185b','ai','chat'],
+['Hedra','HeyGen','https://www.hedra.com','אווטארים מדברים ווידאו מתמונה וקול. חבילה חינמית עם קרדיטים מוגבלים.','f2','#1a1a1a','ai','face'],
+['Cline','Cursor','https://cline.bot','סוכן קוד כתוסף ל-VS Code, קוד פתוח. התוסף חינמי; משלמים על ה-API של המודל.','f1','#4a5568','ai','code'],
+['MiniMax','ElevenLabs','https://www.minimax.io/audio','דיבור, שיבוט קול ומוזיקה מטקסט. קרדיטים חינמיים מוגבלים.','f2','#e53e3e','ai','wave'],
+['Hypewave','Higgsfield','https://hypewave.ai','לפי הרשימה המקורית, כלי וידאו AI. לא הצלחתי לאמת את הכלי ואת הכתובת.','f4','#dd6b20','ai','video'],
+['VistaCreate','Canva','https://create.vista.com','עורך גרפי עם תבניות לרשתות חברתיות. תוכנית חינמית עם רוב התבניות.','f2','#2d3748','ai','ui'],
+['Obsidian','Notion','https://obsidian.md','פתקים וידע אישי בקבצי Markdown על המחשב שלך. חינם לשימוש, הסנכרון בתשלום.','f1','#7c3aed','ai','notes'],
+['Google Meet Transcription','Otter.ai Pro','https://meet.google.com','תמלול פגישות מובנה ב-Meet. שים לב: התמלול זמין רק בחבילות Google Workspace בתשלום.','f3','#00897b','ai','wave'],
+['LanguageTool','Grammarly Pro','https://languagetool.org','בודק דקדוק וסגנון בעשרות שפות. הגרסה החינמית עושה בדיקות בסיס.','f2','#1e5aa8','ai','notes'],
+['Ideogram','Adobe Firefly Premium','https://ideogram.ai','יצירת תמונות, חזק במיוחד בטקסט בתוך התמונה. מכסה חינמית יומית.','f2','#0f172a','ai','image'],
+['n8n','Zapier','https://n8n.io','אוטומציות ותהליכי עבודה. חינם בהתקנה עצמית (Community), הענן בתשלום.','f1','#ea4b71','ai','flow'],
+
+['Figma','','https://www.figma.com','הסטנדרט לעיצוב ממשקים ואתרים. תוכנית Starter חינמית עם מספר קבצים מוגבל.','f2','#a259ff','design','ui'],
+['Penpot','','https://penpot.app','חלופה ל-Figma בקוד פתוח, בדפדפן. חינם בלי הגבלת קבצים.','f1','#31efb8','design','ui'],
+['Adobe Express','','https://www.adobe.com/express/','פוסטים, באנרים ולוגואים מתבניות. תוכנית חינמית עם חלק מהתבניות.','f2','#eb1000','design','layout'],
+['Microsoft Designer','','https://designer.microsoft.com','עיצובים ותמונות מתיאור טקסט, עם חשבון Microsoft. קרדיטים חינמיים יומיים.','f2','#0078d4','design','layout'],
+['Inkscape','','https://inkscape.org','עיצוב וקטורי ללוגואים ואיורים, חלופה ל-Illustrator. קוד פתוח.','f1','#1f1f1f','design','vector'],
+['Krita','','https://krita.org','ציור דיגיטלי ואיור, עם מכחולים מקצועיים. קוד פתוח.','f1','#3babff','design','paint'],
+['Excalidraw','','https://excalidraw.com','לוח שרטוט בסגנון כתב יד לתרשימים ורעיונות. חינם בדפדפן.','f1','#6965db','design','sketch'],
+['Coolors','','https://coolors.co','יצירת פלטות צבעים בלחיצה. הבסיס חינמי.','f2','#0066ff','design','palette'],
+['Google Fonts','','https://fonts.google.com','אלפי פונטים חינמיים לשימוש מסחרי, כולל עברית.','f1','#4285f4','design','type'],
+['Lucide','','https://lucide.dev','ספריית אייקונים נקייה בקוד פתוח, להורדה כ-SVG.','f1','#f56565','design','icons'],
+['Unsplash','','https://unsplash.com','תמונות סטוק באיכות גבוהה ברישיון חינמי.','f1','#111111','design','image'],
+['Pexels','','https://www.pexels.com','תמונות וסרטוני סטוק ברישיון חינמי.','f1','#05a081','design','image'],
+
+['Photopea','','https://www.photopea.com','עורך בסגנון פוטושופ בדפדפן, פותח קבצי PSD. חינם עם פרסומות.','f1','#18a497','photo','photo'],
+['GIMP','','https://www.gimp.org','עורך תמונות מלא למחשב, חלופה ל-Photoshop. קוד פתוח.','f1','#5c5543','photo','photo'],
+['Upscayl','','https://upscayl.org','הגדלת תמונות עם AI על המחשב שלך. קוד פתוח.','f1','#7b2ff7','photo','upscale'],
+['Squoosh','','https://squoosh.app','דחיסת תמונות לאתר בלי איבוד איכות נראה. חינם בדפדפן.','f1','#ff4d8d','photo','compress'],
+['remove.bg','','https://www.remove.bg','הסרת רקע מתמונה בשנייה. חינם ברזולוציה נמוכה.','f2','#4a6bff','photo','cutout'],
+['Pixlr','','https://pixlr.com','עורך תמונות מהיר בדפדפן עם כלי AI. חינמי עם מגבלות.','f2','#00b3ff','photo','photo'],
+
+['DaVinci Resolve','','https://www.blackmagicdesign.com/products/davinciresolve','עריכת וידאו מקצועית ותיקון צבע. הגרסה החינמית מלאה מאוד.','f1','#e0592a','video','video'],
+['CapCut','','https://www.capcut.com','עריכה לרשתות עם כתוביות אוטומטיות ואפקטים. חינמי, וחלק מהאפקטים בתשלום.','f2','#000000','video','video'],
+['Shotcut','','https://shotcut.org','עורך וידאו פשוט למחשב. קוד פתוח.','f1','#115c8a','video','video'],
+['Kdenlive','','https://kdenlive.org','עורך וידאו מלא עם ריבוי שכבות. קוד פתוח.','f1','#1d99f3','video','video'],
+['Clipchamp','','https://clipchamp.com','עורך וידאו של Microsoft בדפדפן. ייצוא 1080p חינם.','f2','#7b61ff','video','video'],
+['OBS Studio','','https://obsproject.com','הקלטת מסך ושידור חי. קוד פתוח.','f1','#302e31','video','record'],
+['Audacity','','https://www.audacityteam.org','עריכת קול, ניקוי רעשים והקלטה. קוד פתוח.','f1','#0000cc','video','wave'],
+['HandBrake','','https://handbrake.fr','המרה ודחיסה של קובצי וידאו. קוד פתוח.','f1','#c0392b','video','compress'],
+
+['Google Analytics','','https://analytics.google.com','מי נכנס לאתר, מאיפה ומה עשה. חינם.','f1','#f9ab00','insights','chart'],
+['Google Search Console','','https://search.google.com/search-console','על אילו חיפושים האתר שלך מופיע בגוגל, ובאיזה מקום. חינם.','f1','#4285f4','insights','search'],
+['Google Trends','','https://trends.google.com','מה עולה בחיפושים, לפי מדינה ותקופה. חינם.','f1','#1a73e8','insights','trend'],
+['Microsoft Clarity','','https://clarity.microsoft.com','מפות חום והקלטות של גולשים באתר. חינם לגמרי.','f1','#0078d4','insights','heat'],
+['Looker Studio','','https://lookerstudio.google.com','דשבורדים מהנתונים של Analytics, Sheets ועוד. חינם.','f1','#4285f4','insights','chart'],
+['PageSpeed Insights','','https://pagespeed.web.dev','כמה מהר האתר נטען, ומה לתקן. חינם.','f1','#0f9d58','insights','gauge'],
+['Meta Business Suite','','https://business.facebook.com','תובנות על הפוסטים והקהל בפייסבוק ובאינסטגרם. חינם.','f1','#0866ff','insights','chart'],
+['Umami','','https://umami.is','אנליטיקה פרטית ופשוטה לאתר. חינם בהתקנה עצמית.','f1','#141414','insights','chart'],
+['Ubersuggest','','https://neilpatel.com/ubersuggest/','מחקר מילות מפתח ומתחרים. כמה חיפושים חינם ביום.','f2','#f26722','insights','search'],
+['AnswerThePublic','','https://answerthepublic.com','אילו שאלות אנשים שואלים על נושא. מעט חיפושים חינם ביום.','f2','#1b998b','insights','chat'],
+['NotebookLM','','https://notebooklm.google.com','מעלים מסמכים ומקבלים סיכומים, שאלות ופודקאסט. חינמי עם מגבלות.','f2','#1a73e8','insights','notes'],
+
+['Wan2GP','','https://github.com/deepbeepmeep/Wan2GP','יצירת וידאו מקומית בדגמי Wan ועוד, בנוי לכרטיסי מסך חלשים (גם 6GB). קוד פתוח.','f1','#6b46c1','local','video'],
+['ComfyUI','','https://www.comfy.org','יצירת תמונות ווידאו מקומית עם תהליכי עבודה בצמתים. קוד פתוח.','f1','#2f2f2f','local','flow'],
+['Ollama','','https://ollama.com','הרצת מודלי שפה (Llama, Qwen, Gemma ועוד) על המחשב. קוד פתוח.','f1','#000000','local','chat'],
+['LM Studio','','https://lmstudio.ai','ממשק נוח להורדה והרצה של מודלי שפה מקומית. חינם.','f1','#4f46e5','local','chat'],
+['Google AI Studio','','https://aistudio.google.com','גישה למודלי Gemini מהדפדפן, כולל מפתח API. חינמי עם מכסות.','f2','#1a73e8','local','code']
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
-let f='all';
-const cnt=k=>D.filter(x=>x[4]===k).length;
-$('figs').innerHTML=[[D.length,'כלים'],[cnt('f1'),'חינם לגמרי / קוד פתוח'],[cnt('f2'),'חינמיים עם מגבלות'],[cnt('f3')+cnt('f4'),'דורשים בדיקה']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
-$('chips').innerHTML=[['all','הכול'],...Object.entries(T)].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
-const draw=()=>{
-const q=$('q').value.trim().toLowerCase();
-const r=D.filter(x=>(f==='all'||x[4]===f)&&(!q||x.join(' ').toLowerCase().includes(q)));
-$('grid').innerHTML=r.length?r.map(([n,p,u,d,k,c,cat])=>`<a class="c" href="${esc(u)}" target="_blank" rel="noopener noreferrer">
-<div class="top"><div class="m" style="background:${c}">${esc(n[0])}</div><div><div class="n">${esc(n)}</div><div class="was">במקום <s>${esc(p)}</s> · ${esc(cat)}</div></div></div>
-<span class="t ${k}">${T[k]}</span>
-<p class="d">${esc(d)}</p>
-<div class="go">כניסה לאתר ←<small>${esc(u.replace(/^https:\/\/(www\.)?/,''))}</small></div></a>`).join(''):'<p class="empty">לא נמצאו כלים. נסה מילה אחרת.</p>';
+const host=u=>u.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,'');
+const F='currentColor';
+const A={
+code:c=>`<rect x="20" y="22" width="280" height="136" rx="8" fill="#0f1720"/>${[0,1,2,3,4,5].map(i=>`<rect x="${40+(i%3)*14}" y="${40+i*18}" width="${[90,140,70,160,110,60][i]}" height="7" rx="3.5" fill="${i%2?c:'#5b6b7c'}" opacity="${i%2?1:.8}"/>`).join('')}<rect x="240" y="128" width="8" height="14" fill="${c}"/>`,
+ui:c=>`<rect x="20" y="20" width="60" height="140" rx="6" fill="${c}" opacity=".18"/><rect x="92" y="20" width="208" height="34" rx="6" fill="${c}" opacity=".85"/><rect x="92" y="64" width="98" height="96" rx="6" fill="${c}" opacity=".35"/><rect x="200" y="64" width="100" height="44" rx="6" fill="${c}" opacity=".25"/><rect x="200" y="116" width="100" height="44" rx="6" fill="${c}" opacity=".5"/>${[0,1,2,3].map(i=>`<rect x="30" y="${34+i*20}" width="40" height="7" rx="3.5" fill="${c}" opacity=".6"/>`).join('')}`,
+layout:c=>`<rect x="24" y="20" width="120" height="140" rx="8" fill="${c}"/><circle cx="84" cy="70" r="26" fill="#fff" opacity=".9"/><rect x="44" y="112" width="80" height="10" rx="5" fill="#fff"/><rect x="58" y="130" width="52" height="8" rx="4" fill="#fff" opacity=".7"/><rect x="160" y="20" width="136" height="64" rx="8" fill="${c}" opacity=".3"/><rect x="160" y="96" width="64" height="64" rx="8" fill="${c}" opacity=".55"/><rect x="232" y="96" width="64" height="64" rx="32" fill="${c}" opacity=".2"/>`,
+image:c=>`<rect x="20" y="20" width="280" height="140" rx="8" fill="${c}" opacity=".15"/><circle cx="240" cy="58" r="18" fill="${c}"/><path d="M20 160 L105 78 L160 130 L205 96 L300 160Z" fill="${c}" opacity=".85"/><path d="M20 160 L70 120 L120 160Z" fill="${c}"/>`,
+chat:c=>`<rect x="30" y="26" width="170" height="36" rx="18" fill="${c}" opacity=".2"/><rect x="120" y="74" width="170" height="36" rx="18" fill="${c}"/><rect x="30" y="122" width="130" height="36" rx="18" fill="${c}" opacity=".2"/>${[0,1].map(i=>`<rect x="${48+i*0}" y="${40+i*96}" width="${i?90:130}" height="8" rx="4" fill="${c}" opacity=".7"/>`).join('')}<rect x="140" y="88" width="120" height="8" rx="4" fill="#fff"/>`,
+face:c=>`<rect x="20" y="20" width="280" height="140" rx="8" fill="${c}" opacity=".12"/><circle cx="160" cy="76" r="30" fill="${c}"/><path d="M100 160 C100 118 220 118 220 160Z" fill="${c}"/><rect x="236" y="34" width="50" height="22" rx="11" fill="${c}" opacity=".5"/><circle cx="34" cy="146" r="6" fill="#e53e3e"/>`,
+wave:c=>`${Array.from({length:34},(_,i)=>{const h=10+Math.abs(Math.sin(i*.7)*Math.cos(i*.23))*110;return `<rect x="${24+i*8.1}" y="${90-h/2}" width="5" height="${h}" rx="2.5" fill="${c}" opacity="${i%5?.85:.4}"/>`}).join('')}`,
+video:c=>`<rect x="20" y="18" width="280" height="96" rx="8" fill="${c}" opacity=".85"/><path d="M148 46 L178 66 L148 86Z" fill="#fff"/><rect x="20" y="124" width="150" height="14" rx="4" fill="${c}" opacity=".5"/><rect x="176" y="124" width="124" height="14" rx="4" fill="${c}" opacity=".3"/><rect x="20" y="144" width="96" height="14" rx="4" fill="${c}" opacity=".25"/><rect x="122" y="144" width="178" height="14" rx="4" fill="${c}" opacity=".45"/><rect x="132" y="118" width="3" height="44" fill="#e53e3e"/>`,
+notes:c=>`<rect x="40" y="18" width="150" height="144" rx="8" fill="#fff" stroke="${c}" stroke-opacity=".3"/>${[0,1,2,3,4,5].map(i=>`<rect x="56" y="${36+i*20}" width="${[100,118,80,110,64,96][i]}" height="7" rx="3.5" fill="${c}" opacity="${i?.35:.9}"/>`).join('')}<g fill="${c}"><circle cx="230" cy="50" r="9"/><circle cx="276" cy="86" r="7" opacity=".6"/><circle cx="226" cy="128" r="11" opacity=".8"/></g><path d="M230 50 L276 86 L226 128 L230 50" stroke="${c}" fill="none" stroke-width="2" opacity=".5"/>`,
+flow:c=>`<path d="M80 60 C130 60 120 120 170 120 M80 60 C140 60 150 50 240 50 M170 120 L240 120" stroke="${c}" stroke-width="3" fill="none" opacity=".6"/>${[[40,40],[140,100],[220,30],[220,100]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="${i?60:44}" height="40" rx="10" fill="${c}" opacity="${i?.85:1}"/>`).join('')}`,
+vector:c=>`<path d="M40 140 C80 20 200 20 280 120" stroke="${c}" stroke-width="5" fill="none"/><path d="M40 140 L110 40 M280 120 L220 30" stroke="${c}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>${[[40,140],[280,120]].map(([x,y])=>`<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="#fff" stroke="${c}" stroke-width="2"/>`).join('')}${[[110,40],[220,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`).join('')}`,
+paint:c=>`<rect x="20" y="20" width="280" height="140" rx="8" fill="${c}" opacity=".1"/><path d="M40 130 C90 60 130 150 180 80 S260 60 280 40" stroke="${c}" stroke-width="16" stroke-linecap="round" fill="none" opacity=".85"/><path d="M50 60 C100 40 140 70 190 46" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none" opacity=".4"/>`,
+sketch:c=>`<rect x="34" y="40" width="80" height="50" rx="8" fill="none" stroke="${c}" stroke-width="3"/><ellipse cx="236" cy="66" rx="46" ry="28" fill="none" stroke="${c}" stroke-width="3"/><path d="M114 65 L186 65" stroke="${c}" stroke-width="3"/><path d="M178 58 L188 65 L178 72" stroke="${c}" stroke-width="3" fill="none"/><rect x="120" y="112" width="96" height="44" rx="8" fill="${c}" opacity=".2" stroke="${c}" stroke-width="3"/><path d="M236 94 L180 112" stroke="${c}" stroke-width="3"/>`,
+palette:c=>`${['#264653','#2a9d8f','#e9c46a','#f4a261','#e76f51'].map((k,i)=>`<rect x="${20+i*56}" y="20" width="56" height="112" fill="${k}"/><rect x="${30+i*56}" y="142" width="36" height="7" rx="3.5" fill="${c}" opacity=".5"/>`).join('')}`,
+type:c=>`<text x="160" y="118" text-anchor="middle" font-family="Georgia,serif" font-size="96" font-weight="700" fill="${c}">Aa</text><text x="260" y="70" text-anchor="middle" font-family="Heebo,sans-serif" font-size="44" font-weight="800" fill="${c}" opacity=".45">אב</text><rect x="40" y="140" width="240" height="6" rx="3" fill="${c}" opacity=".25"/>`,
+icons:c=>`${Array.from({length:10},(_,i)=>{const x=44+(i%5)*58,y=56+Math.floor(i/5)*64;return [`<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="${c}" stroke-width="3"/>`,`<rect x="${x-15}" y="${y-15}" width="30" height="30" rx="6" fill="none" stroke="${c}" stroke-width="3"/>`,`<path d="M${x-16} ${y+14} L${x} ${y-16} L${x+16} ${y+14}Z" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`][i%3]}).join('')}`,
+photo:c=>`<rect x="20" y="20" width="36" height="140" rx="6" fill="${c}" opacity=".2"/>${[0,1,2,3,4].map(i=>`<rect x="29" y="${32+i*24}" width="18" height="14" rx="3" fill="${c}" opacity=".7"/>`).join('')}<rect x="66" y="20" width="180" height="140" rx="6" fill="${c}" opacity=".15"/><circle cx="210" cy="56" r="14" fill="${c}"/><path d="M66 160 L130 90 L180 140 L246 92 L246 160Z" fill="${c}" opacity=".8"/><rect x="256" y="20" width="44" height="140" rx="6" fill="${c}" opacity=".2"/>${[0,1,2].map(i=>`<rect x="264" y="${36+i*20}" width="28" height="6" rx="3" fill="${c}" opacity=".7"/>`).join('')}`,
+upscale:c=>`<rect x="30" y="64" width="64" height="64" fill="${c}" opacity=".35"/>${Array.from({length:16},(_,i)=>`<rect x="${30+(i%4)*16}" y="${64+Math.floor(i/4)*16}" width="15" height="15" fill="${c}" opacity="${.2+((i*7)%5)/7}"/>`).join('')}<path d="M110 96 L150 96 M142 88 L152 96 L142 104" stroke="${c}" stroke-width="4" fill="none"/><rect x="170" y="26" width="124" height="134" rx="8" fill="${c}" opacity=".15"/><circle cx="232" cy="93" r="44" fill="${c}" opacity=".8"/>`,
+compress:c=>`<rect x="28" y="40" width="110" height="110" rx="8" fill="${c}" opacity=".8"/><text x="83" y="102" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="22" font-weight="700" fill="#fff">4.2MB</text><path d="M152 95 L188 95 M180 86 L190 95 L180 104" stroke="${c}" stroke-width="4" fill="none"/><rect x="204" y="64" width="64" height="64" rx="8" fill="${c}" opacity=".45"/><text x="236" y="102" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="15" font-weight="700" fill="${c}">380KB</text>`,
+cutout:c=>`${Array.from({length:60},(_,i)=>`<rect x="${20+(i%12)*23.3}" y="${20+Math.floor(i/12)*28}" width="23.3" height="28" fill="${(i+Math.floor(i/12))%2?'#d9dee2':'#fff'}"/>`).join('')}<circle cx="160" cy="70" r="30" fill="${c}"/><path d="M98 160 C98 112 222 112 222 160Z" fill="${c}"/>`,
+record:c=>`<rect x="20" y="20" width="280" height="140" rx="8" fill="${c}" opacity=".85"/><rect x="34" y="34" width="180" height="112" rx="6" fill="#fff" opacity=".15"/><rect x="224" y="34" width="62" height="54" rx="6" fill="#fff" opacity=".25"/><circle cx="255" cy="124" r="14" fill="#e53e3e"/><rect x="50" y="50" width="100" height="8" rx="4" fill="#fff" opacity=".6"/>`,
+chart:c=>`${[50,80,64,104,90,128].map((h,i)=>`<rect x="${36+i*44}" y="${160-h}" width="30" height="${h}" rx="4" fill="${c}" opacity="${i==5?1:.35}"/>`).join('')}<path d="M51 98 L95 76 L139 88 L183 52 L227 62 L271 30" stroke="${c}" stroke-width="3" fill="none"/>`,
+search:c=>`<rect x="30" y="22" width="260" height="34" rx="17" fill="#fff" stroke="${c}" stroke-opacity=".4"/><circle cx="56" cy="39" r="8" fill="none" stroke="${c}" stroke-width="3"/>${[0,1,2].map(i=>`<rect x="30" y="${72+i*30}" width="${[150,190,120][i]}" height="9" rx="4.5" fill="${c}" opacity="${i?.4:.9}"/><rect x="30" y="${86+i*30}" width="${[220,200,240][i]}" height="6" rx="3" fill="${c}" opacity=".2"/><text x="290" y="${82+i*30}" text-anchor="end" font-family="Space Grotesk,sans-serif" font-size="14" font-weight="700" fill="${c}">#${i+1}</text>`).join('')}`,
+trend:c=>`<path d="M20 140 C70 140 80 110 120 110 S170 130 200 80 S260 30 300 26 L300 160 L20 160Z" fill="${c}" opacity=".18"/><path d="M20 140 C70 140 80 110 120 110 S170 130 200 80 S260 30 300 26" stroke="${c}" stroke-width="4" fill="none"/><circle cx="300" cy="26" r="6" fill="${c}"/>`,
+heat:c=>`<rect x="20" y="20" width="280" height="140" rx="8" fill="${c}" opacity=".1"/><rect x="36" y="32" width="248" height="22" rx="4" fill="${c}" opacity=".25"/><circle cx="96" cy="44" r="30" fill="#ff3b30" opacity=".35"/><circle cx="96" cy="44" r="12" fill="#ff3b30" opacity=".6"/><circle cx="200" cy="110" r="38" fill="#ffcc00" opacity=".4"/><circle cx="200" cy="110" r="16" fill="#ff7a00" opacity=".6"/><circle cx="70" cy="128" r="18" fill="#34c759" opacity=".35"/>`,
+gauge:c=>`<path d="M70 140 A90 90 0 0 1 250 140" stroke="${c}" stroke-opacity=".2" stroke-width="18" fill="none"/><path d="M70 140 A90 90 0 0 1 226 80" stroke="${c}" stroke-width="18" fill="none" stroke-linecap="round"/><text x="160" y="138" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="40" font-weight="700" fill="${c}">92</text>`
 };
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f=b.dataset.k;document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+const pv=x=>`<div class="pv"><div class="chrome"><i></i><i></i><i></i><em>${esc(host(x[2]))}</em></div><svg viewBox="0 0 320 180" role="img" aria-label="תמונה מקדימה: ${esc(x[0])}"><rect width="320" height="180" fill="${x[5]}" opacity=".07"/>${(A[x[7]]||A.ui)(x[5])}</svg></div>`;
+const card=x=>{const [n,p,u,d,k,c,cat]=x;return `<a class="c" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${pv(x)}<div class="body"><div class="hd"><div class="m" style="background:${c}">${esc(n[0])}</div><div><div class="n">${esc(n)}</div>${p?`<div class="was">במקום <s>${esc(p)}</s></div>`:`<div class="was">${esc(C[cat][0])}</div>`}</div></div><span class="t ${k}">${T[k]}</span><p class="d">${esc(d)}</p><div class="go">כניסה לאתר ←</div></div></a>`};
+const cnt=k=>D.filter(x=>x[4]===k).length;
+$('figs').innerHTML=[[D.length,'כלים בספרייה'],[cnt('f1'),'חינם לגמרי או קוד פתוח'],[cnt('f2'),'חינמיים עם מגבלות'],[Object.keys(C).length,'קטגוריות']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+$('collage').innerHTML=['Figma','DaVinci Resolve','Google Analytics'].map(n=>pv(D.find(x=>x[0]===n))).join('');
+$('legend').innerHTML=Object.entries(T).map(([k,l])=>`<div><span class="t ${k}">${l}</span>${{f1:'בלי תשלום בשימוש הרגיל',f2:'יש חבילה חינמית, עם מכסה או פיצ׳רים חסרים',f3:'בפועל צריך מנוי כדי להשתמש',f4:'לא הצלחתי לאמת את הכלי'}[k]}</div>`).join('');
+$('st').innerHTML=`<option value="all">כל סוגי החינמיות</option>`+Object.entries(T).map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+let cf='all';
+$('chips').innerHTML=[['all','הכול',D.length],...Object.entries(C).map(([k,v])=>[k,v[0],D.filter(x=>x[6]===k).length])].map(([k,l,n])=>`<button data-k="${k}" aria-pressed="${k==='all'}">${esc(l)}<b>${n}</b></button>`).join('');
+const draw=()=>{
+const q=$('q').value.trim().toLowerCase(),s=$('st').value;
+const r=D.filter(x=>(cf==='all'||x[6]===cf)&&(s==='all'||x[4]===s)&&(!q||[x[0],x[1],x[3],C[x[6]][0]].join(' ').toLowerCase().includes(q)));
+const html=Object.entries(C).map(([k,[t,sub]])=>{const items=r.filter(x=>x[6]===k);return items.length?`<section id="cat-${k}"><h2>${esc(t)}</h2><p class="sub">${esc(sub)}</p><div class="grid">${items.map(card).join('')}</div></section>`:''}).join('');
+$('out').innerHTML=html||'<p class="empty">לא נמצאו כלים. נסה מילה אחרת או נקה את הסינון.</p>';
+};
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cf=b.dataset.k;document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();if(cf!=='all')$('lib').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('q').addEventListener('input',draw);
+$('st').addEventListener('change',draw);
 draw();
 }
 </script>
