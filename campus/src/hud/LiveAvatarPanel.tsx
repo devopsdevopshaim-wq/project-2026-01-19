@@ -19,8 +19,11 @@ export default function LiveAvatarPanel({ className = 'left-3 top-36' }: { class
     if (!el || !video) return;
     video.className = 'h-full w-full object-cover';
     el.appendChild(video);
+    video.play().catch(() => {});
     return () => void video.remove();
-  }, [video]);
+    // the video track can arrive while the call is still connecting, before this box exists:
+    // run again once the live card is on screen
+  }, [video, state]);
   const ask = () => {
     const t = q.trim();
     if (!t) return;

@@ -163,7 +163,7 @@ export const useLiveAvatar = create<LiveAvatar>((set, get) => {
         video.autoplay = true;
         video.playsInline = true;
         video.muted = true; // the voice comes on its own audio track
-        room = new LK.Room({ adaptiveStream: true });
+        room = new LK.Room({ adaptiveStream: false }) // one stream; adaptive mode pauses video that is not on the page yet;
         room.on(LK.RoomEvent.TrackSubscribed, (track) => {
           if (track.kind === 'video') {
             track.attach(video);
