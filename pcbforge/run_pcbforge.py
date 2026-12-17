@@ -12,9 +12,10 @@ from pcbforge.project import build  # noqa: E402
 
 class Api:
     """Exposed to the page as window.pywebview.api"""
-    def save_fab(self, name="astable555"):
+    def save_fab(self, did="astable555"):
         import webview
-        from pcbforge.project import fabrication
+        from pcbforge.project import build, fabrication
+        name = f"{build(did)[0].name}_{did}"
         win = webview.windows[0]
         res = win.create_file_dialog(webview.SAVE_DIALOG, save_filename=f"{name}_JLCPCB.zip",
                                      file_types=("ZIP (*.zip)",))
@@ -22,7 +23,7 @@ class Api:
             return {"ok": False}
         path = res if isinstance(res, str) else res[0]
         with open(path, "wb") as fh:
-            fh.write(fabrication(name))
+            fh.write(fabrication(did))
         return {"ok": True, "path": path}
 
 

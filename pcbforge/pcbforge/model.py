@@ -81,6 +81,9 @@ class Circuit:
     nets: dict[str, list[tuple[str, str]]]     # net name -> [(ref, pin)]
     supply: dict = field(default_factory=dict) # {"connector": "J1", "pos": "1", "neg": "2", "default_v": 9, "min_v":.., "max_v":..}
     schematic_svg: str = ""
+    lab: dict = field(default_factory=dict)        # lab bench configuration (probes, signal, load, editable values)
+    notes: list = field(default_factory=list)      # design calculations / assumptions, Hebrew
+    silk_title: str = ""
 
     def part(self, ref: str) -> Part:
         for p in self.parts:

@@ -62,7 +62,7 @@ def run_drc(board: Board, rules: Rules | None = None) -> dict:
         for i in range(len(nodes)):
             for j in range(i + 1, len(nodes)):
                 li, gi, labi = nodes[i]; lj, gj, labj = nodes[j]
-                same_obj = labi == labj and gi.equals(gj)
+                same_obj = labi == labj and ("." in labi or gi.equals(gj))  # same pin (multi-pad) or THT pad on both layers
                 if (li == lj and gi.distance(gj) < 1e-6) or same_obj:
                     parent[find(i)] = find(j)
         groups = {}

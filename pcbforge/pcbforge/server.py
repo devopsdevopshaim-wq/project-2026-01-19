@@ -7,7 +7,9 @@ import threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
 from . import __version__
-from .project import EXAMPLES, build, fabrication, summary
+from . import store
+from .project import build, create, delete, designs, fabrication, summary
+from .templates import TEMPLATES
 from .sim import simulate
 
 
@@ -42,14 +44,22 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             if path == "/api/version":
-                return self._json({"version": __version__, "examples": list(EXAMPLES)})
+                return self._json({"version": __version__})
+            if path == "/api/designs":
+                return self._json([{"id": d["id"], "title": d.get("title", ""), "text": d.get("text", ""),
+                                    "example": d.get("example", False)} for d in designs()])
+            if path == "/api/templates":
+                return self._json({k: {"he": v["he"], "params": v["params"]} for k, v in TEMPLATES.items()})
+            if path == "/api/settings":
+                return self._json(store.public_settings())
             if path.startswith("/api/project/"):
                 return self._json(summary(path.rsplit("/", 1)[1]))
             if path.startswith("/api/fab/"):
-                name = path.rsplit("/", 1)[1].removesuffix(".zip")
-                data = fabrication(name)
+                did = path.rsplit("/", 1)[1].removesuffix(".zip")
+                data = fabrication(did)
+                fname = build(did)[0].name
                 return self._send(200, data, "application/zip",
-                                  {"Content-Disposition": f'attachment; filename="{name}_JLCPCB.zip"'})
+                                  {"Content-Disposition": f'attachment; filename="{fname}_{did}_JLCPCB.zip"'})
             if path == "/":
                 path = "/index.html"
             f = os.path.normpath(os.path.join(web_dir(), path.lstrip("/")))
@@ -64,11 +74,27 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         n = int(self.headers.get("Content-Length", 0))
         body = json.loads(self.rfile.read(n) or b"{}")
-        if path.startswith("/api/simulate/"):
-            name = path.rsplit("/", 1)[1]
-            c, *_ = build(name)
+        if path == "/api/design":
             try:
-                res = simulate(c, body.get("v_supply"), body.get("values") or {}, float(body.get("t_end", 6.0)))
+                return self._json(create(body.get("text", ""), body.get("template"), body.get("params"), bool(body.get("use_ai"))))
+            except Exception as e:
+                return self._json({"ok": False, "reason": f"שגיאה בבניית המעגל: {e}"})
+        if path == "/api/delete":
+            delete(body.get("id", ""))
+            return self._json({"ok": True})
+        if path == "/api/settings":
+            s = store.settings()
+            for k in ("provider", "gemini_key", "claude_key", "gemini_model", "claude_model"):
+                if k in body and (body[k] or not k.endswith("_key") or body.get("clear_" + k)):
+                    s[k] = str(body[k]).strip()
+            store.save("settings.json", s)
+            return self._json(store.public_settings())
+        if path.startswith("/api/simulate/"):
+            did = path.rsplit("/", 1)[1]
+            c, *_ = build(did)
+            try:
+                res = simulate(c, body.get("v_supply"), body.get("values") or {}, body.get("t_end"),
+                               signal=body.get("signal"), load_ma=body.get("load_ma"))
             except Exception as e:  # numeric failure -> report, don't crash the UI
                 return self._json({"ok": False, "warnings": [{"level": "danger", "msg": f"הסימולציה נכשלה: {e}"}]})
             return self._json(res)
@@ -77,7 +103,7 @@ class Handler(BaseHTTPRequestHandler):
             target = body.get("path")
             if target:
                 with open(target, "wb") as fh:
-                    fh.write(fabrication(body.get("name", "astable555")))
+                    fh.write(fabrication(body.get("id", "astable555")))
                 return self._json({"ok": True, "path": target})
         return self._json({"error": "bad request"}, 400)
 

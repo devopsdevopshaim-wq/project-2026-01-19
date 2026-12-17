@@ -10,20 +10,59 @@
 <header>
   <div class="brand"><span class="logo">⌁</span> PCBForge <small id="ver"></small></div>
   <nav>
-    <button data-tab="schem" class="on">1 · שרטוט</button>
+    <button data-tab="describe" class="on">✎ תאר מעגל</button>
+    <button data-tab="schem">1 · שרטוט</button>
     <button data-tab="board">2 · כרטיס</button>
     <button data-tab="lab">3 · מעבדה</button>
     <button data-tab="fab">4 · ייצור JLCPCB</button>
   </nav>
-  <div class="proj"><b id="ptitle">…</b><span id="pdesc"></span></div>
+  <div class="proj">
+    <div class="row"><select id="design" title="המעגלים שלי"></select><button id="del" class="iconbtn" title="מחק מעגל">🗑</button>
+      <button id="open-settings" class="iconbtn" title="הגדרות AI">⚙</button></div>
+    <span id="pdesc"></span>
+  </div>
 </header>
 
+<div id="settings" class="modal hidden"><div class="card">
+  <h2>הגדרות AI (לא חובה)</h2>
+  <p class="hint">בלי מפתח, התוכנה מבינה תיאורים מוכרים בעצמה (מהבהבים, לדים, מייצבים, מתגי טרנזיסטור, מחלקי מתח). מפתח AI עוזר להבין ניסוחים חופשיים. המפתח נשמר רק במחשב הזה.</p>
+  <label class="fld">ספק <select id="s-provider"><option value="gemini">Google Gemini</option><option value="claude">Anthropic Claude</option></select></label>
+  <label class="fld">מפתח Gemini <input id="s-gemini" type="password" placeholder="AIza…"> <span id="s-gemini-ok" class="tag"></span></label>
+  <label class="fld">מפתח Claude <input id="s-claude" type="password" placeholder="sk-ant-…"> <span id="s-claude-ok" class="tag"></span></label>
+  <details><summary>מודל (מתקדם)</summary>
+    <label class="fld">מודל Gemini <input id="s-gmodel" placeholder="ברירת מחדל: gemini-2.5-flash"></label>
+    <label class="fld">מודל Claude <input id="s-cmodel" placeholder="ברירת מחדל: claude-sonnet-5-5"></label></details>
+  <div class="row" style="margin-top:12px"><button id="s-save" class="big small">שמור</button><button id="s-close" class="ghost">סגור</button>
+    <button id="s-clear" class="ghost">מחק מפתחות</button></div>
+</div></div>
+
 <main>
-<section id="schem" class="tab on">
+<section id="describe" class="tab on">
+  <div class="grid2">
+    <div class="card">
+      <h2>תאר במילים מה אתה רוצה לבנות</h2>
+      <textarea id="req" rows="4" placeholder="למשל: לד ירוק שמהבהב פעמיים בשנייה מסוללה של 9V"></textarea>
+      <div class="chips" id="chips"></div>
+      <div class="row gap">
+        <button id="go" class="big">⚡ צור מעגל וכרטיס</button>
+        <label class="chk2"><input type="checkbox" id="use-ai"> הבנה עם AI <span id="ai-state" class="muted"></span></label>
+      </div>
+      <div id="result"></div>
+    </div>
+    <div class="card">
+      <h2>מה התוכנה יודעת לתכנן</h2>
+      <div id="tpls"></div>
+      <p class="hint">כל מעגל מתוכנן בחישוב: ערכי הרכיבים נבחרים מהסדרה התקנית, נבדקים מול גבולות הרכיבים, ואחר כך נבנה כרטיס מנותב, נבדק DRC ונבדק במעבדה.</p>
+    </div>
+  </div>
+</section>
+
+<section id="schem" class="tab">
   <div class="grid2">
     <div class="card"><h2>שרטוט חשמלי</h2><div id="schematic" class="svgbox light"></div></div>
     <div class="card"><h2>רשימת חיבורים (Netlist)</h2><div id="netlist"></div>
-      <h3>בדיקת חוקי חשמל (ERC)</h3><div id="erc"></div></div>
+      <h3>בדיקת חוקי חשמל (ERC)</h3><div id="erc"></div>
+      <h3>חישובי תכנון והנחות</h3><ul id="notes" class="notes"></ul></div>
   </div>
 </section>
 
@@ -52,6 +91,12 @@
           <button id="power" class="pwr">הפעל</button></div>
         <label class="chk"><input type="checkbox" id="reverse"> חיבור הפוך (בדיקת תקלה)</label>
       </div>
+      <div id="sig" class="hidden"><h2>מחולל אותות (כניסת בקרה)</h2>
+        <div class="gen"><select id="sig-kind"><option value="square">גל ריבועי</option><option value="dc">קבוע (DC)</option><option value="off">כבוי (0V)</option></select>
+          <label>תדר <input id="sig-f" type="number" step="0.1" min="0.01" value="1"> Hz</label>
+          <label>מתח <input id="sig-a" type="number" step="0.1" min="0" value="5"> V</label></div></div>
+      <div id="load" class="hidden"><h2 id="load-title">עומס ביציאה</h2>
+        <input type="range" id="load-ma" min="0" max="1000" step="1" value="100"><div class="row"><b id="load-val" class="mono">100 mA</b></div></div>
       <h2>ערכי רכיבים (מה אם…)</h2>
       <div id="values"></div>
       <button id="reset-values" class="ghost">חזרה לערכי התכנון</button>
@@ -83,7 +128,7 @@
     <div class="card">
       <h2>רשימת חלקים (BOM)</h2>
       <table id="bom" class="bom"></table>
-      <p class="warnbox">⚠ מק"טי LCSC הם רכיבים נפוצים בספריית JLCPCB, אך <b>טרם אומתו מול המלאי</b>. בדוק כל מק"ט בחיפוש החלקים של JLCPCB לפני תשלום.</p>
+      <p class="warnbox">⚠ מק"טי LCSC הם רכיבים נפוצים בספריית JLCPCB, אך <b>טרם אומתו מול המלאי</b>. בדוק כל מק"ט בחיפוש החלקים של JLCPCB לפני תשלום. "לבחירה" = ערך שאין לו מק"ט בספרייה. JLCPCB יבקש לבחור רכיב בשלב ההרכבה.</p>
     </div>
     <div class="card">
       <h2>חבילת ייצור</h2>
@@ -102,7 +147,7 @@
         <li>השאר 2 שכבות, 1.6mm, HASL. הפעל <b>PCB Assembly</b>, צד Top.</li>
         <li>העלה את קבצי ה-BOM וה-CPL.</li>
         <li>בדוק בתצוגת ההרכבה את סיבוב U1 (נקודת פין 1) ואת כיוון הלד (פס הקתודה).</li>
-        <li>אחרי קבלת הכרטיס: הלחם את מחבר J1 ידנית.</li>
+        <li>אחרי קבלת הכרטיס: הלחם ידנית את המחברים (J).</li>
       </ol>
     </div>
   </div>

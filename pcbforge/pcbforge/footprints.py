@@ -29,3 +29,21 @@ def header_1x2() -> Footprint:
         Pad("1", 0, 1.27, 1.7, 1.7, "rect", 1.0),
         Pad("2", 0, -1.27, 1.7, 1.7, "circle", 1.0),
     ], body=(2.54, 5.08), pin1_mark=(-1.9, 1.27))
+
+
+def sot23() -> Footprint:
+    # KiCad SOT-23: pads 1,2 on the left (x=-1.1375, y=+-0.95), pad 3 on the right; 1.325 x 0.6 mm
+    return Footprint("SOT-23", [Pad("1", -1.1375, 0.95, 1.325, 0.6), Pad("2", -1.1375, -0.95, 1.325, 0.6),
+                                Pad("3", 1.1375, 0, 1.325, 0.6)], body=(1.4, 2.9), pin1_mark=(-1.9, 1.6))
+
+
+def sod123() -> Footprint:
+    # KiCad D_SOD-123: pad 1 = cathode, pads at +-1.65 mm, 0.9 x 1.2 mm
+    return Footprint("SOD-123", [Pad("1", -1.65, 0, 0.9, 1.2), Pad("2", 1.65, 0, 0.9, 1.2)], body=(2.7, 1.6))
+
+
+def sot223() -> Footprint:
+    # KiCad SOT-223-3_TabPin2: pins 1..3 on the left at 2.3 mm pitch, tab (pin 2) on the right
+    return Footprint("SOT-223", [Pad("1", -3.15, 2.3, 2.0, 1.5), Pad("2", -3.15, 0, 2.0, 1.5),
+                                 Pad("3", -3.15, -2.3, 2.0, 1.5), Pad("2", 3.15, 0, 2.0, 3.8)],
+                     body=(3.5, 6.5), pin1_mark=(-4.6, 3.3))

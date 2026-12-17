@@ -10,7 +10,7 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pcbforge.project import build, fabrication  # noqa: E402
 from pcbforge.gerber import write_gerbers  # noqa: E402
-from pcbforge.sim import simulate  # noqa: E402
+from pcbforge.sim import measurement, simulate  # noqa: E402
 
 
 class Pipeline(unittest.TestCase):
@@ -60,8 +60,8 @@ class Lab(unittest.TestCase):
 
     def test_frequency_matches_555_formula(self):
         r = simulate(self.c, 9.0)
-        m = r["measurements"]
-        self.assertAlmostEqual(m["freq_hz"], m["freq_theory_hz"], delta=0.03 * m["freq_theory_hz"])
+        f, ft = measurement(r, "תדר נמדד"), measurement(r, "תדר מחושב")
+        self.assertAlmostEqual(f, ft, delta=0.03 * ft)
         self.assertEqual(r["warnings"], [])
 
     def test_threshold_levels(self):
@@ -82,8 +82,8 @@ class Lab(unittest.TestCase):
         self.assertIn("R3", msgs)
 
     def test_changing_c1_changes_frequency(self):
-        m = simulate(self.c, 9.0, {"C1": 1e-6}, t_end=1.0)["measurements"]
-        self.assertAlmostEqual(m["freq_hz"], 7.035, delta=0.25)
+        r = simulate(self.c, 9.0, {"C1": 1e-6}, t_end=1.0)
+        self.assertAlmostEqual(measurement(r, "תדר נמדד"), 7.035, delta=0.25)
 
 
 if __name__ == "__main__":

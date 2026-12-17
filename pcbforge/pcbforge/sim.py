@@ -1,218 +1,380 @@
-"""Virtual test bench: transient circuit simulation (modified nodal analysis, backward Euler, Newton for diodes).
+"""Virtual test bench: transient simulation by modified nodal analysis (backward Euler, Newton iterations).
 
-Models: resistor, capacitor, LED (Shockley + series R), bench supply with internal resistance, and a
-behavioural NE555 (internal 5k/5k/5k divider, two comparators, SR flip-flop, totem-pole output with
-~1.7 V high-side drop, open-collector discharge transistor, supply current)."""
+Device models: resistor, capacitor, LED / diode (Shockley + series resistance), NPN (Ebers-Moll),
+NE555 (behavioural: 5k/5k/5k divider, comparators, SR latch, output stage, discharge transistor),
+AMS1117 (behavioural: regulation, dropout, quiescent current), bench supply, signal generator, load."""
 from __future__ import annotations
 import math
 import numpy as np
 from .model import Circuit
 
 VT = 0.02585
-NE555 = {"vcc_max": 16.0, "vcc_min": 4.5, "vout_drop": 1.7, "r_out": 10.0, "r_dis": 15.0, "iq_r": 1800.0}
-LED = {"n": 2.0, "rs": 8.0}
-R_0805_POWER = 0.125
+NE555 = {"vout_drop": 1.7, "r_out": 10.0, "r_dis": 15.0, "iq_r": 1800.0}
+LED_N, LED_RS = 2.0, 8.0
+DIODE = {"is": 2.5e-9, "n": 1.9, "rs": 0.6}
+BJT = {"is": 1e-14, "br": 3.0}
 
 
-def _led_is(vf=2.0, i_ref=0.01, n=LED["n"]):
+def _led_is(vf=2.0, i_ref=0.01, n=LED_N):
     return i_ref / math.exp(vf / (n * VT))
 
 
-def simulate(c: Circuit, v_supply: float | None = None, values: dict | None = None,
-             t_end: float = 6.0, i_limit: float = 0.5, max_points: int = 1500) -> dict:
+def jexp(v, Is, nvt):
+    """Junction current and conductance, exponential up to ~1 A then linear (keeps Newton stable)."""
+    vmax = nvt * math.log(1.0 / Is)
+    if v <= vmax:
+        e = math.exp(v / nvt)
+        return Is * (e - 1), Is * e / nvt + 1e-12
+    e = math.exp(vmax / nvt)
+    g = Is * e / nvt
+    return Is * (e - 1) + g * (v - vmax), g
+
+
+class Net:
+    def __init__(self):
+        self.n = 0
+
+    def new(self):
+        self.n += 1
+        return self.n - 1
+
+
+def simulate(c: Circuit, v_supply: float | None = None, values: dict | None = None, t_end: float | None = None,
+             signal: dict | None = None, load_ma: float | None = None, max_points: int = 1500) -> dict:
     values = values or {}
+    lab = c.lab or {}
     sup = c.supply
     v_supply = sup["default_v"] if v_supply is None else float(v_supply)
+    t_end = float(t_end or lab.get("t_end", 1.0))
     warnings = []
+    has_ic = any(p.kind in ("ne555", "regulator", "npn") for p in c.parts)
     if v_supply < 0:
-        return {"ok": False, "warnings": [{"level": "danger",
-                "msg": "מתח הפוך! למעגל אין הגנת קוטביות: ה-NE555 ייפגע. הוסף דיודה בכניסה או חבר נכון."}]}
-    if v_supply > sup.get("max_v", 99) and v_supply <= NE555["vcc_max"]:
-        warnings.append({"level": "warn", "msg": f"{v_supply:.1f}V מעל טווח התכנון של הכרטיס ({sup['max_v']:.0f}V)."})
-    if v_supply > NE555["vcc_max"]:
-        warnings.append({"level": "danger", "msg": f"{v_supply:.1f}V מעל המקסימום של NE555 (16V). הרכיב יישרף בכרטיס אמיתי."})
-    elif v_supply < NE555["vcc_min"]:
-        warnings.append({"level": "warn", "msg": f"{v_supply:.1f}V מתחת למינימום של NE555 (4.5V). הפעולה לא מובטחת."})
+        if has_ic:
+            return {"ok": False, "warnings": [{"level": "danger",
+                    "msg": "מתח הפוך! לכרטיס אין הגנת קוטביות, והרכיבים הפעילים ייפגעו. הוסף דיודה בכניסה או חבר נכון."}]}
+        warnings.append({"level": "warn", "msg": "מתח הפוך: הלדים חסומים ולא יידלקו (לד עמיד עד כ-5V הפוך)."})
+    if v_supply > sup.get("max_v", 1e9):
+        warnings.append({"level": "warn", "msg": f"{v_supply:.1f}V מעל טווח התכנון של הכרטיס ({sup['max_v']:g}V)."})
 
-    nets = [n for n in c.nets if n != "GND"]
-    idx = {n: i for i, n in enumerate(nets)}
-    pos_net = c.net_of(sup["connector"], sup["pos"])
-    n_nodes = len(nets)
-    # extra internal nodes: supply source (ideal) node, 555 internal divider node X (trigger reference)
-    SRC = n_nodes; n_nodes += 1
-    led_nodes = []
-    for p in c.parts:
-        if p.kind == "led":
-            led_nodes.append(n_nodes); n_nodes += 1
-    N = n_nodes + 1  # + one branch current for the ideal source
-    def val(ref, key, default):
-        if ref in values:
-            return float(values[ref])
-        return c.part(ref).params.get(key, default)
+    nodes = Net()
+    idx = {n: nodes.new() for n in c.nets if n != "GND"}
 
-    res, caps, leds, u555 = [], [], [], []
+    def node(ref, pin):
+        n = c.net_of(ref, pin)
+        return idx[n] if n in idx else -1
+
+    def val(ref, key):
+        return float(values[ref]) if ref in values else c.part(ref).params[key]
+
+    res, caps, juncs, bjts, u555, regs = [], [], [], [], [], []
     for p in c.parts:
-        conns = {pin: c.net_of(p.ref, pin) for pin in (pd.name for pd in p.footprint.pads)}
-        node = {pin: (idx[n] if n in idx else -1) for pin, n in conns.items()}
         if p.kind == "resistor":
-            res.append((p.ref, node["1"], node["2"], val(p.ref, "ohms", 1e3)))
+            res.append([p.ref, node(p.ref, "1"), node(p.ref, "2"), val(p.ref, "ohms")])
         elif p.kind == "capacitor":
-            caps.append((p.ref, node["1"], node["2"], val(p.ref, "farads", 1e-6)))
-        elif p.kind == "led":
-            vf = p.params.get("vf", 2.0)
-            jn = led_nodes[len(leds)]
-            res.append((f"_Rs_{p.ref}", node["2"], jn, LED["rs"]))
-            leds.append((p.ref, node["2"], jn, node["1"], _led_is(vf), p.params.get("imax", 0.02)))  # anode, junction, cathode
+            caps.append((p.ref, node(p.ref, "1"), node(p.ref, "2"), val(p.ref, "farads")))
+        elif p.kind in ("led", "diode"):
+            jn = nodes.new()
+            if p.kind == "led":
+                Is, n, rs = _led_is(p.params.get("vf", 2.0)), LED_N, LED_RS
+            else:
+                Is, n, rs = DIODE["is"], DIODE["n"], DIODE["rs"]
+            res.append([f"_rs_{p.ref}", node(p.ref, "2"), jn, rs])
+            juncs.append({"ref": p.ref, "a": node(p.ref, "2"), "j": jn, "k": node(p.ref, "1"), "is": Is, "n": n, "rs": rs,
+                          "imax": p.params.get("imax", p.params.get("if_max", 0.02)), "kind": p.kind})
+        elif p.kind == "npn":
+            bjts.append({"ref": p.ref, "b": node(p.ref, "1"), "e": node(p.ref, "2"), "c": node(p.ref, "3"),
+                         "bf": p.params.get("beta", 150), "p": p.params})
         elif p.kind == "ne555":
-            u555.append((p.ref, node))
-    R_INT = 0.05
-    res.append(("_Rsrc", SRC, idx[pos_net], R_INT))
-    u = u555[0][1] if u555 else None
+            u555.append({pin: node(p.ref, pin) for pin in "12345678"} | {"ref": p.ref, "params": p.params})
+        elif p.kind == "regulator":
+            regs.append({"ref": p.ref, "gnd": node(p.ref, "1"), "out": node(p.ref, "2"), "in": node(p.ref, "3"), "p": p.params})
 
-    # timing from the example values
-    period_guess = 1.0
-    if u555:
-        try:
-            r1, r2, c1 = val("R1", "ohms", 4.7e3), val("R2", "ohms", 1e5), val("C1", "farads", 1e-5)
-            period_guess = 0.693 * (r1 + 2 * r2) * c1
-        except KeyError:
-            pass
-    dt = max(min(period_guess / 600, 0.002), 2e-6)
-    steps = int(t_end / dt)
-    if steps > 60000:
-        dt = t_end / 60000; steps = 60000
+    sources = []   # (node+, node-, waveform(t), series R, name)
+    src_node = nodes.new()
+    res.append(["_Rsup", src_node, idx[c.net_of(sup["connector"], sup["pos"])], 0.05])
+    sources.append({"name": "sup", "p": src_node, "n": node(sup["connector"], sup["neg"]), "v": lambda t, vs=v_supply: vs})
+    sig_cfg = None
+    if lab.get("signal"):
+        sig_cfg = dict(lab["signal"]); sig_cfg.update(signal or {})
+        sn = nodes.new()
+        res.append(["_Rsig", sn, node(sig_cfg["connector"], sig_cfg["pos"]), 50.0])
+        f, a = float(sig_cfg.get("freq", 1.0)), float(sig_cfg.get("amp", 5.0))
+        kind = sig_cfg.get("kind", "square")
+        if kind == "dc":
+            def wave(t, a=a): return a
+        elif kind == "off":
+            def wave(t): return 0.0
+        else:
+            def wave(t, a=a, f=f): return a if (t * f) % 1.0 < 0.5 else 0.0
+        sources.append({"name": "sig", "p": sn, "n": node(sig_cfg["connector"], sig_cfg["neg"]), "v": wave})
+    load_r = None
+    if lab.get("load"):
+        L = lab["load"]
+        ma = L.get("default_ma", 0) if load_ma is None else float(load_ma)
+        if ma > 0:
+            load_r = max(L.get("v_nominal", 5.0) / (ma / 1000.0), 0.5)
+            res.append(["_Rload", idx[L["pos"]] if L["pos"] in idx else -1, idx[L["neg"]] if L["neg"] in idx else -1, load_r])
 
-    v = np.zeros(N)
-    q = 1   # flip-flop starts set (cap empty -> trigger active)
+    NV = nodes.n
+    N = NV + len(sources)
+    for s_i, s in enumerate(sources):
+        s["br"] = NV + s_i
+
+    # time step
+    dt_hint = []
+    if u555 and lab.get("freq"):
+        fr = lab["freq"]
+        dt_hint.append(0.693 * (val(fr["r1"], "ohms") + 2 * val(fr["r2"], "ohms")) * val(fr["c"], "farads") / 500)
+    if sig_cfg and sig_cfg.get("kind", "square") == "square":
+        dt_hint.append(1 / float(sig_cfg.get("freq", 1.0)) / 400)
+    dt_hint.append(t_end / 4000)
+    dt = max(min(dt_hint), 1e-7, t_end / 60000)
+    steps = int(round(t_end / dt))
+
+    probes = lab.get("probes") or [{"id": n, "type": "v", "net": n} for n in idx]
     rec_every = max(1, steps // max_points)
-    T, rec = [], {k: [] for k in ("VCC", "THR", "OUT", "DIS", "CV", "I_LED", "I_SUP")}
-    led_peak = 0.0
-    p_res_peak = {}
-    i_sup_sum = 0.0
-    out_edges = []
-    prev_out_high = None
+    T, rec = [], {p["id"]: [] for p in probes}
+    stats = {"i_sup_sum": 0.0, "n": 0, "j_peak": {}, "r_peak": {}, "bjt": {}, "reg_p": {}, "reg_drop": {}, "edges": []}
+    q555 = {u["ref"]: 1 for u in u555}
+    v_prev = np.zeros(N)
+    nonconv = 0
+    prev_high = None
+    freq_probe = (lab.get("freq") or {}).get("probe")
 
-    def stamp_g(A, a, b, g):
+    def g_stamp(A, a, b, g):
         if a >= 0: A[a, a] += g
         if b >= 0: A[b, b] += g
         if a >= 0 and b >= 0:
             A[a, b] -= g; A[b, a] -= g
 
-    def stamp_i(B, a, b, i):  # current i flowing from a to b through the element (injected into b)
+    def i_stamp(B, a, b, i):   # current i flows a -> b through the element
         if a >= 0: B[a] -= i
         if b >= 0: B[b] += i
 
-    v_prev = v.copy()
+    def V(v, n):
+        return v[n] if n >= 0 else 0.0
+
     for k in range(steps + 1):
         t = k * dt
-        # 555 logic from previous solution
-        if u:
-            vcc = v_prev[u["8"]]; vcv = v_prev[u["5"]]
-            vthr = v_prev[u["6"]]; vtrg = v_prev[u["2"]]; vrst = v_prev[u["4"]]
-            if vcc < 1.0 or vrst < 0.7:
-                q = 0
-            elif vtrg < vcv / 2:
-                q = 1
-            elif vthr > vcv:
-                q = 0
-        v_iter = v_prev.copy()
-        for it in range(40):
+        for u in u555:
+            vcc, vcv = V(v_prev, u["8"]), V(v_prev, u["5"])
+            if vcc < 1.0 or V(v_prev, u["4"]) < 0.7:
+                q555[u["ref"]] = 0
+            elif V(v_prev, u["2"]) < vcv / 2:
+                q555[u["ref"]] = 1
+            elif V(v_prev, u["6"]) > vcv:
+                q555[u["ref"]] = 0
+        vi = v_prev.copy()
+        for it in range(60):
             A = np.zeros((N, N)); B = np.zeros(N)
             for _, a, b, r in res:
-                stamp_g(A, a, b, 1.0 / r)
+                g_stamp(A, a, b, 1.0 / r)
             for _, a, b, cap in caps:
                 g = cap / dt
-                stamp_g(A, a, b, g)
-                vp = (v_prev[a] if a >= 0 else 0) - (v_prev[b] if b >= 0 else 0)
-                stamp_i(B, b, a, g * vp)
-            for _, an, jn, ca, Is, _imax in leds:
-                vd = v_iter[jn] - (v_iter[ca] if ca >= 0 else 0)
-                nvt = LED["n"] * VT
-                vd = min(vd, 2.6)
-                ex = math.exp(vd / nvt)
-                gd = Is * ex / nvt + 1e-12
-                idd = Is * (ex - 1)
-                stamp_g(A, jn, ca, gd)
-                stamp_i(B, jn, ca, idd - gd * vd)
-            if u:
+                g_stamp(A, a, b, g)
+                i_stamp(B, b, a, g * (V(v_prev, a) - V(v_prev, b)))
+            for d in juncs:
+                vd = V(vi, d["j"]) - V(vi, d["k"])
+                idd, gd = jexp(vd, d["is"], d["n"] * VT)
+                g_stamp(A, d["j"], d["k"], gd)
+                i_stamp(B, d["j"], d["k"], idd - gd * vd)
+            for q in bjts:
+                vbe = V(vi, q["b"]) - V(vi, q["e"]); vbc = V(vi, q["b"]) - V(vi, q["c"])
+                Is, bf, br = BJT["is"], q["bf"], BJT["br"]
+                If, gf = jexp(vbe, Is, VT)
+                Ir, gr = jexp(vbc, Is, VT)
+                Ic = If - Ir - Ir / br
+                Ib = If / bf + Ir / br
+                dIc = (gf, -(gr + gr / br))           # d/dVbe, d/dVbc
+                dIb = (gf / bf, gr / br)
+                for term, I0, (d1, d2) in (("c", Ic, dIc), ("b", Ib, dIb)):
+                    row = q[term]
+                    if row < 0:
+                        continue
+                    jac = {q["b"]: d1 + d2, q["e"]: -d1, q["c"]: -d2}
+                    lin = I0
+                    for col, gval in jac.items():
+                        if col >= 0:
+                            A[row, col] += gval
+                            lin -= gval * V(vi, col)
+                    B[row] -= lin
+                row = q["e"]
+                if row >= 0:   # emitter current = -(Ic + Ib)
+                    jac = {q["b"]: -(dIc[0] + dIc[1] + dIb[0] + dIb[1]), q["e"]: dIc[0] + dIb[0], q["c"]: dIc[1] + dIb[1]}
+                    lin = -(Ic + Ib)
+                    for col, gval in jac.items():
+                        if col >= 0:
+                            A[row, col] += gval
+                            lin -= gval * V(vi, col)
+                    B[row] -= lin
+            for u in u555:
                 VCC, OUT, DIS, CV = u["8"], u["3"], u["7"], u["5"]
-                stamp_g(A, VCC, CV, 1 / 5000.0)
-                stamp_g(A, CV, -1, 1 / 10000.0)
-                stamp_g(A, VCC, -1, 1 / NE555["iq_r"])
+                g_stamp(A, VCC, CV, 1 / 5000.0); g_stamp(A, CV, u["1"], 1 / 10000.0)
+                g_stamp(A, VCC, u["1"], 1 / NE555["iq_r"])
                 go = 1 / NE555["r_out"]
-                if q:
-                    stamp_g(A, VCC, OUT, go)
-                    stamp_i(B, OUT, VCC, go * NE555["vout_drop"])  # source pulls OUT 1.7 V below VCC
-                    stamp_g(A, DIS, -1, 1e-9)
+                if q555[u["ref"]]:
+                    g_stamp(A, VCC, OUT, go); i_stamp(B, OUT, VCC, go * NE555["vout_drop"])
+                    g_stamp(A, DIS, u["1"], 1e-9)
                 else:
-                    stamp_g(A, OUT, -1, go)
-                    stamp_g(A, DIS, -1, 1 / NE555["r_dis"])
-            # ideal source SRC = v_supply, branch current var index n_nodes
-            br = n_nodes
-            A[SRC, br] += 1; A[br, SRC] += 1; B[br] = v_supply
-            for i in range(N - 1):
-                A[i, i] += 1e-12
+                    g_stamp(A, OUT, u["1"], go); g_stamp(A, DIS, u["1"], 1 / NE555["r_dis"])
+            for r in regs:
+                vin = V(vi, r["in"]) - V(vi, r["gnd"])
+                vt = max(0.0, min(r["p"]["vout"], vin - r["p"]["dropout"])) + V(vi, r["gnd"])
+                G = 20.0
+                if G * (vt - V(vi, r["out"])) > 0:     # regulator sources current only
+                    # I = G*(vt - Vout) from IN to OUT
+                    if r["out"] >= 0: A[r["out"], r["out"]] += G; B[r["out"]] += G * vt
+                    if r["in"] >= 0: A[r["in"], r["out"]] -= G; B[r["in"]] -= G * vt
+                if vin > 1.0 and r["in"] >= 0:
+                    i_stamp(B, r["in"], r["gnd"], r["p"]["iq"])
+            for s in sources:
+                br = s["br"]
+                if s["p"] >= 0: A[s["p"], br] += 1; A[br, s["p"]] += 1
+                if s["n"] >= 0: A[s["n"], br] -= 1; A[br, s["n"]] -= 1
+                B[br] = s["v"](t)
+            A[np.arange(NV), np.arange(NV)] += 1e-12
             v_new = np.linalg.solve(A, B)
-            if np.max(np.abs(v_new - v_iter)) < 1e-6:
-                v_iter = v_new
+            delta = v_new - vi
+            if np.max(np.abs(delta[:NV])) < 1e-6:
+                vi = v_new
                 break
-            # damp large diode steps
-            v_iter = v_iter + np.clip(v_new - v_iter, -0.5, 0.5)
-        v = v_iter
-        # supply current limit (bench supply): crude foldback warning only
-        i_sup = -v[n_nodes]
-        i_sup_sum += i_sup
-        i_led = 0.0
-        for _, an, jn, ca, Is, imax in leds:
-            i_led = max(0.0, ((v[an] if an >= 0 else 0) - v[jn]) / LED["rs"])
-            led_peak = max(led_peak, i_led)
+            vi = vi + np.clip(delta, -0.5, 0.5)
+        else:
+            nonconv += 1
+        v = vi
+        # --- bookkeeping
+        i_sup = -v[sources[0]["br"]]
+        stats["i_sup_sum"] += i_sup; stats["n"] += 1
+        jcur = {}
+        for d in juncs:
+            ii = (V(v, d["a"]) - V(v, d["j"])) / d["rs"]
+            jcur[d["ref"]] = max(ii, 0.0)
+            stats["j_peak"][d["ref"]] = max(stats["j_peak"].get(d["ref"], 0.0), ii)
         for ref, a, b, r in res:
-            if ref.startswith("_"):
-                continue
-            vr = (v[a] if a >= 0 else 0) - (v[b] if b >= 0 else 0)
-            p_res_peak[ref] = max(p_res_peak.get(ref, 0.0), vr * vr / r)
-        if u:
-            out_high = v[u["3"]] > v[u["8"]] / 2
-            if prev_out_high is not None and out_high and not prev_out_high:
-                out_edges.append(t)
-            prev_out_high = out_high
+            if not ref.startswith("_"):
+                vr = V(v, a) - V(v, b)
+                stats["r_peak"][ref] = max(stats["r_peak"].get(ref, 0.0), vr * vr / r)
+        for q in bjts:
+            vbe = V(v, q["b"]) - V(v, q["e"]); vbc = V(v, q["b"]) - V(v, q["c"])
+            If, _ = jexp(vbe, BJT["is"], VT); Ir, _ = jexp(vbc, BJT["is"], VT)
+            ic = If - Ir - Ir / BJT["br"]
+            vce = V(v, q["c"]) - V(v, q["e"])
+            st = stats["bjt"].setdefault(q["ref"], {"ic": 0.0, "p": 0.0, "vce_on": None})
+            st["ic"] = max(st["ic"], ic); st["p"] = max(st["p"], ic * vce)
+            if ic > 1e-3:
+                st["vce_on"] = vce if st["vce_on"] is None else max(st["vce_on"], vce)
+        i_load = 0.0
+        if load_r:
+            L = lab["load"]
+            i_load = (V(v, idx.get(L["pos"], -1)) - V(v, idx.get(L["neg"], -1))) / load_r
+        for r in regs:
+            vin = V(v, r["in"]) - V(v, r["gnd"]); vout = V(v, r["out"]) - V(v, r["gnd"])
+            iout = max(0.0, i_sup - r["p"]["iq"])
+            if k > steps // 2:
+                stats["reg_p"][r["ref"]] = max(stats["reg_p"].get(r["ref"], 0.0), (vin - vout) * iout + vin * r["p"]["iq"])
+            stats["reg_drop"][r["ref"]] = vin - r["p"]["dropout"] < r["p"]["vout"] - 0.02
+        if freq_probe:
+            pr = next(p for p in probes if p["id"] == freq_probe)
+            hi = V(v, idx[pr["net"]]) > V(v, idx[c.net_of(sup["connector"], sup["pos"])]) / 2
+            if prev_high is not None and hi and not prev_high:
+                stats["edges"].append(t)
+            prev_high = hi
         if k % rec_every == 0:
-            T.append(round(t, 6))
-            rec["VCC"].append(v[idx[pos_net]])
-            if u:
-                rec["THR"].append(v[u["6"]]); rec["OUT"].append(v[u["3"]]); rec["DIS"].append(v[u["7"]]); rec["CV"].append(v[u["5"]])
-            rec["I_LED"].append(float(i_led) * 1000); rec["I_SUP"].append(float(i_sup) * 1000)
+            T.append(round(t, 7))
+            for p in probes:
+                if p["type"] == "v":
+                    x = V(v, idx[p["net"]]) if p["net"] in idx else 0.0
+                elif p["type"] == "i_led":
+                    x = jcur.get(p["ref"], 0.0) * 1000
+                elif p["type"] == "i_load":
+                    x = i_load * 1000
+                else:
+                    x = i_sup * 1000
+                rec[p["id"]].append(round(float(x), 4))
         v_prev = v.copy()
 
-    meas = {"led_peak_ma": round(float(led_peak) * 1000, 2), "i_supply_avg_ma": round(float(i_sup_sum) / (steps + 1) * 1000, 2)}
-    if len(out_edges) >= 3:
-        periods = np.diff(out_edges[1:])
-        per = float(np.mean(periods))
-        meas["freq_hz"] = round(1 / per, 3)
-        meas["period_s"] = round(per, 3)
-        # duty from recorded OUT
-        tt = np.array(T); oo = np.array(rec["OUT"]); vv = np.array(rec["VCC"])
-        m = tt > out_edges[1]
-        meas["duty_pct"] = round(float(np.mean(oo[m] > vv[m] / 2)) * 100, 1)
-    if u555:
-        r1, r2, c1 = val("R1", "ohms", 4.7e3), val("R2", "ohms", 1e5), val("C1", "farads", 1e-5)
-        meas["freq_theory_hz"] = round(1.44 / ((r1 + 2 * r2) * c1), 3)
-        meas["duty_theory_pct"] = round((r1 + r2) / (r1 + 2 * r2) * 100, 1)
+    # ---- measurements & checks
+    meas = []
+    def m(label, value, unit=""):
+        meas.append({"label": label, "value": float(value), "unit": unit})
+    half = len(T) // 2
+    for p in probes:
+        if p["type"] == "v" and p.get("on"):
+            d = rec[p["id"]][half:]
+            if d and max(d) - min(d) < 0.05 * max(abs(max(d)), 1e-3):
+                m(f"{p['label']} (ממוצע)", round(sum(d) / len(d), 3), "V")
+    fr = lab.get("freq")
+    if fr:
+        e = stats["edges"]
+        if len(e) >= 3:
+            per = float(np.mean(np.diff(e[1:])))
+            m("תדר נמדד", round(1 / per, 4), "Hz"); m("מחזור", round(per, 4), "s")
+            pr = rec[fr["probe"]]; vv = rec[probes[[q["id"] for q in probes].index(fr["probe"])]["id"]]
+            tt = np.array(T); oo = np.array(pr); vs = np.array(rec.get("VCC", [v_supply] * len(T)))
+            mk = tt > e[1]
+            m("Duty נמדד", round(float(np.mean(oo[mk] > vs[mk] / 2)) * 100, 1), "%")
+        r1, r2, cc = val(fr["r1"], "ohms"), val(fr["r2"], "ohms"), val(fr["c"], "farads")
+        m("תדר מחושב", round(1.44 / ((r1 + 2 * r2) * cc), 4), "Hz")
+        m("Duty מחושב", round((r1 + r2) / (r1 + 2 * r2) * 100, 1), "%")
         if r1 < 1000:
-            warnings.append({"level": "warn", "msg": "R1 קטן מ-1k: זרם גבוה דרך טרנזיסטור הפריקה (DIS) של ה-555."})
-    for ref, a, jn, b, Is, imax in leds:
-        if led_peak > imax:
-            warnings.append({"level": "danger", "msg": f"זרם הלד {led_peak*1000:.1f}mA מעל המקסימום ({imax*1000:.0f}mA). הגדל את R3."})
-        elif led_peak < 0.0015:
-            warnings.append({"level": "warn", "msg": f"זרם הלד {led_peak*1000:.2f}mA: הלד כמעט לא יידלק."})
-    for ref, pw in p_res_peak.items():
-        if pw > R_0805_POWER:
-            warnings.append({"level": "danger", "msg": f"{ref} מפזר {pw*1000:.0f}mW, מעל 125mW לנגד 0805."})
+            warnings.append({"level": "warn", "msg": f"{fr['r1']} קטן מ-1k: זרם גבוה דרך טרנזיסטור הפריקה של ה-555."})
+    for d in juncs:
+        pk = stats["j_peak"].get(d["ref"], 0.0)
+        m(f"זרם {d['ref']} (שיא)", round(pk * 1000, 2), "mA")
+        if pk > d["imax"]:
+            warnings.append({"level": "danger", "msg": f"זרם {d['ref']} {pk*1000:.1f}mA מעל המקסימום ({d['imax']*1000:.0f}mA)."})
+        elif d["kind"] == "led" and pk < 0.0012 and v_supply > 0:
+            warnings.append({"level": "warn", "msg": f"זרם הלד {d['ref']} {pk*1000:.2f}mA: הלד כמעט לא יידלק."})
+    for ref, pw in stats["r_peak"].items():
+        lim = c.part(ref).params.get("p_max", 0.125)
+        if pw > lim:
+            warnings.append({"level": "danger", "msg": f"{ref} מפזר {pw*1000:.0f}mW, מעל {lim*1000:.0f}mW לנגד 0805."})
+    for q in bjts:
+        st = stats["bjt"].get(q["ref"], {})
+        m(f"זרם קולקטור {q['ref']} (שיא)", round(st.get("ic", 0) * 1000, 1), "mA")
+        if st.get("vce_on") is not None:
+            m(f"Vce של {q['ref']} כשדולק", round(st["vce_on"], 3), "V")
+            if st["vce_on"] > 0.5:
+                warnings.append({"level": "warn", "msg": f"{q['ref']} לא נכנס לרוויה (Vce={st['vce_on']:.2f}V) ומתחמם. הקטן את נגד הבסיס."})
+        if st.get("ic", 0) > q["p"]["ic_max"]:
+            warnings.append({"level": "danger", "msg": f"{q['ref']}: זרם {st['ic']*1000:.0f}mA מעל המקסימום ({q['p']['ic_max']*1000:.0f}mA)."})
+        if st.get("p", 0) > q["p"]["p_max"]:
+            warnings.append({"level": "danger", "msg": f"{q['ref']} מפזר {st['p']*1000:.0f}mW, מעל {q['p']['p_max']*1000:.0f}mW."})
+        if v_supply > q["p"]["vce_max"]:
+            warnings.append({"level": "danger", "msg": f"{v_supply:g}V מעל Vce המקסימלי של {q['ref']} ({q['p']['vce_max']}V)."})
+    for u in u555:
+        if v_supply > u["params"].get("vcc_max", 16.0):
+            warnings.append({"level": "danger", "msg": f"{v_supply:.1f}V מעל המקסימום של NE555 (16V). הרכיב יישרף בכרטיס אמיתי."})
+        elif v_supply < u["params"].get("vcc_min", 4.5):
+            warnings.append({"level": "warn", "msg": f"{v_supply:.1f}V מתחת למינימום של NE555 (4.5V). הפעולה לא מובטחת."})
+    for r in regs:
+        pw = stats["reg_p"].get(r["ref"], 0.0)
+        tj = 25 + pw * r["p"]["theta_ja"]
+        m(f"חום ב-{r['ref']}", round(pw, 3), "W"); m(f"טמפ' משוערת {r['ref']}", round(tj), "°C")
+        if v_supply > r["p"]["vin_max"]:
+            warnings.append({"level": "danger", "msg": f"{v_supply:g}V מעל מתח הכניסה המקסימלי של AMS1117 (15V)."})
+        if stats["reg_drop"].get(r["ref"]):
+            warnings.append({"level": "warn", "msg": f"מתח הכניסה נמוך מדי: {r['ref']} לא מייצב (צריך לפחות {r['p']['vout']+r['p']['dropout']:.1f}V)."})
+        if tj > 125:
+            warnings.append({"level": "danger", "msg": f"{r['ref']} יגיע לכ-{tj:.0f}°C ויכבה (הגנת חום). הקטן את הזרם או את מתח הכניסה."})
+        elif tj > 90:
+            warnings.append({"level": "warn", "msg": f"{r['ref']} חם (כ-{tj:.0f}°C). כדאי להוסיף שטח נחושת לקירור."})
     for p in c.parts:
         vr = p.params.get("v_rating")
         if vr and v_supply > vr:
             warnings.append({"level": "danger", "msg": f"{p.ref} מדורג ל-{vr}V בלבד."})
-    if meas["i_supply_avg_ma"] / 1000 > i_limit:
-        warnings.append({"level": "warn", "msg": "צריכת הזרם מעל הגבלת הספק."})
-    return {"ok": True, "t": T, "series": {k: [round(float(x), 4) for x in s] for k, s in rec.items() if s},
-            "measurements": meas, "warnings": warnings, "v_supply": v_supply, "dt": dt}
+    if load_r:
+        m("עומס מחובר", round(load_r, 1), "Ω")
+    m("זרם ממוצע מהספק", round(stats["i_sup_sum"] / max(stats["n"], 1) * 1000, 2), "mA")
+    m("הספק מהספק", round(v_supply * stats["i_sup_sum"] / max(stats["n"], 1) * 1000, 1), "mW")
+    led_series = {d["ref"]: rec[p["id"]] for d in juncs if d["kind"] == "led" for p in probes if p.get("ref") == d["ref"]}
+    return {"ok": True, "t": T, "series": rec, "probes": probes, "measurements": meas, "warnings": warnings,
+            "v_supply": v_supply, "dt": dt, "nonconverged": nonconv, "leds": led_series,
+            "led_peak": {k: round(stats["j_peak"].get(k, 0) * 1000, 3) for k in led_series}}
+
+
+def measurement(res: dict, label_prefix: str):
+    for x in res.get("measurements", []):
+        if x["label"].startswith(label_prefix):
+            return x["value"]
+    return None

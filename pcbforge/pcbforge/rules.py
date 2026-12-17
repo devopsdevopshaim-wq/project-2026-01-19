@@ -14,7 +14,7 @@ class Rules:
     grid: float = 0.25
     mask_expansion: float = 0.05
     silk_w: float = 0.15
-    power_nets: tuple = ("VCC", "GND")
+    power_nets: tuple = ("VCC", "GND", "VIN", "VOUT", "LOADN")
 
     def width(self, net: str) -> float:
         return self.power_trace_w if net in self.power_nets else self.trace_w

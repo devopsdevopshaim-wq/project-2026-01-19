@@ -9,32 +9,42 @@ def silk_lines(c: Circuit):
     for p in c.parts:
         bw, bh = p.footprint.body
         hw, hh = bw / 2 + 0.25, bh / 2 + 0.25
-        if p.kind in ("resistor", "capacitor", "led"):
+        if p.kind in ("resistor", "capacitor", "led", "diode"):
             # draw only the long sides so silk never covers pads
             for sy in (-1, 1):
                 lines.append([p.local_to_world(-0.3, sy * (hh + 0.05)), p.local_to_world(0.3, sy * (hh + 0.05))])
         else:
             pts = [(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh), (-hw, -hh)]
-            if p.kind == "ne555":
+            if p.kind in ("ne555", "npn", "regulator"):
                 pts = [(-1.4, -hh), (1.4, -hh), (1.4, hh), (-1.4, hh), (-1.4, -hh)]
             lines.append([p.local_to_world(x, y) for x, y in pts])
         if p.kind == "ne555":
             # pin-1 dot inside the body outline
-            wx, wy = p.local_to_world(-0.8, 1.8)
+            mx, my = {"ne555": (-0.8, 1.8), "npn": (-0.2, 1.0), "regulator": (-1.0, 2.6)}[p.kind]
+            wx, wy = p.local_to_world(mx, my)
             lines.append(_circle(wx, wy, 0.25))
-        elif p.kind == "led":
+        elif p.kind in ("led", "diode"):
             # cathode bar on the pad-1 side
-            lines.append([p.local_to_world(-1.75, -0.75), p.local_to_world(-1.75, 0.75)])
+            bx = -1.75 if p.kind == "led" else -2.4
+            lines.append([p.local_to_world(bx, -0.75), p.local_to_world(bx, 0.75)])
         # reference designator above/beside the part
         tx, ty = _label_pos(p)
         lines += text_strokes(p.ref, tx, ty, 0.9)
-    if c.supply:
-        j = c.part(c.supply["connector"])
-        for pin, txt in ((c.supply["pos"], "+"), (c.supply["neg"], "-")):
-            x, y, w, h = j.pad_world(j.pad(pin))
-            lines += text_strokes(txt, x + 1.9, y - 0.45, 0.9)
-    lines += text_strokes("555 BLINK", c.board_w / 2 + 3, c.board_h - 2.0, 1.0)
-    lines += text_strokes("PCBFORGE V1", c.board_w / 2 + 3, 1.0, 0.8)
+    for p in c.parts:
+        if p.kind != "connector":
+            continue
+        for pad in p.footprint.pads:
+            txt = p.pin_names.get(pad.name, "")[:4]
+            if not txt:
+                continue
+            x, y, w, h = p.pad_world(pad)
+            dx = 1.3 + 0.42 * len(txt)
+            side = 1 if p.x < c.board_w / 2 else -1
+            lines += text_strokes(txt, x + side * dx, y - 0.4, 0.8)
+    title = c.silk_title or c.name.upper()[:12]
+    size = min(1.0, (c.board_w - 4) / (0.85 * max(len(title), 1)))
+    lines += text_strokes(title, c.board_w / 2, c.board_h - 1.9, size)
+    lines += text_strokes("PCBFORGE", c.board_w / 2, 0.9, min(0.7, (c.board_w - 4) / 7))
     return lines
 
 
@@ -49,6 +59,10 @@ def _label_pos(p):
         bw, bh = bh, bw
     if p.kind == "ne555":
         return p.x, p.y - 0.45
+    if p.kind == "regulator":
+        return p.x, p.y + 4.0
+    if p.kind == "npn":
+        return p.x, p.y + 2.2
     if p.kind == "connector":
         return p.x, p.y + bh / 2 + 0.7
     return p.x, p.y + bh / 2 + (0.75 if p.rot % 180 == 90 else 0.55)

@@ -40,9 +40,23 @@ def build() -> Circuit:
         description_he="מתנד אסטבילי: הלד מהבהב בערך 0.7 פעמים בשנייה. הזנה 5–12V דרך מחבר J1.",
         board_w=30.0, board_h=23.0, parts=parts, nets=nets,
         supply={"connector": "J1", "pos": "1", "neg": "2", "default_v": 9.0, "min_v": 4.5, "max_v": 12.0},
-        schematic_svg=SCHEMATIC,
+        schematic_svg=SCHEMATIC, silk_title="555 BLINK",
+        lab=LAB,
     )
 
+
+LAB = {
+    "t_end": 6.0,
+    "editable": [["R1", "ohms"], ["R2", "ohms"], ["C1", "farads"], ["R3", "ohms"]],
+    "probes": [
+        {"id": "OUT", "type": "v", "net": "OUT", "label": "OUT – יציאת 555 (פין 3)", "on": True},
+        {"id": "THR", "type": "v", "net": "THR", "label": "קבל תזמון C1 (פין 6/2)", "on": True},
+        {"id": "VCC", "type": "v", "net": "VCC", "label": "מתח הזנה"},
+        {"id": "I_D1", "type": "i_led", "ref": "D1", "label": "זרם הלד D1"},
+        {"id": "I_SUP", "type": "i_sup", "label": "זרם מהספק"},
+    ],
+    "freq": {"probe": "OUT", "r1": "R1", "r2": "R2", "c": "C1"},
+}
 
 # Hand-drawn schematic for this example (auto-drawn schematics are a later phase).
 SCHEMATIC = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="Consolas,monospace" font-size="13">

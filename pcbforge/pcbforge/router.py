@@ -116,7 +116,7 @@ class Router:
             score = (len(board.unrouted), len(board.vias), sum(_track_len(t) for t in board.tracks))
             if best is None or score < best[0]:
                 best = (score, board)
-            if not board.unrouted and attempt >= 3:
+            if not board.unrouted and attempt >= 1:
                 break
             # promote failed nets to the front, shuffle the rest a little
             failed = board.unrouted
@@ -166,8 +166,17 @@ class Router:
                 for layer in p.layers:
                     cells.add((LAYERS.index(layer), r, c))
             return cells
-        tree = set(pad_cells(net_pads[0]))
-        remaining = net_pads[1:]
+        # pads with the same (ref, pin) are joined inside the part (e.g. SOT-223 tab): route to one of them
+        first = net_pads[0]
+        tree = set()
+        for p in net_pads:
+            if (p.ref, p.pin) == (first.ref, first.pin):
+                tree |= pad_cells(p)
+        seen = {(first.ref, first.pin)}
+        remaining = []
+        for p in net_pads[1:]:
+            if (p.ref, p.pin) not in seen:
+                seen.add((p.ref, p.pin)); remaining.append(p)
         new_tracks, new_vias = [], []
         while remaining:
             # nearest remaining pad to the tree
@@ -176,7 +185,10 @@ class Router:
                 return min(math.hypot(p.x - x, p.y - y) for x, y in tx)
             remaining.sort(key=dist)
             target_pad = remaining.pop(0)
-            targets = pad_cells(target_pad)
+            targets = set()
+            for p in net_pads:
+                if (p.ref, p.pin) == (target_pad.ref, target_pad.pin):
+                    targets |= pad_cells(p)
             path = self._astar(g, tree, targets, nid, w)
             if path is None:
                 return False

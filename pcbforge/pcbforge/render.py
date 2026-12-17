@@ -41,11 +41,12 @@ def board_svg(board: Board, side: str = "top", led_id: str | None = None) -> str
             bw, bh = p.footprint.body
             if p.rot % 180 == 90:
                 bw, bh = bh, bw
-            fill = {"ne555": "#222", "resistor": "#2b2b2b", "capacitor": "#b08d57", "led": "#ff3b30",
-                    "connector": "#111"}.get(p.kind, "#333")
-            if p.kind in ("resistor", "capacitor", "led"):
+            fill = {"ne555": "#222", "resistor": "#2b2b2b", "capacitor": "#b08d57", "connector": "#111", "npn": "#222",
+                    "regulator": "#222", "diode": "#333",
+                    "led": {"red": "#ff3b30", "green": "#2ecc40", "blue": "#2f80ff", "yellow": "#ffd60a", "white": "#f4f4f4"}.get(p.params.get("color", "red"), "#ff3b30")}.get(p.kind, "#333")
+            if p.kind in ("resistor", "capacitor", "led", "diode"):
                 bw *= 0.55
-            extra = f' id="{led_id}"' if led_id and p.kind == "led" else ""
+            extra = f' id="{led_id}-{p.ref}" data-led="{p.ref}"' if led_id and p.kind == "led" else ""
             parts.append(f'<rect{extra} x="{X(p.x)-bw/2*S:.1f}" y="{Y(p.y)-bh/2*S:.1f}" width="{bw*S:.1f}" height="{bh*S:.1f}" rx="2" fill="{fill}" opacity="0.85" class="body body-{p.kind}" data-ref="{p.ref}"/>')
         for pl in silk_lines(c):
             d = " ".join(("M" if i == 0 else "L") + f"{X(x):.1f},{Y(y):.1f}" for i, (x, y) in enumerate(pl))
