@@ -5,6 +5,7 @@ import type { ThreeEvent } from '@react-three/fiber';
 import { shotSet, type useShots } from '@/lib/shots';
 import { DOOR, enterRoom, H, HOUSE, MID_Z, ROOMS, useVillage, type Room, type RoomId, type Villa } from './layout';
 import { box, MAT, villaMatrix } from './Villas';
+import { WALK_DRAG } from './walkState';
 import { plaque, useCanvasTexture, useShotTexture } from './tex';
 
 type Shots = ReturnType<typeof useShots>;
@@ -34,35 +35,67 @@ const merge = (gs: THREE.BufferGeometry[]) => {
   return out;
 };
 
-function walls() {
-  const x0 = HOUSE.x0;
-  const x1 = HOUSE.x1;
-  const z0 = HOUSE.z0;
-  const z1 = HOUSE.z1;
-  const dl = DOOR.x - DOOR.w / 2;
-  const dr = DOOR.x + DOOR.w / 2;
-  return merge([
-    // outside walls: the front and the sides low, the back full height (two pictures hang there)
-    box(x0 - T, dl, 0, LOW, z1 - T, z1 + T),
-    box(dr, x1 + T, 0, LOW, z1 - T, z1 + T),
-    box(x0 - T, x0 + T, 0, LOW, z0 - T, z1 + T),
-    box(x1 - T, x1 + T, 0, LOW, z0 - T, z1 + T),
-    box(x0 - T, x1 + T, 0, H, z0 - T, z0 + T),
+type B = [number, number, number, number, number, number];
+const X0 = HOUSE.x0;
+const X1 = HOUSE.x1;
+const Z0 = HOUSE.z0;
+const Z1 = HOUSE.z1;
+const DL = DOOR.x - DOOR.w / 2;
+const DR = DOOR.x + DOOR.w / 2;
+/** The living room's glass front, while you walk inside (the walls are up then). */
+export const GLASS: B = [-5.6, -0.4, 0.3, 2.95, Z1 - 0.03, Z1 + 0.03];
+
+/**
+ * The walls as boxes [x0, x1, y0, y1, z0, z1]. Seen from above (walk false) the front and the
+ * sides are cut low, like a doll's house; walking inside (walk true) they are full height, with
+ * the living room's glass front and the front door's opening.
+ */
+export function wallBoxes(walk: boolean): B[] {
+  const top = walk ? H : LOW;
+  const front: B[] = walk
+    ? [
+        [X0 - T, GLASS[0], 0, H, Z1 - T, Z1 + T],
+        [GLASS[0], GLASS[1], 0, GLASS[2], Z1 - T, Z1 + T],
+        [GLASS[0], GLASS[1], GLASS[3], H, Z1 - T, Z1 + T],
+        [GLASS[1], DL, 0, H, Z1 - T, Z1 + T],
+        [DL, DR, DOOR.h, H, Z1 - T, Z1 + T],
+      ]
+    : [[X0 - T, DL, 0, LOW, Z1 - T, Z1 + T]];
+  return [
+    ...front,
+    [DR, X1 + T, 0, top, Z1 - T, Z1 + T],
+    [X0 - T, X0 + T, 0, top, Z0 - T, Z1 + T],
+    [X1 - T, X1 + T, 0, top, Z0 - T, Z1 + T],
+    [X0 - T, X1 + T, 0, H, Z0 - T, Z0 + T],
     // between the front and the back rooms, with two doorways
-    box(x0 + T, -1.4, 0, H, MID_Z - T, MID_Z + T),
-    box(-0.4, 0.4, 0, H, MID_Z - T, MID_Z + T),
-    box(1.4, x1 - T, 0, H, MID_Z - T, MID_Z + T),
-    box(-1.4, -0.4, 2.3, H, MID_Z - T, MID_Z + T),
-    box(0.4, 1.4, 2.3, H, MID_Z - T, MID_Z + T),
+    [X0 + T, -1.4, 0, H, MID_Z - T, MID_Z + T],
+    [-0.4, 0.4, 0, H, MID_Z - T, MID_Z + T],
+    [1.4, X1 - T, 0, H, MID_Z - T, MID_Z + T],
+    [-1.4, -0.4, 2.3, H, MID_Z - T, MID_Z + T],
+    [0.4, 1.4, 2.3, H, MID_Z - T, MID_Z + T],
     // left from right, with a doorway in front and one at the back
-    box(-T, T, 0, H, MID_Z + T, -1.6),
-    box(-T, T, 0, H, -0.4, z1 - T),
-    box(-T, T, 2.3, H, -1.6, -0.4),
-    box(-T, T, 0, H, z0 + T, -5.5),
-    box(-T, T, 0, H, -4.3, MID_Z - T),
-    box(-T, T, 2.3, H, -5.5, -4.3),
-  ]);
+    [-T, T, 0, H, MID_Z + T, -1.6],
+    [-T, T, 0, H, -0.4, Z1 - T],
+    [-T, T, 2.3, H, -1.6, -0.4],
+    [-T, T, 0, H, Z0 + T, -5.5],
+    [-T, T, 0, H, -4.3, MID_Z - T],
+    [-T, T, 2.3, H, -5.5, -4.3],
+  ];
 }
+const walls = (walk: boolean) => merge(wallBoxes(walk).map((b) => box(...b)));
+
+/** What you bump into on the floor (x0, x1, z0, z1): the furniture and the plants. */
+export const FURNITURE: [number, number, number, number][] = [
+  [-5.2, -1.6, 0.2, 1.05], // sofa
+  [-4.1, -2.7, -1.2, -0.5], // low table
+  [-5, -1.8, MID_Z, MID_Z + 0.5], // console
+  [5.1, 5.8, -1.9, 0.6], // bench
+  [-4.6, -1.4, -6.65, -5.85], // desk
+  [-3.35, -2.65, -5.45, -4.89], // chair
+  [-5.9, -5.5, -6.7, -3.3], // bookcase
+  [4.05, 5.25, -4.4, -3.5], // armchair
+  [1.2, 1.8, -4.2, -3.6], // side table
+];
 
 function furniture() {
   const wood: THREE.BufferGeometry[] = [];
@@ -105,6 +138,8 @@ const INSIDE = {
   pot: new THREE.MeshStandardMaterial({ color: '#e8e2d6', roughness: 0.7 }),
   leaf: new THREE.MeshStandardMaterial({ color: '#3f7a3a', roughness: 0.8 }),
 };
+const ceilingGeo = box(X0 - T, X1 + T, H, H + 0.12, Z0 - T, Z1 + T);
+const glassGeo = box(...GLASS);
 const potGeo = new THREE.CylinderGeometry(0.22, 0.17, 0.45, 18);
 potGeo.translate(0, 0.28, 0);
 const leafGeo = new THREE.IcosahedronGeometry(0.42, 1);
@@ -116,6 +151,7 @@ const PLANTS: [number, number][] = [
   [-0.55, -6.5],
   [5.5, -6.5],
 ];
+for (const [x, z] of PLANTS) FURNITURE.push([x - 0.25, x + 0.25, z - 0.25, z + 0.25]);
 
 /** A picture, cropped to fill its frame (like CSS object-fit: cover, from the top). */
 function useCover(tex: THREE.Texture | null, w: number, h: number) {
@@ -153,7 +189,12 @@ function Picture({ v, room, url, fallbackNote }: { v: Villa; room: Room; url: st
   const [px, py, pz] = room.pic;
   const click = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    if (!current) enterRoom(room.id);
+    if (useVillage.getState().walk) {
+      // walking: a drag looks around, a plain click opens the picture (the lobby's: the site)
+      if (WALK_DRAG.moved) return;
+      if (lobby) window.open(v.site.url, '_blank', 'noopener');
+      else useVillage.setState({ zoom: room.id });
+    } else if (!current) enterRoom(room.id);
     else if (lobby) window.open(v.site.url, '_blank', 'noopener');
     else useVillage.setState({ zoom: room.id });
   };
@@ -186,7 +227,8 @@ function Picture({ v, room, url, fallbackNote }: { v: Villa; room: Room; url: st
 }
 
 export default function OpenVilla({ v, shots }: { v: Villa; shots: Shots }) {
-  const geo = useMemo(() => ({ walls: walls(), ...furniture() }), []);
+  const walk = useVillage((s) => s.walk);
+  const geo = useMemo(() => ({ walls: walls(walk), ...furniture() }), [walk]);
   useEffect(() => () => Object.values(geo).forEach((g) => g.dispose()), [geo]);
   const matrix = useMemo(() => villaMatrix(v), [v]);
   const set = shotSet(shots, v.site.key);
@@ -224,9 +266,22 @@ export default function OpenVilla({ v, shots }: { v: Villa; shots: Shots }) {
       {ROOMS.map((r) => (
         <Picture key={r.id} v={v} room={r} url={urls[r.id]} fallbackNote={r.id === 'lobby' ? 'אין צילום עדיין' : 'התמונה תצולם בסבב הבא'} />
       ))}
+      {/* walking inside: a ceiling with lamps, and glass in the living room's front */}
+      {walk && (
+        <>
+          <mesh geometry={ceilingGeo} material={INSIDE.wall} castShadow receiveShadow />
+          <mesh geometry={glassGeo} material={MAT.rail} />
+          {ROOMS.map((r) => (
+            <mesh key={r.id} position={[r.centre[0], H - 0.03, r.centre[1]]} rotation={[Math.PI / 2, 0, 0]}>
+              <circleGeometry args={[0.35, 32]} />
+              <meshBasicMaterial color={[2.4, 2.1, 1.7]} toneMapped={false} />
+            </mesh>
+          ))}
+        </>
+      )}
       {/* a warm light in every room */}
       {ROOMS.map((r) => (
-        <pointLight key={r.id} position={[r.centre[0], 2.8, r.centre[1]]} intensity={5} distance={7} decay={1.6} color="#ffe2bd" />
+        <pointLight key={r.id} position={[r.centre[0], 2.8, r.centre[1]]} intensity={walk ? 10 : 5} distance={walk ? 9 : 7} decay={1.6} color="#ffe2bd" />
       ))}
     </group>
   );

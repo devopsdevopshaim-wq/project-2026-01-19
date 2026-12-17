@@ -13,6 +13,7 @@ import { Instanced, mat4, useTreeParts, type Variant } from '@/three/world/Folia
 import { BLVD, DOOR, HOUSE, LOT_D, LOT_W, NORTH, rng, ROAD, ROOMS, STREET_HALVES, STREETS, streetZ, toWorld, useVillage, VILLAS } from './layout';
 import Villas, { MAT } from './Villas';
 import OpenVilla from './OpenVilla';
+import Walk from './Walk';
 import Walkers, { Residents } from './VillagePeople';
 import { plaque, useCanvasTexture } from './tex';
 
@@ -395,9 +396,15 @@ function CameraFly({ reduced }: { reduced: boolean }) {
   const camera = useThree((s) => s.camera);
   const selected = useVillage((s) => s.selected);
   const room = useVillage((s) => s.room);
+  const walk = useVillage((s) => s.walk);
   const fly = useRef<{ from: THREE.Vector3; to: THREE.Vector3; tFrom: THREE.Vector3; tTo: THREE.Vector3; k: number; lift: number } | null>(null);
   useEffect(() => {
     if (!controls) return;
+    if (walk) {
+      // the walk drives the camera itself
+      fly.current = null;
+      return;
+    }
     const { pos, target } = viewFor(selected, room);
     const inside = room !== null;
     // inside a room the view turns around where you stand, outside it circles the villa
@@ -414,7 +421,7 @@ function CameraFly({ reduced }: { reduced: boolean }) {
     }
     const d = camera.position.distanceTo(pos);
     fly.current = { from: camera.position.clone(), to: pos, tFrom: controls.target.clone(), tTo: target, k: 0, lift: inside ? 0 : Math.min(30, d * 0.18) };
-  }, [selected, room, controls, camera, reduced]);
+  }, [selected, room, walk, controls, camera, reduced]);
   useFrame((_, dt) => {
     const f = fly.current;
     if (!f || !controls) return;
@@ -460,6 +467,7 @@ export default function VillageScene({ shots, low, reduced }: { shots: Shots; lo
       </Suspense>
       <OrbitControls makeDefault enableDamping maxPolarAngle={Math.PI * 0.46} minDistance={4} maxDistance={420} target={OVERVIEW.target.toArray()} />
       <CameraFly reduced={reduced} />
+      <Walk reduced={reduced} />
       <Effects low={low} />
     </Canvas>
   );

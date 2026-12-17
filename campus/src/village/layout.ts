@@ -171,14 +171,20 @@ interface VillageState {
   hovered: number | null;
   /** the picture shown large (DOM), or null */
   zoom: RoomId | null;
+  /** walking inside the open villa, in first person */
+  walk: boolean;
+  /** while walking: the room you are in (null: the garden), the picture in front of you */
+  here: RoomId | null;
+  facing: RoomId | null;
 }
-export const useVillage = create<VillageState>(() => ({ selected: null, room: null, hovered: null, zoom: null }));
-export const selectVilla = (i: number | null) => useVillage.setState({ selected: i, room: null, zoom: null });
+export const useVillage = create<VillageState>(() => ({ selected: null, room: null, hovered: null, zoom: null, walk: false, here: null, facing: null }));
+export const selectVilla = (i: number | null) => useVillage.setState({ selected: i, room: null, zoom: null, walk: false, facing: null });
+export const setWalk = (walk: boolean) => useVillage.setState({ walk, room: null, zoom: null, facing: null, here: walk ? 'lobby' : null });
 export const stepVilla = (dir: 1 | -1) => {
   const s = useVillage.getState().selected;
   selectVilla(s === null ? 0 : (s + dir + NV) % NV);
 };
-export const enterRoom = (room: RoomId | null) => useVillage.setState({ room, zoom: null });
+export const enterRoom = (room: RoomId | null) => useVillage.setState({ room, zoom: null, walk: false, facing: null });
 
 /** When each villa's front door was last opened (s, the scene clock): people opening it. */
 export const DOOR_OPEN = new Float64Array(NV).fill(-99);

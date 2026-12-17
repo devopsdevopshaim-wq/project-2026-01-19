@@ -1,5 +1,141 @@
 [
  {
+  "sha": "1108a27eeebdb14d5b0997694b817745dc6d9d3c",
+  "title": "Merge remote-tracking branch 'origin/main' into claude/eager-volta-nzcesq",
+  "date": "2026-12-17 15:29",
+  "diff": {
+   "nodes_before": 9901,
+   "nodes_after": 9920,
+   "edges_before": 20477,
+   "edges_after": 20538,
+   "edges_added": 65,
+   "edges_removed": 4,
+   "nodes_added": [
+    {
+     "label": "setWalk()",
+     "file": "campus/src/village/layout.ts",
+     "community": "Village.tsx"
+    },
+    {
+     "label": "B",
+     "file": "campus/src/village/OpenVilla.tsx",
+     "community": "OpenVilla.tsx"
+    },
+    {
+     "label": "ceilingGeo",
+     "file": "campus/src/village/OpenVilla.tsx",
+     "community": "OpenVilla.tsx"
+    },
+    {
+     "label": "furniture()",
+     "file": "campus/src/village/OpenVilla.tsx",
+     "community": "OpenVilla.tsx"
+    },
+    {
+     "label": "legs()",
+     "file": "campus/src/village/OpenVilla.tsx",
+     "community": "OpenVilla.tsx"
+    },
+    {
+     "label": "GLASS",
+     "file": "campus/src/village/OpenVilla.tsx",
+     "community": "OpenVilla.tsx"
+    },
+    {
+     "label": "glassGeo",
+     "file": "campus/src/village/OpenVilla.tsx",
+     "community": "OpenVilla.tsx"
+    },
+    {
+     "label": "wallBoxes()",
+     "file": "campus/src/village/OpenVilla.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "PadButton()",
+     "file": "campus/src/village/Village.tsx",
+     "community": "Village.tsx"
+    },
+    {
+     "label": "off()",
+     "file": "campus/src/village/Village.tsx",
+     "community": "Village.tsx"
+    },
+    {
+     "label": "on()",
+     "file": "campus/src/village/Village.tsx",
+     "community": "Village.tsx"
+    },
+    {
+     "label": "WalkHud()",
+     "file": "campus/src/village/Village.tsx",
+     "community": "Village.tsx"
+    },
+    {
+     "label": "Walk.tsx",
+     "file": "campus/src/village/Walk.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "blockers()",
+     "file": "campus/src/village/Walk.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "push()",
+     "file": "campus/src/village/Walk.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "roomAt()",
+     "file": "campus/src/village/Walk.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Walk()",
+     "file": "campus/src/village/Walk.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "walkState.ts",
+     "file": "campus/src/village/walkState.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "PAD",
+     "file": "campus/src/village/walkState.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "WALK_DRAG",
+     "file": "campus/src/village/walkState.ts",
+     "community": "village/layout.ts"
+    }
+   ],
+   "nodes_removed": [
+    {
+     "label": "legs()",
+     "file": "campus/src/village/OpenVilla.tsx",
+     "community": "OpenVilla.tsx"
+    }
+   ],
+   "nodes_added_count": 20,
+   "nodes_removed_count": 1,
+   "files_added": [
+    "campus/src/village/Walk.tsx",
+    "campus/src/village/walkState.ts"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    "campus/src/village/OpenVilla.tsx",
+    "campus/src/village/Village.tsx",
+    "campus/src/village/Walk.tsx",
+    "campus/src/village/layout.ts",
+    "campus/src/village/walkState.ts"
+   ]
+  }
+ },
+ {
   "sha": "797db566a0b984aa8bbb7d5739d49a5c22745ab8",
   "title": "Merge remote-tracking branch 'origin/main' into claude/relaxed-davinci-o6sihf",
   "date": "2026-12-17 09:59",
