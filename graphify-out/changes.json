@@ -1,5 +1,205 @@
 [
  {
+  "sha": "797db566a0b984aa8bbb7d5739d49a5c22745ab8",
+  "title": "Merge remote-tracking branch 'origin/main' into claude/relaxed-davinci-o6sihf",
+  "date": "2026-12-17 09:59",
+  "diff": {
+   "nodes_before": 9880,
+   "nodes_after": 9898,
+   "edges_before": 20452,
+   "edges_after": 20469,
+   "edges_added": 17,
+   "edges_removed": 0,
+   "nodes_added": [
+    {
+     "label": "DESIGN.md",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Colors",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Components",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Design System: ARCHI Studio",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Do:",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Do's and Don'ts",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Don't:",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Elevation & Depth",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Hierarchy",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Layout",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Named Rules",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Neutral",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Overview",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Primary",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Shapes",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Status",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "Typography",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    },
+    {
+     "label": "מתאר (separate world)",
+     "file": "studio/DESIGN.md",
+     "community": "Design System: ARCHI Studio"
+    }
+   ],
+   "nodes_removed": [],
+   "nodes_added_count": 18,
+   "nodes_removed_count": 0,
+   "files_added": [
+    "studio/DESIGN.md"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    "studio/DESIGN.md"
+   ]
+  }
+ },
+ {
+  "sha": "726848c59a24207acae6bc10772e567494fce145",
+  "title": "Merge remote-tracking branch 'origin/main' into claude/relaxed-davinci-o6sihf",
+  "date": "2026-12-17 09:54",
+  "diff": {
+   "nodes_before": 9868,
+   "nodes_after": 9880,
+   "edges_before": 20441,
+   "edges_after": 20452,
+   "edges_added": 11,
+   "edges_removed": 0,
+   "nodes_added": [
+    {
+     "label": "PRODUCT.md",
+     "file": "studio/PRODUCT.md",
+     "community": "Product"
+    },
+    {
+     "label": "Accessibility & Inclusion",
+     "file": "studio/PRODUCT.md",
+     "community": "Product"
+    },
+    {
+     "label": "Brand Commitments",
+     "file": "studio/PRODUCT.md",
+     "community": "Product"
+    },
+    {
+     "label": "Capabilities and Constraints",
+     "file": "studio/PRODUCT.md",
+     "community": "Product"
+    },
+    {
+     "label": "Evidence on Hand",
+     "file": "studio/PRODUCT.md",
+     "community": "Product"
+    },
+    {
+     "label": "Operating Context",
+     "file": "studio/PRODUCT.md",
+     "community": "Product"
+    },
+    {
+     "label": "Platform",
+     "file": "studio/PRODUCT.md",
+     "community": "Product"
+    },
+    {
+     "label": "Positioning",
+     "file": "studio/PRODUCT.md",
+     "community": "Product"
+    },
+    {
+     "label": "Product",
+     "file": "studio/PRODUCT.md",
+     "community": "Product"
+    },
+    {
+     "label": "Product Principles",
+     "file": "studio/PRODUCT.md",
+     "community": "Product"
+    },
+    {
+     "label": "Product Purpose",
+     "file": "studio/PRODUCT.md",
+     "community": "Product"
+    },
+    {
+     "label": "Users",
+     "file": "studio/PRODUCT.md",
+     "community": "Product"
+    }
+   ],
+   "nodes_removed": [],
+   "nodes_added_count": 12,
+   "nodes_removed_count": 0,
+   "files_added": [
+    "studio/PRODUCT.md"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    "studio/PRODUCT.md"
+   ]
+  }
+ },
+ {
   "sha": "cbe328883feab61a9bbadc3dd0cb37014f50b312",
   "title": "Add design skills: frontend-design, impeccable, design-taste-frontend, ui-ux-pro-max",
   "date": "2026-12-17 09:51",
