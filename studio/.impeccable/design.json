@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-17T09:58:10.707799+00:00",
+  "generatedAt": "2026-12-17T10:16:24.792194+00:00",
   "title": "Design System: ARCHI Studio",
   "extensions": {
     "colorMeta": {
@@ -548,10 +548,10 @@
   ],
   "narrative": {
     "northStar": "The Night Drafting Table",
-    "overview": "ARCHI Studio is an architect's table after dark. The room is quiet graphite, and the work sits under a single warm lamp. The lit 3D room or plan is always the brightest thing on screen. Panels, toolbars and inspectors are the table around it: dark, ordered and close at hand. Gold is the lamp and the brass ruler. It marks what is selected, what is measured and the one action that moves the client forward, and nothing else.\n\nPrecision is the voice. Dimensions sit in small gold-on-graphite tags with tabular figures. Every control is labelled in plain Hebrew. The interface is right-to-left first, and mobile reshapes the table (stage on top, panel below) rather than shrinking it. The home and marketing surfaces can be warmer: a darkened hero photograph, a Playfair italic accent word in lamp gold. The working surfaces stay strict.\n\nThe suite has a second world, **מתאר** (`studio/design/`): a daylight drafting sheet in limestone, graphite and cypress. It is light-first with its own dark scheme, uses IBM Plex Sans Hebrew and IBM Plex Mono, has near-square corners (4px), and sets numbers like a drawing. The two worlds are joined only by the ARCHI suite bar (`design/css/suite.css`), which carries the dark studio palette into מתאר. Each world keeps its own tokens, so never mix them on one surface.",
+    "overview": "ARCHI Studio is an architect's table after dark. The room is quiet graphite, and the work sits under a single warm lamp. The lit 3D room or plan is always the brightest thing on screen. Panels, toolbars and inspectors are the table around it: dark, ordered and close at hand. Gold is the lamp and the brass ruler. It marks what is selected, what is measured and the one action that moves the client forward, and nothing else.\n\nPrecision is the voice. Dimensions sit in small gold-on-graphite tags with tabular figures. Every control is labelled in plain Hebrew. The interface is right-to-left first, and mobile reshapes the table (stage on top, panel below) rather than shrinking it. The home and marketing surfaces can be warmer: the product's own render as the hero photograph, kept readable (not dimmed to black), and an upright light-weight accent phrase in lamp gold. The working surfaces stay strict.\n\nThe suite has a second world, **מתאר** (`studio/design/`): a daylight drafting sheet in limestone, graphite and cypress. It is light-first with its own dark scheme, uses IBM Plex Sans Hebrew and IBM Plex Mono, has near-square corners (4px), and sets numbers like a drawing. The two worlds are joined only by the ARCHI suite bar (`design/css/suite.css`), which carries the dark studio palette into מתאר. Each world keeps its own tokens, so never mix them on one surface.",
     "keyCharacteristics": [
       "Dark graphite ground with tonal panel steps, and gold reserved for selection, measurement and the primary action.",
-      "Heebo throughout the studio, with Playfair Display italic only as a display accent word.",
+      "Heebo throughout the studio. The display accent is the same face at weight 300 in Lamp Gold, upright.",
       "RTL-first layout using logical properties (`inset-inline-end`, `padding-inline-start`).",
       "The stage leads: floating controls over the 3D view are translucent and blurred, so the room shows through.",
       "מתאר is a separate, light drafting-sheet world, bridged only by the suite bar."
@@ -569,7 +569,7 @@
       },
       {
         "name": "The Lifted Instrument Rule",
-        "body": "Anything that floats over the stage or page (inspector, toolbar, toast, dialog) is lifted with an ambient shadow, a tonal step and a hairline together. Flat in-panel content does not get a shadow.",
+        "body": "Anything that floats over the stage or page (inspector, toolbar, toast, dialog, the \"עוד\" menu, the resume card) is lifted with an ambient shadow and a tonal step. Stage overlays add a hairline for edge definition against the 3D view; page-level lifted blocks do not. Flat in-panel content does not get a shadow.",
         "section": "elevation"
       }
     ],
@@ -577,13 +577,16 @@
       "**Do** keep gold (#d9a441 / #f0c66e) for selection, measurement and the single primary action.",
       "**Do** write layout with logical properties so RTL stays correct, and keep LTR content (code, prompts, model names) explicitly `direction: ltr`.",
       "**Do** float stage controls as translucent blurred graphite, so the room stays the brightest element.",
-      "**Do** lift floating layers with ambient shadow, tonal step and hairline together.",
+      "**Do** lift floating layers with an ambient shadow and a tonal step.",
       "**Do** show measurements with tabular figures (gold tags in the studio, IBM Plex Mono in מתאר).",
-      "**Do** collapse to the stage-over-panel layout under 860px instead of shrinking the desktop layout."
+      "**Do** collapse to the stage-over-panel layout under 860px instead of shrinking the desktop layout.",
+      "**Do** keep every tap target at least 44×44px on phones, and hide labels visually (not with `display:none`) when space runs out.",
+      "**Do** write home copy as outcomes for homeowners; technical specs go behind \"למקצוענים\"."
     ],
     "donts": [
       "**Don't** mix studio and מתאר tokens, fonts or radii on one surface.",
-      "**Don't** use Playfair Display for anything except a single accent word in a display headline.",
+      "**Don't** set Hebrew in Playfair Display or any italic: it has no Hebrew glyphs.",
+      "**Don't** use eyebrow labels above headings, or 01/02 numbers on cards that are not a sequence.",
       "**Don't** put a shadow on in-panel content, or use a shadow without a tonal step.",
       "**Don't** add a second accent hue to the studio. Status green and coral are for state only.",
       "**Don't** place opaque panels over the 3D stage."

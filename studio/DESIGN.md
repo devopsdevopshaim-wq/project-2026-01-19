@@ -34,8 +34,8 @@ typography:
     lineHeight: 1.2
     letterSpacing: "-0.5px"
   display-accent:
-    fontFamily: "'Playfair Display', serif"
-    fontWeight: 500
+    fontFamily: "Heebo, system-ui, sans-serif"
+    fontWeight: 300
   headline:
     fontFamily: "Heebo, system-ui, sans-serif"
     fontSize: "1.5rem"
@@ -143,13 +143,13 @@ components:
 
 ARCHI Studio is an architect's table after dark. The room is quiet graphite, and the work sits under a single warm lamp. The lit 3D room or plan is always the brightest thing on screen. Panels, toolbars and inspectors are the table around it: dark, ordered and close at hand. Gold is the lamp and the brass ruler. It marks what is selected, what is measured and the one action that moves the client forward, and nothing else.
 
-Precision is the voice. Dimensions sit in small gold-on-graphite tags with tabular figures. Every control is labelled in plain Hebrew. The interface is right-to-left first, and mobile reshapes the table (stage on top, panel below) rather than shrinking it. The home and marketing surfaces can be warmer: a darkened hero photograph, a Playfair italic accent word in lamp gold. The working surfaces stay strict.
+Precision is the voice. Dimensions sit in small gold-on-graphite tags with tabular figures. Every control is labelled in plain Hebrew. The interface is right-to-left first, and mobile reshapes the table (stage on top, panel below) rather than shrinking it. The home and marketing surfaces can be warmer: the product's own render as the hero photograph, kept readable (not dimmed to black), and an upright light-weight accent phrase in lamp gold. The working surfaces stay strict.
 
 The suite has a second world, **מתאר** (`studio/design/`): a daylight drafting sheet in limestone, graphite and cypress. It is light-first with its own dark scheme, uses IBM Plex Sans Hebrew and IBM Plex Mono, has near-square corners (4px), and sets numbers like a drawing. The two worlds are joined only by the ARCHI suite bar (`design/css/suite.css`), which carries the dark studio palette into מתאר. Each world keeps its own tokens, so never mix them on one surface.
 
 **Key Characteristics:**
 - Dark graphite ground with tonal panel steps, and gold reserved for selection, measurement and the primary action.
-- Heebo throughout the studio, with Playfair Display italic only as a display accent word.
+- Heebo throughout the studio. The display accent is the same face at weight 300 in Lamp Gold, upright.
 - RTL-first layout using logical properties (`inset-inline-end`, `padding-inline-start`).
 - The stage leads: floating controls over the 3D view are translucent and blurred, so the room shows through.
 - מתאר is a separate, light drafting-sheet world, bridged only by the suite bar.
@@ -160,7 +160,7 @@ The studio palette is warm graphite with a single brass-gold accent. מתאר is
 
 ### Primary
 - **Brass Gold** (#d9a441): Selection outlines, active-tab underline, chip-on fill, range and checkbox accent, focus border on inputs, spinner, compare-slider line.
-- **Lamp Gold** (#f0c66e): The lighter end of the primary button gradient, links, dimension-tag text, the hero accent word.
+- **Lamp Gold** (#f0c66e): The lighter end of the primary button gradient, links, dimension-tag text, the hero accent phrase, and the hover state of card links.
 - **Gold Ink** (#1a1408): Text on any gold fill.
 
 ### Neutral
@@ -186,7 +186,7 @@ The studio palette is warm graphite with a single brass-gold accent. מתאר is
 ## Typography
 
 **Display and Body Font:** Heebo (self-hosted, variable 100–900, Hebrew and Latin subsets), with system-ui as fallback. It is a sturdy, legible Hebrew sans that holds up at small panel sizes.
-**Accent Font:** Playfair Display italic 500, Latin only, used for one emphasised word in a hero headline.
+**Accent:** Heebo 300 in Lamp Gold, upright, for one emphasised phrase in a display headline. Playfair Display is self-hosted with Latin glyphs only, so it must never set Hebrew; it survives only in the costs-view heading, which is a known debt.
 **Mono:** `ui-monospace, 'SF Mono', Menlo, Consolas`, used only for left-to-right code, prompts and API text.
 
 ### Hierarchy
@@ -212,7 +212,7 @@ The studio palette is warm graphite with a single brass-gold accent. מתאר is
 
 Today depth is mostly tonal: ground → panel → raised panel, separated by graphite hairlines. Real shadows appear only on layers that float above the 3D stage or the page.
 
-**Confirmed direction: lifted and rich.** New floating layers and key cards should read as physically lifted off the table: a soft ambient shadow plus a tonal step and a hairline, never a shadow alone. Floating controls over the stage stay translucent (rgba panel at 0.88–0.95 opacity plus `backdrop-filter: blur(8–12px)`).
+**Confirmed direction: lifted and rich.** New floating layers and key cards should read as physically lifted off the table: a soft ambient shadow plus a tonal step, never a shadow alone. Do not add a 1px border under a wide soft shadow; declare elevation once. Floating controls over the stage stay translucent (rgba panel at 0.88–0.95 opacity plus `backdrop-filter: blur(8–12px)`).
 
 **Shadow Vocabulary:**
 - `0 12px 40px rgba(0,0,0,.45)`: The inspector floating over the stage.
@@ -221,7 +221,7 @@ Today depth is mostly tonal: ground → panel → raised panel, separated by gra
 - `inset 0 0 0 1px rgba(217,164,65,.45)`: The active toolbar tool.
 - מתאר: `0 12px 32px rgba(0,0,0,.22)` for popovers, `0 40px 90px -30px rgba(0,0,0,.6)` for the catalog dialog.
 
-**The Lifted Instrument Rule.** Anything that floats over the stage or page (inspector, toolbar, toast, dialog) is lifted with an ambient shadow, a tonal step and a hairline together. Flat in-panel content does not get a shadow.
+**The Lifted Instrument Rule.** Anything that floats over the stage or page (inspector, toolbar, toast, dialog, the "עוד" menu, the resume card) is lifted with an ambient shadow and a tonal step. Stage overlays add a hairline for edge definition against the 3D view; page-level lifted blocks do not. Flat in-panel content does not get a shadow.
 
 ## Shapes
 
@@ -241,11 +241,13 @@ Gently rounded and consistent: cards and panels at 12px, buttons at 10px, inputs
 
 **Inputs.** Night Ground Raised wells, 1px Graphite Line Strong border, 9px radius. On focus the border turns Brass Gold and there is no outline ring. Range and checkbox controls use the gold accent.
 
-**Navigation.** Top-bar links are muted. On hover the text turns chalk on a panel fill. The active link gets a raised panel fill and a 2px gold inset underline. Side-panel tabs use a 2px gold bottom border when active.
+**Navigation.** Five top-level links (בית, מתוכנית לדירה, תכנון מאפס, סטודיו 3D, עלויות וספקים) and an "עוד" menu for the rest. The menu is a lifted Drafting Panel Raised sheet with 44px rows, closing on Escape or an outside click. Below 1100px labels are visually hidden, never removed, so each link keeps an accessible name; the active link carries `aria-current="page"`. Top-bar links are muted. On hover the text turns chalk on a panel fill. The active link gets a raised panel fill and a 2px gold inset underline. Side-panel tabs use a 2px gold bottom border when active.
 
 **Cards and tiles.** A panel fill, hairline border and 12px radius. Template and feature cards turn their border gold on hover, and templates rise 2px.
 
 **Stage overlays (signature).** The centred top toolbar, the inspector on the inline-end side, the dimension tags, the snap hint and the tour caption are all translucent graphite with blur, sitting over the 3D view. Dimension tags are gold text on rgba(20,20,22,.86) with tabular figures.
+
+**Resume card and closing block.** The home view lifts a "להמשיך מאיפה שעצרתם" card when saved work exists, and ends with a lifted closing block that repeats the primary action. Both follow the Lifted Instrument Rule: a tonal step and an ambient shadow, without a hairline border under the shadow.
 
 **Toast.** Bottom-centre, #26272c fill, 10px radius. It slides up 30px as it fades in over .25s. The error variant has a coral border and text.
 
@@ -259,13 +261,16 @@ Gently rounded and consistent: cards and panels at 12px, buttons at 10px, inputs
 - **Do** keep gold (#d9a441 / #f0c66e) for selection, measurement and the single primary action.
 - **Do** write layout with logical properties so RTL stays correct, and keep LTR content (code, prompts, model names) explicitly `direction: ltr`.
 - **Do** float stage controls as translucent blurred graphite, so the room stays the brightest element.
-- **Do** lift floating layers with ambient shadow, tonal step and hairline together.
+- **Do** lift floating layers with an ambient shadow and a tonal step.
 - **Do** show measurements with tabular figures (gold tags in the studio, IBM Plex Mono in מתאר).
 - **Do** collapse to the stage-over-panel layout under 860px instead of shrinking the desktop layout.
+- **Do** keep every tap target at least 44×44px on phones, and hide labels visually (not with `display:none`) when space runs out.
+- **Do** write home copy as outcomes for homeowners; technical specs go behind "למקצוענים".
 
 ### Don't:
 - **Don't** mix studio and מתאר tokens, fonts or radii on one surface.
-- **Don't** use Playfair Display for anything except a single accent word in a display headline.
+- **Don't** set Hebrew in Playfair Display or any italic: it has no Hebrew glyphs.
+- **Don't** use eyebrow labels above headings, or 01/02 numbers on cards that are not a sequence.
 - **Don't** put a shadow on in-panel content, or use a shadow without a tonal step.
 - **Don't** add a second accent hue to the studio. Status green and coral are for state only.
 - **Don't** place opaque panels over the 3D stage.
