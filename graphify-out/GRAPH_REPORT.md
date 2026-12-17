@@ -1,10 +1,10 @@
 # Graph Report - project-2026-01-19  (2026-12-17)
 
 ## Corpus Check
-- 229 files · ~355,854 words
+- 229 files · ~357,896 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 126 file(s) not represented in the graph (top: .glb 107, .exr 10, (none) 5)
-- WARNING: 126 of 360 files seen (35%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 126 of 361 files seen (35%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
 - 2995 nodes · 7266 edges · 128 communities (106 shown, 22 thin omitted)
@@ -12,7 +12,7 @@
 - Token cost: 167,653 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `af9612af`
+- Built from commit: `82b4be59`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -607,13 +607,13 @@ Nodes (14): describe(), FALLBACK, geolocate(), hhmm(), LiveInfo, placeName(), sa
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `three` connect `מזג אוויר ואפקטים` to `עיצוב: סיור תלת־ממד`, `חדרי הבניינים והרהיטים`, `עיצוב: ריהוט חדרים`, `הולכי רגל בעיר`, `סטודיו: חומרים וטקסטורות`, `טקסטורות ורחבת הכניסה`, `קמפוס: אנשים מהלכים`, `בניינים ופנים`, `קמפוס: מפת האתר`, `תצורת האפליקציה ותלויות`, `קטלוג רהיטי הסטודיו`, `עיצוב: סיור מודרך`, `סצנת תלת ממד בסטודיו`, `קמפוס: ארכיטקטורת הבניינים`, `משחק: מנוע תלת־ממד`, `קמפוס: בניין חכם`, `קמפוס: סיור בתוך בניין`, `ג׳רוויס: הולוגרמה תלת־ממדית`, `מנוע העיר האמיתית: גאומטריה`, `חיים בקמפוס`, `קמפוס: חוף ומים`, `סטודיו: אפליקציית הדפדפן`, `עולם העיר: עצים, טקסטורות ותאורה`, `אולם האתרים בתלת ממד`, `קמפוס: אביזרי העולם`, `צמחייה ותכנון המגרש`, `עיצוב: דירה`, `גינה ופרגולה`, `ניווט בין האתרים במפה`, `מסלולי הולכי רגל ומחוזות`, `קנבס הקמפוס, שמיים ואפקטים`?**
-  _High betweenness centrality (0.216) - this node is a cross-community bridge._
+  _High betweenness centrality (0.201) - this node is a cross-community bridge._
 - **What connects `graphify knowledge-graph usage rules`, `rtk condensed command output`, `Living world (trees, people, water, day/night)` to the rest of the system?**
   _19 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `טוטו: אפליקציה ראשית` be split into smaller, more focused modules?**
   _Cohesion score 0.06575133485888635 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `אפליקציית הקמפוס והמגדל` to `ג׳רוויס: מאגר המצב`, `חדרי הבניינים והרהיטים`, `נכסים ודפי קומות`, `הולכי רגל בעיר`, `קומת הבורסה ונתוני השוק`, `לוח בריאות האתרים`, `טקסטורות ורחבת הכניסה`, `קמפוס: אנשים מהלכים`, `בניינים ופנים`, `קמפוס: מפת האתר`, `תצורת האפליקציה ותלויות`, `קמפוס: ארכיטקטורת הבניינים`, `קמפוס: בניין חכם`, `קמפוס: סיור בתוך בניין`, `ג׳רוויס: הולוגרמה תלת־ממדית`, `חיים בקמפוס`, `מזג אוויר ואפקטים`, `קמפוס: חוף ומים`, `עולם העיר: עצים, טקסטורות ותאורה`, `תקציר יומי וסרגל עליון`, `תיבת דואר ויומן`, `קטלוג סקילים`, `אולם האתרים בתלת ממד`, `קמפוס: אביזרי העולם`, `מדריכה חיה LiveAvatar`, `צמחייה ותכנון המגרש`, `גינה ופרגולה`, `ניווט בין האתרים במפה`, `מסלולי הולכי רגל ומחוזות`, `פעולות ומדדים בחדרים`, `ממשק קומות וקטלוג סקילים`, `קנבס הקמפוס, שמיים ואפקטים`, `מיקום ותנאים חיים`?**
-  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **Should `עיצוב: סיור תלת־ממד` be split into smaller, more focused modules?**
   _Cohesion score 0.06164383561643835 - nodes in this community are weakly interconnected._
 
