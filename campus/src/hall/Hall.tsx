@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, LayoutGrid, List, Map, Maximize2, Search, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Home, LayoutGrid, List, Map, Maximize2, Search, X } from 'lucide-react';
 import JarvisPanel from '@/hud/JarvisPanel';
 import LiveAvatarPanel from '@/hud/LiveAvatarPanel';
 import { setSiteNavigator } from '@/lib/jarvis/brain';
@@ -154,6 +154,9 @@ export default function Hall() {
           <button onClick={() => setListOpen((o) => !o)} className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-slate-950/80 px-3 py-1.5 hover:bg-white/10">
             <List className="size-4" /> <span className="hidden sm:inline">רשימה</span>
           </button>
+          <a href={asset('/villas/')} className="flex items-center gap-1.5 rounded-lg border border-emerald-300/50 bg-slate-950/80 px-3 py-1.5 hover:bg-white/10">
+            <Home className="size-4 text-emerald-300" /> <span className="hidden sm:inline">שכונת הווילות</span>
+          </a>
           <a href={asset('/gallery/')} className="flex items-center gap-1.5 rounded-lg border border-white/15 bg-slate-950/80 px-3 py-1.5 hover:bg-white/10">
             <LayoutGrid className="size-4" /> <span className="hidden sm:inline">גלריה</span>
           </a>
