@@ -672,9 +672,9 @@
     "semantic_hash": ""
   },
   "studio/css/app.css": {
-    "mtime": 1797502577.7157738,
-    "seen": 1797502656.8883233,
-    "ast_hash": "90078701e9ac562c7aa6cf58b69a9d9a",
+    "mtime": 1797522000.5227227,
+    "seen": 1797522064.8206868,
+    "ast_hash": "342ca266cfd1d070a5b0c2b7ef69c9be",
     "semantic_hash": ""
   },
   "studio/design/css/styles.css": {
@@ -774,9 +774,9 @@
     "semantic_hash": "bbf88d2c8001a229e714213618837cb5"
   },
   "studio/js/app.js": {
-    "mtime": 1797502466.2071905,
-    "seen": 1797502656.888344,
-    "ast_hash": "25866556002a1957567a55dcd9bca10b",
+    "mtime": 1797521674.8656576,
+    "seen": 1797522064.8207064,
+    "ast_hash": "b6ead13d69a91b21e561ccacc77cd578",
     "semantic_hash": ""
   },
   "studio/js/areas.js": {
@@ -846,10 +846,10 @@
     "semantic_hash": "aa5c0f910b832111b6c0f85c29f5d1a0"
   },
   "studio/js/templates.js": {
-    "mtime": 1797407873.10561,
-    "seen": 1797502656.888357,
-    "ast_hash": "f120ef2d05e29d6593d2e5a0803e8339",
-    "semantic_hash": "f120ef2d05e29d6593d2e5a0803e8339"
+    "mtime": 1797521674.864594,
+    "seen": 1797522064.820717,
+    "ast_hash": "379fd8159e11827e43229eaf063cf12a",
+    "semantic_hash": ""
   },
   "studio/js/tour.js": {
     "mtime": 1797407873.10561,
@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "studio/index.html": {
-    "mtime": 1797502466.206767,
-    "seen": 1797502656.8887072,
-    "ast_hash": "c477f0991639d4f2c374afd1b38120e0",
+    "mtime": 1797521653.8517938,
+    "seen": 1797522064.821099,
+    "ast_hash": "3d0481534e1673b3053e9c5ba2829b5c",
     "semantic_hash": ""
   },
   "toto/index.html": {
@@ -6036,15 +6036,15 @@
     "semantic_hash": ""
   },
   "studio/.impeccable/design.json": {
-    "mtime": 1797502584.7927046,
-    "seen": 1797502656.8883226,
-    "ast_hash": "88122a4ce5407e13185fc809bcd176de",
+    "mtime": 1797522053.2454464,
+    "seen": 1797522064.820685,
+    "ast_hash": "bc62bf72c420b56ab130f130256b43f8",
     "semantic_hash": ""
   },
   "studio/DESIGN.md": {
-    "mtime": 1797502584.761984,
-    "seen": 1797502656.8887033,
-    "ast_hash": "d4d9d72cf9f63d41ce9dc00484028b8e",
+    "mtime": 1797522053.2204165,
+    "seen": 1797522064.8210957,
+    "ast_hash": "e24c181e49a073307722900907e8f16a",
     "semantic_hash": ""
   },
   "free-tools/index.html": {

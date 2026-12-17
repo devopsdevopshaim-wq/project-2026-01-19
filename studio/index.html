@@ -44,24 +44,25 @@
 <header class="topbar">
   <a class="brand" href="#home"><img src="icon.svg" alt="" width="30" height="30"><span>ARCHI<b>·</b>Studio</span></a>
   <nav class="nav" id="nav" aria-label="ניווט ראשי">
-    <a href="#home" data-view="home"><svg aria-hidden="true"><use href="#i-home"/></svg><span>בית</span></a>
-    <a href="#plan" data-view="plan"><svg aria-hidden="true"><use href="#i-plan"/></svg><span>מתוכנית לדירה</span></a>
-    <a href="design/" class="nav-ext" title="נפתח בכלי מתאר: תכנון דירה מאפס לפי המשפחה, עם רשימת קניות"><svg aria-hidden="true"><use href="#i-grid"/></svg><span>תכנון מאפס</span></a>
-    <a href="#studio" data-view="studio"><svg aria-hidden="true"><use href="#i-cube"/></svg><span>סטודיו 3D</span></a>
-    <a href="#costs" data-view="costs"><svg aria-hidden="true"><use href="#i-coin"/></svg><span>עלויות וספקים</span></a>
-  </nav>
-  <div class="nav-more" id="navMore">
-    <button type="button" class="more-btn" id="moreBtn" aria-expanded="false" aria-controls="moreMenu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>עוד</span></button>
-    <div class="more-menu" id="moreMenu" hidden>
-      <a href="#render" data-view="render"><svg aria-hidden="true"><use href="#i-spark"/></svg><span>רינדור AI</span></a>
-      <a href="#prompts" data-view="prompts"><svg aria-hidden="true"><use href="#i-text"/></svg><span>פרומפטים</span></a>
-      <a href="#video" data-view="video"><svg aria-hidden="true"><use href="#i-film"/></svg><span>וידאו</span></a>
-      <a href="#blender" data-view="blender"><svg aria-hidden="true"><use href="#i-blender"/></svg><span>ייצוא ל־Blender</span></a>
-      <a href="#gallery" data-view="gallery"><svg aria-hidden="true"><use href="#i-image"/></svg><span>גלריה</span></a>
-      <a href="#settings" data-view="settings"><svg aria-hidden="true"><use href="#i-gear"/></svg><span>הגדרות</span></a>
+    <a href="#home" data-view="home"><svg aria-hidden="true"><use href="#i-home"/></svg><span class="l">בית</span></a>
+    <a href="#plan" data-view="plan"><svg aria-hidden="true"><use href="#i-plan"/></svg><span class="l">מתוכנית לדירה</span><span class="ls" aria-hidden="true">תוכנית</span></a>
+    <a href="design/" class="nav-ext" title="נפתח בכלי התכנון מתאר: דירה מאפס לפי שטח ומספר חדרים"><svg aria-hidden="true"><use href="#i-grid"/></svg><span class="l">תכנון מאפס</span></a>
+    <a href="#studio" data-view="studio"><svg aria-hidden="true"><use href="#i-cube"/></svg><span class="l">סטודיו 3D</span><span class="ls" aria-hidden="true">סטודיו</span></a>
+    <a href="#costs" data-view="costs"><svg aria-hidden="true"><use href="#i-coin"/></svg><span class="l">עלויות וספקים</span><span class="ls" aria-hidden="true">עלויות</span></a>
+    <div class="nav-more" id="navMore">
+      <button type="button" class="more-btn" id="moreBtn" aria-expanded="false" aria-controls="moreMenu" aria-haspopup="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span class="l">עוד</span></button>
+      <div class="more-menu" id="moreMenu" role="group" aria-label="כלים נוספים" hidden>
+        <a href="design/" class="more-ext"><svg aria-hidden="true"><use href="#i-grid"/></svg><span>תכנון מאפס (מתאר)</span></a>
+        <a href="#render" data-view="render"><svg aria-hidden="true"><use href="#i-spark"/></svg><span>רינדור AI</span></a>
+        <a href="#video" data-view="video"><svg aria-hidden="true"><use href="#i-film"/></svg><span>וידאו</span></a>
+        <a href="#gallery" data-view="gallery"><svg aria-hidden="true"><use href="#i-image"/></svg><span>גלריה</span></a>
+        <a href="#prompts" data-view="prompts"><svg aria-hidden="true"><use href="#i-text"/></svg><span>פרומפטים</span></a>
+        <a href="#blender" data-view="blender"><svg aria-hidden="true"><use href="#i-blender"/></svg><span>ייצוא ל־Blender</span></a>
+        <a href="#settings" data-view="settings"><svg aria-hidden="true"><use href="#i-gear"/></svg><span>הגדרות</span></a>
+      </div>
     </div>
-  </div>
-  <a class="key-pill" id="keyPill" href="#settings" title="מצב החיבור ל־AI. הכלי עובד גם בלי מפתח."><span class="kp-dot" aria-hidden="true"></span><span class="kp-t"></span></a>
+  </nav>
+  <a class="key-pill" id="keyPill" href="#settings" title="מצב החיבור ל־AI. הכלי עובד גם בלי זה."><span class="kp-dot" aria-hidden="true"></span><span class="kp-t"></span><span class="kp-s" aria-hidden="true">AI</span></a>
 </header>
 
 <main>
@@ -70,66 +71,69 @@
   <div class="hero">
     <div class="hero-bg"><img src="img/hero.jpg" alt="" onerror="this.remove()"></div>
     <div class="hero-in">
-      <h1>מתוכנית הדירה ועד <span class="accent">המפתח ביד</span></h1>
-      <p class="lead">תכנון, שיפוץ, ריהוט ותקציב במקום אחד. מעלים תוכנית או מתכננים מאפס, רואים את הדירה בתלת־ממד, שוברים קיר, מחלקים חדר או מוסיפים דלת, ומקבלים מיד הערכה כמה זה עולה ואיפה קונים בישראל.</p>
+      <h1>מתוכנית הדירה ועד <span class="accent">כמה זה יעלה</span></h1>
+      <p class="lead">מעלים תוכנית או מתכננים מאפס, רואים את הדירה בתלת־ממד, שוברים קיר, מחלקים חדר או מוסיפים דלת, ומקבלים מיד הערכה כמה זה עולה ואיפה קונים בישראל.</p>
       <div class="cta">
         <a class="btn primary lg" href="#plan">יש לי תוכנית של הדירה</a>
-        <a class="btn ghost lg" href="design/">מתכננים מאפס<small class="ext-note">בכלי מתאר</small></a>
+        <a class="btn ghost lg" href="design/">מתכננים מאפס<small class="ext-note">לפי שטח ומספר חדרים</small></a>
       </div>
-      <p class="assure">חינם · בלי הרשמה · בלי מפתח · הכול נשמר רק אצלכם בדפדפן</p>
+      <p class="cta-hint">צילום טלפון של עמוד התוכנית מהחוברת מספיק. אין תוכנית בהישג יד? <a href="#sample">לנסות על דירת דוגמה</a></p>
+      <p class="assure">חינם · בלי חשבון ובלי הגדרות · הכול נשמר אצלכם בדפדפן</p>
+      <a class="resume" id="homeResume" href="#studio" hidden>
+        <span class="resume-thumb" id="resumeThumb" hidden></span>
+        <span class="resume-t"><b>להמשיך מאיפה שעצרתם</b><small id="resumeSub">העבודה האחרונה שלכם שמורה בדפדפן הזה</small></span>
+        <span class="resume-go" aria-hidden="true">←</span>
+      </a>
     </div>
   </div>
 
-  <div class="wrap">
-    <a class="resume" id="homeResume" href="#studio" hidden>
-      <span class="resume-thumb" id="resumeThumb" hidden></span>
-      <span class="resume-t"><b>להמשיך מאיפה שעצרתם</b><small id="resumeSub">העבודה האחרונה שלכם שמורה בדפדפן הזה</small></span>
-      <span class="resume-go" aria-hidden="true">←</span>
-    </a>
+  <section class="proof" aria-labelledby="proofH">
+    <div class="proof-in">
+      <h2 id="proofH" class="sec-title">ככה זה נראה בדירת הדוגמה</h2>
+      <ol class="proof-strip">
+        <li><img src="img/proof-plan.jpg" alt="תוכנית הדירה מלמעלה, עם החדרים והמידות" width="800" height="520" loading="lazy"><b>התוכנית</b><span>החדרים, הדלתות והחלונות במידות אמיתיות</span></li>
+        <li><img src="img/proof-3d.jpg" alt="אותה דירה בתלת־ממד, מרוהטת" width="800" height="520" loading="lazy"><b>הדירה בתלת־ממד</b><span>מרוהטת לפי סוג החדר, ואפשר לשנות כל קיר ורהיט</span></li>
+        <li><img src="img/proof-cost.jpg" alt="סיכום העלויות של הדירה לפי רמת תקציב" width="800" height="520" loading="lazy"><b>כמה זה עולה</b><span>הערכה לכל שינוי ולכל רהיט, ואיפה קונים</span></li>
+      </ol>
+      <a class="proof-go" href="#sample">לפתוח את דירת הדוגמה ←</a>
+    </div>
+  </section>
 
-    <h2 class="sec-title">ארבע דרכים להתחיל</h2>
+  <div class="wrap">
+    <h2 class="sec-title">שלוש דרכים להתחיל</h2>
     <div class="paths">
-      <a class="path" href="#plan"><h3>מתוכנית לדירה</h3><p>מעלים צילום של התוכנית מהחוברת, והדירה נבנית בתלת־ממד עם קירות, דלתות, חלונות, ריהוט מומלץ וסיור בין החדרים. בלי מפתח התוכנית נקראת בדפדפן (חדרים מלבניים), ועם Gemini הקריאה מדויקת יותר.</p><b>לתוכנית ←</b></a>
-      <a class="path" href="design/"><h3>תכנון מאפס</h3><p>כותבים שטח, מספר חדרים ומי גר בבית, ומקבלים תוכנית מרוהטת, הליכה בתלת־ממד ורשימת קניות.</p><b>למתאר ←</b><small class="ext-note">נפתח בכלי מתאר</small></a>
-      <a class="path" href="#studio"><h3>שיפוץ בתלת־ממד</h3><p>לוחצים על קיר כדי לשבור אותו או להוסיף דלת, חלון או מעבר. לוחצים על חדר כדי לחלק אותו לשניים או לסגור מרפסת.</p><b>לסטודיו ←</b></a>
-      <a class="path" href="#costs"><h3>עלויות וספקים</h3><p>הערכת עלות לכל שינוי ולכל רהיט בשלוש רמות תקציב, עם 28 רשתות ועסקים בישראל: טלפון, סניף קרוב ו־Waze.</p><b>לעלויות ←</b></a>
+      <a class="path" href="#plan"><h3>יש לי תוכנית</h3><p>מעלים צילום של התוכנית מהחוברת, והדירה נבנית בתלת־ממד עם קירות, דלתות, חלונות וריהוט מומלץ. התוכנית נקראת בדפדפן (חדרים מלבניים), ועם חיבור AI אישי, לא חובה, הקריאה מדויקת יותר.</p><b>לתוכנית ←</b></a>
+      <a class="path" href="design/"><h3>מתכננים מאפס</h3><p>כותבים שטח, מספר חדרים ומי גר בבית, ומקבלים תוכנית מרוהטת ורשימת קניות. זה נפתח בכלי התכנון מתאר, ובלחיצה אחת התוכנית חוזרת לכאן לשיפוץ ולעלויות.</p><b>למתאר ←</b></a>
+      <a class="path" href="#sample"><h3>לנסות על דירת דוגמה</h3><p>דירה של 10 חדרים, כבר מרוהטת. שוברים קיר, מחלקים חדר ורואים מה משתנה במחיר, בלי להעלות כלום.</p><b>לדירת הדוגמה ←</b></a>
     </div>
 
-    <h2 class="sec-title">איך זה עובד</h2>
-    <ol class="steps">
-      <li><span aria-hidden="true">1</span><h3>מתחילים מהתוכנית</h3><p>מעלים צילום של תוכנית הדירה, או כותבים שטח ומספר חדרים.</p></li>
-      <li><span aria-hidden="true">2</span><h3>הדירה בתלת־ממד</h3><p>כל החדרים נבנים במידות אמיתיות, עם ריהוט מומלץ לפי סוג החדר.</p></li>
-      <li><span aria-hidden="true">3</span><h3>משנים ומרהטים</h3><p>שוברים קיר, מחלקים חדר, מוסיפים דלת ומחליפים רהיטים, רצפה וקירות.</p></li>
-      <li><span aria-hidden="true">4</span><h3>רואים כמה זה עולה</h3><p>הערכת עלות לכל שינוי ולכל רהיט, ואיפה קונים בישראל. אפשר להדפיס ל־PDF.</p></li>
-    </ol>
-    <p class="steps-extra">רוצים גם הדמיה מציאותית או סרטון? רינדור AI ווידאו הם תוספת, עם מפתח Gemini אישי.</p>
-
-    <h2 class="sec-title">להתחיל מתבנית</h2>
+    <h2 class="sec-title">לשחק עם חדר לדוגמה</h2>
+    <p class="sec-sub">חדר אחד מעוצב שנפתח בסטודיו. אם כבר עבדתם על משהו, הוא נשמר קודם כפרויקט.</p>
     <div class="tpl-grid" id="tplGrid"></div>
 
-    <h2 class="sec-title">עוד בסוויטה</h2>
+    <h2 class="sec-title">כלים נוספים</h2>
     <ul class="more-tools">
       <li><a href="#render"><svg aria-hidden="true"><use href="#i-spark"/></svg><b>רינדור AI</b><span>הופך את הסצנה לתמונה מציאותית, בלי להזיז קיר או רהיט</span></a></li>
       <li><a href="#video"><svg aria-hidden="true"><use href="#i-film"/></svg><b>וידאו</b><span>סיור מצלמה בדירה מוקלט בחינם, או סרטון AI מתמונה</span></a></li>
-      <li><a href="#prompts"><svg aria-hidden="true"><use href="#i-text"/></svg><b>פרומפטים</b><span>תיאור מוכן של החדר להעתקה לכלי AI אחר</span></a></li>
-      <li><a href="#gallery"><svg aria-hidden="true"><use href="#i-image"/></svg><b>גלריה</b><span>כל התמונות, הסרטונים והפרויקטים, שמורים אצלכם בדפדפן</span></a></li>
-      <li><a href="#blender"><svg aria-hidden="true"><use href="#i-blender"/></svg><b>ייצוא ל־Blender</b><span>לאדריכלים ולמעצבים שרוצים להמשיך בתוכנה מקצועית</span></a></li>
+      <li><a href="#gallery"><svg aria-hidden="true"><use href="#i-image"/></svg><b>גלריה</b><span>כל התמונות, הסרטונים והפרויקטים שלכם</span></a></li>
     </ul>
 
     <div class="honest">
       <h3>מה חשוב לדעת</h3>
       <ul>
-        <li>בלי מפתח ובלי הרשמה עובדים: הסטודיו, קריאת התוכנית, השיפוץ, העלויות, סיורי הווידאו והייצוא.</li>
-        <li>קריאת תוכנית בלי מפתח בונה חדרים מלבניים בלבד, ומרפסות פתוחות לא נבנות. סוג החדר מנוחש לפי הגודל, ואפשר לשנות אותו בלחיצה.</li>
+        <li>בלי חשבון ובלי הגדרות עובדים: הסטודיו, קריאת התוכנית, השיפוץ, העלויות, סיורי הווידאו והייצוא.</li>
+        <li>קריאת תוכנית בלי חיבור AI בונה חדרים מלבניים בלבד, ומרפסות פתוחות לא נבנות. סוג החדר מנוחש לפי הגודל, ואפשר לשנות אותו בלחיצה.</li>
         <li>העלויות הן הערכה: מחירי היחידה ניתנים לעריכה ומוצגים כטווח.</li>
-        <li>הדמיה וסרטון AI דורשים מפתח Gemini אישי. המפתח נשמר רק בדפדפן הזה, הבקשות נשלחות ישר ל־Google, וייתכן חיוב בחשבון Google שלכם.</li>
+        <li>העבודה נשמרת רק בדפדפן ובמכשיר הזה, וניקוי נתוני הדפדפן מוחק אותה. כדי לגבות או להמשיך במחשב אחר, מייצאים את הפרויקט לקובץ בלשונית "פרויקט" בסטודיו.</li>
+        <li>הדמיה וסרטון AI דורשים מפתח Gemini אישי (לא חובה לכל השאר). המפתח נשמר רק בדפדפן הזה, הבקשות נשלחות ישר ל־Google, וייתכן חיוב בחשבון Google שלכם.</li>
       </ul>
       <details class="pro">
-        <summary>למקצוענים: פרטים טכניים</summary>
+        <summary>למקצוענים: פרטים טכניים וכלים</summary>
         <ul>
+          <li><a href="#prompts">פרומפטים</a>: תיאור מוכן של החדר להעתקה לכלי AI אחר (Gemini, ChatGPT, Midjourney).</li>
+          <li><a href="#blender">ייצוא ל־Blender</a>: GLB וסקריפט Python ל־Blender 4.x שמכין Cycles עם אותה עדשה ואותה מסגרת כמו בדפדפן.</li>
           <li>סטודיו: 55 פריטים ו־53 חומרי PBR (מפות Normal ו־Roughness מחושבות מהטקסטורה), תאורת HDRI, ACES Filmic, צללים רכים ו־Ambient Occlusion. הצמדה לרשת, לקירות ולרהיטים, קווי מידה בס״מ ותוכנית 2D.</li>
           <li>הרינדור בדפדפן הוא WebGL בזמן אמת ולא Path Tracing, ולכן האיכות הסופית מגיעה מרינדור ה־AI או מ־Blender.</li>
-          <li>ייצוא GLB וסקריפט Python ל־Blender 4.x שמכין Cycles עם אותה עדשה ואותה מסגרת כמו בדפדפן.</li>
           <li>מתאר: הליכה 360°, צילום במעקב קרניים, עיצוב חצר ורשימת קניות עם 120 מוצרים.</li>
           <li>שמירה ב־IndexedDB, בלי מגבלת 5MB של localStorage.</li>
         </ul>
@@ -141,11 +145,11 @@
       <p>צילום של התוכנית מהחוברת מספיק כדי לראות את הדירה בתלת־ממד ומה עולה כל שינוי.</p>
       <div class="cta">
         <a class="btn primary lg" href="#plan">יש לי תוכנית של הדירה</a>
-        <a class="btn ghost lg" href="design/">מתכננים מאפס<small class="ext-note">בכלי מתאר</small></a>
+        <a class="btn ghost lg" href="#sample">לנסות על דירת דוגמה</a>
       </div>
     </div>
   </div>
-  <footer class="foot">ARCHI Studio · כל הנתונים נשמרים מקומית בדפדפן<small>נבנה עם Three.js</small></footer>
+  <footer class="foot">ARCHI Studio</footer>
 </section>
 
 <!-- ============ STUDIO ============ -->
