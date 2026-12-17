@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>כלי AI חינמיים</title>
-<meta name="claude:search" content="מדריך קישורים לכ-57 כלים חינמיים: AI, עיצוב וגרפיקה, עריכת תמונות, עריכת וידאו וסאונד, תובנות ואנליטיקה ו-AI שרץ מקומית. לכל כלי כרטיס עם תמונה מקדימה מאוירת, הסבר מה חינמי בו וקישור לאתר הרשמי, עם חיפוש וסינון לפי קטגוריה וסוג חינמיות. עיצוב לבן עם פס ירוק, בסגנון ספריית כלים.">
+<meta name="claude:search" content="מדריך קישורים לכ-70 כלים חינמיים: AI, מערכת תוכן אוטומטית עם Claude, עיצוב וגרפיקה, עריכת תמונות, עריכת וידאו וסאונד, תובנות ואנליטיקה ו-AI שרץ מקומית. לכל כלי כרטיס עם תמונה מקדימה מאוירת, הסבר מה חינמי בו וקישור לאתר הרשמי, עם חיפוש וסינון לפי קטגוריה וסוג חינמיות. עיצוב לבן עם פס ירוק, בסגנון ספריית כלים.">
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -97,7 +97,7 @@ footer p{margin:0 0 8px;max-width:85ch}
 <div class="w"><div class="legend" id="legend"></div></div>
 
 <footer><div class="w">
-<p>הרשימה המקורית של 14 הכלים מבוססת על "Paid vs Free" של moneytrendz.ai, ושאר הכלים נוספו כאן. הסיווג נכון לדצמבר 2026, ומחירים ומגבלות משתנים, אז כדאי לבדוק באתר עצמו.</p>
+<p>הרשימה המקורית של 14 הכלים מבוססת על "Paid vs Free" של moneytrendz.ai, וקטגוריית "מערכת תוכן אוטומטית" מבוססת על רשימה של roman_ykvlv. שאר הכלים נוספו כאן. הסיווג נכון לדצמבר 2026, ומחירים ומגבלות משתנים, אז כדאי לבדוק באתר עצמו.</p>
 <p>Hypewave לא אומת: לא נמצא מקור אמין לכתובת הרשמית שלו. התמונות בכרטיסים הן איורים להמחשה ולא צילומי מסך של האתרים.</p>
 </div></footer>
 
@@ -106,6 +106,7 @@ footer p{margin:0 0 8px;max-width:85ch}
 const T={f1:'חינם / קוד פתוח',f2:'חינמי עם מגבלות',f3:'דורש מנוי בפועל',f4:'לא אומת'};
 const C={
 ai:['AI במקום מנויים','14 החלופות מהרשימה המקורית, כל אחת לצד הכלי בתשלום שהיא מחליפה.'],
+content:['מערכת תוכן אוטומטית עם Claude','ערכת "Content System ב-30$ לחודש": Claude Code מחבר את כולם, ושאר הכלים נותנים לו לראות, לשמוע, לערוך ולהנפיש. רוב הכלים כאן הם קוד פתוח שמריצים מהטרמינל.'],
 design:['עיצוב וגרפיקה','עיצוב ממשקים, לוגואים, איורים, פלטות צבעים, פונטים, אייקונים ותמונות סטוק.'],
 photo:['עריכת תמונות','עורכים בסגנון פוטושופ, הסרת רקע, הגדלת רזולוציה ודחיסה.'],
 video:['עריכת וידאו וסאונד','עריכת סרטונים לרשתות, הקלטת מסך, עריכת קול והמרת קבצים.'],
@@ -127,6 +128,20 @@ const D=[
 ['LanguageTool','Grammarly Pro','https://languagetool.org','בודק דקדוק וסגנון בעשרות שפות. הגרסה החינמית עושה בדיקות בסיס.','f2','#1e5aa8','ai','notes'],
 ['Ideogram','Adobe Firefly Premium','https://ideogram.ai','יצירת תמונות, חזק במיוחד בטקסט בתוך התמונה. מכסה חינמית יומית.','f2','#0f172a','ai','image'],
 ['n8n','Zapier','https://n8n.io','אוטומציות ותהליכי עבודה. חינם בהתקנה עצמית (Community), הענן בתשלום.','f1','#ea4b71','ai','flow'],
+
+['Claude Code','','https://claude.com/claude-code','הסוכן שמחבר את כל הכלים: מריץ אותם, כותב סקריפטים ומפעיל את התהליך. דורש מנוי Claude Pro (20$ לחודש).','f3','#d97757','content','code'],
+['Remotion','','https://www.remotion.dev','יצירת סרטונים ואנימציות בקוד React, כך ש-Claude יכול להנפיש. חינם ליחידים ולצוותים קטנים; חברות גדולות צריכות רישיון.','f2','#0b84f3','content','video'],
+['Video-Use','','https://github.com/browser-use/video-use','סקיל ל-Claude Code שנותן לו לעבוד עם סרטונים: מוציא תמלול ותמונות מפתח במקום כל הפריימים. קוד פתוח, דורש ffmpeg.','f1','#1f2937','content','video'],
+['Whisper','','https://github.com/openai/whisper','תמלול דיבור לטקסט, כולל עברית, על המחשב שלך. קוד פתוח של OpenAI.','f1','#10a37f','content','wave'],
+['Editly','','https://github.com/mifi/editly','עריכת וידאו מקובץ הגדרות או מהטרמינל: חיתוכים, מעברים וכותרות. קוד פתוח.','f1','#e11d48','content','video'],
+['HyperFrames','','https://github.com/heygen-com/hyperframes','הופך עמודי HTML לסרטון MP4, של HeyGen. קוד פתוח (Apache 2.0), דורש Node 22 ו-ffmpeg.','f1','#7c3aed','content','layout'],
+['Edits (Instagram)','','https://apps.apple.com/app/id6738967378','אפליקציית העריכה של אינסטגרם: כתוביות אוטומטיות, הסרת רקע וייצוא בלי סימן מים. חינם, גם באנדרואיד.','f1','#e1306c','content','video'],
+['Higgsfield','','https://higgsfield.ai','וידאו AI וצילומי B-roll. בערכה מופיע ב-10$ לחודש; החבילה החינמית מצומצמת מאוד.','f3','#9acd32','content','video'],
+['Apify','','https://apify.com','כלי גריפה מוכנים, למשל לתמלולים של סרטונים ולפוסטים מרשתות. קרדיט חינמי חודשי.','f2','#246dff','content','search'],
+['yt-dlp','','https://github.com/yt-dlp/yt-dlp','הורדת סרטונים ואודיו מיוטיוב ומאתרים רבים מהטרמינל. קוד פתוח. מותר להוריד רק תוכן שיש לך זכות להשתמש בו.','f1','#ff0000','content','code'],
+['Claude Design','','https://claude.com/product/design','עיצוב דפי נחיתה, אבי טיפוס ומצגות עם Claude. כלול במנוי Claude בתשלום, לכן "0$" רק אם כבר יש לך מנוי.','f3','#d97757','content','ui'],
+['Notion','','https://www.notion.so','לוח תוכן, משימות ומסמכים. התוכנית החינמית מספיקה לאדם אחד.','f2','#000000','content','notes'],
+['Resend','','https://resend.com','שליחת אימיילים ורשימות לידים דרך API. חינם עד 3,000 מיילים בחודש.','f2','#111111','content','chat'],
 
 ['Figma','','https://www.figma.com','הסטנדרט לעיצוב ממשקים ואתרים. תוכנית Starter חינמית עם מספר קבצים מוגבל.','f2','#a259ff','design','ui'],
 ['Penpot','','https://penpot.app','חלופה ל-Figma בקוד פתוח, בדפדפן. חינם בלי הגבלת קבצים.','f1','#31efb8','design','ui'],
