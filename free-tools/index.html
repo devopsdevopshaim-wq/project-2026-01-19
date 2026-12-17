@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כלי AI חינמיים</title>
+<meta name="claude:search" content="רשימת קישורים ל-14 כלי AI ותוכנה חינמיים או חינמיים חלקית, כל אחד לצד הכלי בתשלום שהוא מחליף. לוחצים על כרטיס ונכנסים לאתר הרשמי של הכלי, ואפשר לחפש ולסנן לפי סוג החינמיות. עיצוב לבן עם פס ירוק בראש העמוד וכרטיסים בגריד.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#eef7f1);--mute:light-dark(#5a6068,#9fb3a7);--line:light-dark(#e3e7ea,#1d3127);--card:light-dark(#ffffff,#0c1c14);--g:#00a862;--mist:light-dark(#eafaf2,#0f2a1d);--warn:light-dark(#9a5b00,#ffc266);--warnbg:light-dark(#fff3df,#2b2010);--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fdecea,#2d1412)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--g);color:#fff;padding:40px 0 34px}
+h1{font:800 clamp(32px,5.5vw,52px)/1.05 Heebo,sans-serif;margin:0 0 12px}
+header p{margin:0;max-width:62ch;font-size:17px;opacity:.95}
+.figs{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:26px;border-top:1px solid rgba(255,255,255,.35);padding-top:18px}
+.figs b{display:block;font:700 40px/1 'Space Grotesk',sans-serif}
+.figs span{font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:22px 0 8px}
+input{font:inherit;font-size:16px;flex:1 1 240px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;padding:14px 0 40px}
+a.c{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;transition:border-color .15s,transform .15s}
+a.c:hover{border-color:var(--g);transform:translateY(-2px)}
+.top{display:flex;gap:12px;align-items:center}
+.m{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 18px 'Space Grotesk',sans-serif}
+.n{font:700 20px/1.15 'Space Grotesk',Heebo,sans-serif;direction:ltr;text-align:right}
+.was{font-size:14px;color:var(--mute)}
+.was s{direction:ltr;unicode-bidi:isolate}
+.d{margin:0;font-size:15px}
+.t{align-self:start;font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--mist);color:light-dark(#006b3e,#6fe0a8)}
+.t.f2{background:var(--warnbg);color:var(--warn)}
+.t.f3,.t.f4{background:var(--redbg);color:var(--red)}
+.go{margin-top:auto;font-weight:700;color:var(--g);display:flex;justify-content:space-between;align-items:center}
+.go small{font-weight:400;color:var(--mute);direction:ltr;font-size:13px}
+.empty{padding:30px 0;color:var(--mute)}
+footer{background:var(--mist);padding:26px 0;font-size:14px;color:var(--mute)}
+footer p{margin:0 0 6px;max-width:80ch}
+@media(prefers-reduced-motion:reduce){a.c{transition:none}a.c:hover{transform:none}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>14 כלים חינמיים במקום מנויים</h1>
+<p>כל כרטיס פותח את האתר הרשמי של הכלי. לצד כל כלי כתוב מה הוא מחליף ומה באמת חינמי בו, כי "חינם" לא תמיד אומר חינם לגמרי.</p>
+<div class="figs" id="figs"></div>
+</div></header>
+<main class="w">
+<div class="bar">
+<input id="q" type="search" placeholder="חיפוש כלי, למשל: וידאו, קוד, תמלול" aria-label="חיפוש">
+<div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+</div>
+<div class="grid" id="grid"></div>
+</main>
+<footer><div class="w">
+<p>מבוסס על רשימת "Paid vs Free" של moneytrendz.ai. הסיווג (חינם / עם מגבלות) נבדק נכון לדצמבר 2026 ועשוי להשתנות. מחירים ומגבלות כדאי לבדוק באתר עצמו.</p>
+<p>Hypewave לא אומת: לא נמצא מקור אמין שמאשר מה הכלי ומה הכתובת הרשמית שלו, הקישור הוא ניחוש לכתובת hypewave.ai.</p>
+</div></footer>
+<script>
+{
+const T={f1:'חינם / קוד פתוח',f2:'חינמי עם מגבלות',f3:'דורש מנוי בפועל',f4:'לא אומת'};
+const D=[
+['OpenCode','Claude Code','https://opencode.ai','סוכן קוד בטרמינל, קוד פתוח. התוכנה חינמית; את המודל משלמים לפי שימוש, או בוחרים מודלים חינמיים.','f1','#111827','קוד'],
+['Open Design','Claude Design','https://github.com/nexu-io/open-design','אלטרנטיבה בקוד פתוח לעיצוב ממשקים עם AI. רץ מקומית על סוכן הקוד שכבר יש לך.','f1','#2b6cb0','עיצוב'],
+['Nano Banana','Midjourney','https://gemini.google.com','מודל התמונות של Google בתוך Gemini. יצירה ועריכת תמונות, חינם עם מכסה יומית.','f2','#d69e00','תמונות'],
+['ViralityAI','Perplexity','https://viralityai.net','כלי לרעיונות תוכן ויראלי ממילת מפתח. לא באמת מחליף מנוע חיפוש כמו Perplexity; יש ניסיון חינם.','f2','#c2185b','תוכן'],
+['Hedra','HeyGen','https://www.hedra.com','אווטארים מדברים ווידאו מתמונה וקול. חבילה חינמית עם קרדיטים מוגבלים.','f2','#1a1a1a','וידאו'],
+['Cline','Cursor','https://cline.bot','סוכן קוד כתוסף ל-VS Code, קוד פתוח. התוסף חינמי; משלמים על ה-API של המודל.','f1','#4a5568','קוד'],
+['MiniMax','ElevenLabs','https://www.minimax.io/audio','דיבור, שיבוט קול ומוזיקה מטקסט. קרדיטים חינמיים מוגבלים.','f2','#e53e3e','קול'],
+['Hypewave','Higgsfield','https://hypewave.ai','לפי הרשימה, כלי וידאו AI. לא הצלחתי לאמת את הכלי ואת הכתובת.','f4','#dd6b20','וידאו'],
+['VistaCreate','Canva','https://create.vista.com','עורך גרפי עם תבניות לרשתות חברתיות. תוכנית חינמית עם רוב התבניות.','f2','#2d3748','עיצוב'],
+['Obsidian','Notion','https://obsidian.md','פתקים וידע אישי בקבצי Markdown על המחשב שלך. חינם לשימוש, סנכרון בתשלום.','f1','#7c3aed','פרודוקטיביות'],
+['Google Meet Transcription','Otter.ai Pro','https://meet.google.com','תמלול פגישות מובנה ב-Meet. שים לב: התמלול זמין רק בחבילות Google Workspace בתשלום.','f3','#00897b','תמלול'],
+['LanguageTool','Grammarly Pro','https://languagetool.org','בודק דקדוק וסגנון, כולל עברית בסיסית. גרסה חינמית לבדיקות בסיס.','f2','#1e5aa8','כתיבה'],
+['Ideogram','Adobe Firefly Premium','https://ideogram.ai','יצירת תמונות שטובה במיוחד בטקסט בתוך התמונה. מכסה חינמית יומית.','f2','#0f172a','תמונות'],
+['n8n','Zapier','https://n8n.io','אוטומציות ותהליכי עבודה. חינם בהתקנה עצמית (Community); הענן בתשלום.','f1','#ea4b71','אוטומציה']
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+let f='all';
+const cnt=k=>D.filter(x=>x[4]===k).length;
+$('figs').innerHTML=[[D.length,'כלים'],[cnt('f1'),'חינם לגמרי / קוד פתוח'],[cnt('f2'),'חינמיים עם מגבלות'],[cnt('f3')+cnt('f4'),'דורשים בדיקה']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+$('chips').innerHTML=[['all','הכול'],...Object.entries(T)].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
+const draw=()=>{
+const q=$('q').value.trim().toLowerCase();
+const r=D.filter(x=>(f==='all'||x[4]===f)&&(!q||x.join(' ').toLowerCase().includes(q)));
+$('grid').innerHTML=r.length?r.map(([n,p,u,d,k,c,cat])=>`<a class="c" href="${esc(u)}" target="_blank" rel="noopener noreferrer">
+<div class="top"><div class="m" style="background:${c}">${esc(n[0])}</div><div><div class="n">${esc(n)}</div><div class="was">במקום <s>${esc(p)}</s> · ${esc(cat)}</div></div></div>
+<span class="t ${k}">${T[k]}</span>
+<p class="d">${esc(d)}</p>
+<div class="go">כניסה לאתר ←<small>${esc(u.replace(/^https:\/\/(www\.)?/,''))}</small></div></a>`).join(''):'<p class="empty">לא נמצאו כלים. נסה מילה אחרת.</p>';
+};
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f=b.dataset.k;document.querySelectorAll('#chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+$('q').addEventListener('input',draw);
+draw();
+}
+</script>
+</body>
+</html>
