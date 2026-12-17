@@ -186,10 +186,10 @@
     "semantic_hash": "45d0af274de4eec05c8d72b1c4790726"
   },
   "campus/src/app/globals.css": {
-    "mtime": 1797251778.778275,
-    "seen": 1797415309.8066044,
-    "ast_hash": "c49c0d01625968559dfa9fbab40106a0",
-    "semantic_hash": "c49c0d01625968559dfa9fbab40106a0"
+    "mtime": 1797496521.7864795,
+    "seen": 1797500499.4514909,
+    "ast_hash": "8b4c7e6f903136794b1d670640cb87f0",
+    "semantic_hash": ""
   },
   "campus/src/app/layout.tsx": {
     "mtime": 1797251778.7783298,
@@ -324,9 +324,9 @@
     "semantic_hash": "13ca2911b834d93f3d79dd3b814df250"
   },
   "campus/src/hud/TopBar.tsx": {
-    "mtime": 1797405580.106094,
-    "seen": 1797415309.8066373,
-    "ast_hash": "e97848872bce708ced0ba678f0c4b076",
+    "mtime": 1797496957.368785,
+    "seen": 1797500499.451527,
+    "ast_hash": "98e727bb71b7608de11b79c9dd3c3cbf",
     "semantic_hash": ""
   },
   "campus/src/hud/TowerHud.tsx": {
@@ -996,9 +996,9 @@
     "semantic_hash": "6e1cdd03fcfb35962d15059453c9bdce"
   },
   "campus/README.md": {
-    "mtime": 1797433325.784777,
-    "seen": 1797433908.0930314,
-    "ast_hash": "b0a3308f74b6c6649baa896e8c10c8cc",
+    "mtime": 1797500485.4357634,
+    "seen": 1797500499.4516525,
+    "ast_hash": "f5001ff7320cd794c497bbbc614e3be7",
     "semantic_hash": ""
   },
   "game/index.html": {
@@ -1320,9 +1320,9 @@
     "semantic_hash": ""
   },
   "campus/src/floors/SitesGallery.tsx": {
-    "mtime": 1797425755.204665,
-    "seen": 1797428514.1113403,
-    "ast_hash": "7e0057b393b5b47eb6bdb9f027b609d0",
+    "mtime": 1797496957.3684113,
+    "seen": 1797500499.4515076,
+    "ast_hash": "27f5024f546294e689dbadec230836d5",
     "semantic_hash": ""
   },
   "campus/src/floors/SkillsCatalog.tsx": {
@@ -1332,9 +1332,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/site-shots.yml": {
-    "mtime": 1797424671.5672681,
-    "seen": 1797424775.5792685,
-    "ast_hash": "e88cee93df634c2398f6e8508ca20f37",
+    "mtime": 1797496070.4266818,
+    "seen": 1797500499.451454,
+    "ast_hash": "0fcce8df1a652f66b6e9dfcccf825c14",
     "semantic_hash": ""
   },
   "campus/scripts/site-list.ts": {
@@ -1344,9 +1344,9 @@
     "semantic_hash": ""
   },
   "campus/scripts/site-shots.cjs": {
-    "mtime": 1797425431.017408,
-    "seen": 1797428514.1113198,
-    "ast_hash": "70a63a3639636213a450cfb00e0090bd",
+    "mtime": 1797496076.9639323,
+    "seen": 1797500499.451487,
+    "ast_hash": "ad49c1cb68a795ada8ec5fe854533086",
     "semantic_hash": ""
   },
   "campus/src/app/hall/page.tsx": {
@@ -1356,9 +1356,9 @@
     "semantic_hash": ""
   },
   "campus/src/hall/Hall.tsx": {
-    "mtime": 1797433204.514461,
-    "seen": 1797433908.0927498,
-    "ast_hash": "7646b76d6abd9d8bbb140b5f2675740a",
+    "mtime": 1797496957.3686109,
+    "seen": 1797500499.4515095,
+    "ast_hash": "9c34e329e47d38fab072574b69be0f39",
     "semantic_hash": ""
   },
   "campus/src/hall/HallScene.tsx": {
@@ -1374,9 +1374,9 @@
     "semantic_hash": ""
   },
   "campus/src/lib/shots.ts": {
-    "mtime": 1797425580.5250466,
-    "seen": 1797428514.1113784,
-    "ast_hash": "640212f004e3818fd999872cc2ca2f6a",
+    "mtime": 1797496055.1425748,
+    "seen": 1797500499.4515445,
+    "ast_hash": "8084315355c7890562e4e556a8ec71ec",
     "semantic_hash": ""
   },
   "campus/src/real/Pedestrians.tsx": {
@@ -1401,6 +1401,54 @@
     "mtime": 1797492402.8653157,
     "seen": 1797492493.7406309,
     "ast_hash": "0f57e26d4f00ca3ea9a0925eb18d3d32",
+    "semantic_hash": ""
+  },
+  "campus/src/app/villas/page.tsx": {
+    "mtime": 1797496521.7915354,
+    "seen": 1797500499.451498,
+    "ast_hash": "b61c5c95209fe4e15abfddd88f39b56a",
+    "semantic_hash": ""
+  },
+  "campus/src/village/OpenVilla.tsx": {
+    "mtime": 1797496911.8931985,
+    "seen": 1797500499.4515831,
+    "ast_hash": "047ac6bb36e2c1d19599b43cf3afcbf0",
+    "semantic_hash": ""
+  },
+  "campus/src/village/Village.tsx": {
+    "mtime": 1797496911.8934853,
+    "seen": 1797500499.4515843,
+    "ast_hash": "13031e6981de503f08b5a0d9d42fef82",
+    "semantic_hash": ""
+  },
+  "campus/src/village/VillagePeople.tsx": {
+    "mtime": 1797496935.9688246,
+    "seen": 1797500499.4515853,
+    "ast_hash": "82ca7e072b74fe11dc7c13bed2c0d028",
+    "semantic_hash": ""
+  },
+  "campus/src/village/VillageScene.tsx": {
+    "mtime": 1797500485.4361992,
+    "seen": 1797500499.4515858,
+    "ast_hash": "8f6cd634f12b21395adfdd03c682aac3",
+    "semantic_hash": ""
+  },
+  "campus/src/village/Villas.tsx": {
+    "mtime": 1797496935.9691527,
+    "seen": 1797500499.4515865,
+    "ast_hash": "35e447090a2a1fd31d1e7d12f459b179",
+    "semantic_hash": ""
+  },
+  "campus/src/village/layout.ts": {
+    "mtime": 1797496911.8925824,
+    "seen": 1797500499.4515874,
+    "ast_hash": "44779d64217f6eafbbe4cf60d8a2b8d7",
+    "semantic_hash": ""
+  },
+  "campus/src/village/tex.ts": {
+    "mtime": 1797496123.2284396,
+    "seen": 1797500499.4515882,
+    "ast_hash": "5fdcbe953ab736efe66bafff0d4fba10",
     "semantic_hash": ""
   },
   "campus/package-lock.json": {
