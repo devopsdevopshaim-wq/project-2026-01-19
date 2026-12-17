@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { Box, ExternalLink, Eye, EyeOff, MapPin, Search } from 'lucide-react';
+import { Box, ExternalLink, Eye, EyeOff, House, MapPin, Search } from 'lucide-react';
 import { getStatus, isUp, requestCheck, statusText, STATUS_COLOR, useStatusStore } from '@/lib/status';
 import { canEmbed, floorById } from '@/data/floors';
 import { placedBuildings } from '@/lib/layout';
@@ -161,9 +161,14 @@ export default function SitesGallery() {
       subtitle={`${SITES.length} אתרים · ${upCount} פעילים עכשיו`}
       color="#60a5fa"
       actions={
-        <a href={asset('/hall/')} className="flex items-center gap-1.5 rounded-lg bg-sky-400 px-3 py-1.5 text-sm font-bold text-slate-950 hover:bg-sky-300">
-          <Box className="size-4" /> אולם בתלת ממד
-        </a>
+        <>
+          <a href={asset('/villas/')} className="flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3 py-1.5 text-sm font-bold text-slate-950 hover:bg-emerald-300">
+            <House className="size-4" /> שכונת הווילות
+          </a>
+          <a href={asset('/hall/')} className="flex items-center gap-1.5 rounded-lg bg-sky-400 px-3 py-1.5 text-sm font-bold text-slate-950 hover:bg-sky-300">
+            <Box className="size-4" /> אולם בתלת ממד
+          </a>
+        </>
       }
     >
       <div className="mb-4 flex flex-wrap items-center gap-2">

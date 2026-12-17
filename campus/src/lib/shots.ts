@@ -9,6 +9,8 @@ export interface Shot {
   at: string;
   /** false: this week's attempt failed, the picture is from an earlier week */
   ok: boolean;
+  /** more of the page, for the villa rooms: one and two screens further down, and on a phone */
+  more?: { s1?: string; s2?: string; m?: string };
 }
 /** ?shotsBase= points at another copy (tests). */
 const shotsBase = () => (typeof location === 'undefined' ? SHOTS : new URLSearchParams(location.search).get('shotsBase') || SHOTS);
@@ -30,4 +32,12 @@ export function useShots() {
 export function shotUrl(shots: ReturnType<typeof useShots>, key: string) {
   const s = shots?.shots[key];
   return s ? `${shots!.base}${s.file}?v=${shots!.v}` : undefined;
+}
+
+/** Every picture of a site: the top of the page, further down, and on a phone (missing ones are left out). */
+export function shotSet(shots: ReturnType<typeof useShots>, key: string) {
+  const s = shots?.shots[key];
+  if (!s) return {} as { hero?: string; s1?: string; s2?: string; m?: string };
+  const u = (f?: string) => (f ? `${shots!.base}${f}?v=${shots!.v}` : undefined);
+  return { hero: u(s.file), s1: u(s.more?.s1), s2: u(s.more?.s2), m: u(s.more?.m) };
 }
