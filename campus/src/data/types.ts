@@ -93,4 +93,5 @@ export type IconName =
   | 'Trophy'
   | 'Network'
   | 'Gamepad2'
-  | 'Building2';
+  | 'Building2'
+  | 'Library';

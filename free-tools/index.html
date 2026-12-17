@@ -241,6 +241,9 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('q').addEventListener('input',draw);
 $('st').addEventListener('change',draw);
 draw();
+const jump=()=>{const el=location.hash&&document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()};
+addEventListener('hashchange',jump);
+if(document.fonts)document.fonts.ready.then(jump);else jump();
 }
 </script>
 </body>
