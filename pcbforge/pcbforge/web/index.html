@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCBForge – מכרטוט לכרטיס מודפס</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">⌁</span> PCBForge <small id="ver"></small></div>
+  <nav>
+    <button data-tab="schem" class="on">1 · שרטוט</button>
+    <button data-tab="board">2 · כרטיס</button>
+    <button data-tab="lab">3 · מעבדה</button>
+    <button data-tab="fab">4 · ייצור JLCPCB</button>
+  </nav>
+  <div class="proj"><b id="ptitle">…</b><span id="pdesc"></span></div>
+</header>
+
+<main>
+<section id="schem" class="tab on">
+  <div class="grid2">
+    <div class="card"><h2>שרטוט חשמלי</h2><div id="schematic" class="svgbox light"></div></div>
+    <div class="card"><h2>רשימת חיבורים (Netlist)</h2><div id="netlist"></div>
+      <h3>בדיקת חוקי חשמל (ERC)</h3><div id="erc"></div></div>
+  </div>
+</section>
+
+<section id="board" class="tab">
+  <div class="grid2 wide">
+    <div class="card">
+      <h2>הכרטיס <span class="seg"><button id="side-top" class="on">צד עליון</button><button id="side-bot">צד תחתון</button></span></h2>
+      <div id="boardview" class="svgbox"></div>
+      <p class="hint">נחושת עליונה בזהב, נחושת תחתונה בירוק כהה, ויות בעיגול צהוב. הניתוב אוטומטי (A* על שתי שכבות).</p>
+    </div>
+    <div class="card">
+      <h2>בדיקת חוקי תכנון (DRC)</h2><div id="drc"></div>
+      <h3>חוקי תכנון</h3><table id="rules"></table>
+    </div>
+  </div>
+</section>
+
+<section id="lab" class="tab">
+  <div class="lab">
+    <div class="card bench">
+      <h2>ספק כוח</h2>
+      <div class="psu">
+        <div class="lcd"><span id="psu-v">9.00</span><small>V</small><span id="psu-i">0.0</span><small>mA</small></div>
+        <input type="range" id="vset" min="0" max="20" step="0.1" value="9">
+        <div class="row"><input type="number" id="vnum" min="-20" max="30" step="0.1" value="9"> V
+          <button id="power" class="pwr">הפעל</button></div>
+        <label class="chk"><input type="checkbox" id="reverse"> חיבור הפוך (בדיקת תקלה)</label>
+      </div>
+      <h2>ערכי רכיבים (מה אם…)</h2>
+      <div id="values"></div>
+      <button id="reset-values" class="ghost">חזרה לערכי התכנון</button>
+      <h2>ערוצי סקופ</h2>
+      <div id="channels"></div>
+    </div>
+    <div class="labmain">
+      <div class="card">
+        <h2>הכרטיס בפעולה <span class="tclock" id="tclock">t = 0.00 s</span></h2>
+        <div id="labboard" class="svgbox"></div>
+      </div>
+      <div class="card scope">
+        <h2>אוסצילוסקופ</h2>
+        <canvas id="scope" width="900" height="300"></canvas>
+      </div>
+    </div>
+    <div class="card meas">
+      <h2>מדידות</h2>
+      <table id="meas"></table>
+      <h2>אזהרות</h2>
+      <div id="warn"><p class="muted">הפעל את הספק כדי להריץ בדיקה.</p></div>
+      <p class="hint">המעבדה מדמה את המעגל (MNA, צעד זמן קבוע) עם מודל התנהגותי של NE555. התוצאות קרובות לכרטיס אמיתי, אך לא מחליפות בדיקה במכשירים.</p>
+    </div>
+  </div>
+</section>
+
+<section id="fab" class="tab">
+  <div class="grid2 wide">
+    <div class="card">
+      <h2>רשימת חלקים (BOM)</h2>
+      <table id="bom" class="bom"></table>
+      <p class="warnbox">⚠ מק"טי LCSC הם רכיבים נפוצים בספריית JLCPCB, אך <b>טרם אומתו מול המלאי</b>. בדוק כל מק"ט בחיפוש החלקים של JLCPCB לפני תשלום.</p>
+    </div>
+    <div class="card">
+      <h2>חבילת ייצור</h2>
+      <ul class="files">
+        <li><b>gerbers_*.zip</b> – נחושת עליונה/תחתונה, מסכת הלחמה, משחה, הדפס משי, קו מתאר, קדחים</li>
+        <li><b>BOM_*_JLCPCB.csv</b> – רשימת רכיבים בפורמט ההרכבה של JLCPCB</li>
+        <li><b>CPL_*_JLCPCB.csv</b> – מיקום וסיבוב כל רכיב (Pick &amp; Place)</li>
+        <li><b>BOM_*_full.csv</b> – רשימה מלאה כולל רכיבים להלחמה ידנית</li>
+        <li><b>DRC_report.json</b>, <b>README.txt</b> – דוח בדיקה והוראות הזמנה</li>
+      </ul>
+      <button id="download" class="big">⬇ הורד חבילת ייצור ל-JLCPCB</button>
+      <p id="saved" class="muted"></p>
+      <h3>איך מזמינים</h3>
+      <ol class="steps">
+        <li>ב-jlcpcb.com: Order now ← Add gerber file ← העלה את <b>gerbers_*.zip</b>.</li>
+        <li>השאר 2 שכבות, 1.6mm, HASL. הפעל <b>PCB Assembly</b>, צד Top.</li>
+        <li>העלה את קבצי ה-BOM וה-CPL.</li>
+        <li>בדוק בתצוגת ההרכבה את סיבוב U1 (נקודת פין 1) ואת כיוון הלד (פס הקתודה).</li>
+        <li>אחרי קבלת הכרטיס: הלחם את מחבר J1 ידנית.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

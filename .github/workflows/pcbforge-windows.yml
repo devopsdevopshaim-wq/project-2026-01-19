@@ -1,0 +1,64 @@
+# Builds the PCBForge Windows installer (PyInstaller + Inno Setup) and attaches it to the run as an artifact.
+name: PCBForge Windows installer
+
+on:
+  push:
+    paths:
+      - 'pcbforge/**'
+      - '.github/workflows/pcbforge-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: pcbforge
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pyinstaller pillow
+
+      - name: Tests (routing, DRC, Gerbers, JLCPCB files, lab physics)
+        run: python -m unittest -v tests.test_pipeline
+
+      - name: Build app
+        run: |
+          python installer\make_icon.py
+          pyinstaller --noconfirm --windowed --name PCBForge --icon installer\pcbforge.ico --add-data "pcbforge\web;pcbforge\web" run_pcbforge.py
+
+      - name: Smoke test the packaged engine
+        shell: pwsh
+        run: |
+          $env:PCBFORGE_PORT = "8799"
+          $p = Start-Process -FilePath "dist\PCBForge\PCBForge.exe" -ArgumentList "--browser" -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 30; $i++) {
+            Start-Sleep -Seconds 2
+            try { $r = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8799/api/fab/astable555.zip"; if ($r.StatusCode -eq 200) { $ok = $true; break } } catch {}
+          }
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          if (-not $ok) { throw "packaged app did not serve the fabrication package" }
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
+          & $iscc installer\pcbforge.iss
+          Get-ChildItem dist\*.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PCBForge-Setup
+          path: pcbforge/dist/PCBForge-Setup-*.exe
+          if-no-files-found: error
