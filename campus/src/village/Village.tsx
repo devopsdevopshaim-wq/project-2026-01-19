@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { Accessibility, ArrowRight, ChevronLeft, ChevronRight, DoorOpen, ExternalLink, Home, LayoutGrid, List, Maximize2, Search, X, ZoomIn } from 'lucide-react';
+import { Accessibility, ArrowDown, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, DoorOpen, ExternalLink, Footprints, Home, LogOut, RotateCcw, RotateCw, LayoutGrid, List, Maximize2, Search, X, ZoomIn } from 'lucide-react';
 import JarvisPanel from '@/hud/JarvisPanel';
 import LiveAvatarPanel from '@/hud/LiveAvatarPanel';
 import { setSiteNavigator } from '@/lib/jarvis/brain';
@@ -9,7 +9,8 @@ import { getStatus, requestCheck, statusText, STATUS_COLOR, useStatusStore } fro
 import { shotSet, useShots } from '@/lib/shots';
 import { asset } from '@/lib/utils';
 import VillageScene from './VillageScene';
-import { enterRoom, NV, ROOMS, selectVilla, stepVilla, streetName, useVillage, villaOf, VILLAS, type RoomId } from './layout';
+import { PAD } from './walkState';
+import { enterRoom, NV, ROOMS, selectVilla, setWalk, stepVilla, streetName, useVillage, villaOf, VILLAS, type RoomId } from './layout';
 
 type Shots = ReturnType<typeof useShots>;
 const EXAMPLES = ['קח אותי לטוטו', 'איזה אתר לחשבונות הבית?', 'הבא', 'מה המצב בבורסה?'];
@@ -124,9 +125,10 @@ function roomPics(shots: Shots, key: string): Record<RoomId, string | undefined>
 function VillaCard({ shots }: { shots: Shots }) {
   const i = useVillage((s) => s.selected);
   const room = useVillage((s) => s.room);
+  const walk = useVillage((s) => s.walk);
   const v = i === null ? null : VILLAS[i];
   const st = useStatusStore((x) => (v ? getStatus(x.results, v.site.url) : null));
-  if (!v || !st) return null;
+  if (!v || !st || walk) return null;
   const pics = roomPics(shots, v.site.key);
   return (
     <section aria-label={`וילה: ${v.site.name}`} className="panel absolute inset-x-2 bottom-2 z-30 mx-auto max-w-2xl rounded-2xl border bg-slate-950/92 p-3 text-slate-100 shadow-2xl backdrop-blur" style={{ borderColor: v.site.color + 'aa' }}>
@@ -171,6 +173,9 @@ function VillaCard({ shots }: { shots: Shots }) {
           <DoorOpen className="size-5" aria-hidden /> כניסה לאתר
           <span className="sr-only">(נפתח בלשונית חדשה)</span>
         </a>
+        <button onClick={() => setWalk(true)} className="flex min-h-10 items-center gap-1.5 rounded-lg border border-emerald-300/60 px-3 py-2 font-bold text-emerald-100 hover:bg-white/10">
+          <Footprints className="size-4" aria-hidden /> הליכה בגוף ראשון
+        </button>
         {room && room !== 'lobby' && (
           <button onClick={() => useVillage.setState({ zoom: room })} className="flex min-h-10 items-center gap-1.5 rounded-lg border border-white/20 px-3 py-2 hover:bg-white/10">
             <ZoomIn className="size-4" aria-hidden /> הגדל את התמונה
@@ -193,6 +198,89 @@ function VillaCard({ shots }: { shots: Shots }) {
         </button>
       </div>
     </section>
+  );
+}
+
+/** A held on-screen button: walks while pressed (mouse, touch or keyboard). */
+function PadButton({ k, label, children }: { k: keyof typeof PAD; label: string; children: React.ReactNode }) {
+  const on = () => void (PAD[k] = true);
+  const off = () => void (PAD[k] = false);
+  useEffect(() => () => void (PAD[k] = false), [k]);
+  return (
+    <button
+      aria-label={label}
+      title={label}
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        on();
+      }}
+      onPointerUp={off}
+      onPointerCancel={off}
+      onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && on()}
+      onKeyUp={off}
+      onBlur={off}
+      className="flex size-14 touch-none select-none items-center justify-center rounded-xl border border-white/25 bg-slate-950/85 text-white hover:bg-white/10 active:bg-sky-400 active:text-slate-950"
+    >
+      {children}
+    </button>
+  );
+}
+
+/** While walking: where you are, what you look at, the keys, a crosshair and a walking pad. */
+function WalkHud() {
+  const walk = useVillage((s) => s.walk);
+  const i = useVillage((s) => s.selected);
+  const here = useVillage((s) => s.here);
+  const facing = useVillage((s) => s.facing);
+  if (!walk || i === null) return null;
+  const v = VILLAS[i];
+  const hereRoom = ROOMS.find((r) => r.id === here);
+  const face = ROOMS.find((r) => r.id === facing);
+  return (
+    <>
+      <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-black/40" aria-hidden />
+      <section aria-label="הליכה בגוף ראשון" className="panel absolute inset-x-2 bottom-2 z-30 mx-auto flex max-w-2xl flex-wrap items-center gap-2 rounded-2xl border bg-slate-950/92 p-3 text-slate-100 shadow-2xl backdrop-blur" style={{ borderColor: v.site.color + 'aa' }}>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-extrabold leading-tight">
+            {v.site.name} · {hereRoom ? hereRoom.name : 'בגינה'}
+          </h2>
+          <p className="text-xs leading-relaxed text-slate-300">W / ↑ קדימה · S / ↓ אחורה · A / D צעד לצד · ← / → סיבוב · גרירה — הסתכלות · Shift — מהר · Esc — יציאה</p>
+        </div>
+        {face ? (
+          <button
+            onClick={() => (face.id === 'lobby' ? window.open(v.site.url, '_blank', 'noopener') : useVillage.setState({ zoom: face.id }))}
+            className="flex min-h-10 items-center gap-1.5 rounded-lg px-3 py-2 font-extrabold text-slate-950"
+            style={{ background: v.site.color }}
+          >
+            {face.id === 'lobby' ? <DoorOpen className="size-4" aria-hidden /> : <ZoomIn className="size-4" aria-hidden />}
+            {face.id === 'lobby' ? 'כניסה לאתר' : `הגדל: ${face.name}`} <kbd className="rounded bg-black/20 px-1 text-xs">Enter</kbd>
+          </button>
+        ) : (
+          <a href={v.site.url} target="_blank" rel="noreferrer" className="flex min-h-10 items-center gap-1.5 rounded-lg border border-white/20 px-3 py-2 hover:bg-white/10">
+            <ExternalLink className="size-4" aria-hidden /> כניסה לאתר
+          </a>
+        )}
+        <button onClick={() => setWalk(false)} className="flex min-h-10 items-center gap-1.5 rounded-lg border border-white/20 px-3 py-2 hover:bg-white/10">
+          <LogOut className="size-4" aria-hidden /> יציאה מההליכה
+        </button>
+      </section>
+      <div className="absolute bottom-32 end-3 z-30 grid grid-cols-3 gap-1.5" role="group" aria-label="כפתורי הליכה">
+        <span />
+        <PadButton k="fwd" label="קדימה">
+          <ArrowUp className="size-6" />
+        </PadButton>
+        <span />
+        <PadButton k="right" label="סיבוב ימינה">
+          <RotateCw className="size-6" />
+        </PadButton>
+        <PadButton k="back" label="אחורה">
+          <ArrowDown className="size-6" />
+        </PadButton>
+        <PadButton k="left" label="סיבוב שמאלה">
+          <RotateCcw className="size-6" />
+        </PadButton>
+      </div>
+    </>
   );
 }
 
@@ -298,8 +386,15 @@ function PlainView({ shots, onClose }: { shots: Shots; onClose: () => void }) {
 function Announcer() {
   const sel = useVillage((s) => s.selected);
   const room = useVillage((s) => s.room);
+  const walk = useVillage((s) => s.walk);
+  const here = useVillage((s) => s.here);
+  const facing = useVillage((s) => s.facing);
   let text = 'מבט על כל השכונה';
-  if (sel !== null) {
+  if (sel !== null && walk) {
+    const h = ROOMS.find((x) => x.id === here);
+    const f = ROOMS.find((x) => x.id === facing);
+    text = `הליכה בגוף ראשון. ${h ? `אתה ב${h.name}` : 'אתה בגינה'}.${f ? ` מולך: ${f.shows}. Enter ${f.id === 'lobby' ? 'לכניסה לאתר' : 'להגדלה'}.` : ''}`;
+  } else if (sel !== null) {
     const v = VILLAS[sel];
     const r = ROOMS.find((x) => x.id === room);
     text = r ? `${r.name} בווילה של ${v.site.name}: ${r.shows}` : `הווילה של ${v.site.name}, ${streetName(v)} ${v.no}. ארבעה חדרים, מקשים 1 עד 4.`;
@@ -339,6 +434,14 @@ export default function Village() {
       const el = e.target as HTMLElement;
       if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el.isContentEditable) return;
       const s = useVillage.getState();
+      if (s.walk) {
+        // walking: the walk has the arrows; Esc closes the picture, then ends the walk
+        if (e.key === 'Escape') {
+          if (s.zoom) useVillage.setState({ zoom: null });
+          else setWalk(false);
+        }
+        return;
+      }
       if (e.key === 'Escape') {
         if (s.zoom) useVillage.setState({ zoom: null });
         else if (s.room) enterRoom(null);
@@ -400,6 +503,7 @@ export default function Village() {
         </aside>
       )}
       <VillaCard shots={shots} />
+      <WalkHud />
       <Lightbox shots={shots} />
       <Announcer />
       <JarvisPanel examples={EXAMPLES} />
