@@ -4,10 +4,11 @@ import { createRequire } from 'node:module';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { CatalogStore, toProgram } = require('../dist-electron/electron/catalog-store.js');
 
-const catalogPath = new URL('../data/catalog.json', import.meta.url).pathname;
+const catalogPath = fileURLToPath(new URL('../data/catalog.json', import.meta.url));
 const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
 const verified = JSON.parse(readFileSync(new URL('../data/winget-verified.json', import.meta.url), 'utf8'));
 const essentials = catalog.programs.filter((p) => p.section === 'essentials');

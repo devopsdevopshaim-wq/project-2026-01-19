@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import sharp from 'sharp';
 import pngToIco from 'png-to-ico';
 import opentype from 'opentype.js';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const root = new URL('../', import.meta.url);
@@ -148,8 +149,8 @@ const extra = {};
 for (const s of [24, 48]) extra[s] = await sharp(Buffer.from(s <= 32 ? files['icon-small.svg'] : files['icon.svg'])).resize(s, s).png().toBuffer();
 const ico = await pngToIco([pngs[16], extra[24], pngs[32], extra[48], pngs[64], pngs[128], pngs[256]]);
 writeFileSync(new URL('icon.ico', out), ico);
-await sharp(Buffer.from(files['logo-full.svg']), { density: 192 }).png().toFile(new URL('png/logo-full.png', out).pathname);
-await sharp(Buffer.from(files['logo-full-light.svg']), { density: 192 }).png().toFile(new URL('png/logo-full-light.png', out).pathname);
+await sharp(Buffer.from(files['logo-full.svg']), { density: 192 }).png().toFile(fileURLToPath(new URL('png/logo-full.png', out)));
+await sharp(Buffer.from(files['logo-full-light.svg']), { density: 192 }).png().toFile(fileURLToPath(new URL('png/logo-full-light.png', out)));
 
 // electron-builder and the app window use these.
 copyFileSync(new URL('icon.ico', out), new URL('build/icon.ico', root));
