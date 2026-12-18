@@ -1,0 +1,52 @@
+# electron-builder: one Setup.exe (NSIS) for Windows x64.
+appId: il.crispin.softwarehome
+productName: Crispin Software Home
+copyright: Copyright © 2026 Haim Krispin
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - dist-electron/**
+  - package.json
+extraResources:
+  - from: data/catalog.json
+    to: data/catalog.json
+  - from: build/icon.ico
+    to: build/icon.ico
+asar: true
+publish: null
+electronLanguages: [en-US, he]
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+  # The app runs as the user; winget asks for elevation (UAC) per package when it needs it.
+  requestedExecutionLevel: asInvoker
+  # ---- Code signing placeholder ----
+  # build/sign.cjs signs every file when CRISPIN_CERT_FILE / CRISPIN_CERT_PASSWORD (a .pfx)
+  # are set, and otherwise skips signing with a warning. See README "Code signing".
+  signtoolOptions:
+    sign: ./build/sign.cjs
+    signingHashAlgorithms: [sha256]
+    publisherName: Haim Krispin
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Crispin Software Home
+  artifactName: Crispin-Software-Home-Setup.${ext}
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  multiLanguageInstaller: true
+  installerLanguages: [he_IL, en_US]
+  deleteAppDataOnUninstall: false
+
+linux:
+  target: dir
+  icon: build/icon.png

@@ -1,0 +1,3853 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-18T10:07:18.124Z",
+  "sections": [
+    {
+      "id": "crispin",
+      "label": {
+        "en": "My software",
+        "he": "התוכנות שלי"
+      }
+    },
+    {
+      "id": "essentials",
+      "label": {
+        "en": "Recommended for developers",
+        "he": "מומלצות למפתחים"
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "desktop",
+      "section": "crispin",
+      "label": {
+        "en": "Desktop programs",
+        "he": "תוכנות למחשב"
+      }
+    },
+    {
+      "id": "web",
+      "section": "crispin",
+      "label": {
+        "en": "Web apps",
+        "he": "אפליקציות רשת"
+      }
+    },
+    {
+      "id": "tools",
+      "section": "crispin",
+      "label": {
+        "en": "Tools",
+        "he": "כלים"
+      }
+    },
+    {
+      "id": "devops",
+      "section": "crispin",
+      "label": {
+        "en": "Engineering & DevOps",
+        "he": "הנדסה ו-DevOps"
+      }
+    },
+    {
+      "id": "ai",
+      "section": "crispin",
+      "label": {
+        "en": "AI",
+        "he": "בינה מלאכותית"
+      }
+    },
+    {
+      "id": "data",
+      "section": "crispin",
+      "label": {
+        "en": "Data & inventory",
+        "he": "נתונים ומלאי"
+      }
+    },
+    {
+      "id": "home",
+      "section": "crispin",
+      "label": {
+        "en": "Home & finance",
+        "he": "בית וכספים"
+      }
+    },
+    {
+      "id": "study",
+      "section": "crispin",
+      "label": {
+        "en": "Study & Torah",
+        "he": "לימוד ותורה"
+      }
+    },
+    {
+      "id": "lotto",
+      "section": "crispin",
+      "label": {
+        "en": "Lotto & Toto",
+        "he": "לוטו וטוטו"
+      }
+    },
+    {
+      "id": "mobile",
+      "section": "crispin",
+      "label": {
+        "en": "Android apps",
+        "he": "אפליקציות אנדרואיד"
+      }
+    },
+    {
+      "id": "other",
+      "section": "crispin",
+      "label": {
+        "en": "Other",
+        "he": "אחר"
+      }
+    },
+    {
+      "id": "browsers",
+      "section": "essentials",
+      "label": {
+        "en": "Browsers",
+        "he": "דפדפנים"
+      }
+    },
+    {
+      "id": "development",
+      "section": "essentials",
+      "label": {
+        "en": "Development",
+        "he": "פיתוח"
+      }
+    },
+    {
+      "id": "media",
+      "section": "essentials",
+      "label": {
+        "en": "Media",
+        "he": "מדיה"
+      }
+    },
+    {
+      "id": "utilities",
+      "section": "essentials",
+      "label": {
+        "en": "Utilities",
+        "he": "כלי עזר"
+      }
+    },
+    {
+      "id": "security",
+      "section": "essentials",
+      "label": {
+        "en": "Security",
+        "he": "אבטחה"
+      }
+    },
+    {
+      "id": "communication",
+      "section": "essentials",
+      "label": {
+        "en": "Communication",
+        "he": "תקשורת"
+      }
+    },
+    {
+      "id": "office",
+      "section": "essentials",
+      "label": {
+        "en": "Office",
+        "he": "משרד"
+      }
+    },
+    {
+      "id": "gaming",
+      "section": "essentials",
+      "label": {
+        "en": "Gaming",
+        "he": "משחקים"
+      }
+    },
+    {
+      "id": "design",
+      "section": "essentials",
+      "label": {
+        "en": "Design",
+        "he": "עיצוב"
+      }
+    }
+  ],
+  "programs": [
+    {
+      "id": "Google.Chrome",
+      "name": "Google Chrome",
+      "section": "essentials",
+      "category": "browsers",
+      "recommended": true,
+      "reason": {
+        "en": "Main browser for testing sites and the strongest DevTools.",
+        "he": "דפדפן ראשי לבדיקת אתרים, עם כלי הפיתוח החזקים ביותר."
+      },
+      "publisher": "Google LLC",
+      "homepage": "https://www.google.com/chrome/",
+      "downloadUrl": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi",
+      "version": "159.0.8154.113",
+      "license": "Freeware",
+      "install": {
+        "method": "winget",
+        "wingetId": "Google.Chrome",
+        "command": "winget install --id Google.Chrome -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi",
+          "sha256": "530D3DEB436DDA7D8F83C03A86043B31023D1DFF9F853000916467630A3FE6B9",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "Google.Chrome"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/g/Google/Chrome/159.0.8154.113",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Mozilla.Firefox",
+      "name": "Mozilla Firefox",
+      "section": "essentials",
+      "category": "browsers",
+      "recommended": true,
+      "reason": {
+        "en": "Second engine (Gecko) for cross-browser testing.",
+        "he": "מנוע שני (Gecko) לבדיקת תאימות בין דפדפנים."
+      },
+      "publisher": "Mozilla",
+      "homepage": "https://www.mozilla.org/firefox/",
+      "downloadUrl": "https://download-installer.cdn.mozilla.net/pub/firefox/releases/162.0.1/win64/en-US/Firefox%20Setup%20162.0.1.exe",
+      "version": "162.0.1",
+      "license": "MPL-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "Mozilla.Firefox",
+        "command": "winget install --id Mozilla.Firefox -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://download-installer.cdn.mozilla.net/pub/firefox/releases/162.0.1/win64/en-US/Firefox%20Setup%20162.0.1.exe",
+          "sha256": "BDDEB1A597F3019CB8229393C81B87E9E912F1A9B1DDD2989468BA7ED46BB4A9",
+          "args": "/S /PreventRebootRequired=true"
+        }
+      },
+      "detect": {
+        "wingetId": "Mozilla.Firefox"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Mozilla/Firefox/162.0.1",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Brave.Brave",
+      "name": "Brave",
+      "section": "essentials",
+      "category": "browsers",
+      "recommended": false,
+      "reason": {
+        "en": "Privacy-first Chromium browser with a built-in ad blocker.",
+        "he": "דפדפן Chromium ממוקד פרטיות עם חוסם פרסומות מובנה."
+      },
+      "publisher": "Brave Software Inc",
+      "homepage": "https://brave.com/",
+      "downloadUrl": "https://github.com/brave/brave-browser/releases/download/v1.101.66/BraveBrowserStandaloneSilentSetup.exe",
+      "version": "159.1.101.66",
+      "license": "MPL-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "Brave.Brave",
+        "command": "winget install --id Brave.Brave -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "manual",
+          "url": "https://brave.com/",
+          "note": "exe package: winget only, otherwise open the download page"
+        }
+      },
+      "detect": {
+        "wingetId": "Brave.Brave"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/b/Brave/Brave/159.1.101.66",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Microsoft.VisualStudioCode",
+      "name": "Visual Studio Code",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "The editor everything else plugs into.",
+        "he": "העורך שכל השאר מתחבר אליו."
+      },
+      "publisher": "Microsoft Corporation",
+      "homepage": "https://code.visualstudio.com/",
+      "downloadUrl": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97/VSCodeUserSetup-x64-1.151.0.exe",
+      "version": "1.151.0",
+      "license": "Microsoft Software License",
+      "install": {
+        "method": "winget",
+        "wingetId": "Microsoft.VisualStudioCode",
+        "command": "winget install --id Microsoft.VisualStudioCode -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97/VSCodeUserSetup-x64-1.151.0.exe",
+          "sha256": "591833abd37e16767e97630dcd8a3d4695736b0ab813813864553e3c988ecc45",
+          "args": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /mergetasks=!runcode,addcontextmenufiles,addcontextmenufolders,associatewithfiles,addtopath"
+        }
+      },
+      "detect": {
+        "wingetId": "Microsoft.VisualStudioCode"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Microsoft/VisualStudioCode/1.151.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Git.Git",
+      "name": "Git",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "Version control, plus Git Bash on Windows.",
+        "he": "ניהול גרסאות, כולל Git Bash לווינדוס."
+      },
+      "publisher": "The Git Development Community",
+      "homepage": "https://git-scm.com/",
+      "downloadUrl": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/Git-2.56.1.2-64-bit.exe",
+      "version": "2.56.1.2",
+      "license": "GPL-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "Git.Git",
+        "command": "winget install --id Git.Git -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/Git-2.56.1.2-64-bit.exe",
+          "sha256": "4666C08263A3D9E2B2631CC27A4B4B4FAC67CE9815470B8FE10219DC09BD8B1F",
+          "args": "/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART"
+        }
+      },
+      "detect": {
+        "wingetId": "Git.Git"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/g/Git/Git/2.56.1.2",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "GitHub.cli",
+      "name": "GitHub CLI",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "PRs, releases and Actions from the terminal.",
+        "he": "PR, גרסאות ו-Actions ישירות מהטרמינל."
+      },
+      "publisher": "GitHub, Inc.",
+      "homepage": "https://cli.github.com/",
+      "downloadUrl": "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_windows_amd64.msi",
+      "version": "2.108.0",
+      "license": "MIT",
+      "install": {
+        "method": "winget",
+        "wingetId": "GitHub.cli",
+        "command": "winget install --id GitHub.cli -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_windows_amd64.msi",
+          "sha256": "1B2C948F86D2735862BA60198E206139B8E1DDFE26E88F14D8278DA8495DFA5C",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "GitHub.cli"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/g/GitHub/cli/2.108.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "OpenJS.NodeJS.LTS",
+      "name": "Node.js LTS",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "Runs every JS tool and build in your projects.",
+        "he": "מריץ את כל כלי ה-JS והבנייה בפרויקטים שלך."
+      },
+      "publisher": "Node.js Foundation",
+      "homepage": "https://nodejs.org/",
+      "downloadUrl": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-x64.msi",
+      "version": "26.15.1",
+      "license": "MIT",
+      "install": {
+        "method": "winget",
+        "wingetId": "OpenJS.NodeJS.LTS",
+        "command": "winget install --id OpenJS.NodeJS.LTS -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://nodejs.org/dist/v26.15.1/node-v26.15.1-x64.msi",
+          "sha256": "23756B66F3818EC4A8EEB205EB7088C9559B126444CB1F63351BBE9DCE78FF82",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "OpenJS.NodeJS.LTS"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/o/OpenJS/NodeJS/LTS/26.15.1",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "CoreyButler.NVMforWindows",
+      "name": "NVM for Windows",
+      "section": "essentials",
+      "category": "development",
+      "recommended": false,
+      "reason": {
+        "en": "Switch Node versions per project.",
+        "he": "החלפת גרסת Node לפי פרויקט."
+      },
+      "publisher": "Ecor Ventures LLC",
+      "homepage": "https://github.com/coreybutler/nvm-windows",
+      "downloadUrl": "https://github.com/coreybutler/nvm-windows/releases/download/1.2.2/nvm-setup.exe",
+      "version": "1.2.2",
+      "license": "MIT",
+      "install": {
+        "method": "winget",
+        "wingetId": "CoreyButler.NVMforWindows",
+        "command": "winget install --id CoreyButler.NVMforWindows -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/coreybutler/nvm-windows/releases/download/1.2.2/nvm-setup.exe",
+          "sha256": "2D5AD523AA6182205DA77C0EB8210638AAA8792F4E6A4BC12E1AC854C5455A68",
+          "args": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-"
+        }
+      },
+      "detect": {
+        "wingetId": "CoreyButler.NVMforWindows"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/c/CoreyButler/NVMforWindows/1.2.2",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Python.Python.3.14",
+      "name": "Python 3.14",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "Scripts, automation and AI tooling.",
+        "he": "סקריפטים, אוטומציה וכלי AI."
+      },
+      "publisher": "Python Software Foundation",
+      "homepage": "https://www.python.org/",
+      "downloadUrl": "https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe",
+      "version": "3.14.11",
+      "license": "PSF-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "Python.Python.3.14",
+        "command": "winget install --id Python.Python.3.14 -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe",
+          "sha256": "6151191BC5710E215E92EDD214056313415330105E563C8028B78054539DABAE",
+          "args": "/quiet /norestart InstallAllUsers=0 PrependPath=1"
+        }
+      },
+      "detect": {
+        "wingetId": "Python.Python.3.14"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/p/Python/Python/3/14/3.14.11",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Docker.DockerDesktop",
+      "name": "Docker Desktop",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "Containers for local stacks (n8n, ComfyUI, databases).",
+        "he": "קונטיינרים לסביבות מקומיות (n8n, ComfyUI, מסדי נתונים)."
+      },
+      "publisher": "Docker Inc.",
+      "homepage": "https://www.docker.com/products/docker-desktop/",
+      "downloadUrl": "https://desktop.docker.com/win/main/amd64/249122/Docker%20Desktop%20Installer.exe",
+      "version": "4.103.0",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "Docker.DockerDesktop",
+        "command": "winget install --id Docker.DockerDesktop -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://desktop.docker.com/win/main/amd64/249122/Docker%20Desktop%20Installer.exe",
+          "sha256": "F4466956220AFA71A3FAABA6EE37B695DBA9EC5E26F8E59081556F107DD9F81A",
+          "args": "install --quiet --accept-license --backend=wsl-2 --no-windows-containers"
+        }
+      },
+      "detect": {
+        "wingetId": "Docker.DockerDesktop"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/d/Docker/DockerDesktop/4.103.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Microsoft.WSL",
+      "name": "Windows Subsystem for Linux",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "Real Linux on Windows; Docker Desktop runs on it.",
+        "he": "לינוקס אמיתי בתוך ווינדוס; Docker Desktop רץ עליו."
+      },
+      "publisher": "Microsoft Corp.",
+      "homepage": "https://learn.microsoft.com/windows/wsl/",
+      "downloadUrl": "https://github.com/microsoft/WSL/releases/download/3.0.5/wsl.3.0.5.0.x64.msi",
+      "version": "3.0.5",
+      "license": "MIT",
+      "install": {
+        "method": "winget",
+        "wingetId": "Microsoft.WSL",
+        "command": "winget install --id Microsoft.WSL -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://github.com/microsoft/WSL/releases/download/3.0.5/wsl.3.0.5.0.x64.msi",
+          "sha256": "2313EFC5873E3F8552F42E77F950FABD913C0289078FA89D2100F3421A525EAA",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "Microsoft.WSL"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Microsoft/WSL/3.0.5",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Microsoft.WindowsTerminal",
+      "name": "Windows Terminal",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "Tabs, panes and profiles for every shell.",
+        "he": "לשוניות, פיצול ופרופילים לכל מעטפת."
+      },
+      "publisher": "Microsoft Corporation",
+      "homepage": "https://aka.ms/terminal",
+      "downloadUrl": "https://github.com/microsoft/terminal/releases/download/v1.25.3131.0/Microsoft.WindowsTerminal_1.25.3131.0_8wekyb3d8bbwe.msixbundle",
+      "version": "1.25.3131.0",
+      "license": "MIT",
+      "install": {
+        "method": "winget",
+        "wingetId": "Microsoft.WindowsTerminal",
+        "command": "winget install --id Microsoft.WindowsTerminal -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "manual",
+          "url": "https://aka.ms/terminal",
+          "note": "msix package: winget only, otherwise open the download page"
+        }
+      },
+      "detect": {
+        "wingetId": "Microsoft.WindowsTerminal"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Microsoft/WindowsTerminal/1.25.3131.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Microsoft.PowerShell",
+      "name": "PowerShell 7",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "Modern cross-platform PowerShell.",
+        "he": "PowerShell מודרני וחוצה פלטפורמות."
+      },
+      "publisher": "Microsoft Corporation",
+      "homepage": "https://github.com/PowerShell/PowerShell",
+      "downloadUrl": "https://download.microsoft.com/download/a6b99c0d-6a1d-446b-8e1c-ff59228c5965/PowerShell-7.7.1.msixbundle",
+      "version": "7.7.1.0",
+      "license": "MIT",
+      "install": {
+        "method": "winget",
+        "wingetId": "Microsoft.PowerShell",
+        "command": "winget install --id Microsoft.PowerShell -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "manual",
+          "url": "https://github.com/PowerShell/PowerShell",
+          "note": "msix package: winget only, otherwise open the download page"
+        }
+      },
+      "detect": {
+        "wingetId": "Microsoft.PowerShell"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Microsoft/PowerShell/7.7.1.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Postman.Postman",
+      "name": "Postman",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "Build and test API requests and collections.",
+        "he": "בנייה ובדיקה של קריאות API ואוספים."
+      },
+      "publisher": "Postman",
+      "homepage": "https://www.postman.com/",
+      "downloadUrl": "https://dl.pstmn.io/download/version/12.41.3/windows_64",
+      "version": "12.41.3",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "Postman.Postman",
+        "command": "winget install --id Postman.Postman -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://dl.pstmn.io/download/version/12.41.3/windows_64",
+          "sha256": "DDEB6606BEC8D540096B87673B23A5725D346CD02AA9FA58F314324BC44966E7",
+          "args": "--silent"
+        }
+      },
+      "detect": {
+        "wingetId": "Postman.Postman"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/p/Postman/Postman/12.41.3",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Bruno.Bruno",
+      "name": "Bruno",
+      "section": "essentials",
+      "category": "development",
+      "recommended": false,
+      "reason": {
+        "en": "Offline API client that stores collections in Git.",
+        "he": "לקוח API לא מקוון ששומר אוספים ב-Git."
+      },
+      "publisher": "Anoop M D",
+      "homepage": "https://www.usebruno.com/",
+      "downloadUrl": "https://github.com/usebruno/bruno/releases/download/v4.4.0/bruno_4.4.0_x64_win.exe",
+      "version": "4.4.0",
+      "license": "MIT",
+      "install": {
+        "method": "winget",
+        "wingetId": "Bruno.Bruno",
+        "command": "winget install --id Bruno.Bruno -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/usebruno/bruno/releases/download/v4.4.0/bruno_4.4.0_x64_win.exe",
+          "sha256": "AD351E149FF9B435D01457C0B6A01005B3620DBA22A4023B30F02CD63E8706AA",
+          "args": "/S /currentuser"
+        }
+      },
+      "detect": {
+        "wingetId": "Bruno.Bruno"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/b/Bruno/Bruno/4.4.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "JetBrains.Toolbox",
+      "name": "JetBrains Toolbox",
+      "section": "essentials",
+      "category": "development",
+      "recommended": false,
+      "reason": {
+        "en": "Installs and updates JetBrains IDEs.",
+        "he": "מתקין ומעדכן את סביבות JetBrains."
+      },
+      "publisher": "JetBrains",
+      "homepage": "https://www.jetbrains.com/toolbox-app/",
+      "downloadUrl": "https://download.jetbrains.com/toolbox/jetbrains-toolbox-3.10.1.90348.exe",
+      "version": "3.10.1.0",
+      "license": "Freeware",
+      "install": {
+        "method": "winget",
+        "wingetId": "JetBrains.Toolbox",
+        "command": "winget install --id JetBrains.Toolbox -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://download.jetbrains.com/toolbox/jetbrains-toolbox-3.10.1.90348.exe",
+          "sha256": "2170C2A4568ADE483521DB4CB89F5F2B0D0C53E01E3317A407B17E4935AA2C94",
+          "args": "/headless"
+        }
+      },
+      "detect": {
+        "wingetId": "JetBrains.Toolbox"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/j/JetBrains/Toolbox/3.10.1.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Microsoft.DotNet.SDK.10",
+      "name": ".NET SDK 10",
+      "section": "essentials",
+      "category": "development",
+      "recommended": false,
+      "reason": {
+        "en": "C# and .NET apps and tools.",
+        "he": "אפליקציות וכלים ב-C# ו-.NET."
+      },
+      "publisher": "Microsoft Corporation",
+      "homepage": "https://dotnet.microsoft.com/",
+      "downloadUrl": "https://download.microsoft.com/download/d871daa4-5ee4-453a-b150-5375c0598960/2545a28a-0af9-4340-b2a6-b48af4523d7e/dotnet-sdk-10.0.405-win-x64.exe",
+      "version": "10.0.405",
+      "license": "MIT",
+      "install": {
+        "method": "winget",
+        "wingetId": "Microsoft.DotNet.SDK.10",
+        "command": "winget install --id Microsoft.DotNet.SDK.10 -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://download.microsoft.com/download/d871daa4-5ee4-453a-b150-5375c0598960/2545a28a-0af9-4340-b2a6-b48af4523d7e/dotnet-sdk-10.0.405-win-x64.exe",
+          "sha256": "B639EE719D2131C4FCF14B6A23113274EA77DC314B6067ECFE605628BDC64047",
+          "args": "/quiet /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "Microsoft.DotNet.SDK.10"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Microsoft/DotNet/SDK/10/10.0.405",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "GoLang.Go",
+      "name": "Go",
+      "section": "essentials",
+      "category": "development",
+      "recommended": false,
+      "reason": {
+        "en": "Fast single-binary CLIs and services.",
+        "he": "כלי שורת פקודה ושירותים מהירים בקובץ אחד."
+      },
+      "publisher": "https://go.dev",
+      "homepage": "https://go.dev/",
+      "downloadUrl": "https://go.dev/dl/go1.27.5.windows-amd64.msi",
+      "version": "1.27.5",
+      "license": "BSD-3-Clause",
+      "install": {
+        "method": "winget",
+        "wingetId": "GoLang.Go",
+        "command": "winget install --id GoLang.Go -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://go.dev/dl/go1.27.5.windows-amd64.msi",
+          "sha256": "AA4CA18AE9A33BF7B2EF598CD761DF627B8B20F1ECA38B9E45EA57E65FD3D164",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "GoLang.Go"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/g/GoLang/Go/1.27.5",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "DBeaver.DBeaver.Community",
+      "name": "DBeaver Community",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "One SQL client for every database.",
+        "he": "לקוח SQL אחד לכל מסד נתונים."
+      },
+      "publisher": "DBeaver Corp",
+      "homepage": "https://dbeaver.io/",
+      "downloadUrl": "https://github.com/dbeaver/dbeaver/releases/download/26.3.0/dbeaver-ce-26.3.0-windows-x86_64.exe",
+      "version": "26.3.0",
+      "license": "Apache-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "DBeaver.DBeaver.Community",
+        "command": "winget install --id DBeaver.DBeaver.Community -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/dbeaver/dbeaver/releases/download/26.3.0/dbeaver-ce-26.3.0-windows-x86_64.exe",
+          "sha256": "F424AF7D2B86857F7AD5B10C070CA5260F8F6EF0D53196ED6433B1104630868D",
+          "args": "/S /currentuser"
+        }
+      },
+      "detect": {
+        "wingetId": "DBeaver.DBeaver.Community"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/d/DBeaver/DBeaver/Community/26.3.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Kubernetes.kubectl",
+      "name": "kubectl",
+      "section": "essentials",
+      "category": "development",
+      "recommended": false,
+      "reason": {
+        "en": "Kubernetes cluster control.",
+        "he": "שליטה באשכולות Kubernetes."
+      },
+      "publisher": "The Kubernetes Authors",
+      "homepage": "https://kubernetes.io/docs/reference/kubectl/",
+      "downloadUrl": "https://dl.k8s.io/release/v1.38.0/bin/windows/amd64/kubectl.exe",
+      "version": "1.38.0",
+      "license": "Apache-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "Kubernetes.kubectl",
+        "command": "winget install --id Kubernetes.kubectl -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "manual",
+          "url": "https://kubernetes.io/docs/reference/kubectl/",
+          "note": "portable package: winget only, otherwise open the download page"
+        }
+      },
+      "detect": {
+        "wingetId": "Kubernetes.kubectl"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/k/Kubernetes/kubectl/1.38.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Hashicorp.Terraform",
+      "name": "Terraform",
+      "section": "essentials",
+      "category": "development",
+      "recommended": false,
+      "reason": {
+        "en": "Infrastructure as code.",
+        "he": "תשתית כקוד."
+      },
+      "publisher": "HashiCorp",
+      "homepage": "https://www.terraform.io/",
+      "downloadUrl": "https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_windows_amd64.zip",
+      "version": "1.17.3",
+      "license": "BUSL-1.1",
+      "install": {
+        "method": "winget",
+        "wingetId": "Hashicorp.Terraform",
+        "command": "winget install --id Hashicorp.Terraform -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "manual",
+          "url": "https://www.terraform.io/",
+          "note": "zip package: winget only, otherwise open the download page"
+        }
+      },
+      "detect": {
+        "wingetId": "Hashicorp.Terraform"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/h/Hashicorp/Terraform/1.17.3",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Microsoft.AzureCLI",
+      "name": "Azure CLI",
+      "section": "essentials",
+      "category": "development",
+      "recommended": false,
+      "reason": {
+        "en": "Manage Azure and Azure Pipelines.",
+        "he": "ניהול Azure ו-Azure Pipelines."
+      },
+      "publisher": "Microsoft Corporation",
+      "homepage": "https://learn.microsoft.com/cli/azure/",
+      "downloadUrl": "https://azcliprod.blob.core.windows.net/msi/azure-cli-2.94.1-x64.msi",
+      "version": "2.94.1",
+      "license": "MIT",
+      "install": {
+        "method": "winget",
+        "wingetId": "Microsoft.AzureCLI",
+        "command": "winget install --id Microsoft.AzureCLI -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://azcliprod.blob.core.windows.net/msi/azure-cli-2.94.1-x64.msi",
+          "sha256": "EC52EA7F2B1FFDB0A5B176EF5AC4EC0A3274E84E0285B2DF0FEDFCBBD56D53A6",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "Microsoft.AzureCLI"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Microsoft/AzureCLI/2.94.1",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Amazon.AWSCLI",
+      "name": "AWS CLI",
+      "section": "essentials",
+      "category": "development",
+      "recommended": false,
+      "reason": {
+        "en": "Manage AWS from the terminal.",
+        "he": "ניהול AWS מהטרמינל."
+      },
+      "publisher": "Amazon Web Services",
+      "homepage": "https://aws.amazon.com/cli/",
+      "downloadUrl": "https://awscli.amazonaws.com/AWSCLIV2-2.44.3.msi",
+      "version": "2.44.3",
+      "license": "Apache-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "Amazon.AWSCLI",
+        "command": "winget install --id Amazon.AWSCLI -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://awscli.amazonaws.com/AWSCLIV2-2.44.3.msi",
+          "sha256": "9711108543B4E77038B41C5E3E1300033D13B07873511E147D25183C28DF2C42",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "Amazon.AWSCLI"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/a/Amazon/AWSCLI/2.44.3",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "WinSCP.WinSCP",
+      "name": "WinSCP",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "SFTP/SCP file transfer to servers.",
+        "he": "העברת קבצים לשרתים ב-SFTP/SCP."
+      },
+      "publisher": "Martin Prikryl",
+      "homepage": "https://winscp.net/",
+      "downloadUrl": "https://sourceforge.net/projects/winscp/files/WinSCP/6.7.2/WinSCP-6.7.2-Setup.exe/download",
+      "version": "6.7.2",
+      "license": "GPL-3.0-or-later",
+      "install": {
+        "method": "winget",
+        "wingetId": "WinSCP.WinSCP",
+        "command": "winget install --id WinSCP.WinSCP -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://sourceforge.net/projects/winscp/files/WinSCP/6.7.2/WinSCP-6.7.2-Setup.exe/download",
+          "sha256": "28BFCEAB73C0F1E3707E683C6264EF8FABE77183C2700027F35E0BA8DAE25AAF",
+          "args": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /CURRENTUSER"
+        }
+      },
+      "detect": {
+        "wingetId": "WinSCP.WinSCP"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/w/WinSCP/WinSCP/6.7.2",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "PuTTY.PuTTY",
+      "name": "PuTTY",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "SSH and serial terminal (handy for devices and PLCs).",
+        "he": "מסוף SSH וטורי (שימושי לבקרים ולמכשירים)."
+      },
+      "publisher": "Simon Tatham",
+      "homepage": "https://www.chiark.greenend.org.uk/~sgtatham/putty/",
+      "downloadUrl": "https://the.earth.li/~sgtatham/putty/0.85/w64/putty-64bit-0.85-installer.msi",
+      "version": "0.85.0.0",
+      "license": "MIT",
+      "install": {
+        "method": "winget",
+        "wingetId": "PuTTY.PuTTY",
+        "command": "winget install --id PuTTY.PuTTY -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://the.earth.li/~sgtatham/putty/0.85/w64/putty-64bit-0.85-installer.msi",
+          "sha256": "2213EBACF962B709411D654A40087508A694756BC4E41C5A1C24AD86596B2511",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "PuTTY.PuTTY"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/p/PuTTY/PuTTY/0.85.0.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Notepad++.Notepad++",
+      "name": "Notepad++",
+      "section": "essentials",
+      "category": "development",
+      "recommended": true,
+      "reason": {
+        "en": "Fast editor for logs and huge files.",
+        "he": "עורך מהיר ללוגים ולקבצים ענקיים."
+      },
+      "publisher": "Notepad++ Team",
+      "homepage": "https://notepad-plus-plus.org/",
+      "downloadUrl": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe",
+      "version": "8.9.9.1",
+      "license": "GPL-3.0-or-later",
+      "install": {
+        "method": "winget",
+        "wingetId": "Notepad++.Notepad++",
+        "command": "winget install --id Notepad++.Notepad++ -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe",
+          "sha256": "CE3267F5C4E7E42F847E00F4B20234DA6150647203033CDDE34A69593EFC3152",
+          "args": "/S"
+        }
+      },
+      "detect": {
+        "wingetId": "Notepad++.Notepad++"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/n/Notepad++/Notepad++/8.9.9.1",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Microsoft.VisualStudio.2022.BuildTools",
+      "name": "Visual Studio Build Tools 2022",
+      "section": "essentials",
+      "category": "development",
+      "recommended": false,
+      "reason": {
+        "en": "C++ compilers that native npm/pip packages need.",
+        "he": "מהדרי C++ שחבילות npm/pip מקוריות צריכות."
+      },
+      "publisher": "Microsoft Corporation",
+      "homepage": "https://visualstudio.microsoft.com/downloads/",
+      "downloadUrl": "https://download.microsoft.com/download/8a6bab7a-9b95-4f2e-a959-007365cb3d37/4d08b177-c0d6-4be8-bb36-12e202b63a4b/vs_BuildTools.exe",
+      "version": "17.14.47",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "Microsoft.VisualStudio.2022.BuildTools",
+        "command": "winget install --id Microsoft.VisualStudio.2022.BuildTools -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://download.microsoft.com/download/8a6bab7a-9b95-4f2e-a959-007365cb3d37/4d08b177-c0d6-4be8-bb36-12e202b63a4b/vs_BuildTools.exe",
+          "sha256": "de480153078779146cadda957cf99c535a54faf6ec23bd7bd8b419de8c55b929",
+          "args": "--quiet --wait --campaign \"winget\""
+        }
+      },
+      "detect": {
+        "wingetId": "Microsoft.VisualStudio.2022.BuildTools"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Microsoft/VisualStudio/2022/BuildTools/17.14.47",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Ollama.Ollama",
+      "name": "Ollama",
+      "section": "essentials",
+      "category": "development",
+      "recommended": false,
+      "reason": {
+        "en": "Run local LLMs on your GPU.",
+        "he": "הרצת מודלי שפה מקומיים על כרטיס המסך."
+      },
+      "publisher": "Ollama",
+      "homepage": "https://ollama.com/",
+      "downloadUrl": "https://github.com/ollama/ollama/releases/download/v0.40.23/OllamaSetup.exe",
+      "version": "0.40.23",
+      "license": "MIT",
+      "install": {
+        "method": "winget",
+        "wingetId": "Ollama.Ollama",
+        "command": "winget install --id Ollama.Ollama -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/ollama/ollama/releases/download/v0.40.23/OllamaSetup.exe",
+          "sha256": "AB11ABBBEC528719564035320B059156DCE1B5B7812C36C0C5CA7C581CA35E99",
+          "args": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-"
+        }
+      },
+      "detect": {
+        "wingetId": "Ollama.Ollama"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/o/Ollama/Ollama/0.40.23",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "VideoLAN.VLC",
+      "name": "VLC media player",
+      "section": "essentials",
+      "category": "media",
+      "recommended": true,
+      "reason": {
+        "en": "Plays any audio or video file.",
+        "he": "מנגן כל קובץ שמע או וידאו."
+      },
+      "publisher": "VideoLAN",
+      "homepage": "https://www.videolan.org/vlc/",
+      "downloadUrl": "https://download.videolan.org/pub/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.exe",
+      "version": "3.0.24",
+      "license": "GPL-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "VideoLAN.VLC",
+        "command": "winget install --id VideoLAN.VLC -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://download.videolan.org/pub/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.exe",
+          "sha256": "D711E1E1FE52052748C39080C7DCE63F6B7E4C315EFEDF1774A3F1957B782FF3",
+          "args": "/S"
+        }
+      },
+      "detect": {
+        "wingetId": "VideoLAN.VLC"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/v/VideoLAN/VLC/3.0.24",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "OBSProject.OBSStudio",
+      "name": "OBS Studio",
+      "section": "essentials",
+      "category": "media",
+      "recommended": true,
+      "reason": {
+        "en": "Screen recording and streaming for demos and promos.",
+        "he": "הקלטת מסך ושידור לדמואים וסרטוני תדמית."
+      },
+      "publisher": "OBS Project",
+      "homepage": "https://obsproject.com/",
+      "downloadUrl": "https://github.com/obsproject/obs-studio/releases/download/33.0.3/OBS-Studio-33.0.3-Windows-x64-Installer.exe",
+      "version": "33.0.3",
+      "license": "GPL-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "OBSProject.OBSStudio",
+        "command": "winget install --id OBSProject.OBSStudio -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/obsproject/obs-studio/releases/download/33.0.3/OBS-Studio-33.0.3-Windows-x64-Installer.exe",
+          "sha256": "700BE33C01468C2A1E43820BBCC49BA914F570F0F82250022BB680FBA43B2A67",
+          "args": "/S"
+        }
+      },
+      "detect": {
+        "wingetId": "OBSProject.OBSStudio"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/o/OBSProject/OBSStudio/33.0.3",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "ShareX.ShareX",
+      "name": "ShareX",
+      "section": "essentials",
+      "category": "media",
+      "recommended": true,
+      "reason": {
+        "en": "Screenshots, GIFs and annotations in one key.",
+        "he": "צילומי מסך, GIF והערות בלחיצה אחת."
+      },
+      "publisher": "ShareX Team",
+      "homepage": "https://getsharex.com/",
+      "downloadUrl": "https://github.com/ShareX/ShareX/releases/download/v22.5.0/ShareX-22.5.0-setup-x64.exe",
+      "version": "22.5.0",
+      "license": "GPL-3.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "ShareX.ShareX",
+        "command": "winget install --id ShareX.ShareX -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/ShareX/ShareX/releases/download/v22.5.0/ShareX-22.5.0-setup-x64.exe",
+          "sha256": "0AC699FDE6D29C53EC135864509A7B802FA2E9004484F34165095E5A744D4C0F",
+          "args": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /NORUN"
+        }
+      },
+      "detect": {
+        "wingetId": "ShareX.ShareX"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/ShareX/ShareX/22.5.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "HandBrake.HandBrake",
+      "name": "HandBrake",
+      "section": "essentials",
+      "category": "media",
+      "recommended": false,
+      "reason": {
+        "en": "Compress and convert video.",
+        "he": "דחיסה והמרה של וידאו."
+      },
+      "publisher": "The HandBrake Team",
+      "homepage": "https://handbrake.fr/",
+      "downloadUrl": "https://github.com/HandBrake/HandBrake/releases/download/1.11.2/HandBrake-1.11.2-x86_64-Win_GUI.exe",
+      "version": "1.11.2",
+      "license": "GPL-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "HandBrake.HandBrake",
+        "command": "winget install --id HandBrake.HandBrake -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/HandBrake/HandBrake/releases/download/1.11.2/HandBrake-1.11.2-x86_64-Win_GUI.exe",
+          "sha256": "6BECB8E5A041941D5F2FD6FE83C66FC15B2B16190E2E79F5AD47EB4CD18DF8CD",
+          "args": "/S"
+        }
+      },
+      "detect": {
+        "wingetId": "HandBrake.HandBrake"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/h/HandBrake/HandBrake/1.11.2",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Audacity.Audacity",
+      "name": "Audacity",
+      "section": "essentials",
+      "category": "media",
+      "recommended": false,
+      "reason": {
+        "en": "Record and edit audio and voice-overs.",
+        "he": "הקלטה ועריכה של שמע וקריינות."
+      },
+      "publisher": "Audacity",
+      "homepage": "https://www.audacityteam.org/",
+      "downloadUrl": "https://github.com/audacity/audacity/releases/download/Audacity-4.0.2/audacity-win-4.0.2-x86_64.msi",
+      "version": "4.0.2.263060742",
+      "license": "GPL-3.0-or-later",
+      "install": {
+        "method": "winget",
+        "wingetId": "Audacity.Audacity",
+        "command": "winget install --id Audacity.Audacity -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://github.com/audacity/audacity/releases/download/Audacity-4.0.2/audacity-win-4.0.2-x86_64.msi",
+          "sha256": "FF6CAD670BEFEE96FEE563056965FA5E17BFA8C7EA3ABA10C461C18799409E22",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "Audacity.Audacity"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/a/Audacity/Audacity/4.0.2.263060742",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "7zip.7zip",
+      "name": "7-Zip",
+      "section": "essentials",
+      "category": "utilities",
+      "recommended": true,
+      "reason": {
+        "en": "Opens every archive format.",
+        "he": "פותח כל פורמט ארכיון."
+      },
+      "publisher": "Igor Pavlov",
+      "homepage": "https://www.7-zip.org/",
+      "downloadUrl": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe",
+      "version": "26.06",
+      "license": "LGPL-2.1",
+      "install": {
+        "method": "winget",
+        "wingetId": "7zip.7zip",
+        "command": "winget install --id 7zip.7zip -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe",
+          "sha256": "9B697F65ECC2D9B0152F5EE96D72DDE522A7827690349D9307935DACF40F42EC",
+          "args": "/S"
+        }
+      },
+      "detect": {
+        "wingetId": "7zip.7zip"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/7/7zip/7zip/26.06",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "voidtools.Everything",
+      "name": "Everything",
+      "section": "essentials",
+      "category": "utilities",
+      "recommended": true,
+      "reason": {
+        "en": "Instant file search across all drives.",
+        "he": "חיפוש קבצים מיידי בכל הכוננים."
+      },
+      "publisher": "voidtools",
+      "homepage": "https://www.voidtools.com/",
+      "downloadUrl": "https://www.voidtools.com/Everything-1.4.1.1032.x64.msi",
+      "version": "1.4.1.1032",
+      "license": "MIT",
+      "install": {
+        "method": "winget",
+        "wingetId": "voidtools.Everything",
+        "command": "winget install --id voidtools.Everything -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://www.voidtools.com/Everything-1.4.1.1032.x64.msi",
+          "sha256": "4E7A80885AAB8566B750C56A2A2B3E7C3C1F4920BCC53777E07F5EEB9E1F7485",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "voidtools.Everything"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/v/voidtools/Everything/1.4.1.1032",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Microsoft.PowerToys",
+      "name": "PowerToys",
+      "section": "essentials",
+      "category": "utilities",
+      "recommended": true,
+      "reason": {
+        "en": "FancyZones, Run, color picker and more.",
+        "he": "FancyZones, משגר, בורר צבעים ועוד."
+      },
+      "publisher": "Microsoft Corporation",
+      "homepage": "https://learn.microsoft.com/windows/powertoys/",
+      "downloadUrl": "https://github.com/microsoft/PowerToys/releases/download/v0.102.3290/PowerToysUserSetup-0.102.3290.0-x64.exe",
+      "version": "0.102.3290",
+      "license": "MIT",
+      "install": {
+        "method": "winget",
+        "wingetId": "Microsoft.PowerToys",
+        "command": "winget install --id Microsoft.PowerToys -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/microsoft/PowerToys/releases/download/v0.102.3290/PowerToysUserSetup-0.102.3290.0-x64.exe",
+          "sha256": "5B65A6711D21B3AD6B44D84FE7944E1B9CD605D95F4C1533049465D31431884F",
+          "args": "/quiet /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "Microsoft.PowerToys"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Microsoft/PowerToys/0.102.3290",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "WinDirStat.WinDirStat",
+      "name": "WinDirStat",
+      "section": "essentials",
+      "category": "utilities",
+      "recommended": true,
+      "reason": {
+        "en": "See what fills the disk (node_modules, models).",
+        "he": "מראה מה ממלא את הדיסק (node_modules, מודלים)."
+      },
+      "publisher": "The WinDirStat Team",
+      "homepage": "https://windirstat.net/",
+      "downloadUrl": "https://github.com/windirstat/windirstat/releases/download/release/v2.9.3/WinDirStat-x64.msi",
+      "version": "2.9.3",
+      "license": "GPL-3.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "WinDirStat.WinDirStat",
+        "command": "winget install --id WinDirStat.WinDirStat -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://github.com/windirstat/windirstat/releases/download/release/v2.9.3/WinDirStat-x64.msi",
+          "sha256": "96C4C4BEB63C7C5AD6B1A206F96560D7A9A2B6063F3CD175A82F392977A9AF5D",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "WinDirStat.WinDirStat"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/w/WinDirStat/WinDirStat/2.9.3",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Microsoft.Sysinternals.Suite",
+      "name": "Sysinternals Suite",
+      "section": "essentials",
+      "category": "utilities",
+      "recommended": false,
+      "reason": {
+        "en": "Process Explorer, Autoruns and deep diagnostics.",
+        "he": "Process Explorer, Autoruns ואבחון עמוק."
+      },
+      "publisher": "Sysinternals",
+      "homepage": "https://learn.microsoft.com/sysinternals/",
+      "downloadUrl": "https://download.sysinternals.com/files/SysinternalsSuite.zip",
+      "version": "2026-10-15",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "Microsoft.Sysinternals.Suite",
+        "command": "winget install --id Microsoft.Sysinternals.Suite -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "manual",
+          "url": "https://learn.microsoft.com/sysinternals/",
+          "note": "zip package: winget only, otherwise open the download page"
+        }
+      },
+      "detect": {
+        "wingetId": "Microsoft.Sysinternals.Suite"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Microsoft/Sysinternals/Suite/2026-10-15",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "REALiX.HWiNFO",
+      "name": "HWiNFO",
+      "section": "essentials",
+      "category": "utilities",
+      "recommended": false,
+      "reason": {
+        "en": "GPU/CPU temperatures and sensors while rendering.",
+        "he": "טמפרטורות וחיישני GPU/CPU בזמן רינדור."
+      },
+      "publisher": "Martin Malik, REALiX s.r.o.",
+      "homepage": "https://www.hwinfo.com/",
+      "downloadUrl": "https://www.sac.sk/download/utildiag/hwi_860x.exe",
+      "version": "8.60",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "REALiX.HWiNFO",
+        "command": "winget install --id REALiX.HWiNFO -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://www.sac.sk/download/utildiag/hwi_860x.exe",
+          "sha256": "A91126CF6BDBA645DA00B95BE7CA54157666391798042BB2037BC23BFFE791F9",
+          "args": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-"
+        }
+      },
+      "detect": {
+        "wingetId": "REALiX.HWiNFO"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/r/REALiX/HWiNFO/8.60",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "qBittorrent.qBittorrent",
+      "name": "qBittorrent",
+      "section": "essentials",
+      "category": "utilities",
+      "recommended": false,
+      "reason": {
+        "en": "Ad-free torrent client for large ISOs and models.",
+        "he": "לקוח טורנט בלי פרסומות לקבצי ISO ומודלים גדולים."
+      },
+      "publisher": "The qBittorrent project",
+      "homepage": "https://www.qbittorrent.org/",
+      "downloadUrl": "https://sourceforge.net/projects/qbittorrent/files/qbittorrent-win32/qbittorrent-5.3.1/qbittorrent_5.3.1_x64_setup.exe/download",
+      "version": "5.3.1",
+      "license": "GPL-3.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "qBittorrent.qBittorrent",
+        "command": "winget install --id qBittorrent.qBittorrent -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://sourceforge.net/projects/qbittorrent/files/qbittorrent-win32/qbittorrent-5.3.1/qbittorrent_5.3.1_x64_setup.exe/download",
+          "sha256": "836D0F415FDF195CB861A3BC88AC603D2BF4480F78A334D512AD0E458E7C8DB5",
+          "args": "/S"
+        }
+      },
+      "detect": {
+        "wingetId": "qBittorrent.qBittorrent"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/q/qBittorrent/qBittorrent/5.3.1",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "AutoHotkey.AutoHotkey",
+      "name": "AutoHotkey",
+      "section": "essentials",
+      "category": "utilities",
+      "recommended": false,
+      "reason": {
+        "en": "Keyboard macros and desktop automation.",
+        "he": "מאקרו מקלדת ואוטומציה בשולחן העבודה."
+      },
+      "publisher": "AutoHotkey Foundation LLC",
+      "homepage": "https://www.autohotkey.com/",
+      "downloadUrl": "https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.34/AutoHotkey_2.0.34_setup.exe",
+      "version": "2.0.34",
+      "license": "GPL-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "AutoHotkey.AutoHotkey",
+        "command": "winget install --id AutoHotkey.AutoHotkey -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.34/AutoHotkey_2.0.34_setup.exe",
+          "sha256": "68F4DE71E14841972FAA9589FD1B9666EAF1D6922A80E9EE11E2C678728351A6",
+          "args": "/silent"
+        }
+      },
+      "detect": {
+        "wingetId": "AutoHotkey.AutoHotkey"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/a/AutoHotkey/AutoHotkey/2.0.34",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Bitwarden.Bitwarden",
+      "name": "Bitwarden",
+      "section": "essentials",
+      "category": "security",
+      "recommended": true,
+      "reason": {
+        "en": "Password and API-key manager synced everywhere.",
+        "he": "מנהל סיסמאות ומפתחות API שמסונכרן בכל מקום."
+      },
+      "publisher": "Bitwarden Inc.",
+      "homepage": "https://bitwarden.com/",
+      "downloadUrl": "https://github.com/bitwarden/clients/releases/download/desktop-v2026.11.2/bit-Bitwarden-Installer-2026.11.2.exe",
+      "version": "2026.11.2",
+      "license": "GPL-3.0 or Bitwarden-1.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "Bitwarden.Bitwarden",
+        "command": "winget install --id Bitwarden.Bitwarden -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/bitwarden/clients/releases/download/desktop-v2026.11.2/bit-Bitwarden-Installer-2026.11.2.exe",
+          "sha256": "65157DEA2E151991DEF58700D8CCD0728D10873C84867C9D4A54319403CB81CA",
+          "args": "/S /currentuser"
+        }
+      },
+      "detect": {
+        "wingetId": "Bitwarden.Bitwarden"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/b/Bitwarden/Bitwarden/2026.11.2",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "KeePassXCTeam.KeePassXC",
+      "name": "KeePassXC",
+      "section": "essentials",
+      "category": "security",
+      "recommended": false,
+      "reason": {
+        "en": "Offline password vault you fully own.",
+        "he": "כספת סיסמאות לא מקוונת שבבעלותך המלאה."
+      },
+      "publisher": "KeePassXC Team",
+      "homepage": "https://keepassxc.org/",
+      "downloadUrl": "https://github.com/keepassxreboot/keepassxc/releases/download/2.8.0/KeePassXC-2.8.0-x64.msi",
+      "version": "2.8.0",
+      "license": "GPL-2.0-or-later",
+      "install": {
+        "method": "winget",
+        "wingetId": "KeePassXCTeam.KeePassXC",
+        "command": "winget install --id KeePassXCTeam.KeePassXC -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://github.com/keepassxreboot/keepassxc/releases/download/2.8.0/KeePassXC-2.8.0-x64.msi",
+          "sha256": "4F105AF5BA780428718C8BE5614CF95DECEED5CB3B474A9BD624C5DF81CEC6E5",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "KeePassXCTeam.KeePassXC"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/k/KeePassXCTeam/KeePassXC/2.8.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Malwarebytes.Malwarebytes",
+      "name": "Malwarebytes",
+      "section": "essentials",
+      "category": "security",
+      "recommended": false,
+      "reason": {
+        "en": "Second-opinion malware scanner.",
+        "he": "סורק נוזקות כחוות דעת שנייה."
+      },
+      "publisher": "Malwarebytes",
+      "homepage": "https://www.malwarebytes.com/",
+      "downloadUrl": "https://data-cdn.mbamupdates.com/web/mb5-setup-consumer/offline/mb5-setup-consumer-5.8.2.430-170.0.5833-1.0.117706.exe",
+      "version": "5.8.2.430",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "Malwarebytes.Malwarebytes",
+        "command": "winget install --id Malwarebytes.Malwarebytes -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://data-cdn.mbamupdates.com/web/mb5-setup-consumer/offline/mb5-setup-consumer-5.8.2.430-170.0.5833-1.0.117706.exe",
+          "sha256": "6D52AE48482A7F8B1517BDA22512B7F4A2BA3A5E341E9D4FFA649DF41FDF0CE8",
+          "args": "/VERYSILENT /NORESTART"
+        }
+      },
+      "detect": {
+        "wingetId": "Malwarebytes.Malwarebytes"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Malwarebytes/Malwarebytes/5.8.2.430",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "WiresharkFoundation.Wireshark",
+      "name": "Wireshark",
+      "section": "essentials",
+      "category": "security",
+      "recommended": true,
+      "reason": {
+        "en": "Packet capture for network debugging (NetPlan work).",
+        "he": "לכידת תעבורה לאבחון רשתות (עבודת נט־פלאן)."
+      },
+      "publisher": "The Wireshark developer community, https://www.wireshark.org",
+      "homepage": "https://www.wireshark.org/",
+      "downloadUrl": "https://2.na.dl.wireshark.org/win64/all-versions/Wireshark-5.0.1-x64.exe",
+      "version": "5.0.1",
+      "license": "GPL-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "WiresharkFoundation.Wireshark",
+        "command": "winget install --id WiresharkFoundation.Wireshark -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://2.na.dl.wireshark.org/win64/all-versions/Wireshark-5.0.1-x64.exe",
+          "sha256": "7663C5EE8E7D3B4155FF165916C7948866D7D5743CB76A962E9640171776F56B",
+          "args": "/S"
+        }
+      },
+      "detect": {
+        "wingetId": "WiresharkFoundation.Wireshark"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/w/WiresharkFoundation/Wireshark/5.0.1",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "SlackTechnologies.Slack",
+      "name": "Slack",
+      "section": "essentials",
+      "category": "communication",
+      "recommended": true,
+      "reason": {
+        "en": "Team chat and integrations.",
+        "he": "צ'אט צוות ואינטגרציות."
+      },
+      "publisher": "Slack Technologies Inc.",
+      "homepage": "https://slack.com/downloads",
+      "downloadUrl": "https://downloads.slack-edge.com/desktop-releases/windows/x64/4.53.304/SlackSetup.exe",
+      "version": "4.53.304",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "SlackTechnologies.Slack",
+        "command": "winget install --id SlackTechnologies.Slack -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://downloads.slack-edge.com/desktop-releases/windows/x64/4.53.304/SlackSetup.exe",
+          "sha256": "B8C881C92BD1881848DBBD8F09A3CF7198BBEF4BCE3F1F57354E6FC5517F940D",
+          "args": "--silent"
+        }
+      },
+      "detect": {
+        "wingetId": "SlackTechnologies.Slack"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SlackTechnologies/Slack/4.53.304",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Zoom.Zoom",
+      "name": "Zoom",
+      "section": "essentials",
+      "category": "communication",
+      "recommended": true,
+      "reason": {
+        "en": "Client and customer meetings.",
+        "he": "פגישות עם לקוחות."
+      },
+      "publisher": "Zoom",
+      "homepage": "https://zoom.us/download",
+      "downloadUrl": "https://zoom.us/client/7.2.5.51704/ZoomInstallerFull.msi?archType=x64",
+      "version": "7.2.51704",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "Zoom.Zoom",
+        "command": "winget install --id Zoom.Zoom -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://zoom.us/client/7.2.5.51704/ZoomInstallerFull.msi?archType=x64",
+          "sha256": "8E81E0D7DC401880C4CDFD14DB8BED51308608B7AA67FA1E2CA31CCAA71CAD93",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "Zoom.Zoom"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/z/Zoom/Zoom/7.2.51704",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Discord.Discord",
+      "name": "Discord",
+      "section": "essentials",
+      "category": "communication",
+      "recommended": false,
+      "reason": {
+        "en": "Dev communities (n8n, ComfyUI, AI tools).",
+        "he": "קהילות מפתחים (n8n, ComfyUI, כלי AI)."
+      },
+      "publisher": "Discord Inc.",
+      "homepage": "https://discord.com/download",
+      "downloadUrl": "https://stable.dl2.discordapp.net/distro/app/stable/win/x64/1.0.9274/DiscordSetup.exe",
+      "version": "1.0.9274",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "Discord.Discord",
+        "command": "winget install --id Discord.Discord -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "manual",
+          "url": "https://discord.com/download",
+          "note": "exe package: winget only, otherwise open the download page"
+        }
+      },
+      "detect": {
+        "wingetId": "Discord.Discord"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/d/Discord/Discord/1.0.9274",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Microsoft.Teams",
+      "name": "Microsoft Teams",
+      "section": "essentials",
+      "category": "communication",
+      "recommended": false,
+      "reason": {
+        "en": "Meetings with corporate clients.",
+        "he": "פגישות עם לקוחות ארגוניים."
+      },
+      "publisher": "Microsoft Corporation",
+      "homepage": "https://www.microsoft.com/microsoft-teams/download-app",
+      "downloadUrl": "https://teamsinstaller.public.onecdn.static.microsoft/production-windows-x64/26334.1703.5459.7547/MSTeams-x64.msix?p",
+      "version": "26334.1703.5459.7547",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "Microsoft.Teams",
+        "command": "winget install --id Microsoft.Teams -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "manual",
+          "url": "https://www.microsoft.com/microsoft-teams/download-app",
+          "note": "zip package: winget only, otherwise open the download page"
+        }
+      },
+      "detect": {
+        "wingetId": "Microsoft.Teams"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/m/Microsoft/Teams/26334.1703.5459.7547",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "TheDocumentFoundation.LibreOffice",
+      "name": "LibreOffice",
+      "section": "essentials",
+      "category": "office",
+      "recommended": false,
+      "reason": {
+        "en": "Free office suite with full Hebrew support.",
+        "he": "חבילה משרדית חינמית עם תמיכה מלאה בעברית."
+      },
+      "publisher": "The Document Foundation",
+      "homepage": "https://www.libreoffice.org/",
+      "downloadUrl": "https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86_64/LibreOffice_26.8.3_Win_x86-64.msi",
+      "version": "26.8.3.1",
+      "license": "MPL-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "TheDocumentFoundation.LibreOffice",
+        "command": "winget install --id TheDocumentFoundation.LibreOffice -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://download.documentfoundation.org/libreoffice/stable/26.8.3/win/x86_64/LibreOffice_26.8.3_Win_x86-64.msi",
+          "sha256": "0E6918C273EABBDBBD800EE0DACBBF130A14C13C2E4CEC861B06DD59E015BF94",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "TheDocumentFoundation.LibreOffice"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/t/TheDocumentFoundation/LibreOffice/26.8.3.1",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Obsidian.Obsidian",
+      "name": "Obsidian",
+      "section": "essentials",
+      "category": "office",
+      "recommended": true,
+      "reason": {
+        "en": "Markdown notes and a personal knowledge base.",
+        "he": "פתקים ב-Markdown ובסיס ידע אישי."
+      },
+      "publisher": "Obsidian",
+      "homepage": "https://obsidian.md/",
+      "downloadUrl": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe",
+      "version": "1.15.1",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "Obsidian.Obsidian",
+        "command": "winget install --id Obsidian.Obsidian -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.exe",
+          "sha256": "218C7D30ACC065355CE94719DD996D5E2A2347CDE3811EA5DC29380583F02B58",
+          "args": "/S /currentuser"
+        }
+      },
+      "detect": {
+        "wingetId": "Obsidian.Obsidian"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/o/Obsidian/Obsidian/1.15.1",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Notion.Notion",
+      "name": "Notion",
+      "section": "essentials",
+      "category": "office",
+      "recommended": false,
+      "reason": {
+        "en": "Docs, tasks and project wikis.",
+        "he": "מסמכים, משימות וויקי לפרויקטים."
+      },
+      "publisher": "Notion Labs, Inc",
+      "homepage": "https://www.notion.com/desktop",
+      "downloadUrl": "https://desktop-release.notion-static.com/Notion%20Setup%207.48.0.exe",
+      "version": "7.48.0",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "Notion.Notion",
+        "command": "winget install --id Notion.Notion -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://desktop-release.notion-static.com/Notion%20Setup%207.48.0.exe",
+          "sha256": "F5EE25051B61A75E51D129333B3EA075E674B5F5228E8A580953EE73FCD0F134",
+          "args": "/S"
+        }
+      },
+      "detect": {
+        "wingetId": "Notion.Notion"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/n/Notion/Notion/7.48.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Adobe.Acrobat.Reader.64-bit",
+      "name": "Adobe Acrobat Reader",
+      "section": "essentials",
+      "category": "office",
+      "recommended": false,
+      "reason": {
+        "en": "Forms and signatures on official PDFs.",
+        "he": "טפסים וחתימות על קבצי PDF רשמיים."
+      },
+      "publisher": "Adobe",
+      "homepage": "https://get.adobe.com/reader/",
+      "downloadUrl": "https://ardownload3.adobe.com/pub/adobe/acrobat/win/AcrobatDC/2600322210/AcroRdrDCx642600322210_MUI.exe",
+      "version": "26.003.22210",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "Adobe.Acrobat.Reader.64-bit",
+        "command": "winget install --id Adobe.Acrobat.Reader.64-bit -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://ardownload3.adobe.com/pub/adobe/acrobat/win/AcrobatDC/2600322210/AcroRdrDCx642600322210_MUI.exe",
+          "sha256": "0E2C062DF26ADB292878E1718CF184A42E4BD04F5D7921F6FDBF4D0D29144E00",
+          "args": "-sfx_nu /sAll /rs /msi"
+        }
+      },
+      "detect": {
+        "wingetId": "Adobe.Acrobat.Reader.64-bit"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/a/Adobe/Acrobat/Reader/64-bit/26.003.22210",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "SumatraPDF.SumatraPDF",
+      "name": "SumatraPDF",
+      "section": "essentials",
+      "category": "office",
+      "recommended": true,
+      "reason": {
+        "en": "Tiny, instant PDF and e-book reader.",
+        "he": "קורא PDF וספרים קטן ומיידי."
+      },
+      "publisher": "Krzysztof Kowalczyk",
+      "homepage": "https://www.sumatrapdfreader.org/",
+      "downloadUrl": "https://www.sumatrapdfreader.org/dl/rel/3.6.1/SumatraPDF-3.6.1-64-install.exe",
+      "version": "3.6.1",
+      "license": "GPL-3.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "SumatraPDF.SumatraPDF",
+        "command": "winget install --id SumatraPDF.SumatraPDF -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://www.sumatrapdfreader.org/dl/rel/3.6.1/SumatraPDF-3.6.1-64-install.exe",
+          "sha256": "1EEE71CCCD2EA6E94D5BCEA54EE2F759844DA3E1A0EE2F6045035B1D17B94381",
+          "args": "-s -install -with-preview"
+        }
+      },
+      "detect": {
+        "wingetId": "SumatraPDF.SumatraPDF"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/SumatraPDF/SumatraPDF/3.6.1",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Valve.Steam",
+      "name": "Steam",
+      "section": "essentials",
+      "category": "gaming",
+      "recommended": false,
+      "reason": {
+        "en": "PC games library.",
+        "he": "ספריית משחקי מחשב."
+      },
+      "publisher": "Valve Corporation",
+      "homepage": "https://store.steampowered.com/about/",
+      "downloadUrl": "https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe",
+      "version": "2.10.91.91",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "Valve.Steam",
+        "command": "winget install --id Valve.Steam -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe",
+          "sha256": "7D3654531C32D941B8CAE81C4137FC542172BFA9635F169CB392F245A0A12BCB",
+          "args": "/S"
+        }
+      },
+      "detect": {
+        "wingetId": "Valve.Steam"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/v/Valve/Steam/2.10.91.91",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "EpicGames.EpicGamesLauncher",
+      "name": "Epic Games Launcher",
+      "section": "essentials",
+      "category": "gaming",
+      "recommended": false,
+      "reason": {
+        "en": "Free weekly games, and Unreal Engine.",
+        "he": "משחקים חינמיים כל שבוע, ו-Unreal Engine."
+      },
+      "publisher": "Epic Games, Inc.",
+      "homepage": "https://store.epicgames.com/download",
+      "downloadUrl": "https://epicgames-download1.akamaized.net/Builds/UnrealEngineLauncher/Installers/Windows/EpicInstaller-20.3.3.msi?launcherfilename=EpicInstaller-20.3.3.msi",
+      "version": "1.3.210.0",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "EpicGames.EpicGamesLauncher",
+        "command": "winget install --id EpicGames.EpicGamesLauncher -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://epicgames-download1.akamaized.net/Builds/UnrealEngineLauncher/Installers/Windows/EpicInstaller-20.3.3.msi?launcherfilename=EpicInstaller-20.3.3.msi",
+          "sha256": "D55D79710EDFEAA107A62F2EA007BEC1EEEAC8B715A43C2BA3858EEC7BC60337",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "EpicGames.EpicGamesLauncher"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/e/EpicGames/EpicGamesLauncher/1.3.210.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Figma.Figma",
+      "name": "Figma",
+      "section": "essentials",
+      "category": "design",
+      "recommended": true,
+      "reason": {
+        "en": "UI design and handoff.",
+        "he": "עיצוב ממשקים ומסירה לפיתוח."
+      },
+      "publisher": "Figma, Inc.",
+      "homepage": "https://www.figma.com/downloads/",
+      "downloadUrl": "https://desktop.figma.com/win/build/Figma-126.13.7.exe",
+      "version": "126.13.7",
+      "license": "Proprietary",
+      "install": {
+        "method": "winget",
+        "wingetId": "Figma.Figma",
+        "command": "winget install --id Figma.Figma -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://desktop.figma.com/win/build/Figma-126.13.7.exe",
+          "sha256": "97445CD9163213049B5F6A66A1924F490C563DB7B315F39571A60B667509C537",
+          "args": "--silent"
+        }
+      },
+      "detect": {
+        "wingetId": "Figma.Figma"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/f/Figma/Figma/126.13.7",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "GIMP.GIMP.3",
+      "name": "GIMP 3",
+      "section": "essentials",
+      "category": "design",
+      "recommended": false,
+      "reason": {
+        "en": "Free photo editing.",
+        "he": "עריכת תמונות חינמית."
+      },
+      "publisher": "The GIMP Team",
+      "homepage": "https://www.gimp.org/",
+      "downloadUrl": "https://download.gimp.org/gimp/v3.2/windows/gimp-3.2.8-setup.exe",
+      "version": "3.2.8.0",
+      "license": "GPL-3.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "GIMP.GIMP.3",
+        "command": "winget install --id GIMP.GIMP.3 -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "exe",
+          "url": "https://download.gimp.org/gimp/v3.2/windows/gimp-3.2.8-setup.exe",
+          "sha256": "1D78874295661D791EAF149982E9B3564888631EA29186DA5FF99E8114020A5B",
+          "args": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /CURRENTUSER"
+        }
+      },
+      "detect": {
+        "wingetId": "GIMP.GIMP.3"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/g/GIMP/GIMP/3/3.2.8.0",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "Inkscape.Inkscape",
+      "name": "Inkscape",
+      "section": "essentials",
+      "category": "design",
+      "recommended": true,
+      "reason": {
+        "en": "Vector editing for SVG logos and icons.",
+        "he": "עריכה וקטורית ללוגואים ואייקונים ב-SVG."
+      },
+      "publisher": "Inkscape",
+      "homepage": "https://inkscape.org/",
+      "downloadUrl": "https://media.inkscape.org/dl/resources/file/inkscape-1.4.4_2026-05-05_dcaf3e7-x64.signed_xMx7DJV.msi",
+      "version": "1.4.4",
+      "license": "GPL-2.0",
+      "install": {
+        "method": "winget",
+        "wingetId": "Inkscape.Inkscape",
+        "command": "winget install --id Inkscape.Inkscape -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://media.inkscape.org/dl/resources/file/inkscape-1.4.4_2026-05-05_dcaf3e7-x64.signed_xMx7DJV.msi",
+          "sha256": "2FA033E95113AE83D6430B2479E7E63E4266D0632A5B03F99EE3DB9360E3B8B8",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "Inkscape.Inkscape"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/i/Inkscape/Inkscape/1.4.4",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "BlenderFoundation.Blender",
+      "name": "Blender",
+      "section": "essentials",
+      "category": "design",
+      "recommended": false,
+      "reason": {
+        "en": "3D modelling and rendering (ARCHI Studio exports to it).",
+        "he": "מידול ורינדור תלת־ממד (ARCHI Studio מייצא אליו)."
+      },
+      "publisher": "Blender Foundation",
+      "homepage": "https://www.blender.org/",
+      "downloadUrl": "https://download.blender.org/release/Blender5.3/blender-5.3.1-windows-x64.msi",
+      "version": "5.3.1",
+      "license": "GPL-3.0-or-later",
+      "install": {
+        "method": "winget",
+        "wingetId": "BlenderFoundation.Blender",
+        "command": "winget install --id BlenderFoundation.Blender -e --silent --accept-package-agreements --accept-source-agreements",
+        "fallback": {
+          "type": "msiexec",
+          "url": "https://download.blender.org/release/Blender5.3/blender-5.3.1-windows-x64.msi",
+          "sha256": "7FEE8F729B655C758097C70800D0E9C582F7308B6C619647D1CF0BFBE423E8B0",
+          "args": "/qn /norestart"
+        }
+      },
+      "detect": {
+        "wingetId": "BlenderFoundation.Blender"
+      },
+      "verified": {
+        "source": "https://github.com/microsoft/winget-pkgs/tree/master/manifests/b/BlenderFoundation/Blender/5.3.1",
+        "wingetPkgsCommit": "e22d1599acb5a305811868306b380ba707ecc4fe",
+        "checkedAt": "2026-12-18T10:07:18.096Z"
+      }
+    },
+    {
+      "id": "crispin.vacation-hub",
+      "name": "מסע — ניהול חופשות",
+      "section": "crispin",
+      "category": "web",
+      "recommended": true,
+      "icon": "✈️",
+      "reason": {
+        "he": "מתכנן חופשות שלם: בוחרים תאריכים ומקבלים יעדים מדורגים לפי מזג אוויר ועונה, עם טיסות, מלונות ומסעדות.",
+        "en": "מתכנן חופשות שלם: בוחרים תאריכים ומקבלים יעדים מדורגים לפי מזג אוויר ועונה, עם טיסות, מלונות ומסעדות."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "vacation-hub"
+      }
+    },
+    {
+      "id": "crispin.archi-studio",
+      "name": "ARCHI Studio",
+      "section": "crispin",
+      "category": "web",
+      "recommended": true,
+      "icon": "🛋️",
+      "reason": {
+        "he": "סוויטת תכנון אדריכלית לדירה: מתוכנית או מאפס לדירה בתלת־ממד, שיפוץ (שבירת קירות, חלוקת חדרים, דלתות), שטח בנוי ונטו, עלויות שיפוץ וריהוט עם ספקים בישראל, והדמיות AI.",
+        "en": "סוויטת תכנון אדריכלית לדירה: מתוכנית או מאפס לדירה בתלת־ממד, שיפוץ (שבירת קירות, חלוקת חדרים, דלתות), שטח בנוי ונטו, עלויות שיפוץ וריהוט עם ספקים בישראל, והדמיות AI."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/project-2026-01-19",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/studio/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/studio/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "archi-studio"
+      }
+    },
+    {
+      "id": "crispin.toto-smart",
+      "name": "טוטו חכם",
+      "section": "crispin",
+      "category": "lotto",
+      "recommended": true,
+      "icon": "⚽",
+      "reason": {
+        "he": "מערכת ניחושים לטוטו ולווינר: ווינר 16 בכדורגל, ווינר סל בכדורסל וווינר ליין. ניחוש מנומק לכל משחק לפי כוח הקבוצות, הטבלה, הכושר, בית/חוץ וראש בראש, תוצאות חיות ובדיקה עצמית מול התוצאות כל שבוע.",
+        "en": "מערכת ניחושים לטוטו ולווינר: ווינר 16 בכדורגל, ווינר סל בכדורסל וווינר ליין. ניחוש מנומק לכל משחק לפי כוח הקבוצות, הטבלה, הכושר, בית/חוץ וראש בראש, תוצאות חיות ובדיקה עצמית מול התוצאות כל שבוע."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/project-2026-01-19",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/toto/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/toto/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "toto-smart"
+      }
+    },
+    {
+      "id": "crispin.free-tools",
+      "name": "ספריית הכלים החינמיים",
+      "section": "crispin",
+      "category": "tools",
+      "recommended": true,
+      "icon": "🧰",
+      "reason": {
+        "he": "69 כלים חינמיים או חינמיים חלקית במקום מנויים: AI, מערכת תוכן אוטומטית עם Claude, עיצוב, עריכת תמונות ווידאו, תובנות ואנליטיקה ו-AI מקומי. כל כרטיס פותח את האתר הרשמי ומסמן מה באמת חינמי.",
+        "en": "69 כלים חינמיים או חינמיים חלקית במקום מנויים: AI, מערכת תוכן אוטומטית עם Claude, עיצוב, עריכת תמונות ווידאו, תובנות ואנליטיקה ו-AI מקומי. כל כרטיס פותח את האתר הרשמי ומסמן מה באמת חינמי."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/project-2026-01-19",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/free-tools/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/free-tools/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "free-tools"
+      }
+    },
+    {
+      "id": "crispin.neon-warfront",
+      "name": "חזית הניאון — משחק אסטרטגיה",
+      "section": "crispin",
+      "category": "other",
+      "recommended": true,
+      "icon": "🎖️",
+      "reason": {
+        "he": "משחק אסטרטגיה וכיבוש שטחים בתלת־ממד, בסגנון מערכה: חמישה עולמות, כיבוש מדינה אחר מדינה או את כל העולם, קרבות ריאליסטיים עם אפקטים, מוזיקה וקריאות קרב. עובד בטלפון ובמחשב.",
+        "en": "משחק אסטרטגיה וכיבוש שטחים בתלת־ממד, בסגנון מערכה: חמישה עולמות, כיבוש מדינה אחר מדינה או את כל העולם, קרבות ריאליסטיים עם אפקטים, מוזיקה וקריאות קרב. עובד בטלפון ובמחשב."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/project-2026-01-19",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/game/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/game/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "neon-warfront"
+      }
+    },
+    {
+      "id": "crispin.book-studio",
+      "name": "סטודיו ספרים",
+      "section": "crispin",
+      "category": "web",
+      "recommended": true,
+      "icon": "📚",
+      "reason": {
+        "he": "סטודיו שהופך סיפור שכתבתם לספר מעומד עם איורים, מוכן להדפסה כ־PDF.",
+        "en": "סטודיו שהופך סיפור שכתבתם לספר מעומד עם איורים, מוכן להדפסה כ־PDF."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/book-studio/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/book-studio/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "book-studio"
+      }
+    },
+    {
+      "id": "crispin.comic-studio",
+      "name": "פאנל — סטודיו קומיקס",
+      "section": "crispin",
+      "category": "web",
+      "recommended": true,
+      "icon": "💥",
+      "reason": {
+        "he": "מעלים עד 100 צילומים, בוחרים את הטובים והופכים אותם לקומיקס, מנגה, קריקטורה ופופ-ארט, ואז מרכיבים עמוד קומיקס עם בועות דיבור.",
+        "en": "מעלים עד 100 צילומים, בוחרים את הטובים והופכים אותם לקומיקס, מנגה, קריקטורה ופופ-ארט, ואז מרכיבים עמוד קומיקס עם בועות דיבור."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/comic-studio/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/comic-studio/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "comic-studio"
+      }
+    },
+    {
+      "id": "crispin.electro-fix",
+      "name": "מעגל סגור — אבחון תקלות חשמל",
+      "section": "crispin",
+      "category": "tools",
+      "recommended": true,
+      "icon": "⚡",
+      "reason": {
+        "he": "מרכז חשמל ואלקטרוניקה: אבחון תקלות, עורך כרטיסים עם ערכות מדידה, ותכנון חשמל משרטוט אדריכלי — לכל חדר, דירה ובניין, כולל תלת-ממד.",
+        "en": "מרכז חשמל ואלקטרוניקה: אבחון תקלות, עורך כרטיסים עם ערכות מדידה, ותכנון חשמל משרטוט אדריכלי — לכל חדר, דירה ובניין, כולל תלת-ממד."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/electro-fix/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/electro-fix/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "electro-fix"
+      }
+    },
+    {
+      "id": "crispin.netplan",
+      "name": "נט־פלאן — תכנון רשתות תקשורת",
+      "section": "crispin",
+      "category": "devops",
+      "recommended": true,
+      "icon": "🛰️",
+      "reason": {
+        "he": "מגדירים מבנה, קומות וחדרים, ומקבלים תכנית תקשורת מלאה: כתובת IP ו-VLAN לכל שקע, ארונות ומתגים, הגדרות מוכנות לציוד, ניטור וסטטיסטיקות.",
+        "en": "מגדירים מבנה, קומות וחדרים, ומקבלים תכנית תקשורת מלאה: כתובת IP ו-VLAN לכל שקע, ארונות ומתגים, הגדרות מוכנות לציוד, ניטור וסטטיסטיקות."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/netplan/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/netplan/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "netplan"
+      }
+    },
+    {
+      "id": "crispin.automation",
+      "name": "דרייב־פלאן — ממירי תדר ואוטומציה",
+      "section": "crispin",
+      "category": "devops",
+      "recommended": true,
+      "icon": "⚙️",
+      "reason": {
+        "he": "תכנון מתקנים אוטומטיים: ממיר לכל מנוע מכל יצרן, הגנות וכבלים, פרמטרים, כתובות ומפות רגיסטרים לכל פרוטוקול, קוד בקר, לוח בקרה וחיסכון באנרגיה.",
+        "en": "תכנון מתקנים אוטומטיים: ממיר לכל מנוע מכל יצרן, הגנות וכבלים, פרמטרים, כתובות ומפות רגיסטרים לכל פרוטוקול, קוד בקר, לוח בקרה וחיסכון באנרגיה."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/automation/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/automation/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "automation"
+      }
+    },
+    {
+      "id": "crispin.robotic-parking",
+      "name": "פארק־פלאן — תכנון חניון רובוטי",
+      "section": "crispin",
+      "category": "devops",
+      "recommended": true,
+      "icon": "🅿️",
+      "reason": {
+        "he": "מגדירים קומות, תאים, מעליות, שאטלים ומסובבת, ומקבלים תכנון מעשי מלא: ארונות פיקוד, דרייברים, IP, פרמטרים, חיישנים, תוכנת PLC, שרטוטים והדמיה.",
+        "en": "מגדירים קומות, תאים, מעליות, שאטלים ומסובבת, ומקבלים תכנון מעשי מלא: ארונות פיקוד, דרייברים, IP, פרמטרים, חיישנים, תוכנת PLC, שרטוטים והדמיה."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/robotic-parking/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/robotic-parking/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "robotic-parking"
+      }
+    },
+    {
+      "id": "crispin.assembly-studio",
+      "name": "מכלול — סטודיו הרכבה",
+      "section": "crispin",
+      "category": "web",
+      "recommended": false,
+      "icon": "⚙️",
+      "reason": {
+        "he": "מעלים קבצי SolidWorks ומתארים את המערכת, ומקבלים תכנית הרכבה, סרטון הרכבה, שרטוטים ותיק הרכבה עם חלקי חילוף.",
+        "en": "מעלים קבצי SolidWorks ומתארים את המערכת, ומקבלים תכנית הרכבה, סרטון הרכבה, שרטוטים ותיק הרכבה עם חלקי חילוף."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/assembly-studio/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/assembly-studio/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "assembly-studio"
+      }
+    },
+    {
+      "id": "crispin.cabinet-wiring",
+      "name": "ארון־פלאן — חיווט ארון פיקוד",
+      "section": "crispin",
+      "category": "web",
+      "recommended": false,
+      "icon": "🔌",
+      "reason": {
+        "he": "מעלים תכנית חיווט ב-PDF ומקבלים את כל החוטים של ארון הפיקוד: מאיפה לאיפה, צבע, חתך, סוג חוט והסבר לכל חוט, עם ציור הארון וחיווט שלב אחר שלב.",
+        "en": "מעלים תכנית חיווט ב-PDF ומקבלים את כל החוטים של ארון הפיקוד: מאיפה לאיפה, צבע, חתך, סוג חוט והסבר לכל חוט, עם ציור הארון וחיווט שלב אחר שלב."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/cabinet-wiring/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/cabinet-wiring/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "cabinet-wiring"
+      }
+    },
+    {
+      "id": "crispin.interior",
+      "name": "מתאר — תכנון פנים",
+      "section": "crispin",
+      "category": "web",
+      "recommended": false,
+      "icon": "🛋️",
+      "reason": {
+        "he": "מקבל את נתוני הדירה והמשפחה ומחזיר תכנון ריהוט מלא, עם סיור תלת־ממדי ורשימת קניות. חלק מ־ARCHI Studio: התכנון נפתח בסטודיו לשיפוץ ולתמחור.",
+        "en": "מקבל את נתוני הדירה והמשפחה ומחזיר תכנון ריהוט מלא, עם סיור תלת־ממדי ורשימת קניות. חלק מ־ARCHI Studio: התכנון נפתח בסטודיו לשיפוץ ולתמחור."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/project-2026-01-19",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/studio/design/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/studio/design/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "interior"
+      }
+    },
+    {
+      "id": "crispin.devops-hubnew",
+      "name": "DevOps Hub",
+      "section": "crispin",
+      "category": "web",
+      "recommended": false,
+      "icon": "🧭",
+      "reason": {
+        "he": "גרסת Vercel של ה־Hub.",
+        "en": "גרסת Vercel של ה־Hub."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://devops-hubnew.vercel.app/",
+      "downloadUrl": "https://devops-hubnew.vercel.app/",
+      "version": null,
+      "liveChecked": null,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devops-hubnew.vercel.app/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "devops-hubnew"
+      }
+    },
+    {
+      "id": "crispin.dist-web",
+      "name": "Dist Web",
+      "section": "crispin",
+      "category": "web",
+      "recommended": false,
+      "icon": "🌐",
+      "reason": {
+        "he": "אתר שפורסם ב־Vercel.",
+        "en": "אתר שפורסם ב־Vercel."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://dist-web-devopsdevopshaim-wq.vercel.app/",
+      "downloadUrl": "https://dist-web-devopsdevopshaim-wq.vercel.app/",
+      "version": null,
+      "liveChecked": null,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://dist-web-devopsdevopshaim-wq.vercel.app/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "dist-web"
+      }
+    },
+    {
+      "id": "crispin.hapinkas-hayomi",
+      "name": "הפנקס היומי",
+      "section": "crispin",
+      "category": "web",
+      "recommended": false,
+      "icon": "📒",
+      "reason": {
+        "he": "HKDAILY — מערכת הפעלה אישית: תוכניות, מגנטים, מיילים, יומן ולוח שנה עברי (Render).",
+        "en": "HKDAILY — מערכת הפעלה אישית: תוכניות, מגנטים, מיילים, יומן ולוח שנה עברי (Render)."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://hapinkas-hayomi.onrender.com/",
+      "downloadUrl": "https://hapinkas-hayomi.onrender.com/",
+      "version": null,
+      "liveChecked": null,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://hapinkas-hayomi.onrender.com/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "hapinkas-hayomi"
+      }
+    },
+    {
+      "id": "crispin.smart-office-assistant",
+      "name": "עוזר משרד חכם",
+      "section": "crispin",
+      "category": "ai",
+      "recommended": true,
+      "icon": "🤖",
+      "reason": {
+        "he": "עוזר AI למשרד (Render).",
+        "en": "עוזר AI למשרד (Render)."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://smart-office-assistant.onrender.com/",
+      "downloadUrl": "https://smart-office-assistant.onrender.com/",
+      "version": null,
+      "liveChecked": null,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://smart-office-assistant.onrender.com/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "smart-office-assistant"
+      }
+    },
+    {
+      "id": "crispin.rork-app",
+      "name": "אפליקציית Rork",
+      "section": "crispin",
+      "category": "other",
+      "recommended": false,
+      "icon": "📱",
+      "reason": {
+        "he": "אפליקציית מובייל שנבנתה ב־Rork.",
+        "en": "אפליקציית מובייל שנבנתה ב־Rork."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://rork.com/p/rc724nfz3ymtplm26dtx2",
+      "downloadUrl": "https://rork.com/p/rc724nfz3ymtplm26dtx2",
+      "version": null,
+      "liveChecked": null,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://rork.com/p/rc724nfz3ymtplm26dtx2",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "rork-app"
+      }
+    },
+    {
+      "id": "crispin.gamma-deck",
+      "name": "מצגת Gamma",
+      "section": "crispin",
+      "category": "other",
+      "recommended": false,
+      "icon": "🎞️",
+      "reason": {
+        "he": "מצגת שנבנתה ב־Gamma.",
+        "en": "מצגת שנבנתה ב־Gamma."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://gamma.app/docs/-iy2qvntue59gxjg?mode=present#card-ajcjprsdea40ui7",
+      "downloadUrl": "https://gamma.app/docs/-iy2qvntue59gxjg?mode=present#card-ajcjprsdea40ui7",
+      "version": null,
+      "liveChecked": null,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://gamma.app/docs/-iy2qvntue59gxjg?mode=present#card-ajcjprsdea40ui7",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "gamma-deck"
+      }
+    },
+    {
+      "id": "crispin.devops-course-he",
+      "name": "My Academy — DevOps ו־AI",
+      "section": "crispin",
+      "category": "study",
+      "recommended": false,
+      "icon": "🎓",
+      "reason": {
+        "he": "קורס דו־לשוני עם שני מסלולים: DevOps ו־AI Architect, שיעור אחרי שיעור מהבסיס ועד פרויקט.",
+        "en": "קורס דו־לשוני עם שני מסלולים: DevOps ו־AI Architect, שיעור אחרי שיעור מהבסיס ועד פרויקט."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-course-he",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-course-he/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-course-he/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "devops-course-he"
+      }
+    },
+    {
+      "id": "crispin.health-compass",
+      "name": "מצפן בריאות",
+      "section": "crispin",
+      "category": "ai",
+      "recommended": false,
+      "icon": "🩺",
+      "reason": {
+        "he": "כלי אישי לניהול משקל, נפיחות ובעיות עיכול: אוסף נתונים, מסכם המלצות מרופאים ומנתח את המקרה שלכם.",
+        "en": "כלי אישי לניהול משקל, נפיחות ובעיות עיכול: אוסף נתונים, מסכם המלצות מרופאים ומנתח את המקרה שלכם."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/health-compass",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/health-compass/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/health-compass/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "health-compass"
+      }
+    },
+    {
+      "id": "crispin.astrology-decoder",
+      "name": "פענוח אסטרולוגי",
+      "section": "crispin",
+      "category": "ai",
+      "recommended": false,
+      "icon": "🔮",
+      "reason": {
+        "he": "מחשב מפת לידה מדויקת עם גלגל, בתים והיבטים, ומשווה אותה לטרנזיטים של השמיים עכשיו.",
+        "en": "מחשב מפת לידה מדויקת עם גלגל, בתים והיבטים, ומשווה אותה לטרנזיטים של השמיים עכשיו."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/astrology-decoder",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/astrology-decoder/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/astrology-decoder/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "astrology-decoder"
+      }
+    },
+    {
+      "id": "crispin.jarvis-web",
+      "name": "JARVIS — עוזר רב־סוכנים",
+      "section": "crispin",
+      "category": "ai",
+      "recommended": false,
+      "icon": "🧠",
+      "reason": {
+        "he": "עוזר אישי בדפדפן שמפנה כל בקשה למחלקה המתאימה: מחקר, תכנון משימות, עזרה בקוד או דעה שנייה.",
+        "en": "עוזר אישי בדפדפן שמפנה כל בקשה למחלקה המתאימה: מחקר, תכנון משימות, עזרה בקוד או דעה שנייה."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/jarvis-web",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/jarvis-web/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/jarvis-web/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "jarvis-web"
+      }
+    },
+    {
+      "id": "crispin.housing-system",
+      "name": "DiraFinder — חיפוש דירות",
+      "section": "crispin",
+      "category": "ai",
+      "recommended": false,
+      "icon": "🏠",
+      "reason": {
+        "he": "כל הדירות עד רמת השכונה בדף אחד, עם שמונה שכבות ניתוח לכל נכס ומחשבון משכנתא.",
+        "en": "כל הדירות עד רמת השכונה בדף אחד, עם שמונה שכבות ניתוח לכל נכס ומחשבון משכנתא."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/housing-system",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/housing-system/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/housing-system/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "housing-system"
+      }
+    },
+    {
+      "id": "crispin.project-2026-01-03-new",
+      "name": "PRO Network Host",
+      "section": "crispin",
+      "category": "devops",
+      "recommended": false,
+      "icon": "🧩",
+      "reason": {
+        "he": "לוח בקרה לאירוח קבצים ולניטור רשת: מעלים קובץ, מפעילים שרת ועוקבים אחרי המצב בזמן אמת.",
+        "en": "לוח בקרה לאירוח קבצים ולניטור רשת: מעלים קובץ, מפעילים שרת ועוקבים אחרי המצב בזמן אמת."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/project-2026-01-03-new",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/project-2026-01-03-new/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/project-2026-01-03-new/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "project-2026-01-03-new"
+      }
+    },
+    {
+      "id": "crispin.project-2026-01-03-new2",
+      "name": "ProDev Host",
+      "section": "crispin",
+      "category": "devops",
+      "recommended": false,
+      "icon": "🧩",
+      "reason": {
+        "he": "מערכת אירוח לקבצי HTML: גוררים קובץ, מפעילים שרת וסורקים את הרשת, עם גרפים של הפעילות.",
+        "en": "מערכת אירוח לקבצי HTML: גוררים קובץ, מפעילים שרת וסורקים את הרשת, עם גרפים של הפעילות."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/project-2026-01-03-new2",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/project-2026-01-03-new2/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/project-2026-01-03-new2/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "project-2026-01-03-new2"
+      }
+    },
+    {
+      "id": "crispin.files-management",
+      "name": "מערכת אירוח קבצי HTML",
+      "section": "crispin",
+      "category": "devops",
+      "recommended": false,
+      "icon": "🗂️",
+      "reason": {
+        "he": "מעלים קבצי HTML, מנהלים אותם ומפרסמים: שרת מקומי, Docker או AWS, עם לוגים וגיבוי.",
+        "en": "מעלים קבצי HTML, מנהלים אותם ומפרסמים: שרת מקומי, Docker או AWS, עם לוגים וגיבוי."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/files-management",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/files-management/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/files-management/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "files-management"
+      }
+    },
+    {
+      "id": "crispin.manage-files",
+      "name": "Archivum Pro",
+      "section": "crispin",
+      "category": "data",
+      "recommended": false,
+      "icon": "📁",
+      "reason": {
+        "he": "מערכת ניהול קבצים בסגנון ענן: לוח בקרה, סייר קבצים, הרשאות משתמשים ואינטגרציות.",
+        "en": "מערכת ניהול קבצים בסגנון ענן: לוח בקרה, סייר קבצים, הרשאות משתמשים ואינטגרציות."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/manage-files",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/manage-files/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/manage-files/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "manage-files"
+      }
+    },
+    {
+      "id": "crispin.project-2026-01-19",
+      "name": "הורדת קבצי וידאו",
+      "section": "crispin",
+      "category": "tools",
+      "recommended": false,
+      "icon": "🧩",
+      "reason": {
+        "he": "כלי פשוט להורדת קבצי וידאו מקישור ישיר, עם היסטוריית הורדות.",
+        "en": "כלי פשוט להורדת קבצי וידאו מקישור ישיר, עם היסטוריית הורדות."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/project-2026-01-19",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "project-2026-01-19"
+      }
+    },
+    {
+      "id": "crispin.data-management",
+      "name": "ProDev Host מורחב",
+      "section": "crispin",
+      "category": "devops",
+      "recommended": false,
+      "icon": "📊",
+      "reason": {
+        "he": "הגרסה המורחבת של ProDev Host: בחירת סביבת הפעלה (Docker, Node.js, Python, PHP, Nginx), לוגים וייצוא.",
+        "en": "הגרסה המורחבת של ProDev Host: בחירת סביבת הפעלה (Docker, Node.js, Python, PHP, Nginx), לוגים וייצוא."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/data-management",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/data-management/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/data-management/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "data-management"
+      }
+    },
+    {
+      "id": "crispin.warehouse-management",
+      "name": "WMS חכם — ניהול מחסן",
+      "section": "crispin",
+      "category": "data",
+      "recommended": false,
+      "icon": "🏭",
+      "reason": {
+        "he": "מערכת ניהול מחסן מלאה: מדפים, פריטים וספקים, סריקת ברקוד במצלמה, ייבוא וייצוא Excel וגרפים.",
+        "en": "מערכת ניהול מחסן מלאה: מדפים, פריטים וספקים, סריקת ברקוד במצלמה, ייבוא וייצוא Excel וגרפים."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/warehouse-management",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/warehouse-management/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/warehouse-management/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "warehouse-management"
+      }
+    },
+    {
+      "id": "crispin.warehouse-management-v2",
+      "name": "ניהול מלאי וחלפים",
+      "section": "crispin",
+      "category": "data",
+      "recommended": false,
+      "icon": "📦",
+      "reason": {
+        "he": "ניהול מלאי, חלקי חילוף, הזמנות וספקים, עם התחלה מהירה מקובץ Excel ודוחות.",
+        "en": "ניהול מלאי, חלקי חילוף, הזמנות וספקים, עם התחלה מהירה מקובץ Excel ודוחות."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/warehouse-management-v2",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/warehouse-management-v2/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/warehouse-management-v2/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "warehouse-management-v2"
+      }
+    },
+    {
+      "id": "crispin.warehouse-management-v1",
+      "name": "Mantis WMS",
+      "section": "crispin",
+      "category": "data",
+      "recommended": false,
+      "icon": "📦",
+      "reason": {
+        "he": "הגרסה הראשונה של מערכת המחסן: מלאי עם תמונות והערות, חלקי חילוף, הזמנות וייצוא ל־Excel.",
+        "en": "הגרסה הראשונה של מערכת המחסן: מלאי עם תמונות והערות, חלקי חילוף, הזמנות וייצוא ל־Excel."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/warehouse-management-v1",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/warehouse-management-v1/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/warehouse-management-v1/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "warehouse-management-v1"
+      }
+    },
+    {
+      "id": "crispin.recipe-calculator",
+      "name": "ספר המתכונים",
+      "section": "crispin",
+      "category": "tools",
+      "recommended": false,
+      "icon": "🍲",
+      "reason": {
+        "he": "מחשבון שמתאים כמויות מצרכים לכל מספר סועדים, ושומר את המתכונים עם תמונות וסרטונים.",
+        "en": "מחשבון שמתאים כמויות מצרכים לכל מספר סועדים, ושומר את המתכונים עם תמונות וסרטונים."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/recipe-calculator",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/recipe-calculator/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/recipe-calculator/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "recipe-calculator"
+      }
+    },
+    {
+      "id": "crispin.translate-dub",
+      "name": "VocalizePro — תרגום ודיבוב",
+      "section": "crispin",
+      "category": "tools",
+      "recommended": false,
+      "icon": "🗣️",
+      "reason": {
+        "he": "מתרגם טקסט ומקריא אותו בקול, עם אווטאר מדבר שבוחרים לו דמות וקול.",
+        "en": "מתרגם טקסט ומקריא אותו בקול, עם אווטאר מדבר שבוחרים לו דמות וקול."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/translate-dub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/translate-dub/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/translate-dub/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "translate-dub"
+      }
+    },
+    {
+      "id": "crispin.hebrew-calendar",
+      "name": "לוח שנה עברי תשפ״ו",
+      "section": "crispin",
+      "category": "tools",
+      "recommended": false,
+      "icon": "📅",
+      "reason": {
+        "he": "לוח שנה עברי מדויק עם כל החגים והמועדים ופרשות השבוע, ופירוש מלא לכל פרשה.",
+        "en": "לוח שנה עברי מדויק עם כל החגים והמועדים ופרשות השבוע, ופירוש מלא לכל פרשה."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/hebrew-calendar",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/hebrew-calendar/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/hebrew-calendar/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "hebrew-calendar"
+      }
+    },
+    {
+      "id": "crispin.israel-holidays",
+      "name": "דפדפן חגי ישראל",
+      "section": "crispin",
+      "category": "tools",
+      "recommended": false,
+      "icon": "🕎",
+      "reason": {
+        "he": "כל חג במקום אחד: הסבר, תפילות, קריאת התורה, מקורות מהתנ״ך, הגמרא והזוהר, וזמני כניסה ויציאה.",
+        "en": "כל חג במקום אחד: הסבר, תפילות, קריאת התורה, מקורות מהתנ״ך, הגמרא והזוהר, וזמני כניסה ויציאה."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/israel-holidays",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/israel-holidays/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/israel-holidays/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "israel-holidays"
+      }
+    },
+    {
+      "id": "crispin.lotto",
+      "name": "Lotto Predictor",
+      "section": "crispin",
+      "category": "lotto",
+      "recommended": false,
+      "icon": "🎱",
+      "reason": {
+        "he": "מאגר תוצאות לוטו עם חיזוי מבוסס משקלים שאפשר לכוונן, גרפים וייבוא וייצוא.",
+        "en": "מאגר תוצאות לוטו עם חיזוי מבוסס משקלים שאפשר לכוונן, גרפים וייבוא וייצוא."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/lotto",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/lotto/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/lotto/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "lotto"
+      }
+    },
+    {
+      "id": "crispin.lotto-new",
+      "name": "לוטו — מערכת חכמה",
+      "section": "crispin",
+      "category": "lotto",
+      "recommended": false,
+      "icon": "🎱",
+      "reason": {
+        "he": "הגרסה המעוצבת של מערכת הלוטו: יצירת ניחושים, בדיקת דיוק מול תוצאות, סינון ומיון.",
+        "en": "הגרסה המעוצבת של מערכת הלוטו: יצירת ניחושים, בדיקת דיוק מול תוצאות, סינון ומיון."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/lotto-new",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/lotto-new/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/lotto-new/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "lotto-new"
+      }
+    },
+    {
+      "id": "crispin.lotto-series",
+      "name": "חיזוי סדרות לוטו",
+      "section": "crispin",
+      "category": "lotto",
+      "recommended": false,
+      "icon": "🎲",
+      "reason": {
+        "he": "חיזוי סדרות של 6 מספרים ומספר נוסף, מתוך מאגר ההגרלות.",
+        "en": "חיזוי סדרות של 6 מספרים ומספר נוסף, מתוך מאגר ההגרלות."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/lotto-series",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/lotto-series/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/lotto-series/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "lotto-series"
+      }
+    },
+    {
+      "id": "crispin.lotto-series-pro",
+      "name": "Lotto Pro — הסתברויות",
+      "section": "crispin",
+      "category": "lotto",
+      "recommended": false,
+      "icon": "🎲",
+      "reason": {
+        "he": "הגרסה המתקדמת: חיזוי לפי הסתברויות, ניתוח רצפים, משקלים שנשמרים והיסטוריית חיזויים.",
+        "en": "הגרסה המתקדמת: חיזוי לפי הסתברויות, ניתוח רצפים, משקלים שנשמרים והיסטוריית חיזויים."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/lotto-series-pro",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/lotto-series-pro/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/lotto-series-pro/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "lotto-series-pro"
+      }
+    },
+    {
+      "id": "crispin.zohar",
+      "name": "לוח שנה עם פירושי הפרשות",
+      "section": "crispin",
+      "category": "study",
+      "recommended": false,
+      "icon": "📜",
+      "reason": {
+        "he": "לוח שנה עברי עם חיפוש, חגים ומועדים, ופירושים מלאים לכל 54 פרשות השבוע.",
+        "en": "לוח שנה עברי עם חיפוש, חגים ומועדים, ופירושים מלאים לכל 54 פרשות השבוע."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/zohar",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/zohar/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/zohar/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "zohar"
+      }
+    },
+    {
+      "id": "crispin.zohar-v1",
+      "name": "פירושי הזוהר והקבלה",
+      "section": "crispin",
+      "category": "study",
+      "recommended": false,
+      "icon": "📜",
+      "reason": {
+        "he": "מאגר מאמרים ופירושים על הזוהר, מסודר לפי פרשה, ספר ונושא, עם אפשרות לשאול שאלה.",
+        "en": "מאגר מאמרים ופירושים על הזוהר, מסודר לפי פרשה, ספר ונושא, עם אפשרות לשאול שאלה."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/zohar-v1",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/zohar-v1/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/zohar-v1/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "zohar-v1"
+      }
+    },
+    {
+      "id": "crispin.graphology",
+      "name": "מעבדת גרפולוגיה",
+      "section": "crispin",
+      "category": "ai",
+      "recommended": false,
+      "icon": "✍️",
+      "reason": {
+        "he": "מעבדה לניתוח כתב יד שרצה כולה בדפדפן: מסמנים את מאפייני הכתב ומקבלים דו״ח עם ארכיטיפ, ממדים ודיוקן אישי.",
+        "en": "מעבדה לניתוח כתב יד שרצה כולה בדפדפן: מסמנים את מאפייני הכתב ומקבלים דו״ח עם ארכיטיפ, ממדים ודיוקן אישי."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/graphology",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/graphology/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/graphology/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "graphology"
+      }
+    },
+    {
+      "id": "crispin.parkomat",
+      "name": "Parkomat",
+      "section": "crispin",
+      "category": "web",
+      "recommended": false,
+      "icon": "🅿️",
+      "reason": {
+        "he": "טופס שמעלה קובץ למערכת Parkomat ב־n8n Cloud: סוכן Claude קורא אותו וכותב סיכום, והקובץ נשמר ב־Google Drive או נשלח ל־Slack לפי המחלקה, עם עותק במייל. אותם סוכנים עונים גם על השאלונים בפארק־פלאן.",
+        "en": "טופס שמעלה קובץ למערכת Parkomat ב־n8n Cloud: סוכן Claude קורא אותו וכותב סיכום, והקובץ נשמר ב־Google Drive או נשלח ל־Slack לפי המחלקה, עם עותק במייל. אותם סוכנים עונים גם על השאלונים בפארק־פלאן."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/parkomat",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/parkomat/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/parkomat/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "parkomat"
+      }
+    },
+    {
+      "id": "crispin.finance-hub",
+      "name": "מצפן פיננסי — בדיקת מצב ותוכנית",
+      "section": "crispin",
+      "category": "home",
+      "recommended": true,
+      "icon": "🧭",
+      "reason": {
+        "he": "מזינים את המספרים שלך ומקבלים בדיקת מצב פיננסית, תוכנית התנהלות לפי עקרונות מקובלים ומבט על השוק. מידע וחינוך, לא ייעוץ השקעות.",
+        "en": "מזינים את המספרים שלך ומקבלים בדיקת מצב פיננסית, תוכנית התנהלות לפי עקרונות מקובלים ומבט על השוק. מידע וחינוך, לא ייעוץ השקעות."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/finance-hub/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/finance-hub/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "finance-hub"
+      }
+    },
+    {
+      "id": "crispin.bills-hub",
+      "name": "תשלומים לבית — חשמל, מים, גז ועוד",
+      "section": "crispin",
+      "category": "home",
+      "recommended": true,
+      "icon": "🧾",
+      "reason": {
+        "he": "רשימת מה לשלם עכשיו לכל נכס, קריאת חשבון מצילום, קריאות מונים קודמת ונוכחית, תזכורות ליומן וקובץ Excel אחד לשליחה בוואטסאפ.",
+        "en": "רשימת מה לשלם עכשיו לכל נכס, קריאת חשבון מצילום, קריאות מונים קודמת ונוכחית, תזכורות ליומן וקובץ Excel אחד לשליחה בוואטסאפ."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/bills-hub/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/bills-hub/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "bills-hub"
+      }
+    },
+    {
+      "id": "crispin.marketing-hub",
+      "name": "פרסום ושיווק — בונה קמפיין",
+      "section": "crispin",
+      "category": "tools",
+      "recommended": false,
+      "icon": "📣",
+      "reason": {
+        "he": "ממלאים שם עסק, מטרה, פלטפורמה וקהל, ומקבלים קמפיין ממותאם: כותרות, טקסטים, קריאה לפעולה ובריף חזותי.",
+        "en": "ממלאים שם עסק, מטרה, פלטפורמה וקהל, ומקבלים קמפיין ממותאם: כותרות, טקסטים, קריאה לפעולה ובריף חזותי."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/marketing-hub/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/marketing-hub/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "marketing-hub"
+      }
+    },
+    {
+      "id": "crispin.aia-studio",
+      "name": "עיצוב AIA — בריף לחבילת הפקה",
+      "section": "crispin",
+      "category": "tools",
+      "recommended": false,
+      "icon": "🎬",
+      "reason": {
+        "he": "ממלאים בריף ומקבלים חבילת הפקה: קונספט, פרומפטים לתמונה, סטוריבורד ופרומפטים מוכנים לכלי וידאו, ואפשר גם מונטאז׳ וידאו מתמונות הייחוס.",
+        "en": "ממלאים בריף ומקבלים חבילת הפקה: קונספט, פרומפטים לתמונה, סטוריבורד ופרומפטים מוכנים לכלי וידאו, ואפשר גם מונטאז׳ וידאו מתמונות הייחוס."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/aia-studio/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/aia-studio/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "aia-studio"
+      }
+    },
+    {
+      "id": "crispin.frame-studio",
+      "name": "פריים מגנטים — אתר וסטודיו למגנטים לאירועים",
+      "section": "crispin",
+      "category": "tools",
+      "recommended": false,
+      "icon": "🖼️",
+      "reason": {
+        "he": "אתר תדמית לעסק של מגנטים לאירועים, עם מעצב מגנטים חי ללקוחות, וסטודיו עבודה: תבנית לכל אירוע, תחנה חיה שקולטת תמונות מהמצלמה, בדיקת עיניים עצומות, ריטוש AI והדפסת גיליונות עם קווי חיתוך.",
+        "en": "אתר תדמית לעסק של מגנטים לאירועים, עם מעצב מגנטים חי ללקוחות, וסטודיו עבודה: תבנית לכל אירוע, תחנה חיה שקולטת תמונות מהמצלמה, בדיקת עיניים עצומות, ריטוש AI והדפסת גיליונות עם קווי חיתוך."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/frame-studio/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "frame-studio"
+      }
+    },
+    {
+      "id": "crispin.events-hub",
+      "name": "פריים אירועים — אפליקציה לאירועים",
+      "section": "crispin",
+      "category": "web",
+      "recommended": true,
+      "icon": "📸",
+      "reason": {
+        "he": "שתי אפליקציות: ללקוח ולמנהל. באירוע האורחים סורקים QR, עורכים תמונות עם AI ואנימציות ושולחים להדפסה. אחרי האירוע האפליקציה נשארת בטלפון כחנות מתנות וחבילות לאירועים, עם שיוך אוטומטי של ספק ושליח לפי עיר ומעקב משלוחים.",
+        "en": "שתי אפליקציות: ללקוח ולמנהל. באירוע האורחים סורקים QR, עורכים תמונות עם AI ואנימציות ושולחים להדפסה. אחרי האירוע האפליקציה נשארת בטלפון כחנות מתנות וחבילות לאירועים, עם שיוך אוטומטי של ספק ושליח לפי עיר ומעקב משלוחים."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/events-hub/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/events-hub/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "events-hub"
+      }
+    },
+    {
+      "id": "crispin.wellness-hub",
+      "name": "מצפן בריאות — ומרכז כושר יומי",
+      "section": "crispin",
+      "category": "tools",
+      "recommended": false,
+      "icon": "🩺",
+      "reason": {
+        "he": "ממלאים נתונים אישיים, מסננים דגלים אדומים ומקבלים תמצית של מה שההנחיות מסכימות עליו: תזונה, פעילות גופנית, נפיחות וגזים. ובנוסף עמוד כושר יומי.",
+        "en": "ממלאים נתונים אישיים, מסננים דגלים אדומים ומקבלים תמצית של מה שההנחיות מסכימות עליו: תזונה, פעילות גופנית, נפיחות וגזים. ובנוסף עמוד כושר יומי."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/wellness-hub/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/wellness-hub/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "wellness-hub"
+      }
+    },
+    {
+      "id": "crispin.torah-hub",
+      "name": "ספריית קודש — תנ״ך, הלכות חגים ואוצר לחג",
+      "section": "crispin",
+      "category": "study",
+      "recommended": false,
+      "icon": "📖",
+      "reason": {
+        "he": "ספרייה יהודית: תנ״ך, סידור וחגים, רש״י ורמב״ם, תלמוד בבלי, הלכות חגים עם תאריכים וזמנים לפי המיקום, ואוצר לחג של הגדות וברכות.",
+        "en": "ספרייה יהודית: תנ״ך, סידור וחגים, רש״י ורמב״ם, תלמוד בבלי, הלכות חגים עם תאריכים וזמנים לפי המיקום, ואוצר לחג של הגדות וברכות."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/torah-hub/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/torah-hub/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "torah-hub"
+      }
+    },
+    {
+      "id": "crispin.dreams-hub",
+      "name": "פשר — פתרון חלומות לפי המקורות",
+      "section": "crispin",
+      "category": "study",
+      "recommended": false,
+      "icon": "🌙",
+      "reason": {
+        "he": "מערכת לפתרון חלומות לפי מסכת ברכות, חלומות התורה, הזוהר והקבלה: פתרון מלא וכתוב לכל חלום, שאלות הבהרה כשהגמרא מבחינה בין מצבים, נושא החלום, ותוכנית טיפול מעשית.",
+        "en": "מערכת לפתרון חלומות לפי מסכת ברכות, חלומות התורה, הזוהר והקבלה: פתרון מלא וכתוב לכל חלום, שאלות הבהרה כשהגמרא מבחינה בין מצבים, נושא החלום, ותוכנית טיפול מעשית."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/dreams-hub/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/dreams-hub/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "dreams-hub"
+      }
+    },
+    {
+      "id": "crispin.legal-hub",
+      "name": "מצפן משפטי — מענה משפטי ראשוני",
+      "section": "crispin",
+      "category": "tools",
+      "recommended": true,
+      "icon": "⚖️",
+      "reason": {
+        "he": "שואלים כל שאלה משפטית בעברית חופשית ומקבלים מענה ראשוני מסודר: מה הדין, מה הזכויות, מה עושים עכשיו, מועדים, מסמכים ולאן פונים. עבודה, משפחה, שכירות, צרכנות, חובות, ביטוח לאומי, פלילי ועוד.",
+        "en": "שואלים כל שאלה משפטית בעברית חופשית ומקבלים מענה ראשוני מסודר: מה הדין, מה הזכויות, מה עושים עכשיו, מועדים, מסמכים ולאן פונים. עבודה, משפחה, שכירות, צרכנות, חובות, ביטוח לאומי, פלילי ועוד."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/legal-hub/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/legal-hub/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "legal-hub"
+      }
+    },
+    {
+      "id": "crispin.ayin-hara",
+      "name": "עין הרע וחלומות — מקורות, הסרה ושמירה ופותר חלומות",
+      "section": "crispin",
+      "category": "study",
+      "recommended": false,
+      "icon": "🧿",
+      "reason": {
+        "he": "מה אומרים התנ״ך, חז״ל והפוסקים על עין הרע: סדר הסרה ושמירה עם הנוסח מברכות נה, פותר חלומות לפי מסכת ברכות, הטבת חלום ושאלות נפוצות. כל מקור נפתח במקומו.",
+        "en": "מה אומרים התנ״ך, חז״ל והפוסקים על עין הרע: סדר הסרה ושמירה עם הנוסח מברכות נה, פותר חלומות לפי מסכת ברכות, הטבת חלום ושאלות נפוצות. כל מקור נפתח במקומו."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/torah-hub/ayin-hara.html",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/torah-hub/ayin-hara.html",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "ayin-hara"
+      }
+    },
+    {
+      "id": "crispin.dig-game",
+      "name": "שכבות — הרפתקה ארכיאולוגית",
+      "section": "crispin",
+      "category": "other",
+      "recommended": true,
+      "icon": "🏺",
+      "reason": {
+        "he": "משחק ארכיאולוגיה בדפדפן: יורים בתותח על מגדלים עתיקים של כדים ואריחים בתלת־ממד עם פיזיקה, מוצאים 41 ממצאים אמיתיים בתיבות האוצר, חופרים בעכו, בקיסריה, בעיר דוד ובמגידו ובונים מוזיאון.",
+        "en": "משחק ארכיאולוגיה בדפדפן: יורים בתותח על מגדלים עתיקים של כדים ואריחים בתלת־ממד עם פיזיקה, מוצאים 41 ממצאים אמיתיים בתיבות האוצר, חופרים בעכו, בקיסריה, בעיר דוד ובמגידו ובונים מוזיאון."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/devops-hub/dig-game/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/devops-hub/dig-game/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "dig-game"
+      }
+    },
+    {
+      "id": "crispin.digital-campus-3d",
+      "name": "קמפוס דיגיטלי — מערכת ניהול תלת־ממדית",
+      "section": "crispin",
+      "category": "web",
+      "recommended": false,
+      "icon": "🏙️",
+      "reason": {
+        "he": "כל האתרים כבניינים בקמפוס תלת־ממדי: בניין = אתר, חדר = לשונית.",
+        "en": "כל האתרים כבניינים בקמפוס תלת־ממדי: בניין = אתר, חדר = לשונית."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/project-2026-01-19",
+      "downloadUrl": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/3d/",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "web-shortcut",
+        "url": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/3d/",
+        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
+      },
+      "detect": {
+        "shortcut": "digital-campus-3d"
+      }
+    },
+    {
+      "id": "crispin.frame-studio-desktop",
+      "name": "Frame Studio (אופטימוס למחשב)",
+      "section": "crispin",
+      "category": "desktop",
+      "recommended": true,
+      "icon": "🖼️",
+      "reason": {
+        "he": "הסטודיו של פריים מגנטים כתוכנת Windows שעובדת גם בלי אינטרנט.",
+        "en": "הסטודיו של פריים מגנטים כתוכנת Windows שעובדת גם בלי אינטרנט."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub/tree/main/desktop",
+      "downloadUrl": "https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/desktop-latest/FrameStudio-Setup.exe",
+      "version": "1.0.0",
+      "liveChecked": true,
+      "install": {
+        "method": "exe",
+        "url": "https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/desktop-latest/FrameStudio-Setup.exe",
+        "args": "/S",
+        "note": "electron-builder NSIS, per-user"
+      },
+      "detect": {
+        "registryName": "Frame Studio"
+      }
+    },
+    {
+      "id": "crispin.harat-cad-desktop",
+      "name": "Harat CAD (חרט — סטודיו CAD/CAM)",
+      "section": "crispin",
+      "category": "desktop",
+      "recommended": true,
+      "icon": "🛠️",
+      "reason": {
+        "he": "סטודיו CAD ו-CAM למחשב: קבצי STEP, חישובי CNC ושליחה למכונה, בלי אינטרנט.",
+        "en": "סטודיו CAD ו-CAM למחשב: קבצי STEP, חישובי CNC ושליחה למכונה, בלי אינטרנט."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub/tree/main/cad-desktop",
+      "downloadUrl": "https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/harat-latest/HaratCAD-Setup.exe",
+      "version": "1.1.0",
+      "liveChecked": true,
+      "install": {
+        "method": "exe",
+        "url": "https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/harat-latest/HaratCAD-Setup.exe",
+        "args": "/S",
+        "note": "electron-builder NSIS, per-user"
+      },
+      "detect": {
+        "registryName": "Harat CAD"
+      }
+    },
+    {
+      "id": "crispin.optimus-android",
+      "name": "Optimus לאנדרואיד",
+      "section": "crispin",
+      "category": "mobile",
+      "recommended": false,
+      "icon": "📱",
+      "reason": {
+        "he": "אפליקציית אנדרואיד של סטודיו אופטימוס (TWA).",
+        "en": "אפליקציית אנדרואיד של סטודיו אופטימוס (TWA)."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub/tree/main/android-optimus",
+      "downloadUrl": "https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/android-latest/Optimus.apk",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "download",
+        "url": "https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/android-latest/Optimus.apk",
+        "note": "Android package: saved to Downloads for the phone"
+      },
+      "detect": {
+        "downloadedFile": "Optimus.apk"
+      }
+    },
+    {
+      "id": "crispin.optimus-screen-android",
+      "name": "Optimus Screen לאנדרואיד",
+      "section": "crispin",
+      "category": "mobile",
+      "recommended": false,
+      "icon": "🖥️",
+      "reason": {
+        "he": "אפליקציית מסך לאנדרואיד.",
+        "en": "אפליקציית מסך לאנדרואיד."
+      },
+      "publisher": "Haim Krispin",
+      "homepage": "https://github.com/devopsdevopshaim-wq/devops-hub/tree/main/screen-app",
+      "downloadUrl": "https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/screen-latest/OptimusScreen.apk",
+      "version": null,
+      "liveChecked": true,
+      "install": {
+        "method": "download",
+        "url": "https://github.com/devopsdevopshaim-wq/devops-hub/releases/download/screen-latest/OptimusScreen.apk",
+        "note": "Android package: saved to Downloads for the phone"
+      },
+      "detect": {
+        "downloadedFile": "OptimusScreen.apk"
+      }
+    }
+  ]
+}

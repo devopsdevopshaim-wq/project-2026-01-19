@@ -1,0 +1,46 @@
+name: Crispin Software Home - Windows build
+
+# Builds Crispin-Software-Home-Setup.exe on a Windows runner and keeps it as a build artifact.
+on:
+  push:
+    paths: ['crispin/**', '.github/workflows/crispin-build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      # Job-level so the step condition below can read it (step env is not visible to `if`).
+      CERT_B64: ${{ secrets.CRISPIN_CERT_FILE_B64 }}
+    defaults:
+      run:
+        working-directory: crispin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: crispin/package-lock.json
+      - run: npm ci
+      - run: npm test
+      # Code signing: add the secrets CRISPIN_CERT_FILE_B64 (a base64 .pfx) and CRISPIN_CERT_PASSWORD;
+      # until then the installer is built unsigned (see crispin/README.md, "Code signing").
+      - name: Prepare signing certificate
+        if: ${{ env.CERT_B64 != '' }}
+        shell: pwsh
+        run: |
+          $path = Join-Path $env:RUNNER_TEMP 'crispin.pfx'
+          [IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($env:CERT_B64))
+          "CRISPIN_CERT_FILE=$path" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - run: npm run dist:win
+        env:
+          CRISPIN_CERT_PASSWORD: ${{ secrets.CRISPIN_CERT_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Crispin-Software-Home-Setup
+          path: crispin/release/Crispin-Software-Home-Setup.exe
+          if-no-files-found: error

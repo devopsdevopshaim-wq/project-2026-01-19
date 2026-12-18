@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Crispin Software Home">
+  <title>Crispin Software Home</title>
+  <defs>
+    <clipPath id="chouse"><path d="M256 58 Q266 58 274 65 L408 186 Q420 197 420 213 L420 412 Q420 436 396 436 L116 436 Q92 436 92 412 L92 213 Q92 197 104 186 L238 65 Q246 58 256 58 Z"/></clipPath>
+    <mask id="cdoor" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/><path d="M228 436 L228 327 Q228 312 243 312 L269 312 Q284 312 284 327 L284 436 Z" fill="#000"/>
+    </mask></defs>
+  
+  <g clip-path="url(#chouse)" mask="url(#cdoor)">
+    <rect x="92" y="40" width="56" height="56" rx="15" fill="currentColor"/><rect x="160" y="40" width="56" height="56" rx="15" fill="currentColor"/><rect x="228" y="40" width="56" height="56" rx="15" fill="currentColor"/><rect x="296" y="40" width="56" height="56" rx="15" fill="currentColor"/><rect x="364" y="40" width="56" height="56" rx="15" fill="currentColor"/><rect x="92" y="108" width="56" height="56" rx="15" fill="currentColor"/><rect x="160" y="108" width="56" height="56" rx="15" fill="currentColor"/><rect x="228" y="108" width="56" height="56" rx="15" fill="currentColor"/><rect x="296" y="108" width="56" height="56" rx="15" fill="currentColor"/><rect x="364" y="108" width="56" height="56" rx="15" fill="currentColor"/><rect x="92" y="176" width="56" height="56" rx="15" fill="currentColor"/><rect x="160" y="176" width="56" height="56" rx="15" fill="currentColor"/><rect x="228" y="176" width="56" height="56" rx="15" fill="currentColor"/><rect x="296" y="176" width="56" height="56" rx="15" fill="currentColor"/><rect x="364" y="176" width="56" height="56" rx="15" fill="currentColor"/><rect x="92" y="244" width="56" height="56" rx="15" fill="currentColor"/><rect x="160" y="244" width="56" height="56" rx="15" fill="currentColor"/><rect x="228" y="244" width="56" height="56" rx="15" fill="currentColor"/><rect x="296" y="244" width="56" height="56" rx="15" fill="currentColor"/><rect x="364" y="244" width="56" height="56" rx="15" fill="currentColor"/><rect x="92" y="312" width="56" height="56" rx="15" fill="currentColor"/><rect x="160" y="312" width="56" height="56" rx="15" fill="currentColor"/><rect x="296" y="312" width="56" height="56" rx="15" fill="currentColor"/><rect x="364" y="312" width="56" height="56" rx="15" fill="currentColor"/><rect x="92" y="380" width="56" height="56" rx="15" fill="currentColor"/><rect x="160" y="380" width="56" height="56" rx="15" fill="currentColor"/><rect x="296" y="380" width="56" height="56" rx="15" fill="currentColor"/><rect x="364" y="380" width="56" height="56" rx="15" fill="currentColor"/>
+    
+    
+  </g>
+  
+  <path d="M256 346 V402 M237 383 L256 402 L275 383" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
