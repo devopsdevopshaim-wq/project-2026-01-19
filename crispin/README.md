@@ -6,6 +6,17 @@
 - **התוכנות שלי (63)**: מה שנמצא בסריקת GitHub שלך. שתי תוכנות Windows (Frame Studio, Harat CAD), שתי אפליקציות אנדרואיד ו-59 אתרים מתיק SPIDER.
 - **מומלצות למפתחים (60)**: VS Code, Git, Node.js, Docker וכו'. כל מזהה winget נבדק מול המאגר הרשמי של Microsoft.
 
+## ⬇️ הורדה והתקנה
+
+**[הורדת Crispin-Software-Home-Setup.exe](https://github.com/devopsdevopshaim-wq/project-2026-01-19/releases/download/crispin-latest/Crispin-Software-Home-Setup.exe)** · Windows 10/11, ‏64 ביט
+
+1. מורידים את הקובץ ומפעילים אותו.
+2. ההתקנה עוד לא חתומה דיגיטלית, ולכן Windows עלול להציג "Windows protected your PC". לוחצים **More info** ואז **Run anyway**.
+3. בוחרים שפה ותיקייה (לא צריך הרשאות מנהל), ומסיימים.
+4. פותחים את **Crispin Software Home** מהתפריט Start או משולחן העבודה.
+
+הקישור קבוע: כל בנייה חדשה ב-GitHub Actions מחליפה את הקובץ בגרסה האחרונה.
+
 ![Welcome](docs/screenshots/01-welcome-he-dark.png)
 
 | בחירה | התקנה (כשל וניסיון חוזר) | English · Light |

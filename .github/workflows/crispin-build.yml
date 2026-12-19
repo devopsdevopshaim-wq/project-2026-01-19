@@ -1,13 +1,15 @@
 name: Crispin Software Home - Windows build
 
-# Builds Crispin-Software-Home-Setup.exe on a Windows runner and keeps it as a build artifact.
+# Builds Crispin-Software-Home-Setup.exe on a Windows runner, keeps it as a build artifact and
+# publishes it to the release `crispin-latest`, so this link always gives the newest build:
+# https://github.com/devopsdevopshaim-wq/project-2026-01-19/releases/download/crispin-latest/Crispin-Software-Home-Setup.exe
 on:
   push:
     paths: ['crispin/**', '.github/workflows/crispin-build.yml']
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # publishes the Setup.exe to the release crispin-latest
 
 jobs:
   build:
@@ -44,3 +46,18 @@ jobs:
           name: Crispin-Software-Home-Setup
           path: crispin/release/Crispin-Software-Home-Setup.exe
           if-no-files-found: error
+      - name: Publish to the release crispin-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = 'crispin-latest'
+          $exe = 'release/Crispin-Software-Home-Setup.exe'
+          $notes = "Crispin Software Home - Setup.exe for Windows 10/11 (x64). Built from $env:GITHUB_SHA."
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag $exe --title 'Crispin Software Home (latest)' --notes $notes --target $env:GITHUB_SHA --latest=false
+          } else {
+            gh release upload $tag $exe --clobber
+            gh release edit $tag --notes $notes
+          }
