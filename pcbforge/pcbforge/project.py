@@ -94,9 +94,10 @@ def _board_builder():
     def bb(c):
         board = None
         for spacing in (1.0, 1.6, 2.4):
-            place(c, spacing)
+            if not c.placed:
+                place(c, spacing)
             board = route(c, R)
-            if not board.unrouted:
+            if not board.unrouted or c.placed:
                 break
         return board, run_drc(board, R)
     return bb
@@ -147,11 +148,12 @@ def build(did: str = "astable555"):
     for spacing in (1.0, 1.6, 2.4):
         if mode == "auto":
             c, _ = _make(d)
-            place(c, spacing)
+            if not c.placed:
+                place(c, spacing)
         board = route(c, R)
         if not board.unrouted:
             break
-        if mode is None:
+        if mode is None or c.placed:
             break
     erc = c.validate()
     drc = run_drc(board, R)
@@ -159,11 +161,32 @@ def build(did: str = "astable555"):
     return _cache[did]
 
 
+_logic_cache: dict = {}
+
+
+def logic_info(did: str) -> dict | None:
+    """Compiled controller logic, its verification and the generated firmware (None for plain circuits)."""
+    c = build(did)[0]
+    if not c.logic:
+        return None
+    if did not in _logic_cache:
+        from . import logic as L
+        try:
+            cm = L.compile_machine(c.logic)
+            ver = L.verify(cm)
+            _logic_cache[did] = {"machine": L.browser_view(cm), "verify": ver, "firmware": L.arduino(cm, c.name),
+                                 "safety_ast": L.compile_safety(cm)["safety"], "error": None}
+        except L.ExprError as e:
+            _logic_cache[did] = {"machine": None, "verify": None, "firmware": "", "error": str(e)}
+    return _logic_cache[did]
+
+
 def summary(did: str = "astable555") -> dict:
     c, board, erc, drc = build(did)
     d = get_design(did)
     R = Rules()
     return {
+        "logic": logic_info(did),
         "id": did, "name": c.name, "title": c.title_he, "description": c.description_he, "notes": c.notes,
         "request": d.get("text", ""), "understood": d.get("understood", []), "source": d.get("source", ""),
         "type": d.get("type", "example" if d.get("example") else "template"), "parent": d.get("parent"),
@@ -242,3 +265,4 @@ def delete(did: str) -> None:
     saved = [d for d in store.load("designs.json", []) if d["id"] != did]
     store.save("designs.json", saved)
     _cache.pop(did, None)
+    _logic_cache.pop(did, None)

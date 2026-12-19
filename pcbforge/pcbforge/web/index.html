@@ -142,20 +142,43 @@
           <label>מתח <input id="sig-a" type="number" step="0.1" min="0" value="5"> V</label></div></div>
       <div id="load" class="hidden"><h2 id="load-title">עומס ביציאה</h2>
         <input type="range" id="load-ma" min="0" max="1000" step="1" value="100"><div class="row"><b id="load-val" class="mono">100 mA</b></div></div>
+      <div id="analog-side">
       <h2>ערכי רכיבים (מה אם…)</h2>
       <div id="values"></div>
       <button id="reset-values" class="ghost">חזרה לערכי התכנון</button>
       <h2>ערוצי סקופ</h2>
       <div id="channels"></div>
+      </div>
     </div>
     <div class="labmain">
       <div class="card">
         <h2>הכרטיס בפעולה <span class="tclock" id="tclock">t = 0.00 s</span></h2>
         <div id="labboard" class="svgbox"></div>
       </div>
-      <div class="card scope">
+      <div class="card scope" id="scopecard">
         <h2>אוסצילוסקופ</h2>
         <canvas id="scope" width="900" height="300"></canvas>
+      </div>
+      <div class="card hidden" id="logiclab">
+        <h2>לוגיקת הבקר <span class="tclock" id="lg-clock"></span></h2>
+        <div class="lgstate" id="lg-state">הספק כבוי</div>
+        <div class="lggrid">
+          <div><h3>כניסות <small class="muted">(לחיצה = האירוע קורה)</small></h3><div id="lg-in"></div></div>
+          <div><h3>יציאות</h3><div id="lg-out"></div></div>
+        </div>
+        <div class="row lgctl">מהירות <select id="lg-speed"><option value="1">×1</option><option value="5" selected>×5</option><option value="20">×20</option></select>
+          <button id="lg-reset" class="ghost">איפוס לבקר</button></div>
+        <h3>תרחישים מוכנים</h3><div id="lg-sc" class="lgsc"></div><div id="lg-sc-msg" class="muted"></div>
+        <h3>תרשים זמנים (60 שניות אחרונות)</h3>
+        <canvas id="lg-chart" width="900" height="250"></canvas>
+        <h3>יומן: מה הבקר עשה ולמה</h3><ol id="lg-log" class="lglog"></ol>
+      </div>
+      <div class="card hidden" id="logicinfo">
+        <h2>אימות הלוגיקה</h2><div id="lg-verify"></div>
+        <h2>מצבים ומעברים</h2><div id="lg-states"></div>
+        <details><summary><b>קוד ל-Arduino Nano (נוצר אוטומטית)</b></summary>
+          <p><button id="lg-dl" class="ghost">הורד .ino</button> <span class="muted">Arduino IDE ← Board: Arduino Nano ← Upload. בחבילת הייצור הקוד נמצא ב-firmware/.</span></p>
+          <pre id="lg-code" class="code"></pre></details>
       </div>
     </div>
     <div class="card meas">
@@ -163,7 +186,7 @@
       <table id="meas"></table>
       <h2>אזהרות</h2>
       <div id="warn"><p class="muted">הפעל את הספק כדי להריץ בדיקה.</p></div>
-      <p class="hint">המעבדה מדמה את המעגל (MNA, צעד זמן קבוע) עם מודל התנהגותי של NE555. התוצאות קרובות לכרטיס אמיתי, אך לא מחליפות בדיקה במכשירים.</p>
+      <p class="hint" id="labhint">המעבדה מדמה את המעגל (MNA, צעד זמן קבוע) עם מודל התנהגותי של NE555. התוצאות קרובות לכרטיס אמיתי, אך לא מחליפות בדיקה במכשירים.</p>
     </div>
   </div>
 </section>
@@ -184,6 +207,7 @@
         <li><b>BOM_*_full.csv</b> – רשימה מלאה כולל רכיבים להלחמה ידנית</li>
         <li><b>ASSEMBLY_*.pdf</b> – שרטוט הרכבה: מיקום כל רכיב, פין 1, קתודות, פלוס ההזנה, טבלת רכיבים ומתחים צפויים בהדלקה ראשונה</li>
         <li><b>GUIDE_*_he.html</b> – מדריך הרכבה ובדיקה בעברית: הזמנה, בדיקה בעין, הלחמה ידנית, הדלקה ראשונה, פתרון תקלות</li>
+        <li><b>firmware/*/*.ino</b> – בכרטיסי בקר: קוד ל-Arduino Nano שנוצר מהלוגיקה שנבדקה במעבדה</li>
         <li><b>DRC_report.json</b>, <b>README.txt</b> – דוח בדיקה והוראות הזמנה</li>
       </ul>
       <div class="row gap wrap"><button id="download" class="big">⬇ הורד חבילת ייצור ל-JLCPCB</button>

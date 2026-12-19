@@ -107,3 +107,21 @@ textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;
 .log li{margin-bottom:6px}
 .modal .card.guidecard{width:1040px;max-width:96vw;height:92vh;display:flex;flex-direction:column;gap:8px}
 #guideframe{flex:1;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff}
+
+.lgstate{font-size:18px;font-weight:700;padding:10px 14px;border-radius:8px;background:#eef3ee;margin-bottom:10px}
+.lgstate small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.lgstate.off{color:var(--muted)} .lgstate.dead{background:#fde7e5;color:var(--danger)}
+.lggrid{display:grid;grid-template-columns:1fr 1fr;gap:14px} .lggrid h3,#logiclab h3{font-size:14px;margin:12px 0 6px}
+.lgin{display:flex;align-items:center;gap:8px;width:100%;text-align:start;margin-bottom:6px;padding:8px 10px;border-radius:8px;border:1px solid #cfd8cf;background:#fff;cursor:pointer;font:inherit}
+.lgin .dot,.lgout .dot{width:14px;height:14px;border-radius:50%;background:#c9d2ca;flex:none;border:1px solid #8a968c}
+.lgin.on{background:#fff4d6;border-color:#e0b100} .lgin.on .dot{background:#ffb703}
+.lgin small,.lgout small{display:block;color:var(--muted);font-size:11.5px}
+.lgout{display:flex;align-items:center;gap:8px;margin-bottom:6px;padding:8px 10px;border-radius:8px;background:#f4f7f3}
+.lgout.on .dot{background:#2dd36f;box-shadow:0 0 10px #2dd36f} .lgout.on.lamp .dot{background:#ff9f1c;box-shadow:0 0 12px #ff9f1c}
+.lgctl{margin-top:8px;gap:8px} .lgsc{display:flex;flex-wrap:wrap;gap:6px} .lgsc button{font-size:13px}
+#lg-chart{width:100%;height:auto;background:var(--scope);border-radius:8px;display:block;direction:ltr}
+.lglog{max-height:220px;overflow:auto;font-size:13px;padding-inline-start:22px;margin:0} .lglog li{margin-bottom:3px}
+.lglog .t{font-family:Consolas,monospace;color:var(--muted);direction:ltr;display:inline-block;min-width:58px}
+.lglog .in{color:#7a5b00} .lglog .bad{color:var(--danger);font-weight:700}
+pre.code{direction:ltr;text-align:left;max-height:420px;overflow:auto;background:#0b1410;color:#cfe8d6;padding:10px;border-radius:8px;font-size:12px}
+#lg-states table td{vertical-align:top;font-size:13px} #lg-states .mono{font-size:12px}

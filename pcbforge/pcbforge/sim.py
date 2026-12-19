@@ -41,6 +41,11 @@ class Net:
 
 def simulate(c: Circuit, v_supply: float | None = None, values: dict | None = None, t_end: float | None = None,
              signal: dict | None = None, load_ma: float | None = None, max_points: int = 1500) -> dict:
+    from .ctrl import electrical, is_controller
+    if is_controller(c):   # microcontroller boards: static DC analysis (no transient model of the MCU)
+        s = signal or {}
+        return electrical(c, v_supply, inputs_on=s.get("inputs"), outputs_on=s.get("outputs"),
+                          lamp_ma=load_ma, sensor_ma=s.get("sensor_ma"))
     values = values or {}
     lab = c.lab or {}
     sup = c.supply

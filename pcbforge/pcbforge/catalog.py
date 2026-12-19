@@ -4,7 +4,8 @@ ordering; values without a known number are left blank so JLCPCB's BOM matcher a
 from __future__ import annotations
 import math
 import re
-from .footprints import chip_0805, header_1x2, header_1xn, led_0805, sma, soic8, sod123, sot223, sot23
+from .footprints import (NANO_PINS, chip_0805, header_1x2, header_1xn, led_0805, nano_socket, sma, smdip4, soic8,
+                         sod123, sot223, sot23, terminal_5mm)
 from .model import Part
 
 E12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2]
@@ -108,6 +109,44 @@ def header(ref, n, label="", names=None) -> Part:
                 hand_solder=True, pin_names={str(i + 1): names.get(str(i + 1), "") for i in range(max(n, 2))})
 
 
+def terminal(ref, n, label="", names=None) -> Part:
+    """Screw terminal 5.08 mm (field wiring: sensors, power, outputs). Kind 'connector' so the whole tool
+    (supply detection, silk labels, hand-solder BOM) treats it as a connector."""
+    n = max(2, min(int(n), 4))
+    names = names or {}
+    lcsc = {2: "C474881", 3: "C474892", 4: "C474893"}.get(n, "")
+    return Part(ref, "connector", label or f"Terminal 1x{n}", terminal_5mm(n), lcsc=lcsc, hand_solder=True,
+                pin_names={str(i + 1): names.get(str(i + 1), "") for i in range(n)},
+                params={"terminal": True, "i_max": 8.0})
+
+
+def opto(ref) -> Part:
+    """PC817 optocoupler, SMD-4. CTR 50-600 %, LED If max 50 mA, Vce max 35 V, Ic max 50 mA."""
+    return Part(ref, "opto", "PC817 SMD", smdip4(), lcsc="C66405", jlc_basic=False,
+                pin_names={"1": "A", "2": "K", "3": "E", "4": "C"},
+                params={"vf": 1.2, "if_max": 0.05, "ctr_min": 0.5, "vce_max": 35, "ic_max": 0.05})
+
+
+def mosfet(ref) -> Part:
+    """AO3400A N-MOSFET, SOT-23 (1=G, 2=S, 3=D). 30 V, logic-level gate."""
+    return Part(ref, "mosfet", "AO3400A", sot23(), lcsc="C20917", jlc_basic=True,
+                pin_names={"1": "G", "2": "S", "3": "D"},
+                params={"vds_max": 30, "id_max": 5.7, "rds_on": 0.045, "vgs_th": 1.4})
+
+
+def nano(ref) -> Part:
+    """Socket for a plug-in Arduino Nano (ATmega328P, 5 V logic). The module itself is bought separately."""
+    names = {str(i + 1): n for i, n in enumerate(NANO_PINS)}
+    return Part(ref, "nano", "Arduino Nano socket", nano_socket(), lcsc="", hand_solder=True, pin_names=names,
+                params={"vin_min": 7.0, "vin_max": 12.0, "vin_abs": 20.0, "i_self": 0.025,
+                        "nc_pins": [str(i) for i in range(1, 31) if i not in (29, 30)]})
+
+
+# Arduino pin name -> socket pin number
+NANO_PIN_NO = {n: str(i + 1) for i, n in reversed(list(enumerate(NANO_PINS)))}
+NANO_PIN_NO["GND"] = "29"
+
+
 # ------------------------------------------------------------------ generic access (free circuits, import, AI)
 KINDS = {
     "resistor": {"he": "נגד", "pins": {"1": "1", "2": "2"}, "value": "10k"},
@@ -117,7 +156,10 @@ KINDS = {
     "npn": {"he": "טרנזיסטור NPN", "pins": {"1": "B", "2": "E", "3": "C"}, "value": "MMBT3904", "values": ["MMBT3904", "SS8050"]},
     "ne555": {"he": "טיימר NE555", "pins": {"1": "GND", "2": "TRIG", "3": "OUT", "4": "RESET", "5": "CV", "6": "THR", "7": "DIS", "8": "VCC"}, "value": "NE555"},
     "regulator": {"he": "מייצב AMS1117", "pins": {"1": "GND", "2": "VOUT", "3": "VIN"}, "value": "3.3", "values": ["3.3", "5"]},
-    "connector": {"he": "מחבר פינים", "pins": None, "value": "2"},
+    "connector": {"he": "מחבר פינים (2 עד 10, למשל 3) או מהדק בורג (2T עד 4T)", "pins": None, "value": "2"},
+    "opto": {"he": "מצמד אופטי PC817", "pins": {"1": "A (אנודה)", "2": "K (קתודה)", "3": "E", "4": "C"}, "value": "PC817"},
+    "mosfet": {"he": "MOSFET N AO3400A", "pins": {"1": "G", "2": "S", "3": "D"}, "value": "AO3400A"},
+    "nano": {"he": "Arduino Nano (שקע)", "pins": {str(i + 1): n for i, n in enumerate(NANO_PINS)}, "value": "Nano"},
 }
 _PREFIX = {"m": 1e-3, "u": 1e-6, "µ": 1e-6, "n": 1e-9, "p": 1e-12, "k": 1e3, "K": 1e3, "M": 1e6, "R": 1.0, "r": 1.0}
 
@@ -155,7 +197,15 @@ def make(kind: str, ref: str, value="", label="", pin_names=None) -> Part:
         return ams1117(ref, 5.0 if v.strip().startswith("5") else 3.3)
     if kind == "connector":
         n = int(re.sub(r"\D", "", v) or 2)
+        if "T" in v.upper():
+            return terminal(ref, n, label, pin_names)
         return header(ref, n, label, pin_names)
+    if kind == "opto":
+        return opto(ref)
+    if kind == "mosfet":
+        return mosfet(ref)
+    if kind == "nano":
+        return nano(ref)
     raise ValueError(f"סוג רכיב לא נתמך: {kind}")
 
 
@@ -174,5 +224,5 @@ def value_of(p: Part) -> str:
     if p.kind == "regulator":
         return f"{p.params['vout']:g}"
     if p.kind == "connector":
-        return str(len({pd.name for pd in p.footprint.pads}))
+        return str(len({pd.name for pd in p.footprint.pads})) + ("T" if p.params.get("terminal") else "")
     return p.value

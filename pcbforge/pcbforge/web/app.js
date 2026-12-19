@@ -115,6 +115,7 @@ async function loadDesign(id){
   document.querySelectorAll("#channels input").forEach(el=>el.onchange=()=>{CH[+el.dataset.ch].on=el.checked; drawScope(curT());});
   $("#meas").innerHTML = ""; $("#warn").innerHTML = `<p class="muted">הפעל את הספק כדי להריץ בדיקה.</p>`;
   SIM = null; drawScope(0);
+  setupLogic();
   $("#design").value = id; $("#del").disabled = id === "astable555";
 }
 
@@ -134,6 +135,7 @@ function resetValues(){
 }
 
 async function runSim(){
+  if (isLogic()) return runStatic();
   let vs = parseFloat($("#vnum").value); if ($("#reverse").checked) vs = -Math.abs(vs);
   $("#warn").innerHTML = `<p class="muted"><span class="spinner"></span>מריץ סימולציה…</p>`;
   const body = {v_supply: vs, values: VALS};
@@ -206,7 +208,7 @@ function drawScope(tcur){
 }
 
 function stopPower(){
-  playing = false; cancelAnimationFrame(raf);
+  playing = false; cancelAnimationFrame(raf); logicStop();
   $("#power").classList.remove("on"); $("#power").textContent = "הפעל";
   $("#labboard .burnmsg")?.remove(); setLeds(null); $("#psu-i").textContent="0.0";
 }
@@ -234,8 +236,9 @@ $("#reverse").onchange=()=>{ if(playing) runSim(); };
 ["#sig-kind","#sig-f","#sig-a"].forEach(s=>$(s).onchange=()=>{ if(playing) runSim(); });
 $("#load-ma").oninput=showLoad; $("#load-ma").onchange=()=>{ if(playing) runSim(); };
 $("#power").onclick=()=>{
-  if (playing){ stopPower(); drawScope(0); return; }
+  if (playing){ stopPower(); if (!isLogic()) drawScope(0); return; }
   playing = true; $("#power").classList.add("on"); $("#power").textContent = "כבה"; runSim();
+  if (isLogic()) logicStart();
 };
 $("#reset-values").onclick=()=>{ resetValues(); if(playing) runSim(); };
 $("#download").onclick=async()=>{
@@ -378,3 +381,181 @@ initFree();
 $("#guide").onclick = () => { $("#guideframe").src = "/api/guide/" + DID + "?t=" + Date.now(); $("#guidebox").classList.remove("hidden"); };
 $("#guide-close").onclick = () => $("#guidebox").classList.add("hidden");
 $("#guide-print").onclick = () => $("#guideframe").contentWindow.print();
+
+
+// ================= controller logic lab (state machine runs in the browser, same rules as the Python engine) =================
+const LG = {m:null, state:null, ts:0, t:0, inp:{}, out:{}, log:[], hist:[], timer:0, last:0, events:[], sc:null, alive:false, viol:0};
+const LG_DT = 0.05, FLASH_HZ = 1.0;
+function isLogic(){ return !!(P && P.lab && P.lab.mode === "logic" && P.logic && P.logic.machine); }
+function lgEv(e, env){
+  switch(e[0]){
+    case "num": return e[1];
+    case "var": return env[e[1]];
+    case "not": return !lgEv(e[1], env);
+    case "and": return !!lgEv(e[1], env) && !!lgEv(e[2], env);
+    case "or": return !!lgEv(e[1], env) || !!lgEv(e[2], env);
+    case "cmp": { const a = lgEv(e[2], env), b = lgEv(e[3], env);
+      return {"<":a<b, ">":a>b, "<=":a<=b, ">=":a>=b, "==":a==b}[e[1]]; }
+  }
+  throw new Error("bad expr");
+}
+function lgOutputs(state, t, steadyOnly){
+  const m = LG.m, st = m.states[state], out = {};
+  m.outputs.forEach(o => out[o.id] = false);
+  for (const [o, mode] of Object.entries(st.steady || {})) out[o] = mode === "on" || (mode === "flash" && (steadyOnly || (t*FLASH_HZ) % 1 < 0.5));
+  for (const [o, prm] of (st.pulse || [])) if (t < m.params[prm].v) out[o] = true;
+  return out;
+}
+function lgEnv(){ const env = {...LG.inp, t: LG.ts}; for (const [k,v] of Object.entries(LG.m.params)) env[k] = v.v; return env; }
+function lgReset(){
+  const m = LG.m; LG.state = m.initial; LG.ts = 0; LG.t = 0; LG.log = []; LG.hist = []; LG.events = []; LG.sc = null; LG.viol = 0;
+  m.inputs.forEach(x => LG.inp[x.id] = false);
+  LG.out = lgOutputs(LG.state, 0);
+  $("#lg-sc-msg").textContent = "";
+  lgRender();
+}
+function lgLog(kind, text){ LG.log.push({t: LG.t, kind, text}); if (LG.log.length > 300) LG.log.shift(); }
+function lgSetInput(id, v){
+  if (LG.inp[id] === v) return;
+  LG.inp[id] = v;
+  const x = LG.m.inputs.find(i => i.id === id);
+  lgLog("in", `${x.he}: ${v ? "כן" : "לא"}`);
+}
+function lgStep(){
+  const m = LG.m;
+  while (LG.events.length && LG.events[0][0] <= LG.t + 1e-9){ const [, id, v] = LG.events.shift(); lgSetInput(id, v); }
+  const env = lgEnv();
+  for (const tr of m.states[LG.state].go){
+    if (lgEv(tr.ast, env)){
+      lgLog("state", `${m.states[LG.state].he} ← ${m.states[tr.to].he}: ${tr.reason}`);
+      LG.state = tr.to; LG.ts = 0; break;
+    }
+  }
+  LG.out = lgOutputs(LG.state, LG.ts);
+  const env2 = {...lgEnv()}; for (const [o,v] of Object.entries(LG.out)) env2["out_"+o] = v;
+  for (const r of (m.safety_rules_ast || [])) if (lgEv(r.ast, env2)){ LG.viol++; if (LG.viol < 4) lgLog("bad", "הפרת בטיחות: " + r.he); }
+  LG.hist.push({t: LG.t, s: LG.state, i: {...LG.inp}, o: {...LG.out}});
+  while (LG.hist.length && LG.hist[0].t < LG.t - 60) LG.hist.shift();
+  LG.ts += LG_DT; LG.t += LG_DT;
+  if (LG.sc && LG.t >= LG.sc.t_end){
+    const sc = LG.sc; LG.sc = null;
+    const okFinal = !sc.expect_final || sc.expect_final === LG.state;
+    $("#lg-sc-msg").innerHTML = `${okFinal && !LG.viol ? "✅" : "❌"} <b>${esc(sc.he)}</b>: הסתיים במצב "${esc(m.states[LG.state].he)}". ${esc(sc.expect_he || "")}`;
+  }
+}
+function lgTick(){
+  if (!LG.alive) return;
+  const now = performance.now(), sp = +$("#lg-speed").value;
+  let steps = Math.min(400, Math.round((now - LG.last) / 1000 * sp / LG_DT));
+  if (steps > 0){ LG.last = now; const before = LG.state, outKey = JSON.stringify(lgOutputs(LG.state, 0, true));
+    for (let k=0; k<steps; k++) lgStep();
+    if (before !== LG.state && JSON.stringify(lgOutputs(LG.state, 0, true)) !== outKey) lgStaticSoon(); }
+  lgRender();
+  LG.timer = requestAnimationFrame(lgTick);
+}
+function logicStart(){ if (!isLogic()) return; lgReset(); LG.last = performance.now(); }
+function logicStop(){ LG.alive = false; cancelAnimationFrame(LG.timer); if (LG.m){ lgRender(); } }
+let lgStaticT = 0;
+function lgStaticSoon(){ clearTimeout(lgStaticT); lgStaticT = setTimeout(()=>{ if (playing) runStatic(); }, 250); }
+async function runStatic(){
+  let vs = parseFloat($("#vnum").value); if ($("#reverse").checked) vs = -Math.abs(vs);
+  const ins = {}, outs = {};
+  LG.m.inputs.forEach(x => ins[x.terminal] = !!LG.inp[x.id] !== (x.wiring === "NC"));   // NC: opto lit when the contact is closed (= no event)
+  const st = lgOutputs(LG.state || LG.m.initial, 0, true);
+  LG.m.outputs.forEach(o => outs[o.terminal] = !!st[o.id]);
+  const body = {v_supply: vs, signal: {inputs: ins, outputs: outs}};
+  if (P.lab.load) body.load_ma = +$("#load-ma").value;
+  SIM = await api("/api/simulate/"+DID, body);
+  showMeas();
+  $("#psu-i").textContent = SIM.ok ? (SIM.i_sup_avg_ma||0).toFixed(1) : "0.0";
+  const wasAlive = LG.alive;
+  LG.alive = playing && SIM.ok && (SIM.rail_v === undefined || SIM.rail_v >= 6.0);
+  if (LG.alive && !wasAlive){ LG.last = performance.now(); LG.timer = requestAnimationFrame(lgTick); }
+  if (!LG.alive) lgRender();
+}
+function lgRender(){
+  const m = LG.m; if (!m) return;
+  const st = m.states[LG.state] || m.states[m.initial];
+  const box = $("#lg-state");
+  if (!playing){ box.className = "lgstate off"; box.innerHTML = "הספק כבוי. הפעל את הספק משמאל כדי להריץ את הבקר."; }
+  else if (!LG.alive){ box.className = "lgstate dead"; box.innerHTML = "הבקר לא פועל: מתח ההזנה לא מספיק או שיש תקלה. ראה אזהרות."; }
+  else { box.className = "lgstate"; box.innerHTML = `${esc(st.he)} <small>${esc(st.desc || "")}</small>`; }
+  $("#lg-clock").textContent = `t = ${LG.t.toFixed(1)} s · במצב ${LG.ts.toFixed(1)} s`;
+  $("#lg-in").querySelectorAll(".lgin").forEach(b => b.classList.toggle("on", !!LG.inp[b.dataset.id]));
+  $("#lg-out").querySelectorAll(".lgout").forEach(b => b.classList.toggle("on", playing && LG.alive && !!LG.out[b.dataset.id]));
+  const lg = $("#lg-log"), html = LG.log.slice(-80).map(e => `<li><span class="t">${e.t.toFixed(1)}s</span> <span class="${e.kind}">${esc(e.text)}</span></li>`).join("");
+  if (lg.dataset.n !== String(LG.log.length)){ lg.innerHTML = html; lg.dataset.n = String(LG.log.length); lg.scrollTop = lg.scrollHeight; }
+  lgChart();
+}
+function lgChart(){
+  const cv = $("#lg-chart"), g = cv.getContext("2d"), W = cv.width, H = cv.height, m = LG.m;
+  g.fillStyle = "#0b1410"; g.fillRect(0,0,W,H);
+  const rows = [...m.inputs.map(x=>({id:x.id, k:"i", col:"#ffd60a"})), ...m.outputs.map(o=>({id:o.id, k:"o", col: o.kind==="mosfet" ? "#ff9f1c" : "#2dd36f"}))];
+  const top = 26, rh = (H - top - 6) / rows.length, L = 86, t1 = Math.max(LG.t, 60), t0 = t1 - 60;
+  const X = t => L + (t - t0) / 60 * (W - L - 6);
+  g.font = "12px Consolas, monospace";
+  g.strokeStyle = "#1d3326"; for (let s=Math.ceil(t0/10)*10; s<=t1; s+=10){ g.beginPath(); g.moveTo(X(s),top); g.lineTo(X(s),H); g.stroke(); g.fillStyle="#5d7a68"; g.fillText(s+"s", X(s)+2, H-2); }
+  // state bands
+  let prev = null, xs = L;
+  const pal = ["#16324f","#3a2f0b","#123d2a","#3b1f2b","#2a2550","#0f3a3a","#40210f"], ids = Object.keys(m.states);
+  const band = (s, a, b) => { g.fillStyle = pal[ids.indexOf(s) % pal.length]; g.fillRect(a, 4, b-a, 18); g.fillStyle = "#cfe8d6";
+    const name = m.states[s].he; if (b - a > g.measureText(name).width + 6){ g.save(); g.direction="rtl"; g.textAlign="center"; g.fillText(name, (a+b)/2, 17); g.restore(); } };
+  for (const h of LG.hist){ if (h.s !== prev){ if (prev) band(prev, xs, X(h.t)); prev = h.s; xs = X(h.t); } }
+  if (prev) band(prev, xs, X(LG.t));
+  rows.forEach((r, k) => {
+    const y0 = top + k*rh, hi = y0 + rh*0.2, lo = y0 + rh*0.8;
+    g.fillStyle = "#9fb7a7"; g.fillText(r.id, 4, y0 + rh*0.6);
+    g.strokeStyle = r.col; g.lineWidth = 1.8; g.beginPath();
+    LG.hist.forEach((h, i) => { const v = (r.k==="i" ? h.i : h.o)[r.id]; const x = X(h.t), y = v ? hi : lo; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.stroke();
+  });
+}
+function setupLogic(){
+  const on = isLogic();
+  $("#logiclab").classList.toggle("hidden", !on); $("#logicinfo").classList.toggle("hidden", !on);
+  $("#scopecard").classList.toggle("hidden", on); $("#analog-side").classList.toggle("hidden", on);
+  if (on) $("#sig").classList.add("hidden");
+  $("#labhint").textContent = on
+    ? "כרטיס בקר: הלוגיקה רצה כאן באותם כללים כמו בקוד שנוצר ל-Nano. החלק החשמלי נבדק בחישוב DC לכל מצב של הכניסות והיציאות (אין סימולציה של המעבד עצמו). לא מחליף בדיקה בשטח."
+    : "המעבדה מדמה את המעגל (MNA, צעד זמן קבוע) עם מודל התנהגותי של NE555. התוצאות קרובות לכרטיס אמיתי, אך לא מחליפות בדיקה במכשירים.";
+  if (!on){ LG.m = null; return; }
+  if (P.logic.error){ $("#lg-state").textContent = "שגיאה בלוגיקה: " + P.logic.error; return; }
+  const m = LG.m = P.logic.machine;
+  // safety rules are parsed on the server; rebuild their ASTs from the verify step's source names
+  m.safety_rules_ast = P.logic.safety_ast || [];
+  $("#lg-in").innerHTML = m.inputs.map(x => `<button class="lgin" data-id="${x.id}"><span class="dot"></span><span><b>${esc(x.he)}</b>
+      <small>${esc(x.terminal)} · ${esc(x.pin)} · ${x.wiring === "NC" ? "NC (כבל קטוע = אירוע)" : "NO"}</small></span></button>`).join("");
+  $("#lg-out").innerHTML = m.outputs.map(o => `<div class="lgout ${o.kind==="mosfet"?"lamp":""}" data-id="${o.id}"><span class="dot"></span><span><b>${esc(o.he)}</b>
+      <small>${esc(o.terminal)} · D${esc(o.pin)}</small></span></div>`).join("");
+  $("#lg-in").querySelectorAll(".lgin").forEach(b => b.onclick = () => {
+    if (!playing || !LG.alive){ $("#lg-state").classList.add("dead"); return; }
+    const id = b.dataset.id; LG.sc = null; lgSetInput(id, !LG.inp[id]);
+    if (id === "BUTTON" && LG.inp[id]) LG.events.push([LG.t + 0.5, id, false]);
+    lgStaticSoon(); lgRender();
+  });
+  $("#lg-sc").innerHTML = (m.scenarios || []).map((sc, i) => `<button class="ghost" data-i="${i}">▶ ${esc(sc.he)}</button>`).join("");
+  $("#lg-sc").querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (!playing || !LG.alive){ $("#lg-sc-msg").textContent = "הפעל קודם את הספק."; return; }
+    const sc = m.scenarios[+b.dataset.i];
+    lgReset(); LG.sc = sc; LG.events = sc.events.map(e => [...e]).sort((a,b)=>a[0]-b[0]);
+    $("#lg-sc-msg").textContent = `מריץ: ${sc.he}. צפוי: ${sc.expect_he || ""}`;
+  });
+  $("#lg-reset").onclick = () => { lgReset(); lgStaticSoon(); };
+  const v = P.logic.verify;
+  $("#lg-verify").innerHTML = (v.ok ? `<div class="w good">✔ הלוגיקה עברה את כל הבדיקות.</div>` : `<div class="w danger">✖ הלוגיקה נכשלה בחלק מהבדיקות.</div>`) +
+    `<p>כללי בטיחות: ${(m.safety_rules||[]).map(r=>esc(r.he)).join(" · ")}</p>` +
+    `<table><tr><th></th><th>תרחיש</th><th>צפוי</th><th>מצב בסוף</th></tr>` +
+    v.scenarios.map(r => `<tr><td>${r.ok?"✅":"❌"}</td><td>${esc(r.he)}</td><td>${esc(r.expect)}</td><td>${esc(r.final_he)}</td></tr>`).join("") + `</table>` +
+    `<p class="muted">${v.random_runs} ריצות אקראיות של כל הכניסות: ${v.n_violation_runs ? `<b class="bad">${v.n_violation_runs} עם הפרת בטיחות</b>` : "אין הפרת בטיחות"}; ` +
+    `${v.stuck_runs ? `<b class="bad">${v.stuck_runs} לא חזרו למנוחה</b>` : "כולן חזרו למצב המנוחה"} תוך ${v.settle_s} שניות מהרגע שהכניסות נרגעו.</p>`;
+  $("#lg-states").innerHTML = `<table><tr><th>מצב</th><th>יציאות</th><th>מעברים</th></tr>` + Object.entries(m.states).map(([sid, st]) => {
+      const outs = [...Object.entries(st.steady||{}).map(([o,md]) => `${o}: ${md==="flash"?"מהבהב":"דולק"}`), ...(st.pulse||[]).map(([o,p]) => `${o}: פולס ${m.params[p].v}s`)];
+      return `<tr><td><b>${esc(st.he)}</b><div class="mono muted">${sid}</div></td><td>${esc(outs.join(", ") || "הכול כבוי")}</td><td>` +
+        st.go.map(g => `<span class="mono">${esc(g.cond)}</span> ← <b>${esc(m.states[g.to].he)}</b>`).join("<br>") + `</td></tr>`; }).join("") + `</table>` +
+    `<p class="muted">פרמטרים: ${Object.entries(m.params).map(([k,p]) => `${esc(p.he)} = ${p.v}${p.unit ? " " + p.unit : ""}`).join(" · ")}</p>`;
+  $("#lg-code").textContent = P.logic.firmware;
+  $("#lg-dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([P.logic.firmware], {type:"text/plain"}));
+    a.download = P.name + ".ino"; a.click(); };
+  LG.state = m.initial; LG.inp = {}; m.inputs.forEach(x => LG.inp[x.id] = false); LG.out = {}; LG.log = []; LG.hist = []; LG.t = 0; LG.ts = 0;
+  lgRender();
+}

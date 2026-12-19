@@ -19,9 +19,11 @@ from .geometry import Board
 from .sim import simulate
 
 KIND_EN = {"resistor": "Resistor", "capacitor": "Capacitor (ceramic)", "led": "LED", "diode": "Diode", "npn": "NPN transistor",
-           "ne555": "NE555 timer", "regulator": "AMS1117 regulator", "connector": "Pin header"}
+           "ne555": "NE555 timer", "regulator": "AMS1117 regulator", "connector": "Pin header",
+           "opto": "PC817 optocoupler", "mosfet": "N-MOSFET", "nano": "Arduino Nano socket"}
 KIND_HE = {"resistor": "נגד", "capacitor": "קבל קרמי", "led": "לד", "diode": "דיודה", "npn": "טרנזיסטור NPN",
-           "ne555": "טיימר NE555", "regulator": "מייצב AMS1117", "connector": "מחבר פינים"}
+           "ne555": "טיימר NE555", "regulator": "מייצב AMS1117", "connector": "מחבר פינים",
+           "opto": "מצמד אופטי PC817", "mosfet": "MOSFET N", "nano": "שקע ל-Arduino Nano"}
 JLC_FILL, HAND_FILL, RED = "#d6e6fb", "#fbdcb4", "#d0021b"
 
 
@@ -44,6 +46,13 @@ def orientation(p, c) -> tuple[str, str]:
         return ("Pin 1 (dot/notch on chip) at the red dot", "פין 1 (נקודה או חריץ על השבב) ליד הנקודה האדומה")
     if p.kind in ("npn", "regulator"):
         return ("Fits one way only (pin 1 at the red dot)", "נכנס רק בכיוון אחד (פין 1 ליד הנקודה האדומה)")
+    if p.kind == "opto":
+        return ("Pin 1 (dot on the body) at the red dot", "פין 1 (נקודה על גוף הרכיב) ליד הנקודה האדומה")
+    if p.kind == "mosfet":
+        return ("Fits one way only (pin 1 = gate at the red dot)", "נכנס רק בכיוון אחד (פין 1 = Gate ליד הנקודה האדומה)")
+    if p.kind == "nano":
+        return ("Two 15-pin female headers. Insert the Nano with its VIN pin on the VIN mark (red)",
+                "שני פסי שקע של 15 פינים. ה-Nano נכנס כשהפין VIN שלו על הסימון VIN (אדום). הפוך = Nano שרוף")
     if p.kind == "connector":
         names = ", ".join(f"{k}={v}" for k, v in p.pin_names.items() if v)
         sup = c.supply
@@ -64,7 +73,7 @@ def value_en(p) -> str:
 
 def load_note(c) -> tuple[str, str] | None:
     L = (c.lab or {}).get("load")
-    if not L:
+    if not L or c.logic:
         return None
     conn = lambda n: {r for r, _ in c.nets.get(n, []) if c.part(r).kind == "connector"} - {c.supply["connector"]}
     both = conn(L.get("pos")) & conn(L.get("neg"))
@@ -127,7 +136,13 @@ def bench_data(c) -> dict:
     sup = c.supply
     lab = c.lab or {}
     cases = []
-    if lab.get("signal"):
+    from .ctrl import electrical, is_controller
+    if is_controller(c):
+        v = sup["default_v"]
+        cases.append(("idle", "Nano בשקע, כניסות פתוחות", "idle, inputs open", electrical(c, v, sensor_ma=0, lamp_ma=0)))
+        cases.append(("in_on", "כל כניסה מגושרת: פין +12V לפין SIG", "inputs bridged +12V-SIG",
+                      electrical(c, v, inputs_on=True, sensor_ma=0, lamp_ma=0)))
+    elif lab.get("signal"):
         s = lab["signal"]
         cases.append(("in_high", f"כניסה {s['connector']}.{s['pos']} מחוברת ל-{s.get('amp', 5):g}V", "input HIGH",
                       simulate(c, sup["default_v"], signal={"kind": "dc"}, max_points=400)))
@@ -165,7 +180,16 @@ def drawing(board: Board) -> list[tuple]:
             lw = p.footprint.body[0] / 2
             sx = _pad1_side(p) * lw
             ops.append(("line", [p.local_to_world(sx, -p.footprint.body[1] / 2), p.local_to_world(sx, p.footprint.body[1] / 2)], RED, 0.35))
-        elif p.kind in ("ne555", "npn", "regulator"):
+        elif p.kind == "nano":
+            for pad in p.footprint.pads:
+                x, y, w, h = p.pad_world(pad)
+                nm = p.pin_names.get(pad.name, "")
+                if nm in ("VIN", "GND", "5V", "D12", "D13", "A0", "D1/TX"):
+                    inward = 1 if y < p.y else -1
+                    ops.append(("text", x, y + inward * 2.2, nm, 0.9, RED if nm == "VIN" else "#000000", "middle"))
+                if nm == "VIN":
+                    ops.append(("rect", x - w / 2 - 0.2, y - h / 2 - 0.2, w + 0.4, h + 0.4, RED, 0.15, None))
+        elif p.kind in ("ne555", "npn", "regulator", "opto", "mosfet"):
             pad = next(pd for pd in p.footprint.pads if pd.name == "1")
             x, y, w, h = p.pad_world(pad)
             ops.append(("circle", x, y, max(w, h) / 2 + 0.35, RED, 0.15, None))
@@ -451,6 +475,21 @@ def assembly_pdf(board: Board, bench: dict | None = None) -> bytes:
     y = _para(pdf, 40, y, "A swing such as 0.0-7.2 V means the net switches; a multimeter shows a changing or average value. "
               "Simulated values: real parts differ by their tolerance (resistors 1%, capacitors 10-20%, LED Vf). "
               "J1.1 = pin 1 of J1. Full Hebrew guide with troubleshooting: GUIDE_" + c.name + "_he.html.", 8, col="#555555")
+    if c.logic:
+        pdf.new_page()
+        y = H - 50
+        pdf.text(40, y, "Inputs and outputs (field wiring)", 14, True)
+        y -= 14
+        rows = [[d, t, pins, en, pin, w] for d, t, pins, _, en, pin, w in io_rows(c)]
+        y = _table(pdf, y, ["Dir", "Terminal", "Pins", "Meaning", "Nano", "Type"], rows, [30, 50, 110, 220, 40, 65])
+        for ln in ("3-wire PNP 12 V proximity sensor: brown = pin 1 (+12V), blue = pin 3 (GND), black = pin 2 (SIG).",
+                   "Dry contact (LPR relay, loop detector, button, photocell): between pin 1 (+12V) and pin 2 (SIG).",
+                   "NC input: open contact or a cut cable reads as the event (fail-safe).",
+                   "OPEN/CLOSE: isolated opto contact, max 35 V, at least 5 mA. Connect in place of the barrier controller's push button. "
+                   "Never 230 V, never a relay coil.",
+                   "The barrier's safety photocell must ALSO be wired to the barrier controller's own safety input.",
+                   f"Firmware: firmware/{c.name}/{c.name}.ino (Arduino IDE, board Arduino Nano, ATmega328P)."):
+            y = _para(pdf, 40, y, ln, 9) - 3
     return pdf.build()
 
 
@@ -462,6 +501,80 @@ def _fmt_v(v):
     if v["max"] - v["min"] < 0.05:
         return f"{v['avg']:.2f} V"
     return f"{v['min']:.2f} - {v['max']:.2f} V (avg {v['avg']:.2f})"
+
+
+# ------------------------------------------------------------------ controller logic (I/O, states, scenarios)
+def io_rows(c):
+    """[(direction, terminal, pins text, meaning he, meaning en, mcu pin, wiring)] for a controller board."""
+    m = c.logic or {}
+    rows = []
+    for x in m.get("inputs", []):
+        p = c.part(x["terminal"])
+        pins = ", ".join(f"{k}={v}" for k, v in p.pin_names.items() if v)
+        rows.append(("IN", x["terminal"], pins, x["he"], x["desc_en"], x["pin"], x["wiring"]))
+    for o in m.get("outputs", []):
+        p = c.part(o["terminal"])
+        pins = ", ".join(f"{k}={v}" for k, v in p.pin_names.items() if v)
+        rows.append(("OUT", o["terminal"], pins, o["he"], o["desc_en"], ("D" + o["pin"]), o["kind"]))
+    return rows
+
+
+def logic_html(c) -> str:
+    if not c.logic:
+        return ""
+    from . import logic as L
+    e = html.escape
+    try:
+        cm = L.compile_machine(c.logic)
+        ver = L.verify(cm)
+    except L.ExprError as err:
+        return f"<h2>8. לוגיקה</h2><div class='danger'>הלוגיקה לא תקינה: {e(str(err))}</div>"
+    m = c.logic
+    io = "".join(f"<tr><td>{'כניסה' if d == 'IN' else 'יציאה'}</td><td class='m'><b>{e(t)}</b></td><td class='m'>{e(pins)}</td>"
+                 f"<td>{e(he)}</td><td class='m'>{e(pin)}</td><td>{e(w)}</td></tr>" for d, t, pins, he, _, pin, w in io_rows(c))
+    wiring = "".join(f"<li><b class='m'>{e(x['terminal'])}</b> {e(x['he'])}: {e(x['desc'])}.</li>" for x in m["inputs"] + m["outputs"])
+    prm = "".join(f"<tr><td>{e(v['he'])}</td><td class='m'>{e(k)}</td><td class='m'>{v['v']:g} {e(v.get('unit', ''))}</td></tr>"
+                  for k, v in m["params"].items())
+    st = ""
+    for sid, s_ in cm["states"].items():
+        outs = [f"{o}: {'מהבהב' if md == 'flash' else 'דולק'}" for o, md in s_.get("steady", {}).items()]
+        outs += [f"{o}: פולס {m['params'][pr]['v']:g}s" for o, pr in s_.get("pulse", [])]
+        go = "<br>".join(f"<span class='m'>{e(g['cond'])}</span> ← <b>{e(cm['states'][g['to']]['he'])}</b> ({e(g['reason'])})" for g in s_["go"])
+        st += (f"<tr><td><b>{e(s_['he'])}</b><div class='muted m'>{e(sid)}</div></td><td>{e(s_.get('desc', ''))}</td>"
+               f"<td>{e(', '.join(outs) or 'הכול כבוי')}</td><td>{go}</td></tr>")
+    sc = "".join(f"<tr><td>{'✅' if r['ok'] else '❌'}</td><td><b>{e(r['he'])}</b></td><td>{e(r['expect'])}</td>"
+                 f"<td>{e(r['final_he'])}</td></tr>" for r in ver["scenarios"])
+    rules = "".join(f"<li>{e(r['he'])}</li>" for r in m.get("safety_rules", []))
+    return f"""
+<h2>8. כניסות, יציאות ולוגיקה</h2>
+<table><tr><th>כיוון</th><th>מחבר</th><th>פינים</th><th>משמעות</th><th>פין ב-Nano</th><th>חיווט</th></tr>{io}</table>
+<p class="muted">NO = מגע פתוח במנוחה, נסגר באירוע. NC = סגור במנוחה: מגע פתוח <b>או כבל קטוע</b> נקראים כאירוע (כשל בטוח).</p>
+<h3>חיבור בשטח</h3>
+<ul>
+<li><b>חיישן קרבה 3 חוטים PNP ‏12V</b>: חום ← פין 1 (+12V), כחול ← פין 3 (GND), שחור (אות) ← פין 2 (SIG). חיישן NPN לא מתאים לכניסות האלה.</li>
+<li><b>מגע יבש</b> (ממסר של מצלמת LPR, גלאי לולאה, לחצן, תא בטיחות): בין פין 1 (+12V) לפין 2 (SIG). פין 3 לא בשימוש.</li>
+<li><b>יציאות OPEN/CLOSE</b>: מגע מבודד בין COM ליציאה. מחברים במקום לחצן OPEN / CLOSE של בקר המחסום, COM לצד ה-COM של הבקר. עד 35V ו-5mA לפחות. לא לסליל ממסר ולא ל-230V.</li>
+<li><b>נורה</b>: נורת LED ‏12V עד 0.5A בין + ל-−.</li>
+{wiring}
+</ul>
+<h3>פרמטרים</h3>
+<table><tr><th>פרמטר</th><th>שם בקוד</th><th>ערך</th></tr>{prm}</table>
+<h3>מצבים ומעברים</h3>
+<table><tr><th>מצב</th><th>מה קורה</th><th>יציאות</th><th>מעברים (תנאי ← מצב הבא)</th></tr>{st}</table>
+<h3>אימות אוטומטי</h3>
+<p>כללי בטיחות שנבדקו:</p><ul>{rules}</ul>
+<table><tr><th></th><th>תרחיש</th><th>מה צריך לקרות</th><th>מצב בסוף</th></tr>{sc}</table>
+<p>{ver['random_runs']} ריצות אקראיות של כל הכניסות: {'אין אף הפרה של כלל בטיחות' if not ver['n_violation_runs'] else f"<b>{ver['n_violation_runs']} ריצות עם הפרה</b>"},
+{'וכולן חזרו למצב סגור כשהכניסות נרגעו' if not ver['stuck_runs'] else f"<b>{ver['stuck_runs']} ריצות לא חזרו למנוחה</b>"}.</p>
+<p class="muted">האימות בודק את הלוגיקה בסימולציה, לא את המחסום ולא את החיישנים בפועל. לפני שימוש עם רכבים ואנשים: בדיקה בשטח של כל תרחיש, ובפרט של תא הבטיחות.</p>
+<h3>העלאת הקוד ל-Nano</h3>
+<ol>
+<li>התקן Arduino IDE. פתח את <span class="m">firmware/{e(c.name)}/{e(c.name)}.ino</span> מהחבילה.</li>
+<li>Tools ← Board: <b>Arduino Nano</b>, Processor: <b>ATmega328P</b> (בחיקויים זולים: <b>Old Bootloader</b>), Port: היציאה של ה-Nano.</li>
+<li>Upload. אחרי ההעלאה: Serial Monitor ב-9600. כל מעבר מצב מודפס עם הסיבה.</li>
+<li>הכנס את ה-Nano לשקע לפי הכיתוב: פין VIN של ה-Nano על VIN בכרטיס, GND על GND. הפוך = Nano שרוף.</li>
+<li>בדיקה בלי מחסום: גשר כל כניסה (פין 1 לפין 2) ובדוק במודד את מגע היציאה ואת הנורה, לפי טבלת התרחישים.</li>
+</ol>"""
 
 
 # ------------------------------------------------------------------ Hebrew HTML guide
@@ -552,7 +665,7 @@ def guide_html(board: Board, bench: dict | None = None, drc: dict | None = None)
     rcheck = (f"צריך להראות בערך <b class='m'>{_fmt_ohm(r)}</b> (רק הנגדים נספרים). קריאה נמוכה מ-10Ω היא קצר: אל תחבר מתח."
               if r else "אין מסלול דרך נגדים, ולכן המודד יראה OL או ערך שעולה לאט (הקבלים נטענים). קריאה של 0Ω היא קצר: אל תחבר מתח.")
     sig = ""
-    if c.lab.get("signal"):
+    if c.lab.get("signal", {}).get("connector"):
         s = c.lab["signal"]
         sig = (f"<li>הכניסה <b class='m'>{e(s['connector'])}.{e(s['pos'])}</b>: לבדיקה, חבר אותה פעם ל-{s.get('amp', 5):g}V "
                f"(דרך היציאה של המיקרו-בקר, או ישירות מהספק אם הוא {s.get('amp', 5):g}V) ופעם ל-GND. אל תשאיר אותה צפה בזמן המדידה.</li>")
@@ -623,5 +736,6 @@ ol li,ul li{{margin-bottom:6px}} .muted{{color:#5d6b62;font-size:12.5px}}
 
 <h2>7. אם משהו לא עובד</h2>
 <table><tr><th>מה רואים</th><th>סיבה סבירה</th><th>מה לבדוק</th></tr>{trouble}</table>
+{logic_html(c)}
 <p class="muted">נוצר ב-PCBForge. המדריך מבוסס על התכנון ועל הסימולציה, ואינו מחליף שיקול דעת ובדיקה זהירה.</p>
 </body></html>"""

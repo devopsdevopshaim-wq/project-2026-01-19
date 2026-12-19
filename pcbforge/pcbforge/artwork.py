@@ -18,6 +18,11 @@ def silk_lines(c: Circuit):
             if p.kind in ("ne555", "npn", "regulator"):
                 pts = [(-1.4, -hh), (1.4, -hh), (1.4, hh), (-1.4, hh), (-1.4, -hh)]
             lines.append([p.local_to_world(x, y) for x, y in pts])
+        if p.kind in ("opto", "mosfet"):
+            pad = next(pd for pd in p.footprint.pads if pd.name == "1")
+            x, y, w, h = p.pad_world(pad)
+            lx, ly = p.local_to_world(pad.x * 0.55, pad.y + (0.0 if p.kind == "opto" else 0.0))
+            lines.append(_circle(lx, ly, 0.3))
         if p.kind == "ne555":
             # pin-1 dot inside the body outline
             mx, my = {"ne555": (-0.8, 1.8), "npn": (-0.2, 1.0), "regulator": (-1.0, 2.6)}[p.kind]
@@ -31,6 +36,17 @@ def silk_lines(c: Circuit):
         tx, ty = _label_pos(p)
         lines += text_strokes(p.ref, tx, ty, 0.9)
     for p in c.parts:
+        if p.kind == "nano":
+            # every socket pin labelled inside the outline, so the module goes in the right way round
+            for pad in p.footprint.pads:
+                txt = NANO_SHORT.get(p.pin_names.get(pad.name, ""), p.pin_names.get(pad.name, ""))[:4]
+                x, y, w, h = p.pad_world(pad)
+                inward = 1 if y < p.y else -1
+                if p.rot % 180 == 90:
+                    lines += text_strokes(txt, x, y + inward * 2.0 - 0.3, 0.6)
+                else:
+                    lines += text_strokes(txt, x - inward * 2.6, y - 0.3, 0.6)
+            continue
         if p.kind != "connector":
             continue
         for pad in p.footprint.pads:
@@ -38,6 +54,11 @@ def silk_lines(c: Circuit):
             if not txt:
                 continue
             x, y, w, h = p.pad_world(pad)
+            if p.rot % 180 == 90 and p.params.get("terminal"):
+                # pins in a row: label under (bottom edge) or over (top edge) each pad
+                below = -1 if p.y > c.board_h / 2 else 1
+                lines += text_strokes(txt, x, y + (-(h / 2) - 1.4 if below < 0 else h / 2 + 0.6), 0.8)
+                continue
             dx = 1.3 + 0.42 * len(txt)
             side = 1 if p.x < c.board_w / 2 else -1
             lines += text_strokes(txt, x + side * dx, y - 0.4, 0.8)
@@ -46,6 +67,9 @@ def silk_lines(c: Circuit):
     lines += text_strokes(title, c.board_w / 2, c.board_h - 1.9, size)
     lines += text_strokes("PCBFORGE", c.board_w / 2, 0.9, min(0.7, (c.board_w - 4) / 7))
     return lines
+
+
+NANO_SHORT = {"D1/TX": "TX", "D0/RX": "RX", "AREF": "REF"}
 
 
 def _circle(x, y, r, n=12):

@@ -66,6 +66,7 @@ Board: {w} x {h} mm, 2 layers, 1.6 mm FR-4, HASL, green mask, white silk.
 6. Verify each LCSC part number is in stock before paying.
 7. ASSEMBLY_{name}.pdf: assembly drawing, parts with orientation, first power-up voltages.
    GUIDE_{name}_he.html: full step-by-step guide in Hebrew (open in a browser, prints to PDF).
+8. Controller boards only: firmware/{name}/{name}.ino = Arduino Nano code (Arduino IDE -> Upload).
 
 Design rules used: trace {tw} mm (power {pw} mm), clearance {cl} mm, via {vd}/{vh} mm.
 """
@@ -91,6 +92,9 @@ def fab_zip(board: Board, drc: dict, rules: Rules | None = None) -> bytes:
         bench = bench_data(c)
         z.writestr(f"ASSEMBLY_{c.name}.pdf", assembly_pdf(board, bench))
         z.writestr(f"GUIDE_{c.name}_he.html", guide_html(board, bench, drc))
+        if c.logic:
+            from .logic import arduino, compile_machine
+            z.writestr(f"firmware/{c.name}/{c.name}.ino", arduino(compile_machine(c.logic), c.name))
         z.writestr("README.txt", README.format(title=c.name, name=c.name, w=c.board_w, h=c.board_h, hand=hand,
                                                tw=R.trace_w, pw=R.power_trace_w, cl=R.clearance,
                                                vd=R.via_dia, vh=R.via_drill))

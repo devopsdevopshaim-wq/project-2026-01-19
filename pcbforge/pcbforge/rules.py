@@ -14,7 +14,7 @@ class Rules:
     grid: float = 0.25
     mask_expansion: float = 0.05
     silk_w: float = 0.15
-    power_nets: tuple = ("VCC", "GND", "VIN", "VOUT", "LOADN")
+    power_nets: tuple = ("VCC", "GND", "VIN", "VOUT", "LOADN", "LAMP")
 
     def width(self, net: str) -> float:
         from .freeform import is_gnd, is_power

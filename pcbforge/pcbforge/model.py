@@ -84,6 +84,8 @@ class Circuit:
     lab: dict = field(default_factory=dict)        # lab bench configuration (probes, signal, load, editable values)
     notes: list = field(default_factory=list)      # design calculations / assumptions, Hebrew
     silk_title: str = ""
+    placed: bool = False                     # True: the template placed every part, skip auto placement
+    logic: dict | None = None                # controller logic (see logic.py) for boards with a microcontroller
 
     def part(self, ref: str) -> Part:
         for p in self.parts:
