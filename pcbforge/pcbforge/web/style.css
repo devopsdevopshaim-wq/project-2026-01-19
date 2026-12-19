@@ -105,3 +105,5 @@ textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;
 .rec small{color:var(--muted)}.rec .src{font-size:11px;color:#6a5acd}
 .cmp td:nth-child(n+2){font-family:Consolas,monospace;direction:ltr;text-align:center}
 .log li{margin-bottom:6px}
+.modal .card.guidecard{width:1040px;max-width:96vw;height:92vh;display:flex;flex-direction:column;gap:8px}
+#guideframe{flex:1;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff}

@@ -57,6 +57,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(store.public_settings())
             if path == "/api/kinds":
                 return self._json(KINDS)
+            if path.startswith("/api/guide/"):
+                from .assembly import guide_html
+                c, board, erc, drc = build(path.rsplit("/", 1)[1])
+                return self._send(200, guide_html(board, None, drc).encode(), "text/html; charset=utf-8")
             if path.startswith("/api/spec/"):
                 return self._json(P.spec_of(path.rsplit("/", 1)[1]))
             if path.startswith("/api/project/"):

@@ -64,6 +64,8 @@ Board: {w} x {h} mm, 2 layers, 1.6 mm FR-4, HASL, green mask, white silk.
 4. Check every part's rotation in JLCPCB's placement preview (especially U1 pin 1 and the LED polarity).
 5. Hand-solder after delivery: {hand}.
 6. Verify each LCSC part number is in stock before paying.
+7. ASSEMBLY_{name}.pdf: assembly drawing, parts with orientation, first power-up voltages.
+   GUIDE_{name}_he.html: full step-by-step guide in Hebrew (open in a browser, prints to PDF).
 
 Design rules used: trace {tw} mm (power {pw} mm), clearance {cl} mm, via {vd}/{vh} mm.
 """
@@ -85,6 +87,10 @@ def fab_zip(board: Board, drc: dict, rules: Rules | None = None) -> bytes:
         z.writestr(f"CPL_{c.name}_JLCPCB.csv", cpl_csv(board))
         z.writestr(f"BOM_{c.name}_full.csv", full_bom_csv(board))
         z.writestr("DRC_report.json", json.dumps(drc, ensure_ascii=False, indent=2))
+        from .assembly import assembly_pdf, bench_data, guide_html
+        bench = bench_data(c)
+        z.writestr(f"ASSEMBLY_{c.name}.pdf", assembly_pdf(board, bench))
+        z.writestr(f"GUIDE_{c.name}_he.html", guide_html(board, bench, drc))
         z.writestr("README.txt", README.format(title=c.name, name=c.name, w=c.board_w, h=c.board_h, hand=hand,
                                                tw=R.trace_w, pw=R.power_trace_w, cl=R.clearance,
                                                vd=R.via_dia, vh=R.via_drill))

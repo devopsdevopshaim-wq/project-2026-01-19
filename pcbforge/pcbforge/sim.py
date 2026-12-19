@@ -141,7 +141,8 @@ def simulate(c: Circuit, v_supply: float | None = None, values: dict | None = No
     probes = lab.get("probes") or [{"id": n, "type": "v", "net": n} for n in idx]
     rec_every = max(1, steps // max_points)
     T, rec = [], {p["id"]: [] for p in probes}
-    stats = {"i_sup_sum": 0.0, "n": 0, "j_peak": {}, "r_peak": {}, "bjt": {}, "reg_p": {}, "reg_drop": {}, "edges": []}
+    stats = {"i_sup_sum": 0.0, "n": 0, "j_peak": {}, "r_peak": {}, "bjt": {}, "reg_p": {}, "reg_drop": {}, "edges": [],
+             "net_v": {}, "i_sup_max": 0.0}
     q555 = {u["ref"]: 1 for u in u555}
     v_prev = np.zeros(N)
     nonconv = 0
@@ -252,6 +253,15 @@ def simulate(c: Circuit, v_supply: float | None = None, values: dict | None = No
         # --- bookkeeping
         i_sup = -v[sources[0]["br"]]
         stats["i_sup_sum"] += i_sup; stats["n"] += 1
+        stats["i_sup_max"] = max(stats["i_sup_max"], i_sup)
+        if k >= steps // 2:   # steady state: per-net min / sum / max for the bench-test table
+            for net, ni in idx.items():
+                x = v[ni]
+                st = stats["net_v"].get(net)
+                if st is None:
+                    stats["net_v"][net] = [x, x, x, 1]
+                else:
+                    st[0] = min(st[0], x); st[1] += x; st[2] = max(st[2], x); st[3] += 1
         jcur = {}
         for d in juncs:
             ii = (V(v, d["a"]) - V(v, d["j"])) / d["rs"]
@@ -377,7 +387,11 @@ def simulate(c: Circuit, v_supply: float | None = None, values: dict | None = No
     led_series = {d["ref"]: rec[p["id"]] for d in juncs if d["kind"] == "led" for p in probes if p.get("ref") == d["ref"]}
     return {"ok": True, "t": T, "series": rec, "probes": probes, "measurements": meas, "warnings": warnings,
             "v_supply": v_supply, "dt": dt, "nonconverged": nonconv, "leds": led_series,
-            "led_peak": {k: round(stats["j_peak"].get(k, 0) * 1000, 3) for k in led_series}}
+            "led_peak": {k: round(stats["j_peak"].get(k, 0) * 1000, 3) for k in led_series},
+            "net_v": {n: {"min": round(a, 3), "avg": round(b / cnt, 3), "max": round(m_, 3)}
+                      for n, (a, b, m_, cnt) in stats["net_v"].items()} | {"GND": {"min": 0.0, "avg": 0.0, "max": 0.0}},
+            "i_sup_avg_ma": round(stats["i_sup_sum"] / max(stats["n"], 1) * 1000, 3),
+            "i_sup_max_ma": round(stats["i_sup_max"] * 1000, 3)}
 
 
 def measurement(res: dict, label_prefix: str):

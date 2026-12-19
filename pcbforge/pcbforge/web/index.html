@@ -182,9 +182,12 @@
         <li><b>BOM_*_JLCPCB.csv</b> – רשימת רכיבים בפורמט ההרכבה של JLCPCB</li>
         <li><b>CPL_*_JLCPCB.csv</b> – מיקום וסיבוב כל רכיב (Pick &amp; Place)</li>
         <li><b>BOM_*_full.csv</b> – רשימה מלאה כולל רכיבים להלחמה ידנית</li>
+        <li><b>ASSEMBLY_*.pdf</b> – שרטוט הרכבה: מיקום כל רכיב, פין 1, קתודות, פלוס ההזנה, טבלת רכיבים ומתחים צפויים בהדלקה ראשונה</li>
+        <li><b>GUIDE_*_he.html</b> – מדריך הרכבה ובדיקה בעברית: הזמנה, בדיקה בעין, הלחמה ידנית, הדלקה ראשונה, פתרון תקלות</li>
         <li><b>DRC_report.json</b>, <b>README.txt</b> – דוח בדיקה והוראות הזמנה</li>
       </ul>
-      <button id="download" class="big">⬇ הורד חבילת ייצור ל-JLCPCB</button>
+      <div class="row gap wrap"><button id="download" class="big">⬇ הורד חבילת ייצור ל-JLCPCB</button>
+        <button id="guide" class="ghost">📄 מדריך הרכבה ובדיקה</button></div>
       <p id="saved" class="muted"></p>
       <h3>איך מזמינים</h3>
       <ol class="steps">
@@ -198,6 +201,10 @@
   </div>
 </section>
 </main>
+<div id="guidebox" class="modal hidden"><div class="card guidecard">
+  <div class="row"><b>מדריך הרכבה ובדיקה</b><span style="margin-inline-start:auto"></span>
+    <button id="guide-print" class="ghost">🖨 הדפס / שמור כ-PDF</button><button id="guide-close" class="ghost">סגור</button></div>
+  <iframe id="guideframe" title="מדריך הרכבה"></iframe></div></div>
 <script src="app.js"></script>
 </body>
 </html>

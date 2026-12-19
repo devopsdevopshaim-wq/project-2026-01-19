@@ -123,6 +123,37 @@ def check_project_import_review_improve():
     assert not bad["ok"]
 
 
+def check_assembly_docs_in_fab_package():
+    import io
+    import re
+    import zipfile
+    z = zipfile.ZipFile(io.BytesIO(P.fabrication("astable555")))
+    names = z.namelist()
+    assert "ASSEMBLY_astable555.pdf" in names and "GUIDE_astable555_he.html" in names
+    pdf = z.read("ASSEMBLY_astable555.pdf")
+    assert pdf.startswith(b"%PDF-1.4") and pdf.rstrip().endswith(b"%%EOF")
+    xref = int(re.search(rb"startxref\n(\d+)", pdf).group(1))
+    assert pdf[xref:xref + 4] == b"xref"            # offsets are right, readers can open it
+    assert b"/Count 2" in pdf                       # drawing + bench-test pages
+    guide = z.read("GUIDE_astable555_he.html").decode()
+    for must in ("שרטוט הרכבה", "הדלקה ראשונה", "J1.1", "VCC", "9.00 V", "<svg"):
+        assert must in guide, must
+
+
+def check_bench_numbers():
+    from pcbforge.assembly import bench_data, dc_resistance
+    c = TEMPLATES["divider"]["fn"](vin=12, vout=3.3)
+    rs = sum(p.params["ohms"] for p in c.parts if p.kind == "resistor")
+    assert abs(dc_resistance(c) - rs) / rs < 1e-6          # divider: R1 + R2 between the supply pins
+    c2 = TEMPLATES["indicator"]["fn"]()
+    assert dc_resistance(c2) is None                        # LED path only: meter shows OL
+    b = bench_data(TEMPLATES["npn_switch"]["fn"](load="relay"))
+    hi = next(r for k, *_, r in b["cases"] if k == "in_high")
+    lo = next(r for k, *_, r in b["cases"] if k == "in_low")
+    assert hi["net_v"]["LOADN"]["avg"] < 0.3 < lo["net_v"]["LOADN"]["avg"]   # load switched on / off
+    assert b["limit_ma"] >= hi["i_sup_max_ma"]
+
+
 class Free(unittest.TestCase):
     """The check_* functions above as unittest tests (CI runs python -m unittest)."""
 

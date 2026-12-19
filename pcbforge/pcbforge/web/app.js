@@ -373,3 +373,8 @@ $("#r-run").onclick = runReview; $("#r-auto").onclick = runAuto; $("#r-apply").o
 const _refreshSettings = refreshSettings;
 refreshSettings = async function(){ await _refreshSettings(); const dis = $("#use-ai").disabled; $("#r-ai").disabled = dis; if (dis) $("#r-ai").checked = false; $("#r-ai-state").textContent = $("#ai-state").textContent; };
 initFree();
+
+// ================= assembly guide =================
+$("#guide").onclick = () => { $("#guideframe").src = "/api/guide/" + DID + "?t=" + Date.now(); $("#guidebox").classList.remove("hidden"); };
+$("#guide-close").onclick = () => $("#guidebox").classList.add("hidden");
+$("#guide-print").onclick = () => $("#guideframe").contentWindow.print();
