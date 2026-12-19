@@ -125,3 +125,4 @@ textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;
 .lglog .in{color:#7a5b00} .lglog .bad{color:var(--danger);font-weight:700}
 pre.code{direction:ltr;text-align:left;max-height:420px;overflow:auto;background:#0b1410;color:#cfe8d6;padding:10px;border-radius:8px;font-size:12px}
 #lg-states table td{vertical-align:top;font-size:13px} #lg-states .mono{font-size:12px}
+.svgbox.wiring{background:#fff;padding:6px;border-radius:8px} .svgbox.wiring svg{width:100%;height:auto}

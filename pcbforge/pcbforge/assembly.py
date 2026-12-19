@@ -235,8 +235,11 @@ def drawing_svg(board: Board, ops=None, px_per_mm=22) -> str:
             out.append(f'<path d="{d}" stroke="{st}" stroke-width="{sw}" fill="none" stroke-linecap="round"/>')
         elif k == "text":
             _, x, y, s, size, col, anchor = op
+            rtl = any("\u0590" <= ch <= "\u05ff" for ch in s)
+            if rtl and anchor != "middle":   # in an rtl text run start/end swap sides
+                anchor = "end" if anchor == "start" else "start"
             out.append(f'<text x="{X(x):.3f}" y="{Y(y) + size * 0.36:.3f}" font-size="{size:.2f}" fill="{col}" '
-                       f'text-anchor="{anchor}">{html.escape(s)}</text>')
+                       f'text-anchor="{anchor}"' + (' direction="rtl" unicode-bidi="embed"' if rtl else "") + f'>{html.escape(s)}</text>')
     out.append("</svg>")
     return "".join(out)
 
@@ -476,6 +479,8 @@ def assembly_pdf(board: Board, bench: dict | None = None) -> bytes:
               "Simulated values: real parts differ by their tolerance (resistors 1%, capacitors 10-20%, LED Vf). "
               "J1.1 = pin 1 of J1. Full Hebrew guide with troubleshooting: GUIDE_" + c.name + "_he.html.", 8, col="#555555")
     if c.logic:
+        from .wiring import wiring_pdf_page
+        wiring_pdf_page(pdf, board)
         pdf.new_page()
         y = H - 50
         pdf.text(40, y, "Inputs and outputs (field wiring)", 14, True)
@@ -519,10 +524,15 @@ def io_rows(c):
     return rows
 
 
-def logic_html(c) -> str:
+def logic_html(c, board=None) -> str:
     if not c.logic:
         return ""
     from . import logic as L
+    from .wiring import wiring_ops, wiring_svg
+    if board is None:
+        from .router import route
+        board = route(c)
+    wnotes = "".join(f"<tr><td><b>{html.escape(t)}</b></td><td>{html.escape(n)}</td></tr>" for t, n in wiring_ops(board, "he")[3])
     e = html.escape
     try:
         cm = L.compile_machine(c.logic)
@@ -547,6 +557,10 @@ def logic_html(c) -> str:
     rules = "".join(f"<li>{e(r['he'])}</li>" for r in m.get("safety_rules", []))
     return f"""
 <h2>8. כניסות, יציאות ולוגיקה</h2>
+<h3>שרטוט חיווט: איך מחברים כל רכיב חיצוני</h3>
+<div class="drawing">{wiring_svg(board)}</div>
+<table><tr><th>מחבר ורכיב</th><th>איך מחברים</th></tr>{wnotes}</table>
+<p class="muted">צבעי החוטים: אדום = +12V, שחור = GND/COM, כתום = אות, חום/שחור/כחול = חוטי החיישן. הקו מגיע בדיוק לפין במהדק.</p>
 <table><tr><th>כיוון</th><th>מחבר</th><th>פינים</th><th>משמעות</th><th>פין ב-Nano</th><th>חיווט</th></tr>{io}</table>
 <p class="muted">NO = מגע פתוח במנוחה, נסגר באירוע. NC = סגור במנוחה: מגע פתוח <b>או כבל קטוע</b> נקראים כאירוע (כשל בטוח).</p>
 <h3>חיבור בשטח</h3>
@@ -736,6 +750,6 @@ ol li,ul li{{margin-bottom:6px}} .muted{{color:#5d6b62;font-size:12.5px}}
 
 <h2>7. אם משהו לא עובד</h2>
 <table><tr><th>מה רואים</th><th>סיבה סבירה</th><th>מה לבדוק</th></tr>{trouble}</table>
-{logic_html(c)}
+{logic_html(c, board)}
 <p class="muted">נוצר ב-PCBForge. המדריך מבוסס על התכנון ועל הסימולציה, ואינו מחליף שיקול דעת ובדיקה זהירה.</p>
 </body></html>"""

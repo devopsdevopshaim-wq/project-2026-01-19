@@ -164,6 +164,13 @@ def build(did: str = "astable555"):
 _logic_cache: dict = {}
 
 
+def _wiring(board):
+    if not board.circuit.logic:
+        return ""
+    from .wiring import wiring_svg
+    return wiring_svg(board)
+
+
 def logic_info(did: str) -> dict | None:
     """Compiled controller logic, its verification and the generated firmware (None for plain circuits)."""
     c = build(did)[0]
@@ -198,7 +205,7 @@ def summary(did: str = "astable555") -> dict:
         "nets": {n: [f"{r}.{pin}" for r, pin in conns] for n, conns in c.nets.items()},
         "erc": erc, "drc": drc, "bom": bom_rows(board), "rules": R.__dict__,
         "svg": {"schematic": c.schematic_svg, "top": board_svg(board, "top", led_id="lab-led"),
-                "bottom": board_svg(board, "bottom")},
+                "bottom": board_svg(board, "bottom"), "wiring": _wiring(board)},
     }
 
 

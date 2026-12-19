@@ -97,6 +97,26 @@ class GateBoard(unittest.TestCase):
         self.assertTrue(z.read("ASSEMBLY_gate.pdf").startswith(b"%PDF"))
 
 
+class Wiring(unittest.TestCase):
+    def test_every_terminal_pin_wired(self):
+        from pcbforge.wiring import wiring_ops, wiring_svg
+        c = gate()
+        b = route(c, Rules())
+        ops, W, H, notes = wiring_ops(b, "he")
+        ends = {(round(o[1], 2), round(o[2], 2)) for o in ops if o[0] == "circle" and o[3] == 0.7}
+        need = [("J1", "1"), ("J1", "2"), ("J2", "1"), ("J2", "2"), ("J2", "3"), ("J3", "1"), ("J3", "2"), ("J4", "1"),
+                ("J4", "2"), ("J4", "3"), ("J5", "1"), ("J5", "2"), ("J6", "1"), ("J6", "2"), ("J7", "1"), ("J7", "2"),
+                ("J8", "1"), ("J8", "2")]
+        for ref, pin in need:
+            p = c.part(ref)
+            x, y, _, _ = p.pad_world(p.pad(pin))
+            self.assertIn((round(x + 56.0, 2), round(y + 48.0, 2)), ends, f"{ref}.{pin} has no wire")
+        self.assertEqual(len(notes), 7)
+        svg = wiring_svg(b)
+        self.assertIn("חיישן קרבה", svg)
+        self.assertIn('direction="rtl"', svg)
+
+
 class Describe(unittest.TestCase):
     def test_gate_texts(self):
         r = parse("כאשר רכב מתקרב לשער אז תזהה על ידי חיישן קרבה שמשהו מתקרב")

@@ -554,6 +554,7 @@ function setupLogic(){
         st.go.map(g => `<span class="mono">${esc(g.cond)}</span> ← <b>${esc(m.states[g.to].he)}</b>`).join("<br>") + `</td></tr>`; }).join("") + `</table>` +
     `<p class="muted">פרמטרים: ${Object.entries(m.params).map(([k,p]) => `${esc(p.he)} = ${p.v}${p.unit ? " " + p.unit : ""}`).join(" · ")}</p>`;
   $("#lg-code").textContent = P.logic.firmware;
+  $("#lg-wiring").innerHTML = P.svg.wiring || "";
   $("#lg-dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([P.logic.firmware], {type:"text/plain"}));
     a.download = P.name + ".ino"; a.click(); };
   LG.state = m.initial; LG.inp = {}; m.inputs.forEach(x => LG.inp[x.id] = false); LG.out = {}; LG.log = []; LG.hist = []; LG.t = 0; LG.ts = 0;

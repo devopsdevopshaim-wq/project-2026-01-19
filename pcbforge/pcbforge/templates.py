@@ -235,21 +235,21 @@ def divider(vin: float = 12.0, vout: float = 3.3) -> Circuit:
 
 # ---------------------------------------------------------------- gate / parking barrier controller
 GATE_INPUTS = [
-    {"id": "VEHICLE", "he": "רכב מתקרב (חיישן קרבה / לולאה)", "pin": "A3", "wiring": "NO",
+    {"id": "VEHICLE", "he": "רכב מתקרב (חיישן קרבה / לולאה)", "pin": "A3", "wiring": "NO", "device": "pnp",
      "desc": "חיישן קרבה 3 חוטים PNP ‏12V, או מגע יבש של גלאי לולאה", "desc_en": "vehicle presence: PNP proximity sensor or loop detector contact"},
-    {"id": "AUTH", "he": "אישור כניסה (מצלמת LPR / שלט / קורא כרטיסים)", "pin": "A2", "wiring": "NO",
+    {"id": "AUTH", "he": "אישור כניסה (מצלמת LPR / שלט / קורא כרטיסים)", "pin": "A2", "wiring": "NO", "device": "relay_out",
      "desc": "מגע יבש (ממסר) מהמצלמה או מהקורא: נסגר כשהרכב מורשה", "desc_en": "access granted: relay contact from LPR camera / remote / card reader"},
-    {"id": "BLOCKED", "he": "מכשול מתחת לזרוע (תא פוטואלקטרי)", "pin": "A1", "wiring": "NC",
+    {"id": "BLOCKED", "he": "מכשול מתחת לזרוע (תא פוטואלקטרי)", "pin": "A1", "wiring": "NC", "device": "photocell",
      "desc": "מגע NC של תא בטיחות: פתוח = קרן חסומה. כבל קטוע נקרא כחסימה (בטוח)", "desc_en": "safety photocell NC contact (open = beam blocked; a cut cable reads as blocked)"},
-    {"id": "BUTTON", "he": "לחצן פתיחה ידני", "pin": "A0", "wiring": "NO",
+    {"id": "BUTTON", "he": "לחצן פתיחה ידני", "pin": "A0", "wiring": "NO", "device": "button",
      "desc": "לחצן NO בעמדת השומר", "desc_en": "manual open push button (NO)"},
 ]
 GATE_OUTPUTS = [
-    {"id": "OPEN", "he": "פקודת פתיחה למחסום", "pin": "5", "kind": "opto",
+    {"id": "OPEN", "he": "פקודת פתיחה למחסום", "pin": "5", "kind": "opto", "device": "barrier",
      "desc": "מגע מבודד (אופטו) לכניסת OPEN של בקר המחסום", "desc_en": "isolated contact to the barrier controller OPEN input"},
-    {"id": "CLOSE", "he": "פקודת סגירה למחסום", "pin": "6", "kind": "opto",
+    {"id": "CLOSE", "he": "פקודת סגירה למחסום", "pin": "6", "kind": "opto", "device": "barrier",
      "desc": "מגע מבודד (אופטו) לכניסת CLOSE של בקר המחסום", "desc_en": "isolated contact to the barrier controller CLOSE input"},
-    {"id": "LAMP", "he": "נורת אזהרה מהבהבת", "pin": "9", "kind": "mosfet",
+    {"id": "LAMP", "he": "נורת אזהרה מהבהבת", "pin": "9", "kind": "mosfet", "device": "lamp",
      "desc": "‏12V עד 0.5A לנורת LED מהבהבת או לרמזור", "desc_en": "12 V warning lamp / traffic light, up to 0.5 A"},
 ]
 
