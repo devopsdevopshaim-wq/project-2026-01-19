@@ -6,7 +6,7 @@ Site: https://devopsdevopshaim-wq.github.io/project-2026-01-19/
 
 ## 🏠 Crispin Software Home – קריספין, בית לתוכנה
 
-תוכנת Windows (Electron) בסגנון מתקין של Adobe: בוחרים מרשימה של 123 תוכנות, ביניהן 63 שלך מ-GitHub ו-60 כלים מומלצים למפתחים, והן מותקנות בשקט דרך winget, עם הורדה ישירה כגיבוי. עברית ואנגלית, ערכה כהה ובהירה, ו-Setup.exe אחד שנבנה ב-GitHub Actions.
+תוכנת Windows (Electron) בסגנון מתקין של Adobe: בוחרים מרשימה של 118 תוכנות, ביניהן 58 שלך מ-GitHub ו-60 כלים מומלצים למפתחים, והן מותקנות בשקט דרך winget, עם הורדה ישירה כגיבוי. עברית ואנגלית, ערכה כהה ובהירה, ו-Setup.exe אחד שנבנה ב-GitHub Actions.
 **[הורדה (Setup.exe)](https://github.com/devopsdevopshaim-wq/project-2026-01-19/releases/download/crispin-latest/Crispin-Software-Home-Setup.exe)** · פרטים, הרצה, בנייה והוספת תוכנות: [`crispin/README.md`](crispin/README.md).
 
 ## 🛋️ ARCHI Studio – עיצוב פנים, תלת־ממד והדמיות AI

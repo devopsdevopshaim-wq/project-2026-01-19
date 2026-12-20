@@ -990,10 +990,10 @@
     "semantic_hash": "9e3d77c851188e9dc12478395e36c3e4"
   },
   "README.md": {
-    "mtime": 1797587343.2543209,
-    "seen": 1797589260.2154427,
-    "ast_hash": "6e1cdd03fcfb35962d15059453c9bdce",
-    "semantic_hash": "6e1cdd03fcfb35962d15059453c9bdce"
+    "mtime": 1797787508.1062107,
+    "seen": 1797787552.4854498,
+    "ast_hash": "68568a9848770230c3f8dbc8a97f560f",
+    "semantic_hash": ""
   },
   "campus/README.md": {
     "mtime": 1797587343.2544467,
@@ -6066,15 +6066,15 @@
     "semantic_hash": ""
   },
   ".github/workflows/crispin-build.yml": {
-    "mtime": 1797589194.5107386,
-    "seen": 1797589260.214861,
-    "ast_hash": "33a6ce607681dff58b6407ab33a283d7",
+    "mtime": 1797708095.7990446,
+    "seen": 1797787552.4849172,
+    "ast_hash": "899724ac231f2d7c98e62b678ab58091",
     "semantic_hash": ""
   },
   "crispin/data/catalog.json": {
-    "mtime": 1797588438.1216338,
-    "seen": 1797589260.2150152,
-    "ast_hash": "e1e403c6579a15a4d3c5a75a75a6c7dd",
+    "mtime": 1797787495.2233202,
+    "seen": 1797787552.4850726,
+    "ast_hash": "0132e45de02bbcb391fcfa4338a9523c",
     "semantic_hash": ""
   },
   "crispin/data/inventory.json": {
@@ -6234,9 +6234,9 @@
     "semantic_hash": ""
   },
   "crispin/tests/catalog.test.mjs": {
-    "mtime": 1797589100.8434803,
-    "seen": 1797589260.2150416,
-    "ast_hash": "7df7a5fd46ea61dee946369f24bb207c",
+    "mtime": 1797787495.199778,
+    "seen": 1797787552.485099,
+    "ast_hash": "346c0f1eec4d2af5440cacfe7cf35102",
     "semantic_hash": ""
   },
   "crispin/tests/winget.test.mjs": {
@@ -6246,15 +6246,15 @@
     "semantic_hash": ""
   },
   "crispin/tools/build-brand.mjs": {
-    "mtime": 1797588563.948405,
-    "seen": 1797589260.2150433,
-    "ast_hash": "db5aba72f70be8c1bab8f85e7c6aaa9f",
+    "mtime": 1797589400.1875114,
+    "seen": 1797787552.4851012,
+    "ast_hash": "241ff356ceb39dd173afa24a3ad483ca",
     "semantic_hash": ""
   },
   "crispin/tools/build-catalog.mjs": {
-    "mtime": 1797588411.529635,
-    "seen": 1797589260.2150443,
-    "ast_hash": "eec930375de7448ea03d14149de09de4",
+    "mtime": 1797787495.1996155,
+    "seen": 1797787552.4851022,
+    "ast_hash": "7738187a0a9ab75de7ddfe05fb9af21b",
     "semantic_hash": ""
   },
   "crispin/tools/essentials.json": {
@@ -6288,9 +6288,9 @@
     "semantic_hash": ""
   },
   "crispin/README.md": {
-    "mtime": 1797589234.817598,
-    "seen": 1797589260.2154446,
-    "ast_hash": "6d409de429881fb785d5d6bea5b06920",
+    "mtime": 1797787508.1044436,
+    "seen": 1797787552.4854515,
+    "ast_hash": "dfe031eed97698bea7e07c468e157f0a",
     "semantic_hash": ""
   },
   "crispin/index.html": {

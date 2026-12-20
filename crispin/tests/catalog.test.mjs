@@ -82,3 +82,11 @@ test('custom programs: validation and persistence', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('the personal lotto and Toto sites are not offered for installation', () => {
+  assert.ok(!catalog.categories.some((c) => c.id === 'lotto'));
+  for (const p of catalog.programs) {
+    assert.notEqual(p.category, 'lotto', p.id);
+    assert.doesNotMatch(`${p.id} ${p.name}`, /lotto|toto|לוטו|טוטו/i, p.id);
+  }
+});

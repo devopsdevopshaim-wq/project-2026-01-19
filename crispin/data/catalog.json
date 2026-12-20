@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T10:07:18.124Z",
+  "generatedAt": "2026-12-20T17:24:55.225Z",
   "sections": [
     {
       "id": "crispin",
@@ -80,14 +80,6 @@
       "label": {
         "en": "Study & Torah",
         "he": "לימוד ותורה"
-      }
-    },
-    {
-      "id": "lotto",
-      "section": "crispin",
-      "label": {
-        "en": "Lotto & Toto",
-        "he": "לוטו וטוטו"
       }
     },
     {
@@ -2323,31 +2315,6 @@
       }
     },
     {
-      "id": "crispin.toto-smart",
-      "name": "טוטו חכם",
-      "section": "crispin",
-      "category": "lotto",
-      "recommended": true,
-      "icon": "⚽",
-      "reason": {
-        "he": "מערכת ניחושים לטוטו ולווינר: ווינר 16 בכדורגל, ווינר סל בכדורסל וווינר ליין. ניחוש מנומק לכל משחק לפי כוח הקבוצות, הטבלה, הכושר, בית/חוץ וראש בראש, תוצאות חיות ובדיקה עצמית מול התוצאות כל שבוע.",
-        "en": "מערכת ניחושים לטוטו ולווינר: ווינר 16 בכדורגל, ווינר סל בכדורסל וווינר ליין. ניחוש מנומק לכל משחק לפי כוח הקבוצות, הטבלה, הכושר, בית/חוץ וראש בראש, תוצאות חיות ובדיקה עצמית מול התוצאות כל שבוע."
-      },
-      "publisher": "Haim Krispin",
-      "homepage": "https://github.com/devopsdevopshaim-wq/project-2026-01-19",
-      "downloadUrl": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/toto/",
-      "version": null,
-      "liveChecked": true,
-      "install": {
-        "method": "web-shortcut",
-        "url": "https://devopsdevopshaim-wq.github.io/project-2026-01-19/toto/",
-        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
-      },
-      "detect": {
-        "shortcut": "toto-smart"
-      }
-    },
-    {
       "id": "crispin.free-tools",
       "name": "ספריית הכלים החינמיים",
       "section": "crispin",
@@ -3220,106 +3187,6 @@
       },
       "detect": {
         "shortcut": "israel-holidays"
-      }
-    },
-    {
-      "id": "crispin.lotto",
-      "name": "Lotto Predictor",
-      "section": "crispin",
-      "category": "lotto",
-      "recommended": false,
-      "icon": "🎱",
-      "reason": {
-        "he": "מאגר תוצאות לוטו עם חיזוי מבוסס משקלים שאפשר לכוונן, גרפים וייבוא וייצוא.",
-        "en": "מאגר תוצאות לוטו עם חיזוי מבוסס משקלים שאפשר לכוונן, גרפים וייבוא וייצוא."
-      },
-      "publisher": "Haim Krispin",
-      "homepage": "https://github.com/devopsdevopshaim-wq/lotto",
-      "downloadUrl": "https://devopsdevopshaim-wq.github.io/lotto/",
-      "version": null,
-      "liveChecked": true,
-      "install": {
-        "method": "web-shortcut",
-        "url": "https://devopsdevopshaim-wq.github.io/lotto/",
-        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
-      },
-      "detect": {
-        "shortcut": "lotto"
-      }
-    },
-    {
-      "id": "crispin.lotto-new",
-      "name": "לוטו — מערכת חכמה",
-      "section": "crispin",
-      "category": "lotto",
-      "recommended": false,
-      "icon": "🎱",
-      "reason": {
-        "he": "הגרסה המעוצבת של מערכת הלוטו: יצירת ניחושים, בדיקת דיוק מול תוצאות, סינון ומיון.",
-        "en": "הגרסה המעוצבת של מערכת הלוטו: יצירת ניחושים, בדיקת דיוק מול תוצאות, סינון ומיון."
-      },
-      "publisher": "Haim Krispin",
-      "homepage": "https://github.com/devopsdevopshaim-wq/lotto-new",
-      "downloadUrl": "https://devopsdevopshaim-wq.github.io/lotto-new/",
-      "version": null,
-      "liveChecked": true,
-      "install": {
-        "method": "web-shortcut",
-        "url": "https://devopsdevopshaim-wq.github.io/lotto-new/",
-        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
-      },
-      "detect": {
-        "shortcut": "lotto-new"
-      }
-    },
-    {
-      "id": "crispin.lotto-series",
-      "name": "חיזוי סדרות לוטו",
-      "section": "crispin",
-      "category": "lotto",
-      "recommended": false,
-      "icon": "🎲",
-      "reason": {
-        "he": "חיזוי סדרות של 6 מספרים ומספר נוסף, מתוך מאגר ההגרלות.",
-        "en": "חיזוי סדרות של 6 מספרים ומספר נוסף, מתוך מאגר ההגרלות."
-      },
-      "publisher": "Haim Krispin",
-      "homepage": "https://github.com/devopsdevopshaim-wq/lotto-series",
-      "downloadUrl": "https://devopsdevopshaim-wq.github.io/lotto-series/",
-      "version": null,
-      "liveChecked": true,
-      "install": {
-        "method": "web-shortcut",
-        "url": "https://devopsdevopshaim-wq.github.io/lotto-series/",
-        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
-      },
-      "detect": {
-        "shortcut": "lotto-series"
-      }
-    },
-    {
-      "id": "crispin.lotto-series-pro",
-      "name": "Lotto Pro — הסתברויות",
-      "section": "crispin",
-      "category": "lotto",
-      "recommended": false,
-      "icon": "🎲",
-      "reason": {
-        "he": "הגרסה המתקדמת: חיזוי לפי הסתברויות, ניתוח רצפים, משקלים שנשמרים והיסטוריית חיזויים.",
-        "en": "הגרסה המתקדמת: חיזוי לפי הסתברויות, ניתוח רצפים, משקלים שנשמרים והיסטוריית חיזויים."
-      },
-      "publisher": "Haim Krispin",
-      "homepage": "https://github.com/devopsdevopshaim-wq/lotto-series-pro",
-      "downloadUrl": "https://devopsdevopshaim-wq.github.io/lotto-series-pro/",
-      "version": null,
-      "liveChecked": true,
-      "install": {
-        "method": "web-shortcut",
-        "url": "https://devopsdevopshaim-wq.github.io/lotto-series-pro/",
-        "note": "Creates Start menu and desktop shortcuts that open the site in its own app window (Edge --app)"
-      },
-      "detect": {
-        "shortcut": "lotto-series-pro"
       }
     },
     {

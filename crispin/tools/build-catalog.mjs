@@ -26,6 +26,10 @@ export function fallbackArgs(type, sw = {}) {
 }
 const runnerOf = (type) => ({ msi: 'msiexec', wix: 'msiexec', msix: 'appx', appx: 'appx' }[type] || 'exe');
 
+// Personal only, never offered in the installer: the lotto and Toto sites (owner's request, 2026-12-20).
+// They stay in data/inventory.json (the GitHub scan); this only keeps them out of the catalog.
+const EXCLUDED_CATEGORIES = new Set(['lotto']);
+
 const categories = [
   // Your own software (from the GitHub scan)
   { id: 'desktop', section: 'crispin', label: { en: 'Desktop programs', he: 'תוכנות למחשב' } },
@@ -36,7 +40,6 @@ const categories = [
   { id: 'data', section: 'crispin', label: { en: 'Data & inventory', he: 'נתונים ומלאי' } },
   { id: 'home', section: 'crispin', label: { en: 'Home & finance', he: 'בית וכספים' } },
   { id: 'study', section: 'crispin', label: { en: 'Study & Torah', he: 'לימוד ותורה' } },
-  { id: 'lotto', section: 'crispin', label: { en: 'Lotto & Toto', he: 'לוטו וטוטו' } },
   { id: 'mobile', section: 'crispin', label: { en: 'Android apps', he: 'אפליקציות אנדרואיד' } },
   { id: 'other', section: 'crispin', label: { en: 'Other', he: 'אחר' } },
   // Recommended third-party programs
@@ -84,6 +87,7 @@ for (const e of essentials) {
 
 for (const i of inventory.items) {
   if (i.live === false || !i.installPath) continue; // private or down: nothing to install
+  if (EXCLUDED_CATEGORIES.has(i.category)) continue; // personal, not for installation
   const base = {
     id: `crispin.${i.id}`,
     name: i.name,
