@@ -16,19 +16,49 @@ def _path(name):
     return os.path.join(data_dir(), name)
 
 
+def _read(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def load(name: str, default):
+    """A missing file gives the default. A damaged file is never treated as empty (the next save would
+    overwrite everything): it is moved aside as <name>.damaged-<time> and the previous copy (<name>.bak)
+    is used instead."""
+    path = _path(name)
     try:
-        with open(_path(name), encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, ValueError):
+        return _read(path)
+    except FileNotFoundError:
         return default
+    except (OSError, ValueError):
+        import time
+        try:
+            os.replace(path, f"{path}.damaged-{int(time.time())}")
+        except OSError:
+            pass
+        try:
+            data = _read(path + ".bak")
+            save(name, data)
+            return data
+        except (OSError, ValueError):
+            return default
 
 
 def save(name: str, obj) -> None:
-    tmp = _path(name + ".tmp")
+    """Atomic write; the previous version is kept as <name>.bak."""
+    path = _path(name)
+    tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, _path(name))
+        f.flush()
+        os.fsync(f.fileno())
+    if os.path.exists(path):
+        try:
+            _read(path)                      # only a readable file becomes the backup
+            os.replace(path, path + ".bak")
+        except (OSError, ValueError):
+            pass
+    os.replace(tmp, path)
 
 
 def settings() -> dict:

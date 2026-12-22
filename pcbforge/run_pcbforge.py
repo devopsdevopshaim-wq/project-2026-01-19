@@ -27,6 +27,22 @@ class Api:
         return {"ok": True, "path": path}
 
 
+    def save_backup(self):
+        import json
+        import webview
+        from pcbforge.project import backup_data
+        win = webview.windows[0]
+        res = win.create_file_dialog(webview.SAVE_DIALOG, save_filename=f"PCBForge_backup_{time.strftime('%Y-%m-%d')}.json",
+                                     file_types=("JSON (*.json)",))
+        if not res:
+            return {"ok": False}
+        path = res if isinstance(res, str) else res[0]
+        data = backup_data()
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=1)
+        return {"ok": True, "path": path, "count": len(data["designs"])}
+
+
 def main():
     srv, port = start(int(os.environ.get("PCBFORGE_PORT", "0")))
     url = f"http://127.0.0.1:{port}/"

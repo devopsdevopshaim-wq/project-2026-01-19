@@ -54,7 +54,7 @@ def spec_of(did: str) -> dict:
 def _save_design(d):
     saved = [x for x in store.load("designs.json", []) if x["id"] != d["id"]]
     saved.insert(0, d)
-    store.save("designs.json", saved[:60])
+    store.save("designs.json", saved)
     _cache.pop(d["id"], None)
 
 
@@ -263,9 +263,53 @@ def create(text: str = "", template: str | None = None, params: dict | None = No
     d["title"] = c.title_he
     saved = store.load("designs.json", [])
     saved.insert(0, d)
-    store.save("designs.json", saved[:50])
+    store.save("designs.json", saved)
     build(d["id"])
     return {"ok": True, "id": d["id"], **info}
+
+
+BACKUP_KIND = "pcbforge-designs-backup"
+
+
+def backup_data() -> dict:
+    """Every saved design (not settings: AI keys never leave this computer)."""
+    from . import __version__
+    return {"kind": BACKUP_KIND, "format": 1, "app_version": __version__, "created": time.time(),
+            "designs": store.load("designs.json", [])}
+
+
+def _valid(d) -> bool:
+    if not isinstance(d, dict) or not isinstance(d.get("id"), str) or not d["id"]:
+        return False
+    try:
+        if d.get("type") == "free":
+            freeform.build(d["spec"])
+        else:
+            if d.get("template") not in TEMPLATES:
+                return False
+            TEMPLATES[d["template"]]["fn"](**(d.get("params") or {}))
+        return True
+    except Exception:
+        return False
+
+
+def restore(data: dict) -> dict:
+    """Adds the designs of a backup. Designs already here (same id) are kept as they are."""
+    if not isinstance(data, dict) or data.get("kind") != BACKUP_KIND or not isinstance(data.get("designs"), list):
+        return {"ok": False, "reason": "זה לא קובץ גיבוי של PCBForge."}
+    saved = store.load("designs.json", [])
+    have = {d["id"] for d in saved}
+    added = skipped = bad = 0
+    for d in data["designs"]:
+        if not _valid(d):
+            bad += 1
+        elif d["id"] in have:
+            skipped += 1
+        else:
+            saved.append(d); have.add(d["id"]); added += 1
+    if added:
+        store.save("designs.json", saved)
+    return {"ok": True, "added": added, "skipped": skipped, "invalid": bad, "total": len(saved)}
 
 
 def delete(did: str) -> None:

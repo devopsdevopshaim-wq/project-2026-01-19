@@ -51,6 +51,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json([{"id": d["id"], "title": d.get("title", ""), "text": d.get("text", ""),
                                     "example": d.get("example", False), "type": d.get("type", ""),
                                     "parent": d.get("parent")} for d in designs()])
+            if path == "/api/backup":
+                import time as _t
+                data = json.dumps(P.backup_data(), ensure_ascii=False, indent=1).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Disposition", f'attachment; filename="PCBForge_backup_{_t.strftime("%Y-%m-%d")}.json"')
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
             if path == "/api/templates":
                 return self._json({k: {"he": v["he"], "params": v["params"]} for k, v in TEMPLATES.items()})
             if path == "/api/settings":
@@ -91,6 +101,8 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 return self._json({"ok": False, "reason": f"שגיאה בבניית המעגל: {e}"})
         try:
+            if path == "/api/restore":
+                return self._json(P.restore(body))
             if path == "/api/free":
                 return self._json(P.create_free(body.get("spec") or {}, text=body.get("text", ""), source="free",
                                                 parent=body.get("parent"), title=(body.get("spec") or {}).get("title")))

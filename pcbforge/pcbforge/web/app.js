@@ -247,6 +247,24 @@ $("#download").onclick=async()=>{
     $("#saved").textContent = r.ok ? "נשמר: "+r.path : "";
   } else { location.href = "/api/fab/"+DID+".zip"; }
 };
+$("#backup").onclick = async () => {
+  if (window.pywebview && window.pywebview.api && window.pywebview.api.save_backup){
+    const r = await window.pywebview.api.save_backup();
+    if (r.ok) alert(`נשמר גיבוי של ${r.count} מעגלים:\n${r.path}\n\nשמור את הקובץ מחוץ למחשב (דיסק און קי, ענן).`);
+  } else { location.href = "/api/backup"; }
+};
+$("#restore").onclick = () => $("#restore-file").click();
+$("#restore-file").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  let data;
+  try { data = JSON.parse(await f.text()); } catch { alert("הקובץ לא נקרא: זה לא קובץ JSON תקין."); return; }
+  const r = await api("/api/restore", data);
+  if (!r.ok){ alert(r.reason || "השחזור נכשל."); return; }
+  alert((r.added === 1 ? "שוחזר מעגל אחד." : `שוחזרו ${r.added} מעגלים.`) + (r.skipped ? `\n${r.skipped} כבר היו קיימים ונשארו כמו שהם.` : "") +
+        (r.invalid ? `\n${r.invalid} לא תקינים ולא נוספו.` : "") + `\nסה"כ במערכת: ${r.total}.`);
+  await refreshDesigns();
+};
 init();
 
 // ================= free circuit editor =================

@@ -1,7 +1,7 @@
 ; Inno Setup script: builds PCBForge-Setup-<version>.exe from the PyInstaller folder dist\PCBForge
 #define AppName "PCBForge"
 #ifndef AppVersion
-  #define AppVersion "0.4.1"
+  #define AppVersion "0.4.2"
 #endif
 
 [Setup]

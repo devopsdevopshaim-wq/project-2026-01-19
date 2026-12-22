@@ -30,7 +30,7 @@ jobs:
         run: python -m pip install -r requirements.txt pyinstaller pillow
 
       - name: Tests (routing, DRC, Gerbers, JLCPCB files, lab physics, describe, free circuits, KiCad import, review)
-        run: python -m unittest -v tests.test_pipeline tests.test_describe tests.test_free tests.test_gate
+        run: python -m unittest -v tests.test_pipeline tests.test_describe tests.test_free tests.test_gate tests.test_store
 
       - name: Build app
         run: |

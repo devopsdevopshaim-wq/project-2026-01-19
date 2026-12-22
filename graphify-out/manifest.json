@@ -1404,9 +1404,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/pcbforge-windows.yml": {
-    "mtime": 1797709737.2057073,
-    "seen": 1797709744.7316785,
-    "ast_hash": "2f558dea30a413b447c4f7ad2706831c",
+    "mtime": 1797917087.5079956,
+    "seen": 1797917273.7237701,
+    "ast_hash": "d8d89883c85f297d966dae09485341f3",
     "semantic_hash": ""
   },
   "pcbforge/installer/build_windows.ps1": {
@@ -1422,9 +1422,9 @@
     "semantic_hash": ""
   },
   "pcbforge/pcbforge/__init__.py": {
-    "mtime": 1797711183.901786,
-    "seen": 1797711186.2880688,
-    "ast_hash": "c03d05abbdf655d149db894473e57570",
+    "mtime": 1797917087.502503,
+    "seen": 1797917273.7239544,
+    "ast_hash": "f5fc58e42ef35a1c443e50a1c875e561",
     "semantic_hash": ""
   },
   "pcbforge/pcbforge/artwork.py": {
@@ -1488,9 +1488,9 @@
     "semantic_hash": ""
   },
   "pcbforge/pcbforge/project.py": {
-    "mtime": 1797710821.419041,
-    "seen": 1797711186.2880898,
-    "ast_hash": "c54ddf8606cf9e5edf062fe49e7e99a8",
+    "mtime": 1797917052.9333947,
+    "seen": 1797917273.7239785,
+    "ast_hash": "859f9ed8a2faacf6bfd76033e5f68dce",
     "semantic_hash": ""
   },
   "pcbforge/pcbforge/render.py": {
@@ -1512,9 +1512,9 @@
     "semantic_hash": ""
   },
   "pcbforge/pcbforge/server.py": {
-    "mtime": 1797706417.090896,
-    "seen": 1797706558.2988272,
-    "ast_hash": "efbda091fa596048863033dc73e6ab62",
+    "mtime": 1797917052.9338472,
+    "seen": 1797917273.7239857,
+    "ast_hash": "bb877437374cbaa4967ac1490f425979",
     "semantic_hash": ""
   },
   "pcbforge/pcbforge/sim.py": {
@@ -1524,9 +1524,9 @@
     "semantic_hash": ""
   },
   "pcbforge/pcbforge/web/app.js": {
-    "mtime": 1797710949.8464124,
-    "seen": 1797711186.2880993,
-    "ast_hash": "1522f603f78b917ede63cc4a02662bf4",
+    "mtime": 1797917087.4956703,
+    "seen": 1797917273.72399,
+    "ast_hash": "68753b0411e36af412ac4d28ae970dc1",
     "semantic_hash": ""
   },
   "pcbforge/pcbforge/web/style.css": {
@@ -1536,9 +1536,9 @@
     "semantic_hash": ""
   },
   "pcbforge/run_pcbforge.py": {
-    "mtime": 1797501319.9480894,
-    "seen": 1797501637.8438382,
-    "ast_hash": "05514933a96b9d9485c16d4d8c0e8c38",
+    "mtime": 1797917052.93415,
+    "seen": 1797917273.723993,
+    "ast_hash": "37885895ee5bcbdcb5acdc0f76666b3e",
     "semantic_hash": ""
   },
   "pcbforge/tests/test_pipeline.py": {
@@ -1548,15 +1548,15 @@
     "semantic_hash": ""
   },
   "pcbforge/README.md": {
-    "mtime": 1797711183.91476,
-    "seen": 1797711186.2881618,
-    "ast_hash": "14c1024feba0191cf5482818036e51f0",
+    "mtime": 1797917087.496324,
+    "seen": 1797917273.7240586,
+    "ast_hash": "ba24d0bf9f5cf30ca9945e7c89df8f05",
     "semantic_hash": ""
   },
   "pcbforge/pcbforge/web/index.html": {
-    "mtime": 1797710949.8458588,
-    "seen": 1797711186.2881627,
-    "ast_hash": "c58b3225f57f888425b498cfc89eebe3",
+    "mtime": 1797917052.9345856,
+    "seen": 1797917273.7240596,
+    "ast_hash": "a8805d4c970e755b7b179a9acb16907f",
     "semantic_hash": ""
   },
   "pcbforge/requirements.txt": {
@@ -1596,9 +1596,9 @@
     "semantic_hash": ""
   },
   "pcbforge/pcbforge/store.py": {
-    "mtime": 1797501186.6251054,
-    "seen": 1797501637.8438344,
-    "ast_hash": "e6c6c2a8ae53d9a71d090f5a4c298010",
+    "mtime": 1797917052.932873,
+    "seen": 1797917273.723988,
+    "ast_hash": "a407b5a3e627c43e4a8d9cf20f1f6b5d",
     "semantic_hash": ""
   },
   "pcbforge/pcbforge/templates.py": {
@@ -1665,6 +1665,12 @@
     "mtime": 1797710904.1850395,
     "seen": 1797711186.2881012,
     "ast_hash": "9f292e0cb1a4ec7debf46327352eee96",
+    "semantic_hash": ""
+  },
+  "pcbforge/tests/test_store.py": {
+    "mtime": 1797917063.0306208,
+    "seen": 1797917273.7239988,
+    "ast_hash": "09408b844a72dd5832101bfa6b0991bc",
     "semantic_hash": ""
   },
   "campus/package-lock.json": {
