@@ -1,0 +1,637 @@
+{
+ "updated": "2026-12-22T09:40:41.146Z",
+ "shots": {
+  "b:park-plan": {
+   "file": "shots/b_park-plan.jpg",
+   "at": "2026-12-22T09:35:27.809Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/b_park-plan.s1.jpg",
+    "s2": "shots/b_park-plan.s2.jpg",
+    "m": "shots/b_park-plan.m.jpg"
+   }
+  },
+  "f:robotic-parking": {
+   "file": "shots/b_park-plan.jpg",
+   "at": "2026-12-22T09:35:27.809Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/b_park-plan.s1.jpg",
+    "s2": "shots/b_park-plan.s2.jpg",
+    "m": "shots/b_park-plan.m.jpg"
+   }
+  },
+  "b:prime-magnets": {
+   "file": "shots/b_prime-magnets.jpg",
+   "at": "2026-12-22T09:35:30.413Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/b_prime-magnets.s1.jpg",
+    "s2": "shots/b_prime-magnets.s2.jpg",
+    "m": "shots/b_prime-magnets.m.jpg"
+   }
+  },
+  "f:frame-studio": {
+   "file": "shots/b_prime-magnets.jpg",
+   "at": "2026-12-22T09:35:30.413Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/b_prime-magnets.s1.jpg",
+    "s2": "shots/b_prime-magnets.s2.jpg",
+    "m": "shots/b_prime-magnets.m.jpg"
+   }
+  },
+  "b:financial-compass": {
+   "file": "shots/b_financial-compass.jpg",
+   "at": "2026-12-22T09:35:38.641Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/b_financial-compass.s1.jpg",
+    "s2": "shots/b_financial-compass.s2.jpg",
+    "m": "shots/b_financial-compass.m.jpg"
+   }
+  },
+  "f:finance-hub": {
+   "file": "shots/b_financial-compass.jpg",
+   "at": "2026-12-22T09:35:38.641Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/b_financial-compass.s1.jpg",
+    "s2": "shots/b_financial-compass.s2.jpg",
+    "m": "shots/b_financial-compass.m.jpg"
+   }
+  },
+  "b:toto": {
+   "file": "shots/b_toto.jpg",
+   "at": "2026-12-22T09:35:42.393Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/b_toto.s1.jpg",
+    "s2": "shots/b_toto.s2.jpg",
+    "m": "shots/b_toto.m.jpg"
+   }
+  },
+  "f:toto-smart": {
+   "file": "shots/b_toto.jpg",
+   "at": "2026-12-22T09:35:42.393Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/b_toto.s1.jpg",
+    "s2": "shots/b_toto.s2.jpg",
+    "m": "shots/b_toto.m.jpg"
+   }
+  },
+  "b:spider": {
+   "file": "shots/b_spider.jpg",
+   "at": "2026-12-22T09:35:46.742Z",
+   "ok": true,
+   "more": {
+    "m": "shots/b_spider.m.jpg"
+   }
+  },
+  "b:netplan": {
+   "file": "shots/b_netplan.jpg",
+   "at": "2026-12-22T09:35:49.678Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/b_netplan.s1.jpg",
+    "s2": "shots/b_netplan.s2.jpg",
+    "m": "shots/b_netplan.m.jpg"
+   }
+  },
+  "f:netplan": {
+   "file": "shots/b_netplan.jpg",
+   "at": "2026-12-22T09:35:49.678Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/b_netplan.s1.jpg",
+    "s2": "shots/b_netplan.s2.jpg",
+    "m": "shots/b_netplan.m.jpg"
+   }
+  },
+  "b:office-assistant": {
+   "file": "shots/b_office-assistant.jpg",
+   "at": "2026-12-22T09:35:55.595Z",
+   "ok": true,
+   "more": {
+    "m": "shots/b_office-assistant.m.jpg"
+   }
+  },
+  "f:smart-office-assistant": {
+   "file": "shots/b_office-assistant.jpg",
+   "at": "2026-12-22T09:35:55.595Z",
+   "ok": true,
+   "more": {
+    "m": "shots/b_office-assistant.m.jpg"
+   }
+  },
+  "b:free-tools": {
+   "file": "shots/b_free-tools.jpg",
+   "at": "2026-12-22T09:35:58.571Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/b_free-tools.s1.jpg",
+    "s2": "shots/b_free-tools.s2.jpg",
+    "m": "shots/b_free-tools.m.jpg"
+   }
+  },
+  "f:cabinet-wiring": {
+   "file": "shots/f_cabinet-wiring.jpg",
+   "at": "2026-12-22T09:36:00.762Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_cabinet-wiring.s1.jpg",
+    "m": "shots/f_cabinet-wiring.m.jpg"
+   }
+  },
+  "f:assembly-studio": {
+   "file": "shots/f_assembly-studio.jpg",
+   "at": "2026-12-22T09:36:10.249Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_assembly-studio.m.jpg"
+   }
+  },
+  "f:hapinkas-hayomi": {
+   "file": "shots/f_hapinkas-hayomi.jpg",
+   "at": "2026-12-22T09:36:10.315Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_hapinkas-hayomi.m.jpg"
+   }
+  },
+  "f:sites-gallery": {
+   "file": "shots/f_sites-gallery.jpg",
+   "at": "2026-12-22T09:36:11.512Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_sites-gallery.s1.jpg",
+    "s2": "shots/f_sites-gallery.s2.jpg",
+    "m": "shots/f_sites-gallery.m.jpg"
+   }
+  },
+  "f:book-studio": {
+   "file": "shots/f_book-studio.jpg",
+   "at": "2026-12-22T09:36:26.207Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_book-studio.s1.jpg",
+    "s2": "shots/f_book-studio.s2.jpg",
+    "m": "shots/f_book-studio.m.jpg"
+   }
+  },
+  "f:vacation-hub": {
+   "file": "shots/f_vacation-hub.jpg",
+   "at": "2026-12-22T09:36:29.736Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_vacation-hub.s1.jpg",
+    "s2": "shots/f_vacation-hub.s2.jpg",
+    "m": "shots/f_vacation-hub.m.jpg"
+   }
+  },
+  "f:comic-studio": {
+   "file": "shots/f_comic-studio.jpg",
+   "at": "2026-12-22T09:36:37.678Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_comic-studio.m.jpg"
+   }
+  },
+  "f:events-hub": {
+   "file": "shots/f_events-hub.jpg",
+   "at": "2026-12-22T09:36:46.597Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_events-hub.s1.jpg",
+    "s2": "shots/f_events-hub.s2.jpg",
+    "m": "shots/f_events-hub.m.jpg"
+   }
+  },
+  "b:neon-front": {
+   "file": "shots/b_neon-front.jpg",
+   "at": "2026-12-22T09:36:48.797Z",
+   "ok": true,
+   "more": {
+    "m": "shots/b_neon-front.m.jpg"
+   }
+  },
+  "f:neon-warfront": {
+   "file": "shots/b_neon-front.jpg",
+   "at": "2026-12-22T09:36:48.797Z",
+   "ok": true,
+   "more": {
+    "m": "shots/b_neon-front.m.jpg"
+   }
+  },
+  "f:archi-studio": {
+   "file": "shots/f_archi-studio.jpg",
+   "at": "2026-12-22T09:36:51.963Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_archi-studio.s1.jpg",
+    "s2": "shots/f_archi-studio.s2.jpg",
+    "m": "shots/f_archi-studio.m.jpg"
+   }
+  },
+  "f:devops-hubnew": {
+   "file": "shots/f_devops-hubnew.jpg",
+   "at": "2026-12-22T09:36:53.233Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_devops-hubnew.m.jpg"
+   }
+  },
+  "f:parkomat": {
+   "file": "shots/f_parkomat.jpg",
+   "at": "2026-12-22T09:37:00.740Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_parkomat.m.jpg"
+   }
+  },
+  "f:graphology": {
+   "file": "shots/f_graphology.jpg",
+   "at": "2026-12-22T09:37:12.526Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_graphology.s1.jpg",
+    "s2": "shots/f_graphology.s2.jpg",
+    "m": "shots/f_graphology.m.jpg"
+   }
+  },
+  "f:health-compass": {
+   "file": "shots/f_health-compass.jpg",
+   "at": "2026-12-22T09:37:16.444Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_health-compass.s1.jpg",
+    "s2": "shots/f_health-compass.s2.jpg",
+    "m": "shots/f_health-compass.m.jpg"
+   }
+  },
+  "f:dist-web": {
+   "file": "shots/f_dist-web.jpg",
+   "at": "2026-12-22T09:37:17.399Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_dist-web.m.jpg"
+   }
+  },
+  "f:astrology-decoder": {
+   "file": "shots/f_astrology-decoder.jpg",
+   "at": "2026-12-22T09:37:24.249Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_astrology-decoder.m.jpg"
+   }
+  },
+  "f:skills-catalog": {
+   "file": "shots/f_skills-catalog.jpg",
+   "at": "2026-12-22T09:37:42.962Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_skills-catalog.s1.jpg",
+    "s2": "shots/f_skills-catalog.s2.jpg",
+    "m": "shots/f_skills-catalog.m.jpg"
+   }
+  },
+  "f:housing-system": {
+   "file": "shots/f_housing-system.jpg",
+   "at": "2026-12-22T09:37:50.460Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_housing-system.s1.jpg",
+    "s2": "shots/f_housing-system.s2.jpg",
+    "m": "shots/f_housing-system.m.jpg"
+   }
+  },
+  "f:jarvis-web": {
+   "file": "shots/f_jarvis-web.jpg",
+   "at": "2026-12-22T09:37:58.309Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_jarvis-web.m.jpg"
+   }
+  },
+  "f:automation": {
+   "file": "shots/f_automation.jpg",
+   "at": "2026-12-22T09:38:06.182Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_automation.s1.jpg",
+    "m": "shots/f_automation.m.jpg"
+   }
+  },
+  "f:files-management": {
+   "file": "shots/f_files-management.jpg",
+   "at": "2026-12-22T09:38:06.228Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_files-management.s1.jpg",
+    "m": "shots/f_files-management.m.jpg"
+   }
+  },
+  "f:project-2026-01-03-new": {
+   "file": "shots/f_project-2026-01-03-new.jpg",
+   "at": "2026-12-22T09:38:13.743Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_project-2026-01-03-new.m.jpg"
+   }
+  },
+  "f:project-2026-01-03-new2": {
+   "file": "shots/f_project-2026-01-03-new2.jpg",
+   "at": "2026-12-22T09:38:29.622Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_project-2026-01-03-new2.m.jpg"
+   }
+  },
+  "f:data-management": {
+   "file": "shots/f_data-management.jpg",
+   "at": "2026-12-22T09:38:29.656Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_data-management.s1.jpg",
+    "m": "shots/f_data-management.m.jpg"
+   }
+  },
+  "f:israel-holidays": {
+   "file": "shots/f_israel-holidays.jpg",
+   "at": "2026-12-22T09:38:40.916Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_israel-holidays.s1.jpg",
+    "m": "shots/f_israel-holidays.m.jpg"
+   }
+  },
+  "f:project-2026-01-19": {
+   "file": "shots/f_project-2026-01-19.jpg",
+   "at": "2026-12-22T09:38:48.470Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_project-2026-01-19.s1.jpg",
+    "m": "shots/f_project-2026-01-19.m.jpg"
+   }
+  },
+  "f:electro-fix": {
+   "file": "shots/f_electro-fix.jpg",
+   "at": "2026-12-22T09:39:03.942Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_electro-fix.s1.jpg",
+    "m": "shots/f_electro-fix.m.jpg"
+   }
+  },
+  "f:hebrew-calendar": {
+   "file": "shots/f_hebrew-calendar.jpg",
+   "at": "2026-12-22T09:39:03.947Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_hebrew-calendar.s1.jpg",
+    "s2": "shots/f_hebrew-calendar.s2.jpg",
+    "m": "shots/f_hebrew-calendar.m.jpg"
+   }
+  },
+  "f:interior": {
+   "file": "shots/f_interior.jpg",
+   "at": "2026-12-22T09:39:08.167Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_interior.s1.jpg",
+    "s2": "shots/f_interior.s2.jpg"
+   }
+  },
+  "f:wellness-hub": {
+   "file": "shots/f_wellness-hub.jpg",
+   "at": "2026-12-22T09:39:12.078Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_wellness-hub.s1.jpg",
+    "s2": "shots/f_wellness-hub.s2.jpg",
+    "m": "shots/f_wellness-hub.m.jpg"
+   }
+  },
+  "f:legal-hub": {
+   "file": "shots/f_legal-hub.jpg",
+   "at": "2026-12-22T09:39:15.565Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_legal-hub.s1.jpg",
+    "s2": "shots/f_legal-hub.s2.jpg",
+    "m": "shots/f_legal-hub.m.jpg"
+   }
+  },
+  "f:recipe-calculator": {
+   "file": "shots/f_recipe-calculator.jpg",
+   "at": "2026-12-22T09:39:15.855Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_recipe-calculator.s1.jpg",
+    "s2": "shots/f_recipe-calculator.s2.jpg",
+    "m": "shots/f_recipe-calculator.m.jpg"
+   }
+  },
+  "f:aia-studio": {
+   "file": "shots/f_aia-studio.jpg",
+   "at": "2026-12-22T09:39:21.440Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_aia-studio.s1.jpg",
+    "s2": "shots/f_aia-studio.s2.jpg",
+    "m": "shots/f_aia-studio.m.jpg"
+   }
+  },
+  "f:marketing-hub": {
+   "file": "shots/f_marketing-hub.jpg",
+   "at": "2026-12-22T09:39:24.122Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_marketing-hub.s1.jpg",
+    "m": "shots/f_marketing-hub.m.jpg"
+   }
+  },
+  "f:translate-dub": {
+   "file": "shots/f_translate-dub.jpg",
+   "at": "2026-12-22T09:39:28.668Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_translate-dub.s1.jpg",
+    "s2": "shots/f_translate-dub.s2.jpg",
+    "m": "shots/f_translate-dub.m.jpg"
+   }
+  },
+  "f:market-floor": {
+   "file": "shots/f_market-floor.jpg",
+   "at": "2026-12-22T09:39:31.844Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_market-floor.s1.jpg",
+    "s2": "shots/f_market-floor.s2.jpg",
+    "m": "shots/f_market-floor.m.jpg"
+   }
+  },
+  "f:warehouse-management-v2": {
+   "file": "shots/f_warehouse-management-v2.jpg",
+   "at": "2026-12-22T09:39:34.610Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_warehouse-management-v2.s1.jpg",
+    "m": "shots/f_warehouse-management-v2.m.jpg"
+   }
+  },
+  "f:bills-hub": {
+   "file": "shots/f_bills-hub.jpg",
+   "at": "2026-12-22T09:39:36.001Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_bills-hub.s1.jpg",
+    "m": "shots/f_bills-hub.m.jpg"
+   }
+  },
+  "f:warehouse-management-v1": {
+   "file": "shots/f_warehouse-management-v1.jpg",
+   "at": "2026-12-22T09:39:38.767Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_warehouse-management-v1.m.jpg"
+   }
+  },
+  "f:warehouse-management": {
+   "file": "shots/f_warehouse-management.jpg",
+   "at": "2026-12-22T09:39:41.661Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_warehouse-management.m.jpg"
+   }
+  },
+  "f:lotto-series": {
+   "file": "shots/f_lotto-series.jpg",
+   "at": "2026-12-22T09:39:42.553Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_lotto-series.m.jpg"
+   }
+  },
+  "f:manage-files": {
+   "file": "shots/f_manage-files.jpg",
+   "at": "2026-12-22T09:39:45.154Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_manage-files.s1.jpg",
+    "s2": "shots/f_manage-files.s2.jpg",
+    "m": "shots/f_manage-files.m.jpg"
+   }
+  },
+  "f:lotto-new": {
+   "file": "shots/f_lotto-new.jpg",
+   "at": "2026-12-22T09:39:46.656Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_lotto-new.s1.jpg",
+    "m": "shots/f_lotto-new.m.jpg"
+   }
+  },
+  "f:lotto-series-pro": {
+   "file": "shots/f_lotto-series-pro.jpg",
+   "at": "2026-12-22T09:39:50.233Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_lotto-series-pro.s1.jpg",
+    "m": "shots/f_lotto-series-pro.m.jpg"
+   }
+  },
+  "f:lotto": {
+   "file": "shots/f_lotto.jpg",
+   "at": "2026-12-22T09:39:53.393Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_lotto.s1.jpg",
+    "s2": "shots/f_lotto.s2.jpg",
+    "m": "shots/f_lotto.m.jpg"
+   }
+  },
+  "f:torah-hub": {
+   "file": "shots/f_torah-hub.jpg",
+   "at": "2026-12-22T09:39:54.967Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_torah-hub.s1.jpg",
+    "m": "shots/f_torah-hub.m.jpg"
+   }
+  },
+  "f:zohar": {
+   "file": "shots/f_zohar.jpg",
+   "at": "2026-12-22T09:39:55.150Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_zohar.s1.jpg",
+    "s2": "shots/f_zohar.s2.jpg",
+    "m": "shots/f_zohar.m.jpg"
+   }
+  },
+  "f:ayin-hara": {
+   "file": "shots/f_ayin-hara.jpg",
+   "at": "2026-12-22T09:40:00.002Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_ayin-hara.s1.jpg",
+    "s2": "shots/f_ayin-hara.s2.jpg",
+    "m": "shots/f_ayin-hara.m.jpg"
+   }
+  },
+  "f:zohar-v1": {
+   "file": "shots/f_zohar-v1.jpg",
+   "at": "2026-12-22T09:40:02.812Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_zohar-v1.s1.jpg",
+    "s2": "shots/f_zohar-v1.s2.jpg",
+    "m": "shots/f_zohar-v1.m.jpg"
+   }
+  },
+  "f:devops-course-he": {
+   "file": "shots/f_devops-course-he.jpg",
+   "at": "2026-12-22T09:40:04.596Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_devops-course-he.s1.jpg",
+    "s2": "shots/f_devops-course-he.s2.jpg",
+    "m": "shots/f_devops-course-he.m.jpg"
+   }
+  },
+  "f:dreams-hub": {
+   "file": "shots/f_dreams-hub.jpg",
+   "at": "2026-12-22T09:40:04.836Z",
+   "ok": true,
+   "more": {
+    "s1": "shots/f_dreams-hub.s1.jpg",
+    "s2": "shots/f_dreams-hub.s2.jpg",
+    "m": "shots/f_dreams-hub.m.jpg"
+   }
+  },
+  "f:rork-app": {
+   "file": "shots/f_rork-app.jpg",
+   "at": "2026-12-22T09:40:08.348Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_rork-app.m.jpg"
+   }
+  },
+  "f:gamma-deck": {
+   "file": "shots/f_gamma-deck.jpg",
+   "at": "2026-12-22T09:40:19.048Z",
+   "ok": true,
+   "more": {}
+  },
+  "f:dig-game": {
+   "file": "shots/f_dig-game.jpg",
+   "at": "2026-12-22T09:40:41.006Z",
+   "ok": true,
+   "more": {
+    "m": "shots/f_dig-game.m.jpg"
+   }
+  }
+ }
+}
