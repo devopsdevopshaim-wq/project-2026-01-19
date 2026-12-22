@@ -269,7 +269,7 @@ init();
 
 // ================= free circuit editor =================
 let KINDS = null, FS = {title:"", parts:[], parent:null, supply:null};
-const PREF = {resistor:"R", capacitor:"C", led:"D", diode:"D", npn:"Q", ne555:"U", regulator:"U", connector:"J"};
+const PREF = {resistor:"R", capacitor:"C", led:"D", diode:"D", npn:"Q", ne555:"U", regulator:"U", connector:"J", opto:"U", mosfet:"Q", nano:"U"};
 function pinsOf(p){
   if (p.kind==="connector"){ const n = Math.max(1, Math.min(10, parseInt(p.value)||2)); return Object.fromEntries([...Array(n)].map((_,i)=>[String(i+1), (p.pin_names||{})[String(i+1)]||String(i+1)])); }
   return KINDS[p.kind].pins;
@@ -330,6 +330,7 @@ async function afterNew(r, el, extra){
 
 async function initFree(){
   KINDS = await api("/api/kinds");
+  initPhoto();
   $("#f-kind").innerHTML = Object.entries(KINDS).map(([k,v])=>`<option value="${k}">${esc(v.he)}</option>`).join("");
   renderFS();
   $("#f-new").onclick = ()=>{ FS = {title:"", parts:[], parent:null, supply:null}; renderFS(); $("#f-result").innerHTML=""; };
@@ -349,6 +350,57 @@ async function initFree(){
     const rep = (r.report||[]).length ? `<h3>דוח ייבוא</h3>` + r.report.map(x=>`<div class="w warn">${esc(x)}</div>`).join("") : "";
     await afterNew(r, $("#f-result"), rep);
     if (r.ok){ specToFS(await api("/api/spec/"+DID)); renderFS(); }
+  };
+}
+
+// ================= PCB photo -> AI reading -> draft =================
+let PH = [];
+function shrinkImage(file, maxPx = 2000){
+  return new Promise((ok, bad) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, maxPx / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(img.width*k); cv.height = Math.round(img.height*k);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      const d = cv.toDataURL("image/jpeg", 0.88); ok({mime: "image/jpeg", data: d.split(",")[1], preview: d}); };
+    img.onerror = () => bad(new Error("bad image")); img.src = url;
+  });
+}
+function confTag(c){ const k = c >= 0.75 ? "hi" : c >= 0.45 ? "mid" : "lo"; return `<span class="conf ${k}">${Math.round(c*100)}%</span>`; }
+function initPhoto(){
+  $("#ph-file").onchange = async e => {
+    const files = [...e.target.files].slice(0, 4); e.target.value = "";
+    PH = [];
+    for (const f of files){ try { PH.push(await shrinkImage(f)); } catch { $("#ph-out").innerHTML = `<div class="w danger">${esc(f.name)}: לא תמונה תקינה.</div>`; } }
+    $("#ph-thumbs").innerHTML = PH.map(x => `<img src="${x.preview}">`).join("");
+    $("#ph-go").disabled = !PH.length;
+  };
+  $("#ph-go").onclick = async () => {
+    $("#ph-go").disabled = true;
+    $("#ph-out").innerHTML = `<p><span class="spinner"></span>ה-AI קורא את הכרטיס (עד דקה-שתיים)…</p>`;
+    const r = await api("/api/photo", {images: PH.map(({mime, data}) => ({mime, data})), note: $("#ph-note").value.trim()});
+    $("#ph-go").disabled = false;
+    if (!r.ok){ $("#ph-out").innerHTML = `<div class="w danger">${esc(r.reason || "הפענוח נכשל")}</div>`; return; }
+    const st = r.stats;
+    let h = `<h3>מה הכרטיס כנראה עושה</h3><p>${esc(r.function || "לא ברור מהתמונה.")}</p>` +
+      (r.summary.length ? `<ul>${r.summary.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "") +
+      (r.quality ? `<p class="muted">איכות הקריאה: ${esc(r.quality)}</p>` : "") +
+      r.warnings.map(x=>`<div class="w warn">⚠ ${esc(x)}</div>`).join("") +
+      `<div class="w ${st.pins_guess ? "warn" : "good"}">${st.parts} רכיבים מהספרייה, ${st.other} רכיבים אחרים · חיבורים: ${st.pins_seen} פינים "נראה", <b>${st.pins_guess} פינים "ניחוש"</b> לבדיקה במודד.</div>` +
+      `<h3>רכיבים</h3><table><tr><th>מק"ט</th><th>סוג</th><th>ערך</th><th>סימון</th><th>מארז</th><th>ביטחון</th><th>הערה</th></tr>` +
+      [...r.parts, ...r.other_parts].map(p => `<tr><td class="mono">${esc(p.ref)}</td><td>${esc(KINDS[p.kind] ? KINDS[p.kind].he : "אחר (לא בספרייה)")}</td>
+        <td class="mono">${esc(p.value)}</td><td class="mono">${esc(p.marking)}</td><td class="mono">${esc(p.package)}</td><td>${confTag(p.confidence)}</td><td>${esc(p.note)}</td></tr>`).join("") + `</table>` +
+      `<h3>חיבורים</h3><table><tr><th>רשת</th><th>פינים</th><th>ראיה</th></tr>` +
+      r.nets.map(n => `<tr><td class="mono"><b>${esc(n.net)}</b></td><td class="mono">${esc(n.pins.join("  "))}</td>
+        <td class="${n.evidence==="seen"?"ev-seen":"ev-guess"}">${n.evidence==="seen" ? "נראה בתמונה" : "ניחוש: לבדוק במודד"}</td></tr>`).join("") + `</table>` +
+      r.issues.map(x=>`<div class="w warn">${esc(x)}</div>`).join("") +
+      (r.other_parts.length ? `<p class="muted">רכיבים שאינם בספריית PCBForge לא נכנסים לטיוטה. אפשר להשתמש בדוח כרשימת חלקים, אבל לא לבנות מהם כרטיס כאן.</p>` : "") +
+      `<div class="row gap"><button id="ph-draft" class="big small" ${r.parts.length ? "" : "disabled"}>✎ פתח כטיוטה בעורך</button>
+       <span class="muted">מקור: ${esc(r.model || "")}</span></div>`;
+    $("#ph-out").innerHTML = h;
+    const b = $("#ph-draft");
+    if (b) b.onclick = () => { specToFS(r.spec); renderFS();
+      $("#f-result").innerHTML = `<div class="w warn">טיוטה מהתמונה נטענה לעורך למטה. בדוק כל ערך וכל חיבור שסומן "ניחוש" לפני "בדוק ובנה כרטיס".</div>`;
+      $("#f-parts").scrollIntoView({behavior: "smooth"}); };
   };
 }
 

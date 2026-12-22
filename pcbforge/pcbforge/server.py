@@ -101,6 +101,16 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:
                 return self._json({"ok": False, "reason": f"שגיאה בבניית המעגל: {e}"})
         try:
+            if path == "/api/photo":
+                from .ai import AIError
+                from .photo import analyze
+                imgs = [(str(i.get("mime", "")), str(i.get("data", ""))) for i in (body.get("images") or [])]
+                try:
+                    return self._json(analyze(imgs, str(body.get("note", "")), store.settings()))
+                except AIError as e:
+                    return self._json({"ok": False, "reason": str(e)})
+                except Exception as e:   # malformed AI reply
+                    return self._json({"ok": False, "reason": f"תשובת ה-AI לא תקינה ({e}). נסה שוב או תמונה ברורה יותר."})
             if path == "/api/restore":
                 return self._json(P.restore(body))
             if path == "/api/free":

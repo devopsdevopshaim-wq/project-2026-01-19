@@ -62,16 +62,18 @@ def _extract_json(text):
     return json.loads(text[a:b + 1])
 
 
-def ask_gemini(key, text, model="", system=None, max_tokens=800):
+def ask_gemini(key, text, model="", system=None, max_tokens=800, images=None):
+    """images: [(mime, base64 data)] sent before the text."""
     last = None
+    parts_in = [{"inline_data": {"mime_type": mt, "data": b64}} for mt, b64 in (images or [])] + [{"text": text}]
     for m in ([model] if model else []) + GEMINI_MODELS:
         try:
             res = _post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
                         {"x-goog-api-key": key},
                         {"systemInstruction": {"parts": [{"text": system or _system()}]},
-                         "contents": [{"role": "user", "parts": [{"text": text}]}],
+                         "contents": [{"role": "user", "parts": parts_in}],
                          "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1,
-                                              "maxOutputTokens": max(max_tokens, 2048)}}, timeout=90)
+                                              "maxOutputTokens": max(max_tokens, 2048)}}, timeout=180 if images else 90)
             parts = res["candidates"][0]["content"]["parts"]
             return _extract_json("".join(p.get("text", "") for p in parts)), m
         except AIError as e:
@@ -81,23 +83,26 @@ def ask_gemini(key, text, model="", system=None, max_tokens=800):
     raise last
 
 
-def ask_claude(key, text, model="", system=None, max_tokens=800):
+def ask_claude(key, text, model="", system=None, max_tokens=800, images=None):
     m = model or CLAUDE_MODEL
+    content = text if not images else [
+        {"type": "image", "source": {"type": "base64", "media_type": mt, "data": b64}} for mt, b64 in images] + [
+        {"type": "text", "text": text}]
     res = _post("https://api.anthropic.com/v1/messages",
                 {"x-api-key": key, "anthropic-version": "2023-06-01"},
                 {"model": m, "max_tokens": max_tokens, "system": system or _system(),
-                 "messages": [{"role": "user", "content": text}]}, timeout=90)
+                 "messages": [{"role": "user", "content": content}]}, timeout=180 if images else 90)
     return _extract_json("".join(b.get("text", "") for b in res.get("content", []))), m
 
 
-def _ask(text, settings, system=None, max_tokens=800):
+def _ask(text, settings, system=None, max_tokens=800, images=None):
     prov = settings.get("provider", "gemini")
     if prov == "claude" and settings.get("claude_key"):
-        return ask_claude(settings["claude_key"], text, settings.get("claude_model", ""), system, max_tokens)
+        return ask_claude(settings["claude_key"], text, settings.get("claude_model", ""), system, max_tokens, images)
     if settings.get("gemini_key"):
-        return ask_gemini(settings["gemini_key"], text, settings.get("gemini_model", ""), system, max_tokens)
+        return ask_gemini(settings["gemini_key"], text, settings.get("gemini_model", ""), system, max_tokens, images)
     if settings.get("claude_key"):
-        return ask_claude(settings["claude_key"], text, settings.get("claude_model", ""), system, max_tokens)
+        return ask_claude(settings["claude_key"], text, settings.get("claude_model", ""), system, max_tokens, images)
     raise AIError("לא הוגדר מפתח AI.")
 
 

@@ -126,3 +126,7 @@ textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;
 pre.code{direction:ltr;text-align:left;max-height:420px;overflow:auto;background:#0b1410;color:#cfe8d6;padding:10px;border-radius:8px;font-size:12px}
 #lg-states table td{vertical-align:top;font-size:13px} #lg-states .mono{font-size:12px}
 .svgbox.wiring{background:#fff;padding:6px;border-radius:8px} .svgbox.wiring svg{width:100%;height:auto}
+.phthumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0} .phthumbs img{height:90px;border-radius:6px;border:1px solid #cfd8cf}
+.grow{flex:1;min-width:200px} .conf{display:inline-block;min-width:38px;text-align:center;border-radius:5px;padding:1px 5px;font-size:12px}
+.conf.hi{background:#e4f4ea;color:#1f6f47} .conf.mid{background:#fff4d6;color:#8a5a00} .conf.lo{background:#fde7e5;color:#b3261e}
+.ev-seen{color:#1f6f47;font-weight:700} .ev-guess{color:#b3261e;font-weight:700}

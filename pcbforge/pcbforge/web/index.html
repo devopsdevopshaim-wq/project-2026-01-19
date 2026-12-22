@@ -64,6 +64,19 @@
 
 <section id="free" class="tab">
   <div class="card">
+    <h2>📷 פענוח כרטיס מתמונה (AI)</h2>
+    <p class="hint">מעלים תמונה של הצד העליון ושל הצד התחתון (עד 4 תמונות): חדות, באור אחיד בלי השתקפות, צילום ישר מלמעלה, הכרטיס ממלא את התמונה.
+      ה-AI מזהה רכיבים, קורא סימונים ומנסה לעקוב אחרי המסלולים. <b>כל חיבור מסומן "נראה" או "ניחוש"</b>, ואת הניחושים בודקים במודד (מצב צפצוף) לפני בנייה.
+      דורש מפתח AI (⚙). התמונות נשלחות לספק ה-AI שבחרת.</p>
+    <div class="row gap wrap">
+      <label class="ghost filebtn">🖼 בחר תמונות<input id="ph-file" type="file" accept="image/*" multiple hidden></label>
+      <input id="ph-note" class="grow" placeholder="הערה (לא חובה): למשל 'ספק 12V, לוח בקרה של שער'">
+      <button id="ph-go" class="big small" disabled>🔍 פענח</button>
+    </div>
+    <div id="ph-thumbs" class="phthumbs"></div>
+    <div id="ph-out"></div>
+  </div>
+  <div class="card">
     <h2>מעגל חופשי: רכיבים וחיבורים</h2>
     <div class="row gap wrap">
       <button id="f-new" class="ghost">מעגל ריק</button>
