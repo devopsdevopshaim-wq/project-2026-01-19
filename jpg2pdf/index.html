@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JPG ל־PDF אחד</title>
+<meta name="claude:search" content="כלי בעברית שממיר תמונות JPG לקובץ PDF אחד, בלי הגבלת כמות ובלי דחיסה נוספת. בוחרים תמונות מהטלפון או מהמחשב, מסדרים, יוצרים PDF ושומרים. JPG to PDF converter, images to PDF, photo merger.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f8f7,#07130d);--ink:light-dark(#0b0b10,#eef7f1);--mute:light-dark(#565d64,#9fb3a7);--line:light-dark(#d5ddd8,#24402f);--card:light-dark(#fff,#0c1c14);--g:light-dark(#007a47,#3fd08b);--on:light-dark(#fff,#04150c);--mist:light-dark(#eafaf2,#0f2a1d);--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Heebo,"Segoe UI",system-ui,sans-serif}
@@ -22,7 +24,15 @@ button,select{font:inherit;min-height:44px;padding:0 18px;border-radius:10px;bor
 button{cursor:pointer}
 button:hover:not(:disabled){border-color:var(--g)}
 button:disabled{opacity:.45;cursor:default}
-button.main{background:var(--g);border-color:var(--g);color:var(--on);font-weight:700}
+.pick{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);cursor:pointer}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.pick:hover{border-color:var(--g)}
+.pick:focus-within{outline:3px solid var(--g);outline-offset:2px}
+.pick:has(:disabled){opacity:.45}
+#done{margin-top:16px;padding:18px;border-radius:14px;background:var(--mist);border:1px solid var(--g)}
+#done strong{flex:1 1 100%;font-size:19px}
+@media(pointer:coarse){.desk{display:none!important}main{padding-top:20px}#drop{padding:22px 16px;border-style:solid}#drop .pick,#go,#save,#share{flex:1 1 100%;min-height:56px;font-size:19px}}
+button.main,.pick.main{background:var(--g);border-color:var(--g);color:var(--on);font-weight:700}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
 label{display:flex;gap:8px;align-items:center}
 #panel{display:grid;gap:16px}
@@ -30,7 +40,7 @@ label{display:flex;gap:8px;align-items:center}
 ol{list-style:none;margin:0;padding:0;max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 li{display:flex;gap:10px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line)}
 li:last-child{border:0}
-li img{width:44px;height:44px;object-fit:cover;border-radius:6px;background:var(--mist);flex:none}
+li canvas{width:44px;height:44px;object-fit:cover;border-radius:6px;background:var(--mist);flex:none}
 li .num{width:3.4em;color:var(--mute);font-variant-numeric:tabular-nums;flex:none}
 li .name{flex:1;overflow-wrap:anywhere;font-size:15px}
 li button{padding:0;width:44px;flex:none}
@@ -38,7 +48,7 @@ progress{width:100%;height:14px;accent-color:var(--g)}
 #blocked{margin-top:20px;padding:14px 16px;border:2px solid var(--red);border-radius:12px;background:var(--card)}
 #msg{min-height:1.5em}
 #msg.err{color:var(--red)}
-details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card)}
+details{margin:16px 0;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card)}
 details pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 inherit;font-family:inherit;max-height:240px;overflow:auto;margin:8px 0 0}
 @media(max-width:560px){li{flex-wrap:wrap}li .num{width:auto}li .name{flex:1 1 60%}}
 </style>
@@ -46,21 +56,22 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 inherit;fo
 <body>
 <main>
 <h1>כל ה־JPG לקובץ PDF אחד</h1>
-<p class="mute">בלי הגבלת כמות ובלי ירידה באיכות. הכול נעשה במחשב שלך, שום תמונה לא נשלחת לרשת.</p>
+<p class="mute">בלי הגבלת כמות ובלי ירידה באיכות. הכול נעשה במכשיר שלך, שום תמונה לא נשלחת לרשת.</p>
 
 <!-- Visible until the script has run: previews that block scripts leave dead buttons. -->
-<p id="blocked"><strong>הכפתורים לא יעבדו כאן.</strong> הקובץ פתוח בתצוגה מקדימה או בדפדפן שלא מתאים. הורידו אותו למחשב, ואז לחיצה ימנית על הקובץ, "פתיחה באמצעות", Chrome או Edge.</p>
+<p id="blocked"><strong>הכפתורים לא יעבדו כאן.</strong> הקובץ פתוח בתצוגה מקדימה או בדפדפן שלא מתאים. פתחו אותו ב־Chrome, Edge או Safari.</p>
 
 <div id="drop">
-  <strong>גררו לכאן תמונות או תיקייה שלמה</strong>
+  <strong class="desk">גררו לכאן תמונות או תיקייה שלמה</strong>
   <div class="row">
-    <button id="pickDir" class="main">בחירת תיקייה</button>
-    <button id="pickFiles">בחירת קבצים</button>
+    <label class="pick main">בחירת תמונות<input id="files" type="file" accept="image/jpeg" multiple></label>
+    <label class="pick desk">בחירת תיקייה<input id="dir" type="file" webkitdirectory multiple></label>
   </div>
-  <input id="files" type="file" accept=".jpg,.jpeg,.jpe,.jfif,image/jpeg" multiple hidden>
-  <input id="dir" type="file" webkitdirectory multiple hidden>
 </div>
 
+<p id="msg" role="status"></p>
+<div id="done" class="row" hidden><strong>ה־PDF מוכן</strong><button id="save" class="main">שמירת ה־PDF</button><button id="share" hidden>שיתוף</button></div>
+<details id="bad" hidden open><summary></summary><pre></pre></details>
 <div id="panel" hidden>
   <div class="row"><span id="count"></span><button id="clear">ניקוי הרשימה</button></div>
   <div class="row">
@@ -68,6 +79,7 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 inherit;fo
       <select id="sort">
         <option value="name">לפי שם</option>
         <option value="date">לפי תאריך הקובץ, מהישן לחדש</option>
+        <option value="added">לפי סדר הבחירה</option>
         <option value="manual">ידני</option>
       </select></label>
     <label>גודל עמוד
@@ -76,13 +88,11 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 inherit;fo
         <option value="a4">A4</option>
       </select></label>
   </div>
+  <div class="row"><button id="go" class="main">יצירת PDF</button><button id="stop" hidden>עצירה</button></div>
+  <progress id="bar" max="1" value="0" hidden aria-label="התקדמות"></progress>
   <ol id="list"></ol>
   <button id="more" hidden></button>
-  <div class="row"><button id="go" class="main">יצירת PDF</button><button id="stop" hidden>עצירה</button></div>
 </div>
-<progress id="bar" max="1" value="0" hidden aria-label="התקדמות"></progress>
-<p id="msg" role="status"></p>
-<details id="bad" hidden open><summary></summary><pre></pre></details>
 </main>
 
 <script>
@@ -218,7 +228,7 @@ async function buildPdf(files,{size,write,progress,signal}){
 
 const $=id=>document.getElementById(id), num=n=>n.toLocaleString('he-IL');
 const STEP=200, collator=new Intl.Collator('he',{numeric:true,sensitivity:'base'});
-let items=[], shown=STEP, busy=null;
+let items=[], seq=0, result=null, shown=STEP, busy=null;
 const seen=new Set(), pathOf=f=>f.relPath||f.webkitRelativePath||f.name;
 const keyOf=f=>[pathOf(f),f.size,f.lastModified].join('|');
 const ltr=s=>`\u2066${s}\u2069`; // keeps names and units readable inside Hebrew text
@@ -229,9 +239,9 @@ function add(files){
   if(busy) return;
   let added=0,other=0,dup=0;
   for(const f of files){
-    if(!/\.(jpe?g|jpe|jfif)$/i.test(f.name)&&f.type!=='image/jpeg'){other++;continue}
+    if(!/\.(jpe?g|jpe|jfif)$/i.test(f.name)&&!/^image\/p?jpe?g$/.test(f.type)){other++;continue}
     const k=keyOf(f); if(seen.has(k)){dup++;continue}
-    seen.add(k); items.push(f); added++;
+    seen.add(k); f.seq=seq++; items.push(f); added++;
   }
   sortItems(); $('bad').hidden=true;
   say([`נוספו ${num(added)} תמונות.`,dup&&`${num(dup)} כבר היו ברשימה.`,other&&`${num(other)} קבצים שאינם JPG לא נוספו.`].filter(Boolean).join(' '),!added);
@@ -240,15 +250,16 @@ function sortItems(){
   const s=$('sort').value;
   if(s==='name') items.sort((a,b)=>collator.compare(pathOf(a),pathOf(b)));
   if(s==='date') items.sort((a,b)=>a.lastModified-b.lastModified||collator.compare(pathOf(a),pathOf(b)));
+  if(s==='added') items.sort((a,b)=>a.seq-b.seq);
   render();
 }
 function render(){
+  forget(); thumbs.disconnect(); queue=[];
   $('panel').hidden=!items.length;
   $('count').textContent=`${num(items.length)} תמונות, ${mb(items.reduce((t,f)=>t+f.size,0))}`;
   $('list').replaceChildren(...items.slice(0,shown).map((f,i)=>{
-    const li=document.createElement('li'), im=new Image(), n=document.createElement('span'), name=document.createElement('span');
-    im.loading='lazy'; im.decoding='async'; im.alt='';
-    const u=URL.createObjectURL(f); im.onload=im.onerror=()=>URL.revokeObjectURL(u); im.src=u;
+    const li=document.createElement('li'), im=document.createElement('canvas'), n=document.createElement('span'), name=document.createElement('span');
+    im.width=im.height=88; im.file=f; thumbs.observe(im);
     n.className='num'; n.textContent=num(i+1);
     name.className='name'; const bdi=document.createElement('bdi'); bdi.textContent=pathOf(f); name.append(bdi);
     const btn=(t,label,fn,off)=>{const b=document.createElement('button');b.textContent=t;b.ariaLabel=b.title=label;b.disabled=!!off||!!busy;b.onclick=fn;return b};
@@ -266,6 +277,19 @@ function move(i,d){
   const top=$('list').scrollTop; render(); $('list').scrollTop=top;
   $('list').children[i+d]?.querySelectorAll('button')[d<0?0:1].focus();
 }
+
+// One thumbnail is decoded at a time: a phone cannot hold many full-size photos.
+let queue=[], drawing=false;
+const thumbs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){thumbs.unobserve(e.target);queue.push(e.target)}draw()});
+async function draw(){
+  if(drawing) return; drawing=true;
+  while(queue.length&&!busy){const c=queue.shift();
+    try{const b=await createImageBitmap(c.file,{resizeWidth:120}), k=Math.max(88/b.width,88/b.height);
+      c.getContext('2d').drawImage(b,44-b.width*k/2,44-b.height*k/2,b.width*k,b.height*k);b.close()}catch{}
+  }
+  drawing=false;
+}
+function forget(){result=null;$('done').hidden=true}
 
 async function* walkHandle(h,path){
   if(h.kind==='file'){const f=await h.getFile();f.relPath=path+h.name;yield f}
@@ -293,8 +317,7 @@ addEventListener('drop',async e=>{
     add(out);
   }catch{say('לא הצלחתי לקרוא את מה שנגרר. נסו את הכפתור "בחירת תיקייה".',true)}
 });
-$('pickFiles').onclick=()=>$('files').click();
-$('pickDir').onclick=()=>$('dir').click();
+$('size').onchange=forget;
 $('files').onchange=$('dir').onchange=e=>{const l=[...e.target.files];e.target.value='';if(l.length)add(l)};
 $('sort').onchange=sortItems;
 $('more').onclick=()=>{shown+=STEP;render()};
@@ -303,17 +326,17 @@ $('stop').onclick=()=>busy?.abort();
 addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
 
 function setBusy(c){
-  busy=c; for(const id of ['go','clear','sort','size','pickDir','pickFiles','more'])$(id).disabled=!!c;
+  busy=c; for(const id of ['go','clear','sort','size','files','dir','more'])$(id).disabled=!!c;
   $('stop').hidden=$('bar').hidden=!c; render();
 }
 $('go').onclick=async()=>{
   let out=null;
-  if(window.showSaveFilePicker){
+  if(window.showSaveFilePicker&&window===window.top&&!matchMedia('(pointer:coarse)').matches){
     try{out=await (await showSaveFilePicker({suggestedName:'תמונות.pdf',types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]})).createWritable()}
     catch(e){if(e.name==='AbortError')return;out=null}
   }
   const c=new AbortController(), total=items.length; setBusy(c); $('bad').hidden=true; $('bar').value=0;
-  let write,parts,buf=[],len=0;
+  let ready=null,write,parts,buf=[],len=0;
   const flush=async()=>{if(len){const b=new Blob(buf);buf=[];len=0;await out.write(b)}};
   if(out) write=async p=>{buf.push(p);len+=p.length;if(len>8e6)await flush()};
   else{parts=[];write=async p=>{parts.push(p)};write.keepsBlobs=true} // Blob keeps files by reference
@@ -326,8 +349,8 @@ $('go').onclick=async()=>{
     else{
       say('שומר…');
       if(out){await flush();await out.close()}
-      else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/pdf'}));a.download='תמונות.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e5)}
-      say(`ה־PDF מוכן: ${num(r.pages)} עמודים, ${mb(r.bytes)}.`+(r.bad.length?` ${num(r.bad.length)} קבצים לא נכנסו, הם רשומים למטה.`:''),r.bad.length>0);
+      else ready=new File(parts,'תמונות.pdf',{type:'application/pdf'});
+      say(`${out?'ה־PDF נשמר':'ה־PDF נוצר'}: ${num(r.pages)} עמודים, ${mb(r.bytes)}.`+(r.bad.length?` ${num(r.bad.length)} קבצים לא נכנסו, הם רשומים למטה.`:''),r.bad.length>0);
     }
     if(r.bad.length){$('bad').hidden=false;$('bad').querySelector('summary').textContent=`${num(r.bad.length)} קבצים שלא נכנסו`;
       $('bad').querySelector('pre').textContent=r.bad.map(([f,w])=>`${ltr(pathOf(f))}: ${w}`).join('\n')}
@@ -336,9 +359,36 @@ $('go').onclick=async()=>{
     if(c.signal.aborted) say('נעצר. לא נוצר PDF.');
     else say(e.name==='QuotaExceededError'?'אין מספיק מקום בדיסק. פנו מקום ונסו שוב.':`השמירה נכשלה: ${e.message}`,true);
   }finally{setBusy(null)}
+  if(ready){
+    result=ready; $('done').hidden=false;
+    $('share').hidden=!!hosted||!navigator.canShare?.({files:[ready]});
+    $('done').scrollIntoView({block:'center'});
+  }
 };
+
+// On claude.ai the page may save only through the platform; elsewhere it is an ordinary download.
+const hosted=window.claude?.use?.('downloads');
+const saveErrors={declined:'השמירה בוטלה. אפשר ללחוץ שוב על "שמירת ה־PDF".',rate_limited:'חלון שמירה כבר פתוח, או שהיו יותר מדי ניסיונות. חכו רגע ונסו שוב.',
+  too_large:'הקובץ גדול מדי לשמירה מתוך אפליקציית Claude. פתחו את הקישור הזה ב־Chrome או Safari, או חלקו לכמה קבצים.'};
+$('save').onclick=async()=>{
+  const file=result; if(!file) return;
+  if(hosted){
+    $('save').disabled=true;
+    try{
+      const d=await hosted; if(!d) throw {code:'unavailable'};
+      await d.save({filename:file.name,data:file}); say('ה־PDF נמסר לשמירה. בטלפון הוא בדרך כלל בתיקיית ההורדות או ב"קבצים".');
+    }catch(e){say(saveErrors[e?.code]||'אי אפשר לשמור מכאן. פתחו את הקישור הזה בדפדפן Chrome או Safari, ונסו שוב.',true)}
+    finally{$('save').disabled=false}
+    return;
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),6e5);
+  say('ההורדה התחילה. הקובץ יופיע בתיקיית ההורדות.');
+};
+$('share').onclick=()=>navigator.share({files:[result]}).catch(e=>{if(e.name!=='AbortError')say('השיתוף לא הצליח. נסו "שמירת ה־PDF".',true)});
+
 // Embedded previews may also swallow the finished download, so keep the notice there.
-if(window===window.top) $('blocked').hidden=true;
+if(window===window.top||hosted) $('blocked').hidden=true;
 else $('blocked').firstElementChild.textContent='ייתכן שהשמירה לא תעבוד כאן.';
 </script>
 </body>
