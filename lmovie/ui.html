@@ -87,7 +87,7 @@ const field=(text,input)=>el('label',{className:'f'},text,input);
 const cards=new Map();
 function card(id){
   const u=(key,val)=>post('/api/scene/update',{id,[key]:val}),c={},sel=k=>c[k]=el('select',{onchange:e=>u(k,e.target.value)});
-  c.title=el('h2');c.err=el('p',{className:'bad',role:'alert'});
+  c.title=el('h2');c.err=el('p',{className:'bad',role:'alert'});c.get=el('button',{className:'main',hidden:true,onclick:()=>post('/api/download',{pack:c.need})});
   c.photo=el('div',{className:'pic'});c.image=el('div',{className:'pic'});c.clip=el('div',{className:'pic'});
   c.desc=el('textarea',{onchange:e=>u('desc',e.target.value)});c.motion_text=el('textarea',{placeholder:'לא חובה, עדיף באנגלית. מחליף את התנועה שנבחרה',onchange:e=>u('motion_text',e.target.value)});
   c.draw=el('button',{className:'main',onclick:()=>post('/api/illustrate',{id})});c.go=el('button',{className:'main',onclick:()=>post('/api/animate',{id})});
@@ -99,7 +99,7 @@ function card(id){
       el('div',{className:'stage'},c.photo,field(c.desclabel,c.desc)),
       el('div',{className:'stage'},c.image,field('סגנון',sel('style')),c.draw),
       el('div',{className:'stage'},c.clip,el('div',{className:'two'},field('תנועה',sel('motion')),field('מצלמה',sel('camera'))),
-        field('אורך',sel('seconds')),field('תנועה חופשית',c.motion_text),c.go)),c.err);
+        field('אורך',sel('seconds')),field('תנועה חופשית',c.motion_text),c.go)),c.err,c.get);
   cards.set(id,c);return c}
 function render(){
   const {state,comfy,download:d,job,options:o,waiting}=S;
@@ -121,12 +121,15 @@ function render(){
     if($('scenes').children[i]!==c.root)$('scenes').insertBefore(c.root,$('scenes').children[i]||null);
     c.title.textContent=`סצנה ${i+1}`;c.photo.hidden=!photo;if(photo)media(c.photo,s.photo,false,'התמונה המקורית');
     media(c.image,s.image,false,'כאן יופיע האיור');media(c.clip,s.clip,true,'כאן תופיע ההנפשה');
-    c.desclabel.textContent=photo?'תוספת לתיאור (לא חובה)':'תאר דמויות בדיוניות, מקום ואור. עדיף באנגלית';
+    c.desc.placeholder=photo?'a man with a short grey beard; a woman with long brown hair; a toddler girl':'';c.desclabel.textContent=photo?'מי בתמונה? מומלץ, משפר את הדמיון':'תאר דמויות בדיוניות, מקום ואור. עדיף באנגלית';
     options(c.style,photo?o.styles:{...o.styles,...o.fiction},s.style);options(c.motion,o.motions,s.motion);options(c.camera,o.cameras,s.camera);
     options(c.seconds,{2:'2 שניות',3:'3 שניות',4:'4 שניות',5:'5 שניות'},s.seconds);set(c.desc,s.desc);set(c.motion_text,s.motion_text);
     const busy=!!s.status,word=s.status==='queued'?'בתור…':'עובד…';
     c.draw.disabled=busy;c.draw.textContent=busy?word:s.image?'צור איור חדש':'צור איור';
-    c.go.disabled=busy||!s.image;c.go.textContent=busy?word:s.clip?'הנפש מחדש':'הנפש';c.err.textContent=s.error});
+    c.go.disabled=busy||!s.image;c.go.textContent=busy?word:s.clip?'הנפש מחדש':'הנפש';
+    const lack=s.need?comfy.missing[s.need]||[]:[],gb=lack.reduce((a,x)=>a+x.gb,0).toFixed(1);c.need=s.need;c.get.hidden=!lack.length;c.get.disabled=d.active;
+    c.get.textContent=d.active?`מוריד… ${d.total?Math.floor(100*d.done/d.total)+'% מהקובץ הנוכחי':''}`:`הורד את המודלים (${gb}GB) והמשך לבד`;
+    c.err.textContent=lack.length?'חסרים המודלים לשלב הזה. זו הורדה חד־פעמית, ובסיומה העבודה תתחיל לבד.':s.need?'':s.error});
   $('build').disabled=!state.scenes.some(s=>s.clip)||job.label==='מרכיב סרט';$('movieerr').textContent=job.error;
   $('musicname').textContent=state.music?'מוזיקה נבחרה':'';$('nomusic').hidden=!state.music;
   if($('film').dataset.name!==state.movie){$('film').dataset.name=state.movie;$('film').replaceChildren(...(state.movie?[el('video',{src:'/media/'+state.movie,controls:true}),el('a',{href:'/media/'+state.movie,download:state.movie,className:'file',textContent:'שמור את הסרט'})]:[]))}}

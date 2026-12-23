@@ -29,6 +29,7 @@ DATA = Path(os.environ.get("LMOVIE_DATA", ROOT / "data"))
 MEDIA = DATA / "media"
 STATE_FILE = DATA / "project.json"
 PORT = int(os.environ.get("LMOVIE_PORT", "8765"))
+MIME = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".mp4": "video/mp4", ".webm": "video/webm"}
 MAX_UPLOAD = 200 * 1024 * 1024
 
 HF = "https://huggingface.co/"
@@ -100,6 +101,12 @@ class UserError(Exception):
     """A problem to show the user as is."""
 
 
+class MissingModels(UserError):
+    def __init__(self, pack, files):
+        super().__init__("חסרים מודלים: " + ", ".join(files))
+        self.pack = pack
+
+
 # ---------------------------------------------------------------- state
 lock = threading.RLock()
 
@@ -118,6 +125,8 @@ def load_state():
     for scene in state["scenes"]:
         if scene.get("status") in ("queued", "working"):
             scene["status"] = ""
+        scene.setdefault("need", "")
+        scene.setdefault("retry", "")
     return state
 
 
@@ -125,11 +134,22 @@ MEDIA.mkdir(parents=True, exist_ok=True)
 STATE = load_state()
 
 
+def replace(source, target):
+    """os.replace, patient with antivirus software that briefly locks new files on Windows."""
+    for attempt in range(20):
+        try:
+            return os.replace(source, target)
+        except PermissionError:
+            if attempt == 19:
+                raise
+            time.sleep(0.5)
+
+
 def save():
     with lock:
         tmp = STATE_FILE.with_suffix(".tmp")
         tmp.write_text(json.dumps(STATE, ensure_ascii=False, indent=1), "utf-8")
-        os.replace(tmp, STATE_FILE)
+        replace(tmp, STATE_FILE)
 
 
 def scene_by_id(scene_id):
@@ -141,7 +161,7 @@ def scene_by_id(scene_id):
 
 def new_scene(kind, photo=""):
     scene = dict(id=uuid.uuid4().hex[:8], kind=kind, photo=photo, desc="", style="3d", motion="smile", camera="in",
-                 motion_text="", seconds=3, image="", clip="", status="", error="")
+                 motion_text="", seconds=3, image="", clip="", status="", error="", need="", retry="")
     with lock:
         STATE["scenes"].append(scene)
         save()
@@ -159,7 +179,7 @@ def http(url, data=None, headers=None, timeout=30):
 
 def comfy_json(path, payload=None, timeout=30):
     data = None if payload is None else json.dumps(payload).encode()
-    with http(comfy_url() + path, data, {"Content-Type": "application/json"}, timeout) as reply:
+    with http(comfy_url() + ("" if path.startswith("/internal") else "/api") + path, data, {"Content-Type": "application/json"}, timeout) as reply:
         return json.loads(reply.read() or b"null")
 
 
@@ -172,9 +192,12 @@ def comfy_url():
     saved = STATE["comfy_url"].rstrip("/")
     candidates = [saved] if saved else []
     candidates += [f"http://127.0.0.1:{port}" for port in (8188, 8000, 8001, 8189, 8190)]
+    known = _found["url"]
+    if known:
+        candidates.insert(0, known)
     for url in candidates:
         try:
-            with http(url + "/system_stats", timeout=1.5) as reply:
+            with http(url + "/api/system_stats", timeout=15 if url == known else 1.5) as reply:
                 if "system" in json.loads(reply.read()):
                     _found.update(url=url, at=time.time())
                     return url
@@ -184,8 +207,13 @@ def comfy_url():
     raise UserError("ComfyUI לא פתוח. פתח אותו והמתן שיעלה.")
 
 
-def installed_models():
+_models = {"at": 0.0, "url": "", "names": {}}
+
+
+def installed_models(max_age=0):
     """{(folder, file name): the name ComfyUI knows it by}"""
+    if _models["names"] and _models["url"] == comfy_url() and time.time() - _models["at"] < max_age:
+        return _models["names"]
     names = {}
     for folder, (node, field) in LOADERS.items():
         info = comfy_json("/object_info/" + node).get(node, {})
@@ -193,7 +221,21 @@ def installed_models():
         options = spec[0] if isinstance(spec[0], list) else (spec[1].get("options", []) if len(spec) > 1 else [])
         for name in options:
             names[(folder, re.split(r"[\\/]", name)[-1])] = name
+    _models.update(at=time.time(), url=comfy_url(), names=names)
     return names
+
+
+def check_nodes(graph):
+    """Name the real problem when ComfyUI is too old for these workflows."""
+    absent = []
+    for kind in sorted({part["class_type"] for part in graph.values()}):
+        try:
+            if not comfy_json("/object_info/" + kind).get(kind):
+                absent.append(kind)
+        except urllib.error.HTTPError:
+            absent.append(kind)
+    if absent:
+        raise UserError("גרסת ComfyUI ישנה מדי. עדכן אותה ונסה שוב. חסר: " + ", ".join(absent))
 
 
 def models_folder(kind):
@@ -216,7 +258,7 @@ def need_models(pack):
     have = installed_models()
     missing = [m["file"] for m in MODELS if pack in m["pack"].split() and (m["dir"], m["file"]) not in have]
     if missing:
-        raise UserError("חסרים מודלים: " + ", ".join(missing) + ". הורד אותם בחלונית המודלים.")
+        raise MissingModels(pack, missing)
     return {name: known for (_, name), known in have.items()}
 
 
@@ -226,7 +268,7 @@ def upload_image(path):
     body = (f'--{boundary}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n'
             f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="lmovie_{path.name}"\r\n'
             f"Content-Type: {mime}\r\n\r\n").encode() + path.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
-    with http(comfy_url() + "/upload/image", body, {"Content-Type": f"multipart/form-data; boundary={boundary}"}) as reply:
+    with http(comfy_url() + "/api/upload/image", body, {"Content-Type": f"multipart/form-data; boundary={boundary}"}) as reply:
         info = json.loads(reply.read())
     return f'{info["subfolder"]}/{info["name"]}' if info.get("subfolder") else info["name"]
 
@@ -257,7 +299,7 @@ def image_graph(names, prompt, size, seed, photo=None):
     if photo:
         graph.update({
             "photo": node("LoadImage", image=photo),
-            "scaled": node("ImageScaleToTotalPixels", image=["photo", 0], upscale_method="lanczos", megapixels=0.6,
+            "scaled": node("ImageScaleToTotalPixels", image=["photo", 0], upscale_method="lanczos", megapixels=1.0,
                            resolution_steps=16),
             "encoded": node("VAEEncode", pixels=["scaled", 0], vae=["vae", 0]),
             "ref": node("ReferenceLatent", conditioning=["text", 0], latent=["encoded", 0]),
@@ -318,6 +360,7 @@ def run_graph(graph, target_stem):
         reply = comfy_json("/prompt", {"prompt": graph, "client_id": "lmovie"})
     except urllib.error.HTTPError as err:
         detail = err.read().decode("utf-8", "replace")
+        check_nodes(graph)
         print("ComfyUI refused the job:", detail, file=sys.stderr)
         raise UserError("ComfyUI דחה את העבודה. עדכן את ComfyUI לגרסה האחרונה. פרטים: " + detail[:400]) from None
     prompt_id = reply["prompt_id"]
@@ -347,7 +390,7 @@ def run_graph(graph, target_stem):
             if files:
                 query = urllib.parse.urlencode({k: files[0].get(k, "") for k in ("filename", "subfolder", "type")})
                 name = f"{target_stem}_{uuid.uuid4().hex[:6]}{Path(files[0]['filename']).suffix}"
-                with http(comfy_url() + "/view?" + query, timeout=120) as src, open(MEDIA / name, "wb") as dst:
+                with http(comfy_url() + "/api/view?" + query, timeout=120) as src, open(MEDIA / name, "wb") as dst:
                     shutil.copyfileobj(src, dst)
                 return name
             if status.get("completed"):
@@ -360,15 +403,22 @@ def styles_for(scene):
     return STYLES if scene["kind"] == "photo" else {**STYLES, **FICTION_STYLES}
 
 
+def photo_prompt(style, people):
+    who = f" The people in the photo: {people}. Draw each of them exactly as described." if people else ""
+    # Naming features here (glasses, grey hair) makes the model add them, so the wording stays general.
+    return (f"Redraw this photo as a clearly illustrated picture in this style: {style}.{who} Every person becomes an "
+            "illustrated character who is still recognizable: a woman stays a woman, a man stays a man, a child stays a child. "
+            "Keep each person's own face shape, age, build, hairstyle and exact hair color, and everything they wear, exactly as "
+            "in the photo. Add nothing that is not in the photo. Same poses, positions and number of people. Keep the same place "
+            "and extend the background naturally to fill the frame. Heads fully visible. Not a photograph, no text.")
+
+
 def illustrate(scene):
     names = need_models("image")
     style = styles_for(scene)[scene["style"]][1]
     extra = scene["desc"].strip()
     if scene["kind"] == "photo":
-        prompt = (f"Redraw this photo as a clearly illustrated picture in this style: {style}. Turn every person into an "
-                  "illustrated character with the same hair, clothing, accessories, pose and position. Keep the same place. "
-                  "Extend the background naturally to fill the frame. Heads fully visible. Not a photograph, no text."
-                  + (f" {extra}" if extra else ""))
+        prompt = photo_prompt(style, extra)
         graph = image_graph(names, prompt, frame(STILL), random.getrandbits(48), upload_image(MEDIA / scene["photo"]))
     else:
         if not extra:
@@ -450,7 +500,7 @@ def enqueue(kind, scene=None):
     if scene is not None:
         if scene["status"]:
             raise UserError("הסצנה כבר בעבודה")
-        scene.update(status="queued", error="")
+        scene.update(status="queued", error="", need="", retry="")
     jobs.put((kind, scene))
 
 
@@ -472,6 +522,8 @@ def worker():
             text = str(err) or type(err).__name__
             if scene is not None:
                 scene["error"] = text
+                if isinstance(err, MissingModels):
+                    scene.update(need=err.pack, retry=kind)
             else:
                 JOB["error"] = text
         finally:
@@ -502,7 +554,7 @@ def fetch(url, target):
     """Download with resume; the file gets its real name only when complete."""
     target.parent.mkdir(parents=True, exist_ok=True)
     part = target.with_name(target.name + ".part")
-    for attempt in range(6):
+    for attempt in range(12):
         have = part.stat().st_size if part.exists() else 0
         headers = {"User-Agent": "lmovie"}
         if have:
@@ -521,7 +573,7 @@ def fetch(url, target):
                         DOWNLOAD["done"] += len(chunk)
             if total and part.stat().st_size != total:
                 raise OSError("incomplete download")
-            os.replace(part, target)
+            replace(part, target)
             return
         except urllib.error.HTTPError as err:
             if err.code == 416:
@@ -546,8 +598,20 @@ def download_pack(pack):
                 if not target.exists():
                     DOWNLOAD.update(file=model["file"], done=0, total=0)
                     fetch(model["url"], target)
+        have = installed_models()
+        hidden = [m for m in MODELS if pack in m["pack"].split() and (m["dir"], m["file"]) not in have]
+        if hidden:
+            raise UserError(f"הקבצים נשמרו ב־{models_folder(hidden[0]['dir']).parent}, אבל ComfyUI לא רואה אותם. "
+                            "הפעל אותו מחדש, או הדבק את תיקיית models שלו בהגדרות החיבור.")
+        with lock:  # carry on with whatever was waiting for these models
+            for scene in STATE["scenes"]:
+                if scene["need"] == pack and not scene["status"]:
+                    enqueue(scene["retry"], scene)
+            save()
     except Exception as err:  # noqa: BLE001 - shown in the page
-        DOWNLOAD["error"] = str(err)
+        if not isinstance(err, UserError):
+            traceback.print_exc()
+        DOWNLOAD["error"] = str(err) or type(err).__name__
     finally:
         DOWNLOAD.update(active=False, file="")
 
@@ -556,7 +620,7 @@ def download_pack(pack):
 def public_state():
     comfy = dict(ok=False, url="", error="", missing={})
     try:
-        have = installed_models()
+        have = installed_models(max_age=6)
         comfy.update(ok=True, url=comfy_url())
         for pack in ("image", "light", "quality"):
             comfy["missing"][pack] = [dict(file=m["file"], gb=m["gb"]) for m in MODELS
@@ -683,7 +747,7 @@ class Handler(BaseHTTPRequestHandler):
             extra["Content-Range"] = f"bytes {start}-{end}/{size}"
         with open(file, "rb") as src:
             src.seek(start)
-            self.reply(code, src.read(end - start + 1), mimetypes.guess_type(file.name)[0] or "application/octet-stream", extra)
+            self.reply(code, src.read(end - start + 1), MIME.get(file.suffix.lower(), "application/octet-stream"), extra)
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length") or 0)
@@ -725,6 +789,8 @@ class Server(ThreadingHTTPServer):
 
 
 def serve(open_browser=True):
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(errors="replace")  # Hebrew must not crash an old Windows console
     try:
         server = Server(("127.0.0.1", PORT), Handler)
     except OSError:
@@ -749,6 +815,7 @@ def command_line():
     source = make.add_mutually_exclusive_group(required=True)
     source.add_argument("--photo", help="JPG or PNG; people in it become illustrated characters")
     source.add_argument("--text", help="description of a fictional scene")
+    make.add_argument("--people", default="", help="who is in the photo, in English; improves likeness")
     make.add_argument("--style", default="3d", choices=[*STYLES, *FICTION_STYLES])
     make.add_argument("--motion", default="smile", choices=list(MOTIONS))
     make.add_argument("--motion-text", default="")
@@ -765,7 +832,7 @@ def command_line():
             info = public_state()["comfy"]
             print(json.dumps(info, ensure_ascii=False, indent=1))
             return None
-        scene = dict(id=uuid.uuid4().hex[:8], kind="text", photo="", desc=args.text or "", style=args.style, motion=args.motion,
+        scene = dict(id=uuid.uuid4().hex[:8], kind="text", photo="", desc=args.text or args.people, style=args.style, motion=args.motion,
                      motion_text=args.motion_text, camera=args.camera, seconds=args.seconds, image="", clip="")
         if args.photo:
             source = Path(args.photo)
@@ -780,6 +847,8 @@ def command_line():
         if not args.image_only:
             animate(scene)
             print("clip:", MEDIA / scene["clip"])
+    except MissingModels as err:
+        sys.exit(f"{err}\nפתח את LMOVIE ולחץ על הורדת המודלים.")
     except UserError as err:
         sys.exit(str(err))
     return None

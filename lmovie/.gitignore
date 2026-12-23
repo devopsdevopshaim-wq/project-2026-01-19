@@ -1,3 +1,8 @@
 data/
+tools/
 .venv/
 __pycache__/
+projects/
+.claude/settings.json
+.claude/skills/*
+!.claude/skills/alive/
