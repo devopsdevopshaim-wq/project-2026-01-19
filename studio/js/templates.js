@@ -7,7 +7,7 @@ export const TEMPLATES = [
   {
     id: 'luxury_living',
     he: 'סלון יוקרה פתוח',
-    desc: 'סלון ופינת אוכל, חלונות מרצפה לתקרה, פרקט אגוז אדרה, נברשת טבעות',
+    desc: 'סלון ופינת אוכל, חלונות מהרצפה עד התקרה, פרקט עץ כהה ונברשת עגולה',
     space: 'luxury open-plan living and dining room',
     style: 'modern luxury',
     data: {
@@ -45,7 +45,7 @@ export const TEMPLATES = [
   {
     id: 'modern_kitchen',
     he: 'מטבח מודרני כהה',
-    desc: 'אי שיש שחור, ארונות טאופ מט, מדף מואר, חלון לגינה',
+    desc: 'אי מטבח משיש שחור, ארונות בגוון חום־אפור, מדף מואר וחלון לגינה',
     space: 'modern open kitchen',
     style: 'contemporary minimalist',
     data: {
@@ -70,8 +70,8 @@ export const TEMPLATES = [
   },
   {
     id: 'parisian',
-    he: 'סלון פריזאי (הוסמן)',
-    desc: 'פרופילים על הקירות, נברשת פליז, ספת בוקלה, כורסאות קטיפה קוניאק, אח אבן',
+    he: 'סלון פריזאי',
+    desc: 'סגנון פריזאי קלאסי: עיטורים על הקירות, נברשת זהב, ספה מבד מסולסל ואח אבן',
     space: 'Parisian Haussmann-style living room',
     style: 'Parisian Haussmann classic-contemporary',
     data: {
@@ -103,7 +103,7 @@ export const TEMPLATES = [
   {
     id: 'bedroom',
     he: 'חדר שינה הורים',
-    desc: 'מיטה מרופדת, שידות אגוז, ארון קיר, וילונות פשתן',
+    desc: 'מיטה מרופדת, שידות עץ, ארון קיר ווילונות בד',
     space: 'serene master bedroom',
     style: 'Japandi',
     data: {
@@ -131,7 +131,7 @@ export const TEMPLATES = [
   {
     id: 'empty',
     he: 'חדר ריק',
-    desc: 'מתחילים מאפס – קובעים מידות, חומרים ומוסיפים רהיטים',
+    desc: 'חדר בלי רהיטים: קובעים מידות וחומרים ומוסיפים רהיטים',
     space: 'room',
     style: 'modern',
     data: {

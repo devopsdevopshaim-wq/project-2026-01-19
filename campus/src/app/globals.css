@@ -48,3 +48,22 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* the sites neighbourhood (/villas/): a stronger focus ring, and high contrast on request */
+.village :focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 2px;
+}
+.village[data-contrast='high'] .panel {
+  background: #000 !important;
+  border-color: #fff !important;
+  color: #fff !important;
+  backdrop-filter: none !important;
+}
+.village[data-contrast='high'] .panel :is(.text-slate-200, .text-slate-300, .text-slate-400) {
+  color: #fff !important;
+}
+.village[data-contrast='high'] .panel button,
+.village[data-contrast='high'] .panel a {
+  border-color: #fff !important;
+}

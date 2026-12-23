@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>רשת הקוד · תלת־ממד חי</title>
+<style>
+  :root { --ink:#e8f0ff; --muted:#8fa3c7; --glass:rgba(10,16,32,.62); --line:rgba(120,160,255,.18); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#02040b; color:var(--ink); font-family:system-ui,'Segoe UI',Arial,sans-serif; overflow:hidden; }
+  #stage { position:fixed; inset:0; }
+  .hud { position:fixed; top:16px; inset-inline-start:16px; width:330px; max-width:calc(100vw - 32px); max-height:calc(100vh - 32px); overflow:auto;
+    background:var(--glass); border:1px solid var(--line); border-radius:16px; padding:16px 16px 12px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  h1 { margin:0; font-size:1.1rem; letter-spacing:.3px; } h1 small { color:var(--muted); font-weight:400; font-size:.8rem; }
+  h2 { font-size:.8rem; color:var(--muted); margin:14px 0 6px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
+  .seg { display:flex; gap:6px; margin-top:10px; } .seg button { flex:1; background:rgba(255,255,255,.05); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:7px 4px; font:inherit; font-size:.82rem; cursor:pointer; }
+  .seg button[aria-pressed=true] { background:linear-gradient(135deg,#2b59ff,#8a3dff); border-color:transparent; }
+  input[type=search] { width:100%; margin-top:10px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:rgba(0,0,0,.35); color:var(--ink); font:inherit; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:.8rem; } .legend span { cursor:pointer; } .legend span.off { opacity:.3; }
+  .legend span::before { content:''; display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--c); box-shadow:0 0 8px var(--c); margin-inline-end:6px; }
+  #info { font-size:.85rem; line-height:1.55; } #info code { direction:ltr; unicode-bidi:embed; color:#9ecbff; font-size:.78rem; } #info ul { margin:4px 0; padding-inline-start:18px; }
+  #status { font-size:.78rem; color:var(--muted); } .dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#3dff9a; box-shadow:0 0 8px #3dff9a; margin-inline-end:6px; animation:p 2s infinite; }
+  @keyframes p { 50% { opacity:.2; } } #feed { font-size:.78rem; } #feed div { border-top:1px solid var(--line); padding:5px 0; }
+  .tag { position:absolute; left:0; top:0; direction:rtl; pointer-events:none; color:#fff; font-size:12px; font-weight:600; text-shadow:0 0 6px #000,0 0 12px rgba(0,0,0,.9); white-space:nowrap; transform:translateY(-16px); opacity:.92; }
+  .tag.big { font-size:14px; } .tag.hot { color:#fff; font-size:15px; text-shadow:0 0 10px var(--c),0 0 4px #000; }
+  a { color:#8ab4ff; } .hint { color:var(--muted); font-size:.75rem; margin:8px 0 0; }
+  #fallback { position:fixed; inset:0; display:none; place-items:center; text-align:center; padding:24px; }
+  @media (max-width:640px) { .hud { top:auto; bottom:12px; max-height:40vh; } }
+</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.min.js", "three/addons/": "../vendor/three/jsm/" } }</script>
+</head>
+<body>
+<div id="stage" aria-label="רשת הקוד בתלת־ממד"></div>
+<div id="fallback"><p>הדפדפן לא תומך בתלת־ממד (WebGL). <a href="live.html">לרשת הדו־ממדית</a></p></div>
+<div class="hud">
+  <h1>רשת הקוד <small>· תלת־ממד חי</small></h1>
+  <div class="seg" role="group" aria-label="רמת פירוט"><button id="v-groups" aria-pressed="true">קבוצות</button><button id="v-files" aria-pressed="false">קבצים</button></div>
+  <div class="seg"><button id="b-rotate" aria-pressed="true">סיבוב אוטומטי</button><button id="b-pulse" aria-pressed="true">זרימת נתונים</button><button id="b-fit">מרכז</button></div>
+  <input type="search" id="q" placeholder="חיפוש קובץ, קבוצה או פונקציה" aria-label="חיפוש">
+  <h2>חלקי האתר</h2><div class="legend" id="legend"></div>
+  <h2>פרטים</h2><div id="info">גרירה מסובבת, גלגלת מקרבת, לחיצה על כדור מציגה מה יש בו.</div>
+  <h2>עדכון חי</h2><div id="status"><span class="dot"></span>טוען…</div><div id="feed"></div>
+  <p class="hint"><a href="live.html">דו־ממד</a> · <a href="graph.html">המפה המלאה</a> · <a href="changes.html">היסטוריית שינויים</a></p>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+const APPS = [
+  ['טוטו', '#ff9a3d', /^toto\//], ['קמפוס', '#3da5ff', /^campus\//], ['סטודיו', '#c77dff', /^studio\/(?!design\/)/],
+  ['עיצוב', '#ff5c8a', /^studio\/design\//], ['משחק', '#3dff9a', /^game\//], ['אוטומציה', '#ffd83d', /^\.github\//],
+  ['Spec Kit', '#9aa7bd', /^(\.specify|specs)\//], ['אחר', '#6b7a99', /./],
+];
+const appOf = (f) => { f = f || ''; for (let i = 0; i < APPS.length; i++) if (APPS[i][2].test(f)) return i; return APPS.length - 1; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- renderer ----------
+const stage = document.getElementById('stage');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { document.getElementById('fallback').style.display = 'grid'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+stage.appendChild(renderer.domElement);
+const labels = new CSS2DRenderer(); labels.setSize(innerWidth, innerHeight);
+Object.assign(labels.domElement.style, { position: 'absolute', left: '0', top: '0', pointerEvents: 'none', direction: 'ltr' });
+stage.appendChild(labels.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x02040b, 0.0011);
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 1, 6000);
+camera.position.set(0, 120, 620);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.06; controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 0.35;
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.75, 0.5, 0.32);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// starfield + faint nebula shell
+{
+  const n = 2600, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const r = 900 + Math.random() * 2200, t = Math.random() * Math.PI * 2, p = Math.acos(2 * Math.random() - 1);
+    pos.set([r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t)], i * 3);
+    const c = new THREE.Color().setHSL(0.58 + Math.random() * 0.2, 0.6, 0.55 + Math.random() * 0.4); col.set([c.r, c.g, c.b], i * 3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 2.2, vertexColors: true, transparent: true, opacity: 0.75, depthWrite: false, fog: false })));
+}
+
+// glow sprite texture for halos and pulses
+const glowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+
+// ---------- data model (same aggregation as live.html) ----------
+let G = null, view = 'groups', hidden = new Set(), lastCommit = null;
+function model(g) {
+  const byId = new Map(g.nodes.map((n) => [n.id, n]));
+  const key = view === 'groups' ? (n) => 'c' + n.community : (n) => 'f' + n.source_file;
+  const items = new Map();
+  for (const n of g.nodes) {
+    if (!n.source_file || n.source_file.startsWith('ref_')) continue;
+    const k = key(n); let it = items.get(k);
+    if (!it) { it = { id: k, members: [], files: new Map(), apps: new Array(APPS.length).fill(0), label: view === 'groups' ? (n.community_name || 'קבוצה ' + n.community) : n.source_file.split('/').slice(-2).join('/') }; items.set(k, it); }
+    it.members.push(n); it.files.set(n.source_file, (it.files.get(n.source_file) || 0) + 1); it.apps[appOf(n.source_file)]++;
+  }
+  for (const it of items.values()) it.app = it.apps.indexOf(Math.max(...it.apps));
+  const links = new Map();
+  for (const e of g.links) {
+    const a = byId.get(e.source), b = byId.get(e.target); if (!a || !b) continue;
+    const ka = key(a), kb = key(b); if (ka === kb || !items.has(ka) || !items.has(kb)) continue;
+    const id = ka < kb ? ka + '|' + kb : kb + '|' + ka; links.set(id, (links.get(id) || 0) + 1);
+  }
+  return { items, links };
+}
+
+// ---------- scene graph ----------
+const world = new THREE.Group(); scene.add(world);
+const sphereGeo = new THREE.IcosahedronGeometry(1, 3);
+let N = [], E = [], byKey = new Map(), lineMesh = null, pulses = null, selected = null;
+
+function clearWorld() {
+  for (const n of N) { world.remove(n.mesh); world.remove(n.halo); n.label && n.mesh.remove(n.label); n.mesh.material.dispose(); n.halo.material.dispose(); }
+  if (lineMesh) { world.remove(lineMesh); lineMesh.geometry.dispose(); }
+  if (pulses) { world.remove(pulses); pulses.geometry.dispose(); }
+  N = []; E = []; byKey = new Map(); lineMesh = null; pulses = null;
+}
+
+function makeNode(it, keepPos) {
+  const color = new THREE.Color(APPS[it.app][1]);
+  const r = view === 'groups' ? 3 + Math.sqrt(it.members.length) * 1.5 : 2 + Math.sqrt(it.members.length) * 0.9;
+  const mesh = new THREE.Mesh(sphereGeo, new THREE.MeshBasicMaterial({ color: color.clone().multiplyScalar(1.05) }));
+  mesh.scale.setScalar(r);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.scale.setScalar(r * 5);
+  const p = keepPos || new THREE.Vector3((Math.random() - .5) * 400, (Math.random() - .5) * 400, (Math.random() - .5) * 400);
+  mesh.position.copy(p); halo.position.copy(p);
+  world.add(mesh, halo);
+  const n = { key: it.id, it, mesh, halo, r, color, pos: p.clone(), vel: new THREE.Vector3(), deg: 0, flash: 0, flashColor: null, label: null };
+  mesh.userData.n = n;
+  return n;
+}
+
+function setLabel(n, on, hot) {
+  if (on && !n.label) {
+    const d = document.createElement('div'); d.className = 'tag'; d.textContent = n.it.label; d.style.setProperty('--c', APPS[n.it.app][1]);
+    n.label = new CSS2DObject(d); n.label.position.set(0, 1.4, 0); n.mesh.add(n.label);
+  }
+  if (!on && n.label) { n.mesh.remove(n.label); n.label.element.remove(); n.label = null; }
+  if (n.label) n.label.element.className = 'tag' + (n.r > 9 ? ' big' : '') + (hot ? ' hot' : '');
+}
+
+function build(fresh) {
+  const { items, links } = model(G);
+  const old = new Map(N.map((n) => [n.key, n.pos.clone()]));
+  const before = new Set(N.map((n) => n.key));
+  clearWorld();
+  for (const it of items.values()) {
+    if (hidden.has(it.app)) continue;
+    const n = makeNode(it, old.get(it.id));
+    if (!fresh && !before.has(it.id)) { n.flash = 1; n.flashColor = new THREE.Color('#3dff9a'); }
+    N.push(n); byKey.set(it.id, n);
+  }
+  const minW = view === 'groups' ? 2 : 1;
+  for (const [id, w] of links) {
+    if (w < minW) continue; const [a, b] = id.split('|'); const A = byKey.get(a), B = byKey.get(b); if (!A || !B) continue;
+    E.push({ a: A, b: B, w }); A.deg += w; B.deg += w;
+  }
+  // edges: one LineSegments with per-vertex colours blended from both ends
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(E.length * 6), 3));
+  const lc = new Float32Array(E.length * 6); E.forEach((e, i) => { lc.set([e.a.color.r, e.a.color.g, e.a.color.b, e.b.color.r, e.b.color.g, e.b.color.b], i * 6); });
+  lg.setAttribute('color', new THREE.BufferAttribute(lc, 3));
+  lineMesh = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false }));
+  world.add(lineMesh);
+  // pulses: glowing particles that travel along edges, more on busier links
+  const P = []; E.forEach((e, i) => { const k = Math.min(4, 1 + Math.floor(Math.log2(e.w + 1))); for (let j = 0; j < k; j++) P.push({ e: i, t: Math.random(), s: 0.12 + Math.random() * 0.25, dir: Math.random() < 0.5 ? 1 : -1 }); });
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P.length * 3), 3));
+  const pc = new Float32Array(P.length * 3); P.forEach((p, i) => { const c = E[p.e].a.color; pc.set([c.r * 1.2, c.g * 1.2, c.b * 1.2], i * 3); }); pg.setAttribute('color', new THREE.BufferAttribute(pc, 3));
+  pulses = new THREE.Points(pg, new THREE.PointsMaterial({ size: view === 'groups' ? 7 : 5, map: glowTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  pulses.userData.P = P; world.add(pulses);
+  // labels on the largest nodes only, so the scene stays readable
+  const top = [...N].sort((x, y) => y.it.members.length - x.it.members.length).slice(0, view === 'groups' ? 22 : 18);
+  top.forEach((n) => setLabel(n, true));
+  if (fresh) heat = 1;
+}
+
+// ---------- force layout (3D, runs every frame) ----------
+let heat = 1;
+function step(dt) {
+  const k = view === 'groups' ? 70 : 45, rep = k * k * 1.4;
+  for (let i = 0; i < N.length; i++) {
+    const a = N[i];
+    for (let j = i + 1; j < N.length; j++) {
+      const b = N[j]; const dx = a.pos.x - b.pos.x, dy = a.pos.y - b.pos.y, dz = a.pos.z - b.pos.z;
+      let d2 = dx * dx + dy * dy + dz * dz + 0.01; if (d2 > 250000) continue;
+      const f = rep / d2 / Math.sqrt(d2);
+      a.vel.x += dx * f; a.vel.y += dy * f; a.vel.z += dz * f; b.vel.x -= dx * f; b.vel.y -= dy * f; b.vel.z -= dz * f;
+    }
+  }
+  for (const e of E) {
+    const a = e.a.pos, b = e.b.pos; const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z; const d = Math.sqrt(dx * dx + dy * dy + dz * dz) + 0.01;
+    const f = (d - k) / d * 0.012 * Math.min(3, 1 + Math.log(e.w));
+    e.a.vel.x += dx * f; e.a.vel.y += dy * f; e.a.vel.z += dz * f; e.b.vel.x -= dx * f; e.b.vel.y -= dy * f; e.b.vel.z -= dz * f;
+  }
+  const t = performance.now() / 1000;
+  for (const n of N) {
+    // gentle pull to the centre, plus a slow "breathing" drift so the network never freezes
+    n.vel.addScaledVector(n.pos, -0.0018);
+    if (!reduceMotion) { const ph = n.mesh.id * 1.7; n.vel.x += Math.sin(t * 0.5 + ph) * 0.03; n.vel.y += Math.cos(t * 0.37 + ph) * 0.03; n.vel.z += Math.sin(t * 0.43 + ph * 0.5) * 0.03; }
+    n.vel.multiplyScalar(0.86); const sp = n.vel.length(), max = 8 * (0.3 + heat); if (sp > max) n.vel.multiplyScalar(max / sp);
+    n.pos.addScaledVector(n.vel, dt * 60);
+    n.mesh.position.copy(n.pos); n.halo.position.copy(n.pos);
+  }
+  heat = Math.max(0, heat - dt * 0.15);
+}
+
+function syncLines(dt) {
+  if (!lineMesh) return;
+  const p = lineMesh.geometry.attributes.position.array;
+  E.forEach((e, i) => { p[i * 6] = e.a.pos.x; p[i * 6 + 1] = e.a.pos.y; p[i * 6 + 2] = e.a.pos.z; p[i * 6 + 3] = e.b.pos.x; p[i * 6 + 4] = e.b.pos.y; p[i * 6 + 5] = e.b.pos.z; });
+  lineMesh.geometry.attributes.position.needsUpdate = true; lineMesh.geometry.computeBoundingSphere();
+  pulses.visible = pulseOn;
+  if (!pulseOn) return;
+  const P = pulses.userData.P, pp = pulses.geometry.attributes.position.array;
+  P.forEach((q, i) => {
+    q.t += q.s * dt * q.dir; if (q.t > 1) q.t -= 1; if (q.t < 0) q.t += 1;
+    const e = E[q.e]; pp[i * 3] = e.a.pos.x + (e.b.pos.x - e.a.pos.x) * q.t; pp[i * 3 + 1] = e.a.pos.y + (e.b.pos.y - e.a.pos.y) * q.t; pp[i * 3 + 2] = e.a.pos.z + (e.b.pos.z - e.a.pos.z) * q.t;
+  });
+  pulses.geometry.attributes.position.needsUpdate = true; pulses.geometry.computeBoundingSphere();
+}
+
+// ---------- interaction ----------
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let hover = null, downAt = null;
+renderer.domElement.addEventListener('pointermove', (ev) => {
+  mouse.set(ev.clientX / innerWidth * 2 - 1, -(ev.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(N.map((n) => n.mesh))[0]; const n = hit ? hit.object.userData.n : null;
+  if (hover && hover !== selected && hover !== n && !hover.keepLabel) setLabel(hover, false);
+  hover = n; if (n) { setLabel(n, true, true); renderer.domElement.style.cursor = 'pointer'; } else renderer.domElement.style.cursor = '';
+});
+renderer.domElement.addEventListener('pointerdown', (ev) => { downAt = [ev.clientX, ev.clientY]; });
+renderer.domElement.addEventListener('pointerup', (ev) => {
+  if (!downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 5) return;
+  select(hover);
+});
+let fly = null;
+function select(n) {
+  selected = n;
+  const nb = new Set(); if (n) for (const e of E) { if (e.a === n) nb.add(e.b); if (e.b === n) nb.add(e.a); }
+  for (const m of N) {
+    const on = !n || m === n || nb.has(m);
+    m.mesh.material.opacity = on ? 1 : 0.15; m.mesh.material.transparent = !on; m.halo.material.opacity = on ? (m === n ? 0.8 : 0.35) : 0.05;
+    m.keepLabel = !!n && (m === n || nb.has(m)); setLabel(m, m.keepLabel || (!n && m.r > (view === 'groups' ? 8 : 5)), m === n);
+  }
+  lineMesh.material.opacity = n ? 0.12 : 0.28;
+  if (!n) { document.getElementById('info').textContent = 'גרירה מסובבת, גלגלת מקרבת, לחיצה על כדור מציגה מה יש בו.'; return; }
+  const it = n.it; const files = [...it.files.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7);
+  const fns = it.members.filter((m) => /\(\)$/.test(m.label)).slice(0, 8).map((m) => m.label);
+  const links = E.filter((e) => e.a === n || e.b === n).map((e) => [e.a === n ? e.b : e.a, e.w]).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  document.getElementById('info').innerHTML = `<b>${esc(it.label)}</b> <span style="color:${APPS[it.app][1]}">● ${APPS[it.app][0]}</span> · ${it.members.length} צמתים
+    <ul>${files.map(([f, c]) => `<li><code>${esc(f)}</code> (${c})</li>`).join('')}</ul>
+    ${fns.length ? 'פונקציות: ' + fns.map((f) => `<code>${esc(f)}</code>`).join(', ') : ''}
+    ${links.length ? '<br>הכי קשור ל:<ul>' + links.map(([o, w]) => `<li>${esc(o.it.label)} (${w})</li>`).join('') + '</ul>' : ''}`;
+  fly = { from: controls.target.clone(), to: n.pos.clone(), camFrom: camera.position.clone(), camTo: n.pos.clone().add(camera.position.clone().sub(controls.target).setLength(300 + n.r * 10)), t: 0 };
+}
+function fitView() {
+  if (!N.length) return;
+  const c = new THREE.Vector3(); N.forEach((n) => c.add(n.pos)); c.divideScalar(N.length);
+  const d = N.map((n) => n.pos.distanceTo(c)).sort((a, b) => a - b); const r = d[Math.floor(d.length * 0.9)] || 200;
+  const dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.05;
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  fly = { from: controls.target.clone(), to: c, camFrom: camera.position.clone(), camTo: c.clone().addScaledVector(dir, dist), t: 0 };
+}
+document.getElementById('b-fit').onclick = () => { select(null); fitView(); };
+let pulseOn = true;
+const toggle = (id, fn) => { const b = document.getElementById(id); b.onclick = () => { const v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); fn(v); }; };
+toggle('b-rotate', (v) => { controls.autoRotate = v; }); toggle('b-pulse', (v) => { pulseOn = v; });
+if (reduceMotion) document.getElementById('b-rotate').setAttribute('aria-pressed', 'false');
+const setView = (v) => { setTimeout(fitView, 3000); view = v; document.getElementById('v-groups').setAttribute('aria-pressed', v === 'groups'); document.getElementById('v-files').setAttribute('aria-pressed', v === 'files'); selected = null; build(true); select(null); };
+document.getElementById('v-groups').onclick = () => setView('groups'); document.getElementById('v-files').onclick = () => setView('files');
+document.getElementById('q').addEventListener('input', (ev) => {
+  const q = ev.target.value.trim().toLowerCase(); if (q.length < 2) { select(null); return; }
+  const n = N.find((m) => m.it.label.toLowerCase().includes(q)) || N.find((m) => m.it.members.some((x) => (x.label || '').toLowerCase().includes(q) || (x.source_file || '').toLowerCase().includes(q)));
+  if (n) select(n);
+});
+function legend() {
+  const el = document.getElementById('legend');
+  el.innerHTML = APPS.map(([name, c], i) => `<span style="--c:${c}" data-i="${i}" class="${hidden.has(i) ? 'off' : ''}">${esc(name)}</span>`).join('');
+  el.querySelectorAll('span').forEach((s) => s.onclick = () => { const i = +s.dataset.i; hidden.has(i) ? hidden.delete(i) : hidden.add(i); legend(); build(false); select(null); });
+}
+
+// ---------- live updates ----------
+async function load(first) {
+  const st = document.getElementById('status');
+  try {
+    const g = await (await fetch('graph.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    const time = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+    if (first || g.built_at_commit !== lastCommit) {
+      const prev = new Set(N.map((n) => n.key)); G = g; build(first);
+      if (!first) {
+        const now = new Set(N.map((n) => n.key)); const add = [...now].filter((k) => !prev.has(k)).length, del = [...prev].filter((k) => !now.has(k)).length;
+        const d = document.createElement('div'); d.innerHTML = `${time} · עדכון <code>${esc(String(g.built_at_commit).slice(0, 7))}</code>: <span style="color:#3dff9a">+${add}</span> <span style="color:#ff5c7a">−${del}</span>`;
+        document.getElementById('feed').prepend(d); heat = 0.6;
+      }
+      lastCommit = g.built_at_commit;
+    }
+    st.innerHTML = `<span class="dot"></span>מחובר · <b>${N.length}</b> כדורים · <b>${E.length}</b> קשרים · נבדק ${time}`;
+  } catch (e) { st.textContent = 'לא הצלחתי לטעון את graph.json. מנסה שוב בעוד דקה.'; }
+}
+
+// ---------- loop ----------
+const clock = new THREE.Clock();
+let declutterT = 0;
+function declutter() {
+  const shown = [];
+  const ls = N.filter((n) => n.label).sort((x, y) => (y.label.element.classList.contains('hot') - x.label.element.classList.contains('hot')) || y.r - x.r);
+  for (const n of ls) {
+    const el = n.label.element; el.style.visibility = 'visible';
+    const r = el.getBoundingClientRect();
+    if (shown.some((q) => r.left < q.right + 6 && r.right > q.left - 6 && r.top < q.bottom + 2 && r.bottom > q.top - 2)) el.style.visibility = 'hidden';
+    else shown.push(r);
+  }
+}
+function frame() {
+  const dt = Math.min(0.05, clock.getDelta()); const t = clock.elapsedTime;
+  if (!document.hidden) {
+    step(dt); syncLines(dt);
+    for (const n of N) {
+      const beat = 1 + Math.sin(t * 2 + n.mesh.id) * 0.06;
+      n.halo.scale.setScalar(n.r * 5 * beat * (1 + n.flash * 1.5));
+      if (n.flash > 0) { n.flash = Math.max(0, n.flash - dt * 0.18); n.mesh.material.color.copy(n.color).lerp(n.flashColor, n.flash).multiplyScalar(1.05); n.halo.material.color.copy(n.color).lerp(n.flashColor, n.flash); }
+    }
+    if (fly) { fly.t = Math.min(1, fly.t + dt * 1.2); const e = 1 - Math.pow(1 - fly.t, 3); controls.target.lerpVectors(fly.from, fly.to, e); camera.position.lerpVectors(fly.camFrom, fly.camTo, e); if (fly.t >= 1) fly = null; }
+    controls.update(); composer.render(); labels.render(scene, camera);
+    if ((declutterT += dt) > 0.25) { declutterT = 0; declutter(); }
+  }
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); labels.setSize(innerWidth, innerHeight); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') select(null); });
+legend(); await load(true); frame(); setTimeout(fitView, 2500); setTimeout(fitView, 7000); setInterval(() => load(false), 60000);
+window.__live3d = { get nodes() { return N.length; }, get edges() { return E.length; }, select: (i) => select(N[i]) };
+</script>
+</body>
+</html>

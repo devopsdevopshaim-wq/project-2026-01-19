@@ -1,0 +1,47 @@
+# Which of the owner's sites link to which (for the real-city view and Jarvis).
+# Weekly and on demand: reads every site's page and records the links between the sites, with
+# each page's title and description. Replaces the single commit on the 'links-data' branch.
+# The campus reads https://raw.githubusercontent.com/<repo>/links-data/links.json.
+name: Site links update
+
+on:
+  schedule:
+    - cron: '37 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: links-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: campus
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Read the sites and their links
+        run: |
+          mkdir -p /tmp/out
+          cd campus
+          npx --yes esbuild@0.25.0 scripts/site-links.ts --bundle --platform=node --loader:.json=json --log-level=error --outfile=/tmp/site-links.cjs
+          node /tmp/site-links.cjs /tmp/out/links.json
+
+      - name: Publish to the data branch
+        run: |
+          cd /tmp/out
+          git init -q -b links-data
+          git config user.name "links-bot"
+          git config user.email "links-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site links $(TZ=Asia/Jerusalem date '+%Y-%m-%d %H:%M')"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" links-data

@@ -1,0 +1,47 @@
+# Tel Aviv Stock Exchange snapshot for the campus assistant (Jarvis).
+# Every 15 minutes during trading hours (Mon-Fri, about 10:00-17:30 Israel time) and once after the close:
+# indices TA-35 / TA-125, USD and EUR in shekels, and 20 leading TASE shares (6 months of daily closes).
+# The output replaces the single commit on the 'market-data' branch, so the repository does not grow.
+# The campus reads https://raw.githubusercontent.com/<repo>/market-data/market.json.
+name: Market data update
+
+on:
+  schedule:
+    - cron: '*/15 7-15 * * 1-5'
+    - cron: '41 16 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/scripts
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Fetch quotes
+        run: |
+          mkdir -p /tmp/out
+          node .github/scripts/market.mjs /tmp/out/market.json
+
+      - name: Publish to the data branch
+        run: |
+          cd /tmp/out
+          git init -q -b market-data
+          git config user.name "market-bot"
+          git config user.email "market-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Market data $(TZ=Asia/Jerusalem date '+%Y-%m-%d %H:%M')"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" market-data

@@ -1,6 +1,7 @@
 'use client';
 import { motion } from 'framer-motion';
-import { RotateCcw, Undo2 } from 'lucide-react';
+import { AudioLines, RotateCcw, Undo2 } from 'lucide-react';
+import { useJarvis } from '@/store/useJarvis';
 import { Tip } from '@/components/ui/tooltip';
 import { placedBuildings } from '@/lib/layout';
 import { useSiteStatus, STATUS_COLOR, statusText } from '@/lib/status';
@@ -41,6 +42,29 @@ function DockItem({ p }: { p: PlacedBuilding }) {
   );
 }
 
+function JarvisButton() {
+  const open = useJarvis((s) => s.open);
+  const mood = useJarvis((s) => s.mood);
+  return (
+    <Tip label="ג׳רוויס: עוזר קולי לבורסה, למייל ולקמפוס (J)">
+      <motion.button
+        whileHover={{ y: -4, scale: 1.08 }}
+        whileTap={{ scale: 0.95 }}
+        onClick={() => useJarvis.getState().setOpen(!open)}
+        aria-label="ג׳רוויס"
+        aria-pressed={open}
+        className={cn(
+          'relative grid size-9 sm:size-11 shrink-0 place-items-center rounded-xl border cursor-pointer',
+          open ? 'border-sky-300/70 bg-sky-400/20' : 'border-sky-400/30 bg-sky-400/10 hover:bg-sky-400/20',
+        )}
+        style={{ boxShadow: '0 0 22px -6px #38bdf8' }}
+      >
+        <AudioLines className={cn('size-5 text-sky-300', mood !== 'idle' && 'animate-pulse')} />
+      </motion.button>
+    </Tip>
+  );
+}
+
 export default function Dock() {
   const buildingId = useCampus((s) => s.buildingId);
   const { back, resetCamera } = useCampus.getState();
@@ -52,6 +76,8 @@ export default function Dock() {
       className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center p-3 sm:p-4"
     >
       <nav aria-label="מעבר מהיר בין בניינים" className="glass pointer-events-auto flex max-w-full items-center gap-0.5 sm:gap-1 overflow-x-auto rounded-2xl p-1.5 scrollbar-thin">
+        <JarvisButton />
+        <span className="mx-1 h-7 w-px shrink-0 bg-white/15" aria-hidden />
         {placedBuildings.map((p) => (
           <DockItem key={p.def.id} p={p} />
         ))}

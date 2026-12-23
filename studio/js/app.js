@@ -96,11 +96,22 @@ function importFromMetar() {
   $('aptName').value = d.name || 'תכנון ממתאר';
   toast(`התכנון ממתאר נפתח בסטודיו: ${p.rooms.length} חללים. לחיצה על קיר: שבירה / דלת / חלון. לחיצה על רצפה: חלוקה לחדרים. "עלויות וספקים" מחשב את הכול.`, false, 8000);
 }
+let lastView = null;
 function route() {
   if (location.hash === '#import') { importFromMetar(); return; }
+  if (location.hash === '#sample') { openSampleFromHome(); return; }
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   for (const n of views) $('v-' + n).classList.toggle('on', n === v);
-  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.view === v));
+  document.querySelectorAll('#nav a, #moreMenu a').forEach((a) => {
+    const on = a.dataset.view === v;
+    a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  $('moreBtn').classList.toggle('on', !!document.querySelector('#moreMenu a.on'));
+  setMore(false);
+  if (v === 'home') refreshResume();
+  if (lastView === 'studio' && v !== 'studio') saveResumeInfo();
+  lastView = v;
   if (v === 'studio') { ensureStudio(); requestAnimationFrame(() => studio.resize()); }
   if (v === 'blender') refreshBlender();
   if (v === 'gallery') refreshGallery();
@@ -114,29 +125,92 @@ window.addEventListener('hashchange', route);
 
 function updateKeyPill() {
   const p = $('keyPill');
-  p.textContent = hasKey() ? 'AI מחובר' : 'AI לא מחובר';
+  p.querySelector('.kp-t').textContent = hasKey() ? 'AI מחובר' : 'AI אופציונלי';
   p.classList.toggle('ok', hasKey());
+  document.body.classList.toggle('no-ai-key', !hasKey());
 }
-$('keyPill').onclick = () => (location.hash = '#settings');
+
+// "עוד" menu in the top bar: the tools that are not in the five main links.
+function setMore(open) {
+  $('moreMenu').hidden = !open;
+  $('moreBtn').setAttribute('aria-expanded', String(open));
+}
+$('moreBtn').onclick = (e) => { e.stopPropagation(); setMore($('moreMenu').hidden); };
+document.addEventListener('click', (e) => { if (!e.target.closest('#navMore')) setMore(false); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('moreMenu').hidden) { setMore(false); $('moreBtn').focus(); }
+});
 
 // ---------------------------------------------------------------- home
 function renderTemplates() {
-  const card = (t) => `<button class="tpl" data-tpl="${t.id}"><div class="ph"><img src="img/tpl-${t.id}.jpg" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(t.he)}'))"></div><div class="t"><b>${esc(t.he)}</b><small>${esc(t.desc)}</small></div></button>`;
+  const card = (t) => `<button class="tpl" data-tpl="${t.id}"><div class="ph"><img src="img/tpl-${t.id}.jpg" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${esc(t.he)}'))"></div><div class="t"><b>${esc(t.he)}</b><small>${esc(t.desc)}</small><span class="tpl-go">פתיחה בסטודיו ←</span></div></button>`;
   $('tplGrid').innerHTML = TEMPLATES.map(card).join('');
   $('tplMini').innerHTML = TEMPLATES.map((t) => `<button class="btn ghost sm" data-tpl="${t.id}">${esc(t.he)}</button>`).join('');
 }
-document.addEventListener('click', (e) => {
+document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-tpl]');
   if (!b) return;
   const t = TEMPLATES.find((x) => x.id === b.dataset.tpl);
+  const kept = await keepPrevious(t.he);
+  userTouched = true; // the template wins over a late autosave restore
   ensureStudio();
   loadTemplate(t);
+  if (kept) { refreshProjects(); toast(`נטענה התבנית: ${t.he}. העבודה הקודמת נשמרה בלשונית "פרויקט" בשם ${kept}.`, false, 6500); }
   location.hash = '#studio';
 });
+
+// Anything that replaces what is in the studio keeps the current work as a project first.
+async function keepPrevious(what) {
+  try {
+    const prev = studio && userTouched ? studio.toJSON() : await kvGet('autosave');
+    const pristine = await kvGet('tplPristine').catch(() => null);
+    if (!prev?.room || sceneKey(prev) === pristine) return '';
+    const name = `לפני "${what}" · ${new Date().toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+    await projectSave(name, prev, studio && userTouched ? studio.snapshot(320) : ((await kvGet('autosaveInfo').catch(() => null))?.thumb || ''));
+    return name;
+  } catch (err) { console.warn('keeping previous work failed', err); return ''; }
+}
+async function openSampleFromHome() {
+  const kept = await keepPrevious('דירת הדוגמה');
+  const p = buildFromRaw(samplePlan(), { furnish: true, style: aptStyle() });
+  kvSet('tplPristine', sceneKey(studio.toJSON())).catch(() => {});
+  if (kept) refreshProjects();
+  toast(`דירת דוגמה: ${p.rooms.length} חללים עם ריהוט מומלץ. לחיצה על קיר: שבירה או דלת. "עלויות וספקים" מחשב את הכול.${kept ? ` העבודה הקודמת נשמרה בשם ${kept}.` : ''}`, false, 7000);
+}
+// Name, time and a small picture of the studio work, for the home "continue" card.
+function saveResumeInfo() {
+  if (!studio || !userTouched) return;
+  try {
+    const name = $('aptName')?.value?.trim() || (studio.apartment?.rooms?.length ? 'הדירה בסטודיו' : currentTemplate?.he) || 'העבודה בסטודיו';
+    kvSet('autosaveInfo', { name, at: Date.now(), thumb: studio.snapshot(320) }).catch(() => {});
+  } catch (err) { console.warn('resume info failed', err); }
+}
+window.addEventListener('pagehide', saveResumeInfo);
+
+// Home: offer the way back to unfinished work.
+async function refreshResume() {
+  try {
+    const [auto, info, list] = await Promise.all([kvGet('autosave'), kvGet('autosaveInfo').catch(() => null), projectsList()]);
+    const has = !!auto?.room || list.length > 0;
+    $('homeResume').hidden = !has;
+    if (!has) return;
+    const last = list[0];
+    const pic = (auto?.room && info?.thumb) || last?.thumb;
+    const thumb = $('resumeThumb');
+    thumb.hidden = !pic;
+    if (pic) thumb.style.backgroundImage = `url("${pic}")`;
+    $('resumeSub').textContent = auto?.room
+      ? (info ? `${info.name} · נערך ${ago(info.at)}` : 'העבודה האחרונה בסטודיו שמורה בדפדפן הזה')
+      : `פרויקט אחרון: ${last.name} · ${ago(last.at)}`;
+  } catch (err) { console.warn('resume card failed', err); $('homeResume').hidden = true; }
+}
 let currentTemplate = TEMPLATES[0];
+// Scene state without the camera, to tell real edits from an untouched template.
+function sceneKey(d) { const s = { ...d }; delete s.camera; delete s.underlay; return JSON.stringify(s); }
 function loadTemplate(t) {
   currentTemplate = t;
   studio.load(JSON.parse(JSON.stringify(t.data)));
+  kvSet('tplPristine', sceneKey(studio.toJSON())).catch(() => {});
   syncRoomUI();
   toast('נטענה התבנית: ' + t.he);
 }

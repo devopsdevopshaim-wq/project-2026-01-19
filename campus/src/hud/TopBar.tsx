@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Tip } from '@/components/ui/tooltip';
 import { buildingById, findRoom } from '@/lib/layout';
 import { useCampus, useCameraHud } from '@/store/useCampus';
-import { cn } from '@/lib/utils';
+import { asset, cn } from '@/lib/utils';
 import { useDigest } from '@/lib/digest';
 import { useMailbox } from '@/lib/mailbox';
 import { useProblemCount } from './HealthBoard';
@@ -106,6 +106,18 @@ export default function TopBar() {
         </Tip>
         <DigestBell />
         <Compass />
+        <Tip label="שכונת הווילות: וילה לכל אתר, עם חדרים ותמונות מהאתר ואנשים שנכנסים ויוצאים" side="bottom">
+          <a href={asset('/villas/')} className="glass inline-flex h-9 items-center gap-1.5 rounded-md border border-emerald-300/40 px-2.5 text-xs font-bold text-white" aria-label="שכונת הווילות">
+            <House className="size-4 text-emerald-300" />
+            <span className="hidden sm:inline">שכונת הווילות</span>
+          </a>
+        </Tip>
+        <Tip label="בניינים אמיתיים: עמק הסיליקון בתלת-ממד מ-OpenStreetMap, חינם, עם האתרים שלך" side="bottom">
+          <a href={asset('/real/')} className="glass inline-flex h-9 items-center gap-1.5 rounded-md border border-white/10 px-2.5 text-xs font-bold text-white" aria-label="בניינים אמיתיים">
+            <Building2 className="size-4 text-sky-300" />
+            <span className="hidden sm:inline">בניינים אמיתיים</span>
+          </a>
+        </Tip>
         <Conditions />
         <Tip label={quality === 'high' ? 'איכות גבוהה (צללים רכים + AO). לחץ למצב חסכוני' : 'מצב חסכוני. לחץ לאיכות גבוהה'} side="bottom">
           <Button

@@ -3,8 +3,8 @@
    burning wrecks; per-weapon ballistics; shot-driven casualties; units that advance in loose formation
    and turn toward their targets; one smooth, continuous camera move (no shake, no cuts, no slow motion);
    a film-style colour grade during battles; image-based lighting for more natural materials. */
-import { ShaderPass } from '../vendor/addons/postprocessing/ShaderPass.js';
-import { RoomEnvironment } from '../vendor/addons/RoomEnvironment.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const G = window.G;
 const R3 = G.__r3d;

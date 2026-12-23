@@ -1,0 +1,595 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T15:40:53.244962+00:00",
+  "title": "Design System: ARCHI Studio",
+  "extensions": {
+    "colorMeta": {
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#0f1012",
+        "tonalRamp": [
+          "#242628",
+          "#3a3e46",
+          "#515761",
+          "#686f7d",
+          "#8a919e",
+          "#acb0b9",
+          "#cdd0d5",
+          "#f2f2f3"
+        ]
+      },
+      "night-ground-raised": {
+        "role": "neutral",
+        "displayName": "Night Ground Raised",
+        "canonical": "#16171a",
+        "tonalRamp": [
+          "#242528",
+          "#3a3d45",
+          "#525661",
+          "#696e7c",
+          "#8b8f9d",
+          "#acafb9",
+          "#cdcfd5",
+          "#f2f2f3"
+        ]
+      },
+      "drafting-panel": {
+        "role": "neutral",
+        "displayName": "Drafting Panel",
+        "canonical": "#1b1c20",
+        "tonalRamp": [
+          "#242528",
+          "#3a3d45",
+          "#525561",
+          "#696d7c",
+          "#8b8e9d",
+          "#acafb9",
+          "#cdcfd5",
+          "#f2f2f3"
+        ]
+      },
+      "drafting-panel-raised": {
+        "role": "neutral",
+        "displayName": "Drafting Panel Raised",
+        "canonical": "#222328",
+        "tonalRamp": [
+          "#242528",
+          "#3b3c45",
+          "#525460",
+          "#696d7c",
+          "#8b8e9d",
+          "#acaeb9",
+          "#cdcfd5",
+          "#f2f2f3"
+        ]
+      },
+      "graphite-line": {
+        "role": "neutral",
+        "displayName": "Graphite Line",
+        "canonical": "#2c2d33",
+        "tonalRamp": [
+          "#252528",
+          "#3b3c44",
+          "#535560",
+          "#6a6d7b",
+          "#8c8e9c",
+          "#adaeb8",
+          "#cecfd4",
+          "#f2f2f3"
+        ]
+      },
+      "graphite-line-strong": {
+        "role": "neutral",
+        "displayName": "Graphite Line Strong",
+        "canonical": "#3a3b42",
+        "tonalRamp": [
+          "#252528",
+          "#3c3d44",
+          "#53555f",
+          "#6b6d7a",
+          "#8d8f9b",
+          "#aeafb7",
+          "#cecfd4",
+          "#f2f2f3"
+        ]
+      },
+      "chalk-text": {
+        "role": "neutral",
+        "displayName": "Chalk Text",
+        "canonical": "#ecebe8",
+        "tonalRamp": [
+          "#282724",
+          "#46433a",
+          "#625d51",
+          "#7e7868",
+          "#9e998a",
+          "#bab6ab",
+          "#d5d3cd",
+          "#f3f3f2"
+        ]
+      },
+      "pencil-muted": {
+        "role": "neutral",
+        "displayName": "Pencil Muted",
+        "canonical": "#9b9a96",
+        "tonalRamp": [
+          "#272726",
+          "#41413e",
+          "#5b5b57",
+          "#767470",
+          "#979591",
+          "#b4b4b1",
+          "#d2d2d0",
+          "#f2f2f2"
+        ]
+      },
+      "brass-gold": {
+        "role": "primary",
+        "displayName": "Brass Gold",
+        "canonical": "#d9a441",
+        "tonalRamp": [
+          "#362b17",
+          "#6a4d15",
+          "#956b1e",
+          "#bf8a26",
+          "#dbaa4d",
+          "#e6c27f",
+          "#f0dab2",
+          "#f7f4ed"
+        ]
+      },
+      "lamp-gold": {
+        "role": "primary",
+        "displayName": "Lamp Gold",
+        "canonical": "#f0c66e",
+        "tonalRamp": [
+          "#392d14",
+          "#74520c",
+          "#a27311",
+          "#d09416",
+          "#ebb33d",
+          "#f1c874",
+          "#f6deac",
+          "#f8f4ec"
+        ]
+      },
+      "gold-ink": {
+        "role": "primary",
+        "displayName": "Gold Ink",
+        "canonical": "#1a1408",
+        "tonalRamp": [
+          "#322a1a",
+          "#624b1e",
+          "#88692a",
+          "#b08736",
+          "#cda75b",
+          "#dbc08a",
+          "#e9d9b9",
+          "#f6f4ee"
+        ]
+      },
+      "ok-green": {
+        "role": "status",
+        "displayName": "Ok Green",
+        "canonical": "#6fbf8a",
+        "tonalRamp": [
+          "#1d2f23",
+          "#275838",
+          "#377c4e",
+          "#479f64",
+          "#6bbd87",
+          "#95d0a9",
+          "#bfe3cb",
+          "#eff5f1"
+        ]
+      },
+      "error-coral": {
+        "role": "status",
+        "displayName": "Error Coral",
+        "canonical": "#e56b5d",
+        "tonalRamp": [
+          "#371916",
+          "#6e1b12",
+          "#9a2619",
+          "#c63120",
+          "#e15646",
+          "#ea877b",
+          "#f2b7b0",
+          "#f8eeed"
+        ]
+      },
+      "meter-limestone-ground": {
+        "role": "meter-neutral",
+        "displayName": "Meter Limestone Ground",
+        "canonical": "#f2f2ee",
+        "tonalRamp": [
+          "#292923",
+          "#484837",
+          "#65654d",
+          "#828263",
+          "#a2a286",
+          "#bdbda8",
+          "#d7d7cb",
+          "#f3f3f1"
+        ]
+      },
+      "meter-limestone-surface": {
+        "role": "meter-neutral",
+        "displayName": "Meter Limestone Surface",
+        "canonical": "#fafaf7",
+        "tonalRamp": [
+          "#2c2c21",
+          "#4e4e31",
+          "#6e6e45",
+          "#8d8d58",
+          "#adad7b",
+          "#c4c4a1",
+          "#dcdcc7",
+          "#f4f4f0"
+        ]
+      },
+      "meter-raised": {
+        "role": "meter-neutral",
+        "displayName": "Meter Raised",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#949494",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
+      },
+      "meter-ink": {
+        "role": "meter-neutral",
+        "displayName": "Meter Ink",
+        "canonical": "#1a1e21",
+        "tonalRamp": [
+          "#242729",
+          "#384147",
+          "#4f5b64",
+          "#657580",
+          "#8796a1",
+          "#a9b4bc",
+          "#ccd2d7",
+          "#f1f2f3"
+        ]
+      },
+      "meter-muted": {
+        "role": "meter-neutral",
+        "displayName": "Meter Muted",
+        "canonical": "#5f666a",
+        "tonalRamp": [
+          "#252728",
+          "#3c4143",
+          "#545b5e",
+          "#6c7479",
+          "#8e959a",
+          "#aeb4b7",
+          "#cfd2d4",
+          "#f2f2f3"
+        ]
+      },
+      "meter-line": {
+        "role": "meter-neutral",
+        "displayName": "Meter Line",
+        "canonical": "#d4d6d1",
+        "tonalRamp": [
+          "#272825",
+          "#40433c",
+          "#5a5e54",
+          "#74796c",
+          "#959a8e",
+          "#b3b7ae",
+          "#d2d4ce",
+          "#f2f3f2"
+        ]
+      },
+      "meter-cypress": {
+        "role": "meter-primary",
+        "displayName": "Meter Cypress",
+        "canonical": "#2d5a4e",
+        "tonalRamp": [
+          "#1f2e2a",
+          "#2a554a",
+          "#3b7767",
+          "#4c9985",
+          "#70b8a5",
+          "#99ccbe",
+          "#c2e0d8",
+          "#f0f5f3"
+        ]
+      },
+      "meter-cypress-soft": {
+        "role": "meter-primary",
+        "displayName": "Meter Cypress Soft",
+        "canonical": "#dde8e3",
+        "tonalRamp": [
+          "#222b27",
+          "#334c41",
+          "#486a5b",
+          "#5d8975",
+          "#7fa996",
+          "#a4c1b4",
+          "#c8dad2",
+          "#f1f4f2"
+        ]
+      },
+      "meter-oak": {
+        "role": "meter-secondary",
+        "displayName": "Meter Oak",
+        "canonical": "#a5723f",
+        "tonalRamp": [
+          "#31261c",
+          "#5c4023",
+          "#815931",
+          "#a6733f",
+          "#c49464",
+          "#d5b290",
+          "#e6d1bd",
+          "#f6f2ef"
+        ]
+      },
+      "meter-warn": {
+        "role": "meter-neutral",
+        "displayName": "Meter Warn",
+        "canonical": "#a9432b",
+        "tonalRamp": [
+          "#341e19",
+          "#66281a",
+          "#8e3824",
+          "#b7492f",
+          "#d46c54",
+          "#e09685",
+          "#ecc0b6",
+          "#f7efee"
+        ]
+      },
+      "meter-focus": {
+        "role": "meter-neutral",
+        "displayName": "Meter Focus",
+        "canonical": "#1f6fd1",
+        "tonalRamp": [
+          "#152537",
+          "#103b6f",
+          "#17539b",
+          "#1e6ac8",
+          "#448ce3",
+          "#7aadeb",
+          "#afcef3",
+          "#edf2f8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline only."
+      },
+      "display-accent": {
+        "displayName": "Display Accent",
+        "purpose": "One accent word inside a display headline."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h2 in views and cards."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, hints."
+      },
+      "eyebrow": {
+        "displayName": "Eyebrow",
+        "purpose": "Kicker above hero headline."
+      },
+      "meter-display": {
+        "displayName": "Meter Display",
+        "purpose": "מתאר headlines."
+      },
+      "meter-body": {
+        "displayName": "Meter Body",
+        "purpose": "מתאר running text."
+      },
+      "meter-mono": {
+        "displayName": "Meter Mono",
+        "purpose": "מתאר measurements."
+      }
+    },
+    "shadows": [
+      {
+        "name": "inspector-lift",
+        "value": "0 12px 40px rgba(0,0,0,.45)",
+        "purpose": "Inspector over the 3D stage."
+      },
+      {
+        "name": "toast-lift",
+        "value": "0 10px 30px rgba(0,0,0,.4)",
+        "purpose": "Toasts."
+      },
+      {
+        "name": "nav-active",
+        "value": "inset 0 -2px 0 #d9a441",
+        "purpose": "Active nav underline."
+      },
+      {
+        "name": "tool-active",
+        "value": "inset 0 0 0 1px rgba(217,164,65,.45)",
+        "purpose": "Active toolbar tool."
+      },
+      {
+        "name": "meter-popover",
+        "value": "0 12px 32px rgba(0,0,0,0.22)",
+        "purpose": "מתאר popovers."
+      },
+      {
+        "name": "meter-dialog",
+        "value": "0 40px 90px -30px rgba(0,0,0,0.6)",
+        "purpose": "מתאר catalog dialog."
+      }
+    ],
+    "motion": [
+      {
+        "name": "hover-fast",
+        "value": "0.15s",
+        "purpose": "Buttons and nav."
+      },
+      {
+        "name": "chip",
+        "value": "0.12s",
+        "purpose": "Chips and tiles."
+      },
+      {
+        "name": "card",
+        "value": "0.18s",
+        "purpose": "Card hover lift."
+      },
+      {
+        "name": "toast",
+        "value": "0.25s",
+        "purpose": "Toast slide-up and fade."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "nav-collapse",
+        "value": "1100px"
+      },
+      {
+        "name": "mobile-shell",
+        "value": "860px"
+      },
+      {
+        "name": "narrow",
+        "value": "520px"
+      },
+      {
+        "name": "meter-layout",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single forward action in view.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">לסטודיו ולשיפוץ</button>",
+      "css": ":host{--bg:#0f1012;--bg2:#16171a;--panel:#1b1c20;--panel2:#222328;--line:#2c2d33;--line2:#3a3b42;--text:#ecebe8;--muted:#9b9a96;--gold:#d9a441;--gold2:#f0c66e;font-family:Heebo,system-ui,sans-serif;direction:rtl}.ds-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font:inherit;font-weight:500;cursor:pointer;transition:.15s}.ds-btn-primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1408;border-color:transparent;font-weight:700}.ds-btn-primary:hover{filter:brightness(1.06)}.ds-btn-primary:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}.ds-btn-primary:active{filter:brightness(.96)}"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Secondary actions in panels.",
+      "html": "<button class=\"ds-btn\">שמירת הדירה</button>",
+      "css": ":host{--bg:#0f1012;--bg2:#16171a;--panel:#1b1c20;--panel2:#222328;--line:#2c2d33;--line2:#3a3b42;--text:#ecebe8;--muted:#9b9a96;--gold:#d9a441;--gold2:#f0c66e;font-family:Heebo,system-ui,sans-serif;direction:rtl}.ds-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font:inherit;font-weight:500;cursor:pointer;transition:.15s}.ds-btn:hover{border-color:#55565f;background:#2a2b31}.ds-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.ds-btn:active{background:var(--panel)}"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled field in the side panel.",
+      "html": "<label class=\"ds-field\"><span>רוחב החדר <b>420 ס״מ</b></span><input class=\"ds-input\" value=\"420\"></label>",
+      "css": ":host{--bg:#0f1012;--bg2:#16171a;--panel:#1b1c20;--panel2:#222328;--line:#2c2d33;--line2:#3a3b42;--text:#ecebe8;--muted:#9b9a96;--gold:#d9a441;--gold2:#f0c66e;font-family:Heebo,system-ui,sans-serif;direction:rtl}.ds-field{display:block;max-width:300px}.ds-field span{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:5px}.ds-field b{color:var(--text)}.ds-input{width:100%;box-sizing:border-box;background:var(--bg2);color:var(--text);border:1px solid var(--line2);border-radius:9px;padding:9px 11px;font:inherit}.ds-input:hover{border-color:#55565f}.ds-input:focus-visible,.ds-input:focus{outline:none;border-color:var(--gold)}"
+    },
+    {
+      "name": "Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill toggles for styles and filters.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-on\">מודרני</button><button class=\"ds-chip\">סקנדינבי</button><button class=\"ds-chip\">יוקרתי</button></div>",
+      "css": ":host{--bg:#0f1012;--bg2:#16171a;--panel:#1b1c20;--panel2:#222328;--line:#2c2d33;--line2:#3a3b42;--text:#ecebe8;--muted:#9b9a96;--gold:#d9a441;--gold2:#f0c66e;font-family:Heebo,system-ui,sans-serif;direction:rtl}.ds-chips{display:flex;gap:6px;flex-wrap:wrap}.ds-chip{padding:6px 11px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--muted);font:inherit;font-size:.86rem;cursor:pointer;transition:.12s}.ds-chip:hover{color:var(--text);border-color:#55565f}.ds-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.ds-chip:active{transform:scale(.97)}.ds-on{color:#1a1408;background:var(--gold);border-color:var(--gold);font-weight:600}"
+    },
+    {
+      "name": "Top Navigation",
+      "kind": "nav",
+      "refersTo": "button",
+      "description": "App bar links with gold active underline.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-on\" href=\"#\">סטודיו</a><a href=\"#\">עלויות</a><a href=\"#\">רינדור AI</a></nav>",
+      "css": ":host{--bg:#0f1012;--bg2:#16171a;--panel:#1b1c20;--panel2:#222328;--line:#2c2d33;--line2:#3a3b42;--text:#ecebe8;--muted:#9b9a96;--gold:#d9a441;--gold2:#f0c66e;font-family:Heebo,system-ui,sans-serif;direction:rtl}.ds-nav{display:flex;gap:2px;background:rgba(15,16,18,.92);padding:8px;border-bottom:1px solid var(--line)}.ds-nav a{padding:8px 12px;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:500;transition:.15s}.ds-nav a:hover{color:var(--text);background:var(--panel)}.ds-nav a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.ds-nav a:active{background:var(--panel2)}.ds-nav a.ds-on{color:var(--text);background:var(--panel2);box-shadow:inset 0 -2px 0 var(--gold)}"
+    },
+    {
+      "name": "Feature Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Home feature or path card; gold border on hover.",
+      "html": "<a class=\"ds-card\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z\"/></svg><b>מתוכנית לדירה בתלת־ממד</b><p>מעלים תרשים ומקבלים את כל הדירה.</p></a>",
+      "css": ":host{--bg:#0f1012;--bg2:#16171a;--panel:#1b1c20;--panel2:#222328;--line:#2c2d33;--line2:#3a3b42;--text:#ecebe8;--muted:#9b9a96;--gold:#d9a441;--gold2:#f0c66e;font-family:Heebo,system-ui,sans-serif;direction:rtl}.ds-card{display:block;max-width:320px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;color:var(--text);text-decoration:none;transition:.18s}.ds-card svg{width:28px;height:28px;color:var(--gold);margin-bottom:10px;display:block}.ds-card p{color:var(--muted);margin:4px 0 0;font-size:.92rem}.ds-card:hover{border-color:var(--gold)}.ds-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.ds-card:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Stage Inspector",
+      "kind": "custom",
+      "refersTo": "side-panel",
+      "description": "Signature: translucent lifted panel floating over the 3D stage.",
+      "html": "<div class=\"ds-stage\"><div class=\"ds-ins\"><b>ספה תלת־מושבית</b><span class=\"ds-dim\">220 × 95 ס״מ</span><button class=\"ds-act\">סיבוב</button></div></div>",
+      "css": ":host{--bg:#0f1012;--bg2:#16171a;--panel:#1b1c20;--panel2:#222328;--line:#2c2d33;--line2:#3a3b42;--text:#ecebe8;--muted:#9b9a96;--gold:#d9a441;--gold2:#f0c66e;font-family:Heebo,system-ui,sans-serif;direction:rtl}.ds-stage{position:relative;height:220px;border-radius:12px;background:radial-gradient(400px 200px at 40% 40%,#3a2c18,#0f1012)}.ds-ins{position:absolute;top:16px;inset-inline-end:16px;width:220px;display:grid;gap:8px;padding:14px;background:rgba(27,28,32,.95);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.45);color:var(--text)}.ds-dim{justify-self:start;padding:2px 7px;border-radius:6px;background:rgba(20,20,22,.86);color:#f0c66e;font-size:.74rem;font-weight:600;border:1px solid rgba(240,198,110,.35);font-variant-numeric:tabular-nums}.ds-act{padding:8px;border-radius:9px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font:inherit;cursor:pointer}.ds-act:hover{border-color:var(--gold)}.ds-act:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.ds-act:active{background:var(--panel)}"
+    },
+    {
+      "name": "מתאר Button",
+      "kind": "button",
+      "refersTo": "meter-button",
+      "description": "Ink button in the light מתאר planner.",
+      "html": "<button class=\"ds-mbtn\">יצירת תוכנית</button>",
+      "css": ":host{direction:rtl;font-family:\"IBM Plex Sans Hebrew\",Assistant,Arial,sans-serif}.ds-mbtn{border:0;background:#1a1e21;color:#f2f2ee;font:inherit;font-weight:600;padding:9px 18px;border-radius:3px;letter-spacing:.01em;cursor:pointer}.ds-mbtn:hover{background:#2d5a4e;color:#fff}.ds-mbtn:focus-visible{outline:2px solid #1f6fd1;outline-offset:2px}.ds-mbtn:active{background:#244a40}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Night Drafting Table",
+    "overview": "ARCHI Studio is an architect's table after dark. The room is quiet graphite, and the work sits under a single warm lamp. The lit 3D room or plan is always the brightest thing on screen. Panels, toolbars and inspectors are the table around it: dark, ordered and close at hand. Gold is the lamp and the brass ruler. It marks what is selected, what is measured and the one action that moves the client forward, and nothing else.\n\nPrecision is the voice. Dimensions sit in small gold-on-graphite tags with tabular figures. Every control is labelled in plain Hebrew. The interface is right-to-left first, and mobile reshapes the table (stage on top, panel below) rather than shrinking it. The home and marketing surfaces can be warmer: the product's own render as the hero photograph, kept readable (not dimmed to black), and an upright light-weight accent phrase in lamp gold. The working surfaces stay strict.\n\nThe suite has a second world, **מתאר** (`studio/design/`): a daylight drafting sheet in limestone, graphite and cypress. It is light-first with its own dark scheme, uses IBM Plex Sans Hebrew and IBM Plex Mono, has near-square corners (4px), and sets numbers like a drawing. The two worlds are joined only by the ARCHI suite bar (`design/css/suite.css`), which carries the dark studio palette into מתאר. Each world keeps its own tokens, so never mix them on one surface.",
+    "keyCharacteristics": [
+      "Dark graphite ground with tonal panel steps, and gold reserved for selection, measurement and the primary action.",
+      "Heebo throughout the studio. The display accent is the same face at weight 300 in Lamp Gold, upright.",
+      "RTL-first layout using logical properties (`inset-inline-end`, `padding-inline-start`).",
+      "The stage leads: floating controls over the 3D view are translucent and blurred, so the room shows through.",
+      "מתאר is a separate, light drafting-sheet world, bridged only by the suite bar."
+    ],
+    "rules": [
+      {
+        "name": "The One Lamp Rule",
+        "body": "Gold appears only where something is selected, measured, or is the single primary action in view. Two gold primary buttons in one panel means one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Worlds Rule",
+        "body": "Studio tokens never enter מתאר's surfaces and מתאר tokens never enter the studio. The suite bar is the only bridge.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lifted Instrument Rule",
+        "body": "Anything that floats over the stage or page (inspector, toolbar, toast, dialog, the \"עוד\" menu, the resume card) is lifted with an ambient shadow and a tonal step. Stage overlays add a hairline for edge definition against the 3D view; page-level lifted blocks do not. Flat in-panel content does not get a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep gold (#d9a441 / #f0c66e) for selection, measurement and the single primary action.",
+      "**Do** write layout with logical properties so RTL stays correct, and keep LTR content (code, prompts, model names) explicitly `direction: ltr`.",
+      "**Do** float stage controls as translucent blurred graphite, so the room stays the brightest element.",
+      "**Do** lift floating layers with an ambient shadow and a tonal step.",
+      "**Do** show measurements with tabular figures (gold tags in the studio, IBM Plex Mono in מתאר).",
+      "**Do** collapse to the stage-over-panel layout under 860px instead of shrinking the desktop layout.",
+      "**Do** keep every tap target at least 44×44px on phones, and hide labels visually (not with `display:none`) when space runs out.",
+      "**Do** write home copy as outcomes for homeowners; technical specs go behind \"למקצוענים\"."
+    ],
+    "donts": [
+      "**Don't** mix studio and מתאר tokens, fonts or radii on one surface.",
+      "**Don't** set Hebrew in Playfair Display or any italic: it has no Hebrew glyphs.",
+      "**Don't** use eyebrow labels above headings, or 01/02 numbers on cards that are not a sequence.",
+      "**Don't** put a shadow on in-panel content, or use a shadow without a tonal step.",
+      "**Don't** add a second accent hue to the studio. Status green and coral are for state only.",
+      "**Don't** place opaque panels over the 3D stage."
+    ]
+  }
+}

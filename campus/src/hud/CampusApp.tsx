@@ -7,6 +7,7 @@ import { useHashRoute } from '@/lib/useHashRoute';
 import { useLiveConditions } from '@/lib/live';
 import DigestPanel from './DigestPanel';
 import MailPanel from './MailPanel';
+import JarvisPanel from './JarvisPanel';
 import { useCampus } from '@/store/useCampus';
 import TopBar from './TopBar';
 import SidePanel from './SidePanel';
@@ -127,6 +128,7 @@ export default function CampusApp() {
         <HealthBoard />
         <DigestPanel />
         <MailPanel />
+        <JarvisPanel />
       </main>
     </TooltipProvider>
   );

@@ -1,5 +1,5 @@
 // Network-first for the app's own files, cache as offline fallback. API calls are never cached.
-const CACHE = 'archi-studio-v8';
+const CACHE = 'archi-studio-v9';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {

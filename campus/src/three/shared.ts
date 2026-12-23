@@ -14,7 +14,8 @@ export const SPHERE = new THREE.SphereGeometry(0.5, 24, 16);
 export const MAT = {
   ground: new THREE.MeshStandardMaterial({ color: '#0b1220', roughness: 0.95, metalness: 0 }),
   plaza: new THREE.MeshStandardMaterial({ color: '#131c30', roughness: 0.7, metalness: 0.15 }),
-  plinth: new THREE.MeshPhysicalMaterial({ color: '#2b3347', roughness: 0.45, metalness: 0.1, clearcoat: 0.4, clearcoatRoughness: 0.3 }),
+  // light granite plinth (a dark blue-glossy pad reads as a game board, not a site)
+  plinth: new THREE.MeshStandardMaterial({ color: '#9a978f', roughness: 0.85, metalness: 0 }),
   roomFloor: new THREE.MeshStandardMaterial({ color: '#1e2a40', roughness: 0.55, metalness: 0.1 }),
   wall: new THREE.MeshPhysicalMaterial({ color: '#c3cad6', roughness: 0.55, metalness: 0.02, clearcoat: 0.15, envMapIntensity: 0.6 }),
   desk: new THREE.MeshPhysicalMaterial({ color: '#d5dbe4', roughness: 0.25, metalness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.1 }),

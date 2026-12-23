@@ -168,6 +168,45 @@ function concreteMaps() {
   return concreteCache;
 }
 
+/**
+ * Real flat roofs are not white: every upward-facing surface of the cladding becomes a grey
+ * bitumen membrane with gravel and weathering stains (world-space noise, so no texture seams).
+ * Applied after addSnow, so it reuses the snow pass's world position and "up" varyings and the
+ * snow still settles on top of it.
+ */
+function addRoof<T extends THREE.Material>(mat: T): T {
+  const prev = mat.onBeforeCompile;
+  const prevKey = mat.customProgramCacheKey?.bind(mat);
+  mat.onBeforeCompile = (shader, renderer) => {
+    prev?.call(mat, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        float roofHash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+        float roofNoise(vec2 p) {
+          vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(roofHash(i), roofHash(i + vec2(1.0, 0.0)), f.x), mix(roofHash(i + vec2(0.0, 1.0)), roofHash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        {
+          float up = smoothstep(0.82, 0.95, vSnowUp);
+          float grit = roofHash(floor(vSnowW.xz * 9.0));
+          float stain = roofNoise(vSnowW.xz * 0.18) * 0.6 + roofNoise(vSnowW.xz * 0.9) * 0.4;
+          vec3 membrane = mix(vec3(0.20, 0.205, 0.21), vec3(0.33, 0.325, 0.31), stain);
+          membrane *= 0.88 + grit * 0.24;
+          diffuseColor.rgb = mix(diffuseColor.rgb, membrane, up);
+        }`,
+      );
+  };
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : ''}|roof`;
+  mat.needsUpdate = true;
+  return mat;
+}
+
 export function createKit(color: string, highQuality: boolean): BuildingKit {
   const accentColor = new THREE.Color(color);
   const glass = new THREE.MeshPhysicalMaterial({
@@ -191,8 +230,8 @@ export function createKit(color: string, highQuality: boolean): BuildingKit {
   });
   return {
     // architectural concrete: surface relief and varying roughness instead of flat plastic
-    facade: addSnow(new THREE.MeshPhysicalMaterial({
-      color: '#c3c7cc',
+    facade: addRoof(addSnow(new THREE.MeshPhysicalMaterial({
+      color: '#bdbcb6',
       ...concreteMaps(),
       normalScale: new THREE.Vector2(0.7, 0.7),
       roughness: 1,
@@ -201,7 +240,7 @@ export function createKit(color: string, highQuality: boolean): BuildingKit {
       clearcoatRoughness: 0.6,
       envMapIntensity: 0.85,
       transparent: true,
-    }), 0.95),
+    }), 0.95)),
     glass,
     metal: new THREE.MeshPhysicalMaterial({ color: '#1a2130', roughness: 0.32, metalness: 0.9, envMapIntensity: 1.2, transparent: true }),
     alu: new THREE.MeshPhysicalMaterial({ color: '#b9c2cf', roughness: 0.25, metalness: 0.95, envMapIntensity: 1.1, transparent: true }),

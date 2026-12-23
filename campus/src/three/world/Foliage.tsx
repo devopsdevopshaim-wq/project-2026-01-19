@@ -56,14 +56,14 @@ function depthFor(map: THREE.Texture | null, alphaTest: number, strength: number
 
 /* ─────────────────────────── instancing ─────────────────────────── */
 
-interface Part {
+export interface Part {
   geometry: THREE.BufferGeometry;
   material: THREE.Material;
   depth?: THREE.Material;
   castShadow?: boolean;
 }
 
-function Instanced({ part, matrices, shadow = true }: { part: Part; matrices: THREE.Matrix4[]; shadow?: boolean }) {
+export function Instanced({ part, matrices, shadow = true }: { part: Part; matrices: THREE.Matrix4[]; shadow?: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
     const m = ref.current;
@@ -111,7 +111,7 @@ export function bakedGeometry(node: THREE.Mesh) {
 const UV_V_SCALE = 64;
 
 const tmpObj = new THREE.Object3D();
-function mat4(x: number, y: number, z: number, s: number | [number, number, number], ry = 0, tilt = 0) {
+export function mat4(x: number, y: number, z: number, s: number | [number, number, number], ry = 0, tilt = 0) {
   tmpObj.position.set(x, y, z);
   tmpObj.rotation.set(tilt, ry, tilt * 0.6);
   if (Array.isArray(s)) tmpObj.scale.set(...s);
@@ -122,7 +122,7 @@ function mat4(x: number, y: number, z: number, s: number | [number, number, numb
 
 /* ─────────────────────────────── trees ─────────────────────────────── */
 
-type Variant = 'oak_a' | 'oak_b' | 'ash' | 'aspen' | 'pine' | 'bush_a' | 'bush_b';
+export type Variant = 'oak_a' | 'oak_b' | 'ash' | 'aspen' | 'pine' | 'bush_a' | 'bush_b';
 const VARIANTS: Record<Variant, { bark: 'oak' | 'birch' | 'pine'; repeat: [number, number]; leaf: 'oak' | 'ash' | 'aspen' | 'pine'; tint: string; alphaTest: number }> = {
   oak_a: { bark: 'oak', repeat: [1, 0.1], leaf: 'oak', tint: '#e2f0cf', alphaTest: 0.5 },
   oak_b: { bark: 'oak', repeat: [1, 0.1], leaf: 'oak', tint: '#d4ecbc', alphaTest: 0.5 },
@@ -149,7 +149,7 @@ export function useSnowTint() {
   });
 }
 
-function useTreeParts() {
+export function useTreeParts() {
   const { nodes } = useGLTF(asset('/models/trees.glb'), false, true);
   // array form: drei returns the same cached array every render (the object form does not)
   const tex = useTexture(TREE_TEXTURES);
