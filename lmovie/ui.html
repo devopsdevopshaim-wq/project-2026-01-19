@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LMOVIE</title>
+<style>
+:root{--bg:#17191d;--panel:#21242a;--line:#363b44;--text:#f1efe9;--dim:#aeb3bc;--accent:#f0b64a;--on:#1d1606;--bad:#ff8d7d;--good:#7fd1a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:22px;margin:0;letter-spacing:.04em}
+h2{font-size:18px;margin:0 0 10px}
+main{max-width:1240px;margin:auto;padding:24px;display:grid;gap:24px}
+section,article{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+button,.file{font:inherit;color:var(--text);background:transparent;border:1px solid #596070;border-radius:7px;padding:8px 14px;cursor:pointer;display:inline-block}
+button:hover:not(:disabled),.file:hover{border-color:var(--accent)}
+button.main,.file.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible,.file:focus-within{outline:3px solid #8ec5ff;outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+select,textarea,input[type=text]{font:inherit;color:var(--text);background:var(--bg);border:1px solid #596070;border-radius:7px;padding:8px;width:100%}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.dim{color:var(--dim);font-size:14px}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pic{aspect-ratio:16/9;background:#0d0e10;border-radius:7px;display:grid;place-items:center;overflow:hidden;color:var(--dim);font-size:14px;text-align:center}
+.tall .pic{aspect-ratio:9/16;max-height:380px;margin:auto;width:auto}
+.pic img,.pic video{width:100%;height:100%;object-fit:contain}
+.stage{display:grid;gap:10px;align-content:start}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+progress{width:100%;accent-color:var(--accent)}
+#movie video{width:100%;max-height:70vh;background:#000;border-radius:7px;margin-top:14px}
+#toast{position:fixed;bottom:20px;right:20px;max-width:440px;background:#5a1f18;border:1px solid var(--bad);border-radius:8px;padding:12px 16px}
+#toast:empty{display:none}
+[hidden]{display:none!important}
+@media(max-width:820px){.stages{grid-template-columns:1fr}main{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>LMOVIE</h1><span id="comfy" class="dim">בודק חיבור…</span><span class="grow"></span>
+  <span id="job" role="status"></span><button id="cancel" hidden>בטל</button>
+</header>
+<main>
+  <section id="setup" aria-labelledby="t-setup"><h2 id="t-setup">הכנה</h2><div id="packs"></div>
+    <details><summary>הגדרות חיבור</summary><div class="two" style="margin-top:10px">
+      <label class="f">כתובת ComfyUI (ריק = זיהוי אוטומטי)<input type="text" id="comfy_url" dir="ltr" placeholder="http://127.0.0.1:8188"></label>
+      <label class="f">תיקיית models (ריק = זיהוי אוטומטי)<input type="text" id="models_dir" dir="ltr"></label></div></details>
+  </section>
+  <section><div class="row">
+    <label class="file main">הוסף תמונות<input type="file" id="photos" accept="image/*" multiple></label>
+    <button id="new">סצנה מתיאור כתוב</button><span class="grow"></span>
+    <label class="f">צורת הסרט<select id="format"><option value="wide">לרוחב 16:9</option><option value="tall">לאורך 9:16</option></select></label>
+    <label class="f">איכות ההנפשה<select id="engine"></select></label></div>
+    <p class="dim" style="margin:10px 0 0">תמונה הופכת לאיור, והאיור מונפש. סגנון קולנוע ריאליסטי זמין לדמויות בדיוניות, בסצנה מתיאור כתוב.</p>
+  </section>
+  <div id="scenes" style="display:grid;gap:24px"></div>
+  <section id="movie"><h2>הסרט</h2><div class="row">
+    <label class="f">מראה<select id="look"><option value="film">קולנועי</option><option value="clean">נקי</option></select></label>
+    <label class="file">בחר מוזיקה<input type="file" id="music" accept=".mp3,.wav,.m4a,.ogg,.flac"></label>
+    <span id="musicname" class="dim"></span><button id="nomusic" hidden>הסר מוזיקה</button><span class="grow"></span>
+    <button class="main" id="build">הרכב סרט</button></div><p id="movieerr" class="bad"></p><div id="film"></div></section>
+</main>
+<div id="toast" role="alert"></div>
+<script>
+const $=id=>document.getElementById(id);let S=null,timer;
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids.filter(k=>k!=null));return n};
+function toast(text){$('toast').textContent=text;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',7000)}
+async function post(path,body,headers={}){
+  const raw=body instanceof Blob;
+  try{const r=await fetch(path,{method:'POST',headers:{'X-LMovie':'1',...headers},body:raw?body:JSON.stringify(body||{})});
+    if(!r.ok)toast((await r.json()).error||'הפעולה נכשלה');await refresh();return r.ok}
+  catch{toast('אין חיבור ל־LMOVIE. ודא שהחלון השחור פתוח.');return false}}
+async function toJpeg(file){ // applies rotation, removes location data and shrinks
+  const b=await createImageBitmap(file,{imageOrientation:'from-image'}),k=Math.min(1,1536/Math.max(b.width,b.height));
+  const c=el('canvas',{width:Math.round(b.width*k),height:Math.round(b.height*k)});c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.93))}
+const options=(sel,map,val)=>{if(sel.childElementCount!==Object.keys(map).length)sel.replaceChildren(...Object.entries(map).map(([k,v])=>new Option(v,k)));if(document.activeElement!==sel)sel.value=val};
+const set=(input,val)=>{if(document.activeElement!==input)input.value=val};
+const media=(box,name,video,empty)=>{if(box.dataset.name===name)return;box.dataset.name=name;
+  box.replaceChildren(name?el(video?'video':'img',{src:'/media/'+name,...(video?{controls:true,loop:true,muted:true}:{alt:empty})}):empty)};
+const field=(text,input)=>el('label',{className:'f'},text,input);
+const cards=new Map();
+function card(id){
+  const u=(key,val)=>post('/api/scene/update',{id,[key]:val}),c={},sel=k=>c[k]=el('select',{onchange:e=>u(k,e.target.value)});
+  c.title=el('h2');c.err=el('p',{className:'bad',role:'alert'});
+  c.photo=el('div',{className:'pic'});c.image=el('div',{className:'pic'});c.clip=el('div',{className:'pic'});
+  c.desc=el('textarea',{onchange:e=>u('desc',e.target.value)});c.motion_text=el('textarea',{placeholder:'לא חובה, עדיף באנגלית. מחליף את התנועה שנבחרה',onchange:e=>u('motion_text',e.target.value)});
+  c.draw=el('button',{className:'main',onclick:()=>post('/api/illustrate',{id})});c.go=el('button',{className:'main',onclick:()=>post('/api/animate',{id})});
+  c.desclabel=el('span');
+  c.root=el('article',{},el('div',{className:'row',style:'margin-bottom:12px'},c.title,el('span',{className:'grow'}),
+      el('button',{textContent:'הקדם',onclick:()=>post('/api/scene/move',{id,by:-1})}),el('button',{textContent:'אחר',onclick:()=>post('/api/scene/move',{id,by:1})}),
+      el('button',{textContent:'הסר',onclick:()=>confirm('להסיר את הסצנה מהסרט? הקבצים יישארו בתיקיית data.')&&post('/api/scene/remove',{id})})),
+    el('div',{className:'stages'},
+      el('div',{className:'stage'},c.photo,field(c.desclabel,c.desc)),
+      el('div',{className:'stage'},c.image,field('סגנון',sel('style')),c.draw),
+      el('div',{className:'stage'},c.clip,el('div',{className:'two'},field('תנועה',sel('motion')),field('מצלמה',sel('camera'))),
+        field('אורך',sel('seconds')),field('תנועה חופשית',c.motion_text),c.go)),c.err);
+  cards.set(id,c);return c}
+function render(){
+  const {state,comfy,download:d,job,options:o,waiting}=S;
+  $('comfy').textContent=comfy.ok?'מחובר ל־ComfyUI':comfy.error;$('comfy').className=comfy.ok?'good':'bad';
+  $('job').textContent=job.label?`${job.label}… ${Math.floor(job.seconds/60)}:${String(job.seconds%60).padStart(2,'0')}${waiting?` · ${waiting} בתור`:''}`:'';$('cancel').hidden=!job.label;
+  const packs=[['image','איורים מתמונות ומתיאור'],['light','הנפשה רגילה'],['quality','הנפשה באיכות גבוהה (רשות)']];
+  const key=JSON.stringify([comfy.ok,comfy.missing,d.active,d.file,d.error,Math.round(d.done/2e7)]);
+  if($('packs').dataset.key!==key){$('packs').dataset.key=key;
+    $('packs').replaceChildren(...(comfy.ok?packs.map(([k,t])=>{const m=comfy.missing[k]||[],gb=m.reduce((a,x)=>a+x.gb,0).toFixed(1);
+      return el('div',{className:'row',style:'margin-bottom:8px'},el('span',{textContent:t}),m.length?el('button',{textContent:`הורד מודלים (${gb}GB)`,disabled:d.active,onclick:()=>post('/api/download',{pack:k})}):el('span',{className:'good',textContent:'מוכן'}))})
+      :[el('p',{textContent:'פתח את ComfyUI במחשב הזה. החיבור יזוהה לבד.'})]),
+      d.active?el('div',{},el('span',{className:'dim',textContent:`מוריד ${d.file} · ${(d.done/1e9).toFixed(1)} מתוך ${(d.total/1e9).toFixed(1)}GB`}),el('progress',{max:d.total||1,value:d.done})):'',
+      d.error?el('p',{className:'bad',textContent:d.error}):'')}
+  set($('comfy_url'),state.comfy_url);set($('models_dir'),state.models_dir);
+  options($('engine'),o.engines,state.engine);set($('format'),state.format);set($('look'),state.look);
+  $('scenes').className=state.format==='tall'?'tall':'';
+  const ids=state.scenes.map(s=>s.id);for(const [id,c] of cards)if(!ids.includes(id)){c.root.remove();cards.delete(id)}
+  state.scenes.forEach((s,i)=>{const c=cards.get(s.id)||card(s.id),photo=s.kind==='photo';
+    if($('scenes').children[i]!==c.root)$('scenes').insertBefore(c.root,$('scenes').children[i]||null);
+    c.title.textContent=`סצנה ${i+1}`;c.photo.hidden=!photo;if(photo)media(c.photo,s.photo,false,'התמונה המקורית');
+    media(c.image,s.image,false,'כאן יופיע האיור');media(c.clip,s.clip,true,'כאן תופיע ההנפשה');
+    c.desclabel.textContent=photo?'תוספת לתיאור (לא חובה)':'תאר דמויות בדיוניות, מקום ואור. עדיף באנגלית';
+    options(c.style,photo?o.styles:{...o.styles,...o.fiction},s.style);options(c.motion,o.motions,s.motion);options(c.camera,o.cameras,s.camera);
+    options(c.seconds,{2:'2 שניות',3:'3 שניות',4:'4 שניות',5:'5 שניות'},s.seconds);set(c.desc,s.desc);set(c.motion_text,s.motion_text);
+    const busy=!!s.status,word=s.status==='queued'?'בתור…':'עובד…';
+    c.draw.disabled=busy;c.draw.textContent=busy?word:s.image?'צור איור חדש':'צור איור';
+    c.go.disabled=busy||!s.image;c.go.textContent=busy?word:s.clip?'הנפש מחדש':'הנפש';c.err.textContent=s.error});
+  $('build').disabled=!state.scenes.some(s=>s.clip)||job.label==='מרכיב סרט';$('movieerr').textContent=job.error;
+  $('musicname').textContent=state.music?'מוזיקה נבחרה':'';$('nomusic').hidden=!state.music;
+  if($('film').dataset.name!==state.movie){$('film').dataset.name=state.movie;$('film').replaceChildren(...(state.movie?[el('video',{src:'/media/'+state.movie,controls:true}),el('a',{href:'/media/'+state.movie,download:state.movie,className:'file',textContent:'שמור את הסרט'})]:[]))}}
+async function refresh(){try{S=await(await fetch('/api/state')).json();render()}catch(e){$('comfy').textContent='LMOVIE סגור. הפעל את start.bat.';$('comfy').className='bad'}}
+$('photos').onchange=async e=>{for(const f of [...e.target.files]){try{await post('/api/photo',await toJpeg(f))}catch{toast(`לא ניתן לקרוא את ${f.name}. נסה JPG או PNG.`)}}e.target.value=''};
+$('music').onchange=e=>{const f=e.target.files[0];if(f)post('/api/music',f,{'X-Name':encodeURIComponent(f.name)});e.target.value=''};
+$('new').onclick=()=>post('/api/scene/new');$('cancel').onclick=()=>post('/api/cancel');$('build').onclick=()=>post('/api/movie');$('nomusic').onclick=()=>post('/api/settings',{music:''});
+for(const k of ['format','engine','look','comfy_url','models_dir'])$(k).onchange=e=>post('/api/settings',{[k]:e.target.value});
+(async function loop(){await refresh();setTimeout(loop,2000)})();
+</script>
+</body>
+</html>
