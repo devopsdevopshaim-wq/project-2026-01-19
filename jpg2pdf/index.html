@@ -35,6 +35,7 @@ li .num{width:3.4em;color:var(--mute);font-variant-numeric:tabular-nums;flex:non
 li .name{flex:1;overflow-wrap:anywhere;font-size:15px}
 li button{padding:0;width:44px;flex:none}
 progress{width:100%;height:14px;accent-color:var(--g)}
+#blocked{margin-top:20px;padding:14px 16px;border:2px solid var(--red);border-radius:12px;background:var(--card)}
 #msg{min-height:1.5em}
 #msg.err{color:var(--red)}
 details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card)}
@@ -46,6 +47,9 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 inherit;fo
 <main>
 <h1>כל ה־JPG לקובץ PDF אחד</h1>
 <p class="mute">בלי הגבלת כמות ובלי ירידה באיכות. הכול נעשה במחשב שלך, שום תמונה לא נשלחת לרשת.</p>
+
+<!-- Visible until the script has run: previews that block scripts leave dead buttons. -->
+<p id="blocked"><strong>הכפתורים לא יעבדו כאן.</strong> הקובץ פתוח בתצוגה מקדימה או בדפדפן שלא מתאים. הורידו אותו למחשב, ואז לחיצה ימנית על הקובץ, "פתיחה באמצעות", Chrome או Edge.</p>
 
 <div id="drop">
   <strong>גררו לכאן תמונות או תיקייה שלמה</strong>
@@ -333,6 +337,9 @@ $('go').onclick=async()=>{
     else say(e.name==='QuotaExceededError'?'אין מספיק מקום בדיסק. פנו מקום ונסו שוב.':`השמירה נכשלה: ${e.message}`,true);
   }finally{setBusy(null)}
 };
+// Embedded previews may also swallow the finished download, so keep the notice there.
+if(window===window.top) $('blocked').hidden=true;
+else $('blocked').firstElementChild.textContent='ייתכן שהשמירה לא תעבוד כאן.';
 </script>
 </body>
 </html>
