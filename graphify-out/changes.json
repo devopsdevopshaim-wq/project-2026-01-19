@@ -1,5 +1,689 @@
 [
  {
+  "sha": "9d919162c6e7de14b49aebe2a450eb7141b25347",
+  "title": "שכונת האתרים: רחובות ושכונות שלמות, במראה חי (#28)",
+  "date": "2026-12-23 19:36",
+  "diff": {
+   "nodes_before": 9923,
+   "nodes_after": 10053,
+   "edges_before": 20556,
+   "edges_after": 20912,
+   "edges_added": 356,
+   "edges_removed": 0,
+   "nodes_added": [
+    {
+     "label": "city.ts",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "ALL_LOTS",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "BLOCK",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Block",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "blockLots",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "BLOCKS",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Building",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "BUILDINGS",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "CITY_R",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "CORE_N",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "CORE_S",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "fill()",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "push()",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "g",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "GAP",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "grid()",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "inCore()",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "GRID_N",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "GRID_S",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "homeLots()",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "kerbs()",
+     "file": "campus/src/village/city.ts",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "Loop",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "loop()",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "dir()",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "loops()",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Lot",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "lots()",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "add()",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "LOTS",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "medians()",
+     "file": "campus/src/village/city.ts",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "MID_Z",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "PARK",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "PLAZA_R",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "plazaHit()",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "POCKET",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Rect",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "roads()",
+     "file": "campus/src/village/city.ts",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "SHOPS",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "sidewalks()",
+     "file": "campus/src/village/city.ts",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "slotX()",
+     "file": "campus/src/village/city.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "housing.ts",
+     "file": "campus/src/village/housing.ts",
+     "community": "housing.ts"
+    },
+    {
+     "label": "cache",
+     "file": "campus/src/village/housing.ts",
+     "community": "housing.ts"
+    },
+    {
+     "label": "Cladding",
+     "file": "campus/src/village/housing.ts",
+     "community": "housing.ts"
+    },
+    {
+     "label": "claddingMaterial()",
+     "file": "campus/src/village/housing.ts",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "CLADDINGS",
+     "file": "campus/src/village/housing.ts",
+     "community": "housing.ts"
+    },
+    {
+     "label": "claddingTexture()",
+     "file": "campus/src/village/housing.ts",
+     "community": "housing.ts"
+    },
+    {
+     "label": "drawBalcony()",
+     "file": "campus/src/village/housing.ts",
+     "community": "housing.ts"
+    },
+    {
+     "label": "drawWindow()",
+     "file": "campus/src/village/housing.ts",
+     "community": "housing.ts"
+    },
+    {
+     "label": "hash()",
+     "file": "campus/src/village/housing.ts",
+     "community": "housing.ts"
+    },
+    {
+     "label": "shade()",
+     "file": "campus/src/village/housing.ts",
+     "community": "housing.ts"
+    },
+    {
+     "label": "wrapped()",
+     "file": "campus/src/village/housing.ts",
+     "community": "housing.ts"
+    },
+    {
+     "label": "EAST",
+     "file": "campus/src/village/layout.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "NORTH_ROAD",
+     "file": "campus/src/village/layout.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "PLAZA_Z",
+     "file": "campus/src/village/layout.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "RING",
+     "file": "campus/src/village/layout.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "SOUTH",
+     "file": "campus/src/village/layout.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "SOUTH_ROAD",
+     "file": "campus/src/village/layout.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Surroundings.tsx",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "Boxes()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "boxN()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "BusStop()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "CANOPY",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "CityBlocks()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "DOORS",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "fix()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "Furniture()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "gableRoof()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "hipRoof()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "Houses()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "houseType()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "fixedSide()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "W()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "inLot()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "lightBark",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "lightCanopy",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "lightLeaf",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "LightTrees()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "lightTrunk",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "LotGardens()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "lotMatrix()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "lotPoint()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "M",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "Medians()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "merge()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "nearSite()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "p3",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "palmParts()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "Park()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "Pocket()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "Roads()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "SHOP_NAMES",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "shopBays()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Shops()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "ShopSign()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "sideWindows()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "slab()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "SLATE",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "Surroundings()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "TILES",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "TowerMesh()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "TreeSet()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "unit",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "WALLS",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "windowRow()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "Surroundings.tsx"
+    },
+    {
+     "label": "Traffic.tsx",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "carGeometry()",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "CarSet()",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "COLOURS",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "finish()",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "MAT",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "merge()",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Moving()",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Parked()",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "parkedSpots()",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "drive()",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "place()",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Spot",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "tmp",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Traffic()",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "trafficSim.ts",
+     "file": "campus/src/village/trafficSim.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "at()",
+     "file": "campus/src/village/trafficSim.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Car",
+     "file": "campus/src/village/trafficSim.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "FUT",
+     "file": "campus/src/village/trafficSim.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "makeCars()",
+     "file": "campus/src/village/trafficSim.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Path",
+     "file": "campus/src/village/trafficSim.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "pathOf()",
+     "file": "campus/src/village/trafficSim.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "sample()",
+     "file": "campus/src/village/trafficSim.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "stepTraffic()",
+     "file": "campus/src/village/trafficSim.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "TMP",
+     "file": "campus/src/village/trafficSim.ts",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "TURN",
+     "file": "campus/src/village/trafficSim.ts",
+     "community": "village/layout.ts"
+    }
+   ],
+   "nodes_removed": [],
+   "nodes_added_count": 130,
+   "nodes_removed_count": 0,
+   "files_added": [
+    "campus/src/village/Surroundings.tsx",
+    "campus/src/village/Traffic.tsx",
+    "campus/src/village/city.ts",
+    "campus/src/village/housing.ts",
+    "campus/src/village/trafficSim.ts"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    "campus/src/village/Surroundings.tsx",
+    "campus/src/village/Traffic.tsx",
+    "campus/src/village/city.ts",
+    "campus/src/village/housing.ts",
+    "campus/src/village/layout.ts",
+    "campus/src/village/trafficSim.ts"
+   ]
+  }
+ },
+ {
   "sha": "1108a27eeebdb14d5b0997694b817745dc6d9d3c",
   "title": "Merge remote-tracking branch 'origin/main' into claude/eager-volta-nzcesq",
   "date": "2026-12-17 15:29",
