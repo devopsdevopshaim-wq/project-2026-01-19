@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-VERSION = "2026.12.23"
+VERSION = "2026.12.23.2"
 
 SERVER = [
     ("import cutout  # noqa: E402\n", "import cutout  # noqa: E402\nimport illus  # noqa: E402\n"),
@@ -30,6 +30,9 @@ SERVER = [
     def g_illus(self, path, q):
         if path == "/api/illus/items":
             return self.reply(200, {"items": illus.items()})
+        if path == "/api/illus/scene":
+            scene = illus.scene(q.get("id", ""))
+            return self.reply(200, scene) if scene else self.reply(404, {"error": "not found"})
         f = illus.media(q.get("file", "")) if path == "/api/illus/file" else None
         if not f:
             return self.reply(404, {"error": "not found"})
@@ -37,6 +40,13 @@ SERVER = [
 
     def p_illus_open(self, q):
         self.reply(200, {"url": illus.open_studio()})
+
+    def p_illus_make(self, q):
+        self.reply(200, {"id": illus.make(self.json_body())})
+
+    def p_illus_run(self, q):
+        illus.run(self.json_body().get("id", ""))
+        self.reply(200, {"ok": True})
 
     # ---------------- GET ----------------
     def do_GET(self):
@@ -56,7 +66,7 @@ SERVER = [
             return self.reply(403, {"error": "local only"})
         try:
             fn = {
-                "/api/illus/open": self.p_illus_open,
+                "/api/illus/open": self.p_illus_open, "/api/illus/make": self.p_illus_make, "/api/illus/run": self.p_illus_run,
 '''),
     ('or localai.STATE["busy"] or cutout', 'or localai.STATE["busy"] or illus.busy() or cutout'),
 ]
@@ -114,8 +124,8 @@ PAGE = [
      "  try{\n    if(['scene','pspin','ppush','plight'].includes(c.aiPre)){await faceAll([pm]);if(pm.face&&!pm.face.none)c.aiPre='alive'}\n"
      "    const body={img:await aiJpeg(media.get(c.m),W,H)"),
     ("const LMV='2026.12.22.3'", f"const LMV='{VERSION}'"),
-    ("function localUI(){", "function localUI(){illusUI();"),
-    ("/* ---------- boot ---------- */", STUDIO_JS + "/* ---------- boot ---------- */"),
+    ("function localUI(){", "function localUI(){illusUI();famLoop();"),
+    ("/* ---------- boot ---------- */", STUDIO_JS + (HERE / "family.js").read_text("utf-8") + "/* ---------- boot ---------- */"),
     ("starting:'⏳ מכין',", "starting:'⏳ מכין',illustrate:'🎨 הופך את האנשים לדמויות מאוירות',"),
     (":s.state==='queued'?'⏳ בתור אצל הספק'", ":s.state==='illustrate'?'🎨 הופך את האנשים לדמויות מאוירות':s.state==='queued'?'⏳ בתור אצל הספק'"),
     ('<h2>🎬 הנפשת AI: תנועה אמיתית</h2>`;', '<h2>🎬 הנפשת AI</h2><p class="note">אנשים בתמונה הופכים קודם לדמויות מאוירות, והאיור הוא שזז. נוף ומוצרים מונפשים כמו שהם.</p>`;'),
@@ -144,6 +154,7 @@ README = """
 =============================
 - כפתור "🎨 סטודיו איורים" למעלה: מעלים תמונה או כותבים תיאור, בוחרים סגנון, מקבלים איור ומנפישים אותו.
   "הוסף לטיימליין" מכניס את התוצאות לעורך.
+- "סרט משפחתי" במסך הפתיחה: מעלים תמונות וסרטונים קצרים. הסרט נבנה מיד, והדמויות המאוירות נכנסות אליו לבד כשהן מוכנות.
 - צריך ComfyUI פתוח. בפעם הראשונה לוחצים "הורד את המודלים והמשך לבד" (כ-10GB לאיור, ועוד כ-11.5GB להנפשה קלה).
 - מומלץ לכתוב באנגלית מי בתמונה. זה משפר מאוד את הדמיון.
 - שינוי בהנפשת AI של העורך: אנשים מתמונה הופכים קודם לדמויות מאוירות, והאיור הוא שמונפש. נוף ומוצרים כמו קודם.

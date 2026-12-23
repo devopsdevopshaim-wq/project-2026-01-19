@@ -3,6 +3,7 @@
 People in photos are never animated as photos: they are first redrawn as illustrated characters,
 and only the illustration is animated.
 """
+import base64
 import os
 import random
 import subprocess
@@ -70,6 +71,40 @@ def items():
 def media(name):
     path = lmovie.MEDIA / Path(name).name
     return path if path.is_file() and any(path.name in (s["clip"], s["image"]) for s in lmovie.STATE["scenes"]) else None
+
+
+def make(body):
+    """A photo from the editor becomes a new studio scene; returns its id."""
+    raw = base64.b64decode(str(body.get("img", "")).split(",", 1)[-1])
+    if raw[:3] != b"\xff\xd8\xff":
+        raise ValueError("הקובץ אינו תמונה תקינה")
+    open_studio()
+    name = f"photo_{uuid.uuid4().hex[:8]}.jpg"
+    (lmovie.MEDIA / name).write_bytes(raw)
+    created = lmovie.new_scene("photo", name)
+    lmovie.update_scene(dict(id=created["id"], style=body.get("style", "3d"), motion=body.get("motion", "smile"),
+                             camera="still", desc=body.get("desc", "")))
+    lmovie.update_settings({"format": "tall" if body.get("tall") else "wide"})
+    lmovie.save()
+    return created["id"]
+
+
+def _find(scene_id):
+    return next((s for s in lmovie.STATE["scenes"] if s["id"] == scene_id), None)
+
+
+def scene(scene_id):
+    found = _find(scene_id)
+    return found and {key: found[key] for key in ("status", "error", "need", "image", "clip")}
+
+
+def run(scene_id):
+    """The next step of a scene: the illustration first, then its animation."""
+    open_studio()
+    found = _find(scene_id)
+    if found is None:
+        raise ValueError("הסצנה נמחקה מהסטודיו")
+    lmovie.enqueue("animate" if found["image"] else "illustrate", found)
 
 
 def _thumb(path):
