@@ -1,6 +1,7 @@
 """Builds the single download: the Lmovie editor + the illustration studio + the skills installer.
 
-usage: python build_package.py EDITOR_DIR OUTPUT_ZIP
+usage: python build_package.py EDITOR_DIR OUTPUT_ZIP [PAGE_DIR]
+PAGE_DIR also gets the files of the web page (index.html and app/), whose download button builds the same zip.
 EDITOR_DIR holds the editor's own files (index.html, server.py, install.bat, fonts, mp, b3d ...). They are not in this repository.
 Every change to an editor file is an exact replacement; the build stops if the editor changed and a replacement no longer fits.
 """
@@ -90,7 +91,25 @@ function illusUI(){
     toast(n?`${n} פריטים נוספו לטיימליין`:items.length?'כל הפריטים כבר נוספו':'עוד אין איורים מוכנים');if(n)modal('#illm',false)}catch(e){toast(e.message)}b.disabled=false};
 }
 """
+# file in the download: name under app/ on the web page
+EXTRA = {
+    "illus.py": "illus.py.txt", "skills.py": "skills.py.txt", "install_tools.py": "install_tools.py.txt",
+    "hyperframes.files": "hyperframes.files.txt", "install-skills.bat": "install-skills.bat.txt",
+    "tools-shell.bat": "tools-shell.bat.txt", "bin/yt-dlp.bat": "yt-dlp.bat.txt",
+    "studio-ai/lmovie.py": "studio-lmovie.py.txt", "studio-ai/ui.html": "studio-ui.html.txt",
+    "skill-alive/SKILL.md": "skill-alive.md.txt",
+}
+AS_IS = {"README.txt", "THIRD_PARTY_NOTICES.txt", "icon.ico", "icon.png"}
+
 PAGE = [
+    ("['icon.png','icon.png']];", "['icon.png','icon.png']," + ",".join(f"['{a}','{b}']" for a, b in EXTRA.items()) + "];"),
+    ("ייבוא מיוטיוב, אנימציות תלת-ממד ב-Blender ושמירה ישירה",
+     "ייבוא מיוטיוב, אנימציות תלת-ממד ב-Blender, סטודיו שהופך תמונות לאיורים מונפשים, התקנת סקילים ל-Claude Code ושמירה ישירה"),
+    ("חיוך אמיתי, מבט אחד לשני, נפנוף וצחוק דורשים מודל וידאו גנרטיבי.", "חיוך, מבט אחד לשני, נפנוף וצחוק של הדמויות המאוירות דורשים מודל וידאו גנרטיבי."),
+    (": תנועה אמיתית של האנשים ומעברים שבהם הם זזים", ": תנועה של הדמויות המאוירות ומעברים שבהם הן זזות"),
+    ("🎬 הנפשת AI: תנועה אמיתית ${", "🎬 הנפשת AI ${"),
+    ("שמזיז באמת את האנשים בתמונה:", "שמנפיש את התמונה (אנשים הופכים קודם לדמויות מאוירות):"),
+    ("דמויות חיות: זזות באמת, וכל תמונה", "דמויות מאוירות חיות: כל תמונה"),
     ("  try{\n    const body={img:await aiJpeg(media.get(c.m),W,H)",
      "  try{\n    if(['scene','pspin','ppush','plight'].includes(c.aiPre)){await faceAll([pm]);if(pm.face&&!pm.face.none)c.aiPre='alive'}\n"
      "    const body={img:await aiJpeg(media.get(c.m),W,H)"),
@@ -150,7 +169,7 @@ def patch(path, changes):
     path.write_bytes((text.replace("\n", "\r\n") if crlf or path.suffix == ".bat" else text).encode("utf-8"))
 
 
-def build(editor, output):
+def build(editor, output, page=None):
     with tempfile.TemporaryDirectory() as work:
         app = Path(work) / "Lmovie"
         shutil.copytree(editor, app)
@@ -167,6 +186,13 @@ def build(editor, output):
         (app / "studio-ai").mkdir()
         for name in ("lmovie.py", "ui.html"):
             shutil.copy(HERE / name, app / "studio-ai" / name)
+        if page:
+            (page / "app").mkdir(parents=True, exist_ok=True)
+            shutil.copy(app / "index.html", page / "index.html")
+            for file in app.rglob("*"):
+                name = file.relative_to(app).as_posix()
+                if file.is_file() and name.split("/")[0] not in ("fonts", "mp", "b3d"):
+                    shutil.copy(file, page / "app" / (name if name in AS_IS else EXTRA.get(name) or name + ".txt"))
         with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as pack:
             for file in sorted(app.rglob("*")):
                 if file.is_file():
@@ -174,4 +200,4 @@ def build(editor, output):
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]), Path(sys.argv[2]))
+    build(*map(Path, sys.argv[1:]))
