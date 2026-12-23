@@ -10,18 +10,17 @@ import { asset } from '@/lib/utils';
 import { useLiveAvatar } from '@/lib/liveAvatar';
 import { Effects, Ground, Sky } from '@/real/World';
 import { Instanced, mat4, useTreeParts, type Variant } from '@/three/world/Foliage';
-import { BLVD, DOOR, HOUSE, LOT_D, LOT_W, NORTH, rng, ROAD, ROOMS, STREET_HALVES, STREETS, streetZ, toWorld, useVillage, VILLAS } from './layout';
+import { BLVD, DOOR, EAST, HOUSE, LOT_D, LOT_W, NORTH, PLAZA_Z, rng, SOUTH, ROAD, ROOMS, STREET_HALVES, STREETS, streetZ, toWorld, useVillage, VILLAS } from './layout';
 import Villas, { MAT } from './Villas';
 import OpenVilla from './OpenVilla';
 import Walk from './Walk';
+import Surroundings from './Surroundings';
+import Traffic from './Traffic';
 import Walkers, { Residents } from './VillagePeople';
 import { plaque, useCanvasTexture } from './tex';
 
 type Shots = ReturnType<typeof useShots>;
 const ROBOT = asset('/models/robot.glb');
-const EAST = 7.5 + 4 * LOT_W; // where the streets end
-const PLAZA_Z = 44;
-const SOUTH = 68;
 
 /* ───────────── streets ───────────── */
 
@@ -459,6 +458,8 @@ export default function VillageScene({ shots, low, reduced }: { shots: Shots; lo
       <Gardens low={low} />
       <Lamps />
       <Plaza />
+      <Surroundings low={low} />
+      <Traffic low={low} />
       <Villas shots={shots} />
       {selected !== null && <OpenVilla key={selected} v={VILLAS[selected]} shots={shots} />}
       <Suspense fallback={null}>

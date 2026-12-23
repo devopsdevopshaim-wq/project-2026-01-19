@@ -118,6 +118,16 @@ export const NV = VILLAS.length;
 export const streetZ = (k: number) => -k * PITCH;
 /** The far (north) end of the boulevard. */
 export const NORTH = streetZ(STREETS - 1) - PITCH / 2;
+/** Where the streets' lots end, east and west. */
+export const EAST = BLVD_WALK + 1.25 + SLOTS * LOT_W;
+/** The entrance plaza's centre and the boulevard's south end. */
+export const PLAZA_Z = 44;
+export const SOUTH = 68;
+/** The roads around the neighbourhood: a ring road east and west, a road along the north edge
+ * and one along the south edge (it stops at the plaza, which is for people on foot). */
+export const RING = EAST + 6;
+export const NORTH_ROAD = NORTH - 6;
+export const SOUTH_ROAD = PITCH / 2 + 6;
 /** Street names: the tower(s) living on each half. */
 export const halfOf = (street: number, half: 1 | -1) => STREET_HALVES.find((p) => p.street === street && p.half === half);
 export const streetName = (v: Villa) => {
