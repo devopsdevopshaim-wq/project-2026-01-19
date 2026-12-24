@@ -162,7 +162,7 @@ def scene_by_id(scene_id):
 
 
 def new_scene(kind, photo=""):
-    scene = dict(id=uuid.uuid4().hex[:8], kind=kind, photo=photo, desc="", style="3d", motion="smile", camera="in",
+    scene = dict(id=uuid.uuid4().hex[:8], kind=kind, photo=photo, desc="", style="human", motion="smile", camera="in",
                  motion_text="", seconds=3, image="", clip="", status="", error="", need="", retry="")
     with lock:
         STATE["scenes"].append(scene)
@@ -818,7 +818,7 @@ def command_line():
     source.add_argument("--photo", help="JPG or PNG; people in it become illustrated characters")
     source.add_argument("--text", help="description of a fictional scene")
     make.add_argument("--people", default="", help="who is in the photo, in English; improves likeness")
-    make.add_argument("--style", default="3d", choices=[*STYLES, *FICTION_STYLES])
+    make.add_argument("--style", default="human", choices=[*STYLES, *FICTION_STYLES])
     make.add_argument("--motion", default="smile", choices=list(MOTIONS))
     make.add_argument("--motion-text", default="")
     make.add_argument("--camera", default="in", choices=list(CAMERAS))

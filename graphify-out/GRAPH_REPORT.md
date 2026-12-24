@@ -1,7 +1,7 @@
 # Graph Report - project-2026-01-19  (2026-12-24)
 
 ## Corpus Check
-- 855 files · ~1,668,775 words
+- 855 files · ~1,668,801 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 248 file(s) not represented in the graph (top: .glb 107, .csv 54, .ttf 54)
 
@@ -11,7 +11,7 @@
 - Token cost: 167,653 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a6e0763c`
+- Built from commit: `06b3365f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1988,7 +1988,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `טוטו: אפליקציה ראשית` be split into smaller, more focused modules?**
   _Cohesion score 0.05251520176893311 - nodes in this community are weakly interconnected._
 - **Why does `w()` connect `VillageScene.tsx` to `consistency.mjs`, `bake.mjs`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

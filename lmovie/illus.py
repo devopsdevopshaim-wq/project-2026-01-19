@@ -82,7 +82,7 @@ def make(body):
     name = f"photo_{uuid.uuid4().hex[:8]}.jpg"
     (lmovie.MEDIA / name).write_bytes(raw)
     created = lmovie.new_scene("photo", name)
-    lmovie.update_scene(dict(id=created["id"], style=body.get("style", "3d"), motion=body.get("motion", "smile"),
+    lmovie.update_scene(dict(id=created["id"], style=body.get("style", "human"), motion=body.get("motion", "smile"),
                              camera="still", desc=body.get("desc", "")))
     lmovie.update_settings({"format": "tall" if body.get("tall") else "wide"})
     lmovie.save()
@@ -135,7 +135,7 @@ def illustrate(path, width, height):
     names = lmovie.need_models("image")
     scale = (590000 / (width * height)) ** 0.5
     size = tuple(max(256, round(side * scale / 16) * 16) for side in (width, height))
-    prompt = lmovie.photo_prompt(lmovie.STYLES["3d"][1], "")
+    prompt = lmovie.photo_prompt(lmovie.STYLES["human"][1], "")
     graph = lmovie.image_graph(names, prompt, size, random.getrandbits(48), lmovie.upload_image(path))
     return lmovie.MEDIA / lmovie.run_graph(graph, "editor_image_" + uuid.uuid4().hex[:4])
 

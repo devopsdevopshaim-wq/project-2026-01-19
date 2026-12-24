@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-VERSION = "2026.12.23.2"
+VERSION = "2026.12.24"
 
 SERVER = [
     ("import cutout  # noqa: E402\n", "import cutout  # noqa: E402\nimport illus  # noqa: E402\n"),
@@ -112,6 +112,8 @@ EXTRA = {
 AS_IS = {"README.txt", "THIRD_PARTY_NOTICES.txt", "icon.ico", "icon.png"}
 
 PAGE = [
+    # A framed product photo must end below the headline of the ad, also after the slow zoom.
+    ("  const lift=v===1?H*L.ph*.1:", "  if(!src.cut&&!L.wide){const k=(by-H*(.62+L.mid))/ph;if(k<1){ph*=k;pw*=k}}\n  const lift=!src.cut&&!L.wide?-H*.02:v===1?H*L.ph*.1:"),
     ("['icon.png','icon.png']];", "['icon.png','icon.png']," + ",".join(f"['{a}','{b}']" for a, b in EXTRA.items()) + "];"),
     ("ייבוא מיוטיוב, אנימציות תלת-ממד ב-Blender ושמירה ישירה",
      "ייבוא מיוטיוב, אנימציות תלת-ממד ב-Blender, סטודיו שהופך תמונות לאיורים מונפשים, התקנת סקילים ל-Claude Code ושמירה ישירה"),
