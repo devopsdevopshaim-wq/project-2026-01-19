@@ -2,7 +2,7 @@
    People in photos move only as illustrated characters (made by the illustration studio). Placeholder clips carry
    c.fam until their animation is ready, so the work continues after the window is closed and opened again. */
 const FAM={files:[],run:false},FAMMAX=3;
-const FAMSTY={'3d':'אנימציה תלת־ממדית',anime:'אנימה',watercolor:'צבעי מים',comic:'קומיקס',clay:'פלסטלינה',oil:'ציור שמן'};
+const FAMSTY={human:'איור אנושי, פרופורציות טבעיות','3d':'אנימציה תלת־ממדית',anime:'אנימה',watercolor:'צבעי מים',comic:'קומיקס',clay:'פלסטלינה',oil:'ציור שמן'};
 const FAMMO={smile:'חיוך ומצמוץ',wave:'נפנוף לשלום',talk:'שיחה',dance:'ריקוד',wind:'רוח ואווירה'};
 $('.hcards').insertAdjacentHTML('beforeend','<button class="hc" data-h="fam" style="grid-column:1/-1"><div class="ico" style="font-size:24px">👪</div><span class="tag">חדש</span><b>סרט משפחתי</b><span>מעלים תמונות וסרטונים קצרים. מקבלים סרט: התמונות המקוריות, הדמויות המאוירות שלכם בתנועה, והסרטונים האמיתיים, עם כותרת ומוזיקה.</span></button>');
 document.body.insertAdjacentHTML('beforeend',`<style>

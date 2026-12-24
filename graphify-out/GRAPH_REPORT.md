@@ -1,7 +1,7 @@
-# Graph Report - project-2026-01-19  (2026-12-23)
+# Graph Report - project-2026-01-19  (2026-12-24)
 
 ## Corpus Check
-- 855 files · ~1,668,740 words
+- 855 files · ~1,668,775 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 248 file(s) not represented in the graph (top: .glb 107, .csv 54, .ttf 54)
 
@@ -11,7 +11,7 @@
 - Token cost: 167,653 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f9ea5f3a`
+- Built from commit: `a6e0763c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -437,8 +437,8 @@
 1. `lib()` - 148 edges
 2. `useCampus` - 78 edges
 3. `Studio` - 72 edges
-4. `TailwindConfigGenerator` - 60 edges
-5. `DesignSystemGenerator` - 60 edges
+4. `DesignSystemGenerator` - 60 edges
+5. `TailwindConfigGenerator` - 60 edges
 6. `shader()` - 60 edges
 7. `react` - 60 edges
 8. `Tour` - 56 edges
@@ -1980,7 +1980,7 @@ Nodes (3): white, $type, $value
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `three` connect `three` to `react`, `עיצוב: ריהוט חדרים`, `HallScene.tsx`, `סטודיו: חומרים וטקסטורות`, `Villas.tsx`, `package.json`, `Neighborhood.tsx`, `VillageScene.tsx`, `משחק: מנוע תלת־ממד`, `People.tsx`, `Walkthrough.tsx`, `ג׳רוויס: הולוגרמה תלת־ממדית`, `Foliage.tsx`, `מנוע העיר האמיתית: גאומטריה`, `studio/js/app.js`, `architecture.tsx`, `Plaza.tsx`, `עיצוב: דירה`, `RealCity.tsx`, `OpenVilla.tsx`, `tour3d.js`, `tour.js`?**
-  _High betweenness centrality (0.114) - this node is a cross-community bridge._
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._
 - **Are the 51 inferred relationships involving `lib()` (e.g. with `arrive()` and `audit()`) actually correct?**
   _`lib()` has 51 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `{ color, normalizePalette, readPalette, GLSL_LIB }`, `graphify knowledge-graph usage rules`, `rtk condensed command output` to the rest of the system?**
@@ -1988,7 +1988,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `טוטו: אפליקציה ראשית` be split into smaller, more focused modules?**
   _Cohesion score 0.05251520176893311 - nodes in this community are weakly interconnected._
 - **Why does `w()` connect `VillageScene.tsx` to `consistency.mjs`, `bake.mjs`?**
-  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

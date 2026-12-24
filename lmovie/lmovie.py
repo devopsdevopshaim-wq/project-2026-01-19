@@ -62,6 +62,8 @@ LOADERS = {"diffusion_models": ("UNETLoader", "unet_name"), "text_encoders": ("C
 
 # Photos of people are always redrawn: every style offered for a photo is a drawn one.
 STYLES = {
+    "human": ("איור אנושי, פרופורציות טבעיות", "hand-painted digital illustration for an animated drama, natural human proportions, "
+              "normal-sized eyes, believable subtle faces, rich painted light, clearly visible brush strokes, not a cartoon caricature"),
     "3d": ("אנימציה תלת־ממדית", "polished stylized 3D animated family film, rounded sculpted cartoon characters, large expressive eyes, soft global illumination"),
     "anime": ("אנימה", "hand-drawn 2D anime film, clean ink lines, cel shading, painted background"),
     "watercolor": ("צבעי מים", "watercolor children's book illustration, soft washes, visible paper texture, delicate ink outlines"),
