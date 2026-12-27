@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { Accessibility, ArrowDown, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, DoorOpen, ExternalLink, Footprints, Home, LogOut, RotateCcw, RotateCw, LayoutGrid, List, Maximize2, Search, X, ZoomIn } from 'lucide-react';
+import { Accessibility, ArrowDown, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, DoorOpen, ExternalLink, Footprints, Home, LogOut, RotateCcw, RotateCw, LayoutGrid, List, Maximize2, Search, X, ZoomIn, Moon, Sun, Waves } from 'lucide-react';
 import JarvisPanel from '@/hud/JarvisPanel';
 import LiveAvatarPanel from '@/hud/LiveAvatarPanel';
 import { setSiteNavigator } from '@/lib/jarvis/brain';
@@ -10,7 +10,8 @@ import { shotSet, useShots } from '@/lib/shots';
 import { asset } from '@/lib/utils';
 import VillageScene from './VillageScene';
 import { PAD } from './walkState';
-import { enterRoom, NV, ROOMS, selectVilla, setWalk, stepVilla, streetName, useVillage, villaOf, VILLAS, type RoomId } from './layout';
+import { useNight } from './night';
+import { enterRoom, NV, ROOMS, selectVilla, setWalk, stepVilla, streetName, useVillage, visitPool, villaOf, VILLAS, type RoomId } from './layout';
 
 type Shots = ReturnType<typeof useShots>;
 const EXAMPLES = ['קח אותי לטוטו', 'איזה אתר לחשבונות הבית?', 'הבא', 'מה המצב בבורסה?'];
@@ -22,10 +23,11 @@ interface Prefs {
   contrast: boolean;
   /** calm: no camera flights (also when the system asks for reduced motion) */
   calm: boolean;
+  night: boolean;
 }
 const KEY = 'village-prefs';
 const usePrefs = create<Prefs>(() => {
-  const base = { scale: 1, contrast: false, calm: false };
+  const base = { scale: 1, contrast: false, calm: false, night: true };
   if (typeof window === 'undefined') return base;
   try {
     return { ...base, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
@@ -412,7 +414,8 @@ export default function Village() {
   const [listOpen, setListOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [plain, setPlain] = useState(false);
-  const { scale, contrast, calm } = usePrefs();
+  const { scale, contrast, calm, night } = usePrefs();
+  useEffect(() => useNight.setState({ night }), [night]);
   const search = useRef<HTMLInputElement>(null);
   useEffect(() => {
     document.documentElement.style.fontSize = `${scale * 100}%`;
@@ -477,12 +480,20 @@ export default function Village() {
         <span className="flex-1" />
         <div className="pointer-events-auto relative flex flex-wrap justify-end gap-2 text-sm">
           <button onClick={() => setListOpen((o) => !o)} aria-expanded={listOpen} aria-controls="village-list" className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
-            <List className="size-4" aria-hidden /> <span className="hidden sm:inline">רשימה</span>
-            <span className="sr-only sm:hidden">רשימת האתרים</span>
+            <List className="size-4" aria-hidden /> <span className="hidden lg:inline">רשימה</span>
+            <span className="sr-only lg:hidden">רשימת האתרים</span>
+          </button>
+          <button onClick={visitPool} className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-cyan-300/50 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
+            <Waves className="size-4 text-cyan-300" aria-hidden /> <span className="hidden lg:inline">בריכה</span>
+            <span className="sr-only lg:hidden">לבריכת השכונה</span>
+          </button>
+          <button onClick={() => setPrefs({ night: !night })} className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
+            {night ? <Sun className="size-4 text-amber-300" aria-hidden /> : <Moon className="size-4 text-indigo-300" aria-hidden />} <span className="hidden lg:inline">{night ? 'יום' : 'לילה'}</span>
+            <span className="sr-only lg:hidden">{night ? 'מעבר ליום' : 'מעבר ללילה'}</span>
           </button>
           <button onClick={() => setPlain(true)} className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
-            <LayoutGrid className="size-4" aria-hidden /> <span className="hidden sm:inline">תצוגה פשוטה</span>
-            <span className="sr-only sm:hidden">תצוגה פשוטה ללא תלת ממד</span>
+            <LayoutGrid className="size-4" aria-hidden /> <span className="hidden lg:inline">תצוגה פשוטה</span>
+            <span className="sr-only lg:hidden">תצוגה פשוטה ללא תלת ממד</span>
           </button>
           <button onClick={() => setMenu((m) => !m)} aria-expanded={menu} className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-sky-300/50 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
             <Accessibility className="size-4 text-sky-300" aria-hidden /> נגישות
@@ -491,8 +502,8 @@ export default function Village() {
             <Maximize2 className="size-4" aria-hidden /> אולם
           </a>
           <a href={asset('/')} target="_top" className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
-            <ArrowRight className="size-4" aria-hidden /> <span className="hidden sm:inline">לקמפוס</span>
-            <span className="sr-only sm:hidden">חזרה לקמפוס</span>
+            <ArrowRight className="size-4" aria-hidden /> <span className="hidden lg:inline">לקמפוס</span>
+            <span className="sr-only lg:hidden">חזרה לקמפוס</span>
           </a>
           {menu && <PrefsMenu onClose={() => setMenu(false)} />}
         </div>

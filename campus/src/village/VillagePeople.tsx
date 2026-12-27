@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { humanFor, useAnimSwitch, useCharacter } from '@/three/world/People';
-import { BLVD_WALK, DOOR, DOOR_OPEN, HOUSE, LOT_D, MID_Z, NV, PITCH, rng, ROOMS, roomIndex, streetZ, toWorld, useVillage, VILLAS, WALK, type Villa } from './layout';
+import { humanFor, NEIGHBOURS, person, preloadPerson, useAnimSwitch, useCharacter } from '@/three/world/People';
+import { useActor } from './actor';
+import { NORTH_ROAD, RING, ROAD, SOUTH_ROAD, BLVD_WALK, DOOR, DOOR_OPEN, HOUSE, LOT_D, MID_Z, NV, PITCH, rng, ROOMS, roomIndex, streetZ, toWorld, useVillage, VILLAS, WALK, type Villa } from './layout';
 
 /* People of the neighbourhood: they walk the sidewalks from villa to villa, open the front door,
  * go in, stay a while and come out again. In the villa you opened, two people live: the host
@@ -75,13 +76,63 @@ interface Plan {
   leaving: boolean;
 }
 
+const NO_CLIPS: string[] = [];
+const PHONE = ['phone'];
+/** Where a leader is, for whoever walks beside them. */
+interface Lead {
+  pos: THREE.Vector3;
+  yaw: number;
+  speed: number;
+  out: boolean;
+}
+
+/** Walks beside a leader: a partner, a friend, a child holding the pace. */
+function Beside({ url, seed, lead, side, back }: { url: string; seed: number; lead: React.RefObject<Lead>; side: number; back: number }) {
+  const { scene, gait, play, tick } = useActor(url, seed, NO_CLIPS);
+  const s = useRef({ x: 0, z: 0, yaw: 0, on: false });
+  useFrame((st, raw) => {
+    const dt = Math.min(raw, 0.1);
+    const b = s.current;
+    const l = lead.current;
+    if (!l.out) {
+      scene.visible = false;
+      b.on = false;
+      return;
+    }
+    const tx = l.pos.x + Math.cos(l.yaw) * side - Math.sin(l.yaw) * back;
+    const tz = l.pos.z - Math.sin(l.yaw) * side - Math.cos(l.yaw) * back;
+    if (!b.on) Object.assign(b, { x: tx, z: tz, yaw: l.yaw, on: true });
+    const dx = tx - b.x;
+    const dz = tz - b.z;
+    const d = Math.hypot(dx, dz);
+    // at a corner the outer one hurries, the inner one waits
+    const v = Math.min(l.speed * 1.45, d * 2.6 + l.speed * 0.25);
+    const step = Math.min(d, v * dt);
+    if (d > 0.02) {
+      b.x += (dx / d) * step;
+      b.z += (dz / d) * step;
+    }
+    b.yaw = turn(b.yaw, d > 0.5 ? Math.atan2(dx, dz) : l.yaw, dt * 5);
+    const real = dt > 0 ? step / dt : 0;
+    if (real > 0.25) play('walk', 0.3, Math.min(1.8, real / gait.walk));
+    else play('idle', 0.4);
+    scene.position.set(b.x, 0, b.z);
+    scene.rotation.y = b.yaw;
+    tick(raw, st, scene.position.x, 0, scene.position.z);
+  });
+  return <primitive object={scene} />;
+}
+
+type Party = 'alone' | 'phone' | 'couple' | 'family';
+
 /** A neighbour: picks a villa, walks there, goes in, comes out, and on to the next. */
-function Walker({ seed }: { seed: number }) {
-  const { scene, actions, gait } = useCharacter(humanFor(seed), seed);
-  const play = useAnimSwitch(actions);
+function Walker({ seed, url, party = 'alone', mates = [] }: { seed: number; url: string; party?: Party; mates?: string[] }) {
+  const { scene, gait, play, tick } = useActor(url, seed, party === 'phone' ? PHONE : NO_CLIPS);
   const r = useMemo(() => rng(seed * 7919 + 5), [seed]);
-  const lane = useMemo(() => (r() - 0.5) * 0.9, [r]);
-  const speed = useMemo(() => 1.05 + r() * 0.35, [r]);
+  const lane = useMemo(() => (r() - 0.5) * (party === 'alone' || party === 'phone' ? 0.9 : 0.3), [r, party]);
+  const speed = useMemo(() => (party === 'family' ? 0.9 : 1.05) + r() * 0.35, [r, party]);
+  const lead = useRef<Lead>({ pos: new THREE.Vector3(), yaw: 0, speed: 1, out: false });
+  const rest = useRef({ at: 0, until: 0 });
   const pos = useMemo(() => new THREE.Vector3(), []);
   const plan = useRef<Plan | null>(null);
   const heading = useRef(0);
@@ -95,32 +146,53 @@ function Walker({ seed }: { seed: number }) {
     for (let k = 0; k < 4 && (i === not || i === sel); k++) i = Math.floor(r() * NV);
     return i;
   };
+  /** A villa near what you are looking at: that is where people are worth being. */
+  const near = (look: THREE.Vector3) => {
+    let best = pick(-1);
+    for (let k = 0; k < 9; k++) {
+      const i = pick(-1);
+      if (Math.hypot(VILLAS[i].x - look.x, VILLAS[i].z - look.z) < Math.hypot(VILLAS[best].x - look.x, VILLAS[best].z - look.z)) best = i;
+    }
+    return best;
+  };
   useFrame((st, dt) => {
     dt = Math.min(dt, 0.1);
     const t = st.clock.elapsedTime;
+    const look = (st.controls as unknown as { target: THREE.Vector3 } | null)?.target ?? st.camera.position;
     if (!plan.current) {
-      // start somewhere on a sidewalk in front of a random villa, part way along
-      const v = VILLAS[pick(-1)];
+      // start somewhere on a sidewalk in front of some villa, part way along
+      const v = VILLAS[seed % 3 ? near(look) : pick(-1)];
       const g = w(v, DOOR.x + (r() - 0.5) * 20, LOT_D / 2);
       pos.set(g[0], 0, walkOf(v) + lane);
-      const next = pick(v.i);
+      const next = r() < 0.6 ? near(look) : pick(v.i);
       plan.current = { pts: routeTo(pos.x, pos.z, VILLAS[next], lane), villa: next, inside: -1, leaving: false };
     }
     const p = plan.current;
+    lead.current.out = p.inside <= 0;
     if (p.inside > 0) {
       scene.visible = false;
       if (t < p.inside || useVillage.getState().selected === p.villa) return;
-      // time to go: open the door and walk out
+      // time to go: open a door (nobody saw who went in where) and walk out
+      p.villa = near(look);
       const v = VILLAS[p.villa];
       DOOR_OPEN[p.villa] = t;
       p.inside = -1;
       p.leaving = true;
+      const [hx, hz] = w(v, DOOR.x, HOUSE.z1 - 0.9);
+      pos.set(hx, 0, hz);
+      heading.current = v.ry;
       const g = w(v, DOOR.x, LOT_D / 2 - 0.2);
       p.pts = [w(v, DOOR.x, HOUSE.z1 + 0.7), g, [g[0], walkOf(v) + lane]];
     }
+    // off the screen and far from where you look: gone in somewhere, to come out of a door near you
+    if (t > 5 && !scene.visible && Math.hypot(pos.x - look.x, pos.z - look.z) > 70) {
+      p.inside = t + 0.5 + r() * 12;
+      return;
+    }
     if (!p.pts.length) {
       if (p.leaving) {
-        const next = pick(p.villa);
+        // mostly to a neighbour near by, now and then across the neighbourhood
+        const next = r() < 0.75 ? near(look) : pick(p.villa);
         p.pts = routeTo(pos.x, pos.z, VILLAS[next], lane);
         p.villa = next;
         p.leaving = false;
@@ -131,11 +203,18 @@ function Walker({ seed }: { seed: number }) {
     const dx = tx - pos.x;
     const dz = tz - pos.z;
     const d = Math.hypot(dx, dz);
-    if (d < 0.3) {
+    // on the phone one stops now and then to finish a sentence
+    const q = rest.current;
+    if (party === 'phone' && t > q.at) {
+      if (q.at) q.until = t + 6 + r() * 8;
+      q.at = t + 22 + r() * 30;
+    }
+    if (t < q.until) play('phone', 0.5);
+    else if (d < 0.3) {
       p.pts.shift();
       // the last two points are the doorstep and the hall: open the door at the step, vanish inside
       if (!p.leaving && p.pts.length === 1) DOOR_OPEN[p.villa] = t;
-      if (!p.leaving && !p.pts.length) p.inside = t + 8 + r() * 22;
+      if (!p.leaving && !p.pts.length) p.inside = t + 3 + r() * 9;
     } else {
       heading.current = turn(heading.current, Math.atan2(dx, dz), dt * 6);
       pos.x += Math.sin(heading.current) * speed * dt;
@@ -145,8 +224,38 @@ function Walker({ seed }: { seed: number }) {
     separate(seed, pos, dt);
     scene.position.copy(pos);
     scene.rotation.y = heading.current;
-    // too far to see: skip drawing (they keep walking)
-    scene.visible = st.camera.position.distanceToSquared(pos) < 240 * 240;
+    Object.assign(lead.current, { yaw: heading.current, speed });
+    lead.current.pos.copy(pos);
+    // too far to see: not drawn (they keep walking)
+    tick(dt, st, pos.x, 0, pos.z);
+  });
+  return (
+    <>
+      <primitive object={scene} />
+      {mates.map((m, i) => (
+        <Suspense key={m} fallback={null}>
+          <Beside url={m} seed={seed + 1 + i} lead={lead} side={i ? -0.62 : 0.68} back={i ? 0.25 : 0.05} />
+        </Suspense>
+      ))}
+    </>
+  );
+}
+
+/** Out for an evening run, up and down the ring road's outer sidewalk. */
+function Jogger({ url, seed, side, from }: { url: string; seed: number; side: 1 | -1; from: number }) {
+  const { scene, gait, play, tick } = useActor(url, seed, NO_CLIPS);
+  const s = useRef({ z: from, dir: seed % 2 ? 1 : -1, yaw: 0 });
+  useFrame((st, raw) => {
+    const dt = Math.min(raw, 0.1);
+    const b = s.current;
+    if (b.z > SOUTH_ROAD + 38) b.dir = -1;
+    if (b.z < NORTH_ROAD) b.dir = 1;
+    b.yaw = turn(b.yaw, b.dir > 0 ? 0 : Math.PI, dt * 3);
+    b.z += Math.cos(b.yaw) * 2.7 * dt;
+    play('run', 0.3, 2.7 / gait.run);
+    scene.position.set(side * (RING + ROAD + 1) + Math.sin(b.yaw) * 0.4 - b.dir * 0.35, 0.14, b.z);
+    scene.rotation.y = b.yaw;
+    tick(raw, st, scene.position.x, 0, scene.position.z);
   });
   return <primitive object={scene} />;
 }
@@ -242,13 +351,37 @@ export function Residents() {
   );
 }
 
-export default function Walkers({ n }: { n: number }) {
-  const seeds = useMemo(() => Array.from({ length: n }, (_, k) => 21 + k * 13), [n]);
+const adult = (k: number) => NEIGHBOURS.filter((u) => !u.includes('child'))[k % (NEIGHBOURS.length - 2)];
+
+/** Everyone who walks the streets: people alone, on the phone, couples, families, joggers. */
+export default function Walkers({ low }: { low: boolean }) {
+  const cast = useMemo(() => {
+    const out: { seed: number; url: string; party: Party; mates: string[] }[] = [];
+    const n = low ? 9 : 34;
+    for (let k = 0; k < n; k++) {
+      const party: Party = k % 7 === 2 || k % 7 === 5 ? 'couple' : k % 7 === 3 ? 'family' : k % 7 === 6 ? 'phone' : 'alone';
+      const child = person(k % 2 ? 'female-child-01' : k % 4 ? 'male-child-01' : 'male-child-02');
+      const mates = party === 'couple' ? [adult(k * 5 + 8)] : party === 'family' ? [adult(k * 5 + 8), child] : [];
+      out.push({ seed: 21 + k * 13, url: adult(k * 5 + 1), party, mates });
+    }
+    for (const c of out) {
+      preloadPerson(c.url, c.party === 'phone' ? PHONE : NO_CLIPS);
+      for (const m of c.mates) preloadPerson(m);
+    }
+    return out;
+  }, [low]);
   return (
     <>
-      {seeds.map((s) => (
-        <Walker key={s} seed={s} />
+      {cast.map((c) => (
+        <Suspense key={c.seed} fallback={null}>
+          <Walker {...c} />
+        </Suspense>
       ))}
+      <Suspense fallback={null}>
+        <Jogger url={person('sports-female-02')} seed={901} side={-1} from={20} />
+        {!low && <Jogger url={person('sports-male-04')} seed={902} side={-1} from={-30} />}
+        {!low && <Jogger url={person('sports-male-04')} seed={903} side={1} from={10} />}
+      </Suspense>
     </>
   );
 }

@@ -1,5 +1,5 @@
 'use client';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -8,6 +8,8 @@ import { ALL_LOTS, BLOCKS, CORE_N, CORE_S, GAP } from './city';
 import { makeCars, stepTraffic } from './trafficSim';
 import { shopBays } from './Surroundings';
 import { box } from './Villas';
+import { glowing, onNight } from './night';
+import { lightPatch } from './NightSky';
 
 /**
  * Cars: parked along the kerbs, on driveways and in the shops' car park, and a few dozen
@@ -54,23 +56,53 @@ const MAT = {
   body: new THREE.MeshPhysicalMaterial({ roughness: 0.3, metalness: 0.5, clearcoat: 1, clearcoatRoughness: 0.08 }),
   glass: new THREE.MeshPhysicalMaterial({ color: '#141a22', roughness: 0.04, metalness: 0.5, clearcoat: 1 }),
   tyre: new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.9 }),
-  front: new THREE.MeshStandardMaterial({ color: '#fffaf0', emissive: '#fff4d6', emissiveIntensity: 0.5 }),
-  rear: new THREE.MeshStandardMaterial({ color: '#8a1010', emissive: '#ff2a1a', emissiveIntensity: 0.35 }),
+  front: glowing(new THREE.MeshStandardMaterial({ color: '#fffaf0', emissive: '#fff1d0' }), 0.5, 9),
+  rear: glowing(new THREE.MeshStandardMaterial({ color: '#8a1010', emissive: '#ff2a1a' }), 0.35, 4.5),
+  /** parked: lights off */
+  frontOff: new THREE.MeshStandardMaterial({ color: '#dcdcd6', roughness: 0.15, metalness: 0.3 }),
+  rearOff: new THREE.MeshStandardMaterial({ color: '#7a1212', roughness: 0.2 }),
   under: new THREE.MeshStandardMaterial({ color: '#202225', roughness: 0.9 }),
 };
 
+/** What the headlights throw on the road: two beams running together, drawn once. */
+function beamTexture() {
+  const w = 64;
+  const h = 128;
+  const d = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const t = (y + 0.5) / h; // 0 at the bumper
+      const u = ((x + 0.5) / w - 0.5) * 2;
+      const wide = 0.1 + t * 0.45;
+      const beam = (c: number) => Math.exp(-(((u - c) / wide) ** 2) * 2.2);
+      const v = (beam(-0.22 - t * 0.12) + beam(0.22 + t * 0.12)) * 0.6 * Math.min(1, t * 9) * (1 - t) ** 1.6 * (1 - u * u);
+      const i = (y * w + x) * 4;
+      d[i] = d[i + 1] = d[i + 2] = Math.round(255 * Math.min(1, Math.max(0, v)));
+      d[i + 3] = 255;
+    }
+  const t = new THREE.DataTexture(d, w, h);
+  t.magFilter = t.minFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+const BEAM = lightPatch('#fff0cf', 0.55, beamTexture());
+const beamGeo = new THREE.PlaneGeometry(6.5, 15).rotateX(-Math.PI / 2).rotateY(Math.PI);
+beamGeo.translate(0, 0.075, 2.1 + 7.5);
+
 /** A set of cars: one instanced mesh per part, all sharing each car's matrix. */
-function CarSet({ count, colors, setup, shadow }: { count: number; colors: THREE.Color[]; setup: (meshes: THREE.InstancedMesh[]) => void; shadow: boolean }) {
+function CarSet({ count, colors, setup, shadow, driving = false }: { driving?: boolean; count: number; colors: THREE.Color[]; setup: (meshes: THREE.InstancedMesh[]) => void; shadow: boolean }) {
   const geo = useMemo(carGeometry, []);
   const refs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const parts: [THREE.BufferGeometry, THREE.Material][] = [
     [geo.body, MAT.body],
     [geo.glass, MAT.glass],
     [geo.wheels, MAT.tyre],
-    [geo.front, MAT.front],
-    [geo.rear, MAT.rear],
+    [geo.front, driving ? MAT.front : MAT.frontOff],
+    [geo.rear, driving ? MAT.rear : MAT.rearOff],
     [geo.under, MAT.under],
+    ...(driving ? ([[beamGeo, BEAM.m]] as [THREE.BufferGeometry, THREE.Material][]) : []),
   ];
+  useEffect(() => (driving ? onNight(BEAM.set) : undefined), [driving]);
   useLayoutEffect(() => {
     const ms = refs.current.filter(Boolean) as THREE.InstancedMesh[];
     if (ms.length !== parts.length) return;
@@ -189,7 +221,7 @@ function Moving({ low }: { low: boolean }) {
     for (let i = 0; i < cars.length; i++) place(ms, i, cars[i].x, cars[i].z, cars[i].yaw);
     for (const m of ms) m.instanceMatrix.needsUpdate = true;
   });
-  return <CarSet count={cars.length} colors={colors} setup={setup} shadow={!low} />;
+  return <CarSet driving count={cars.length} colors={colors} setup={setup} shadow={!low} />;
 }
 
 export default function Traffic({ low }: { low: boolean }) {

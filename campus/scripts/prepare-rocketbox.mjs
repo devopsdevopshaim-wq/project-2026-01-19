@@ -41,6 +41,9 @@ export const AVATARS = [
   'Adults/Male_Adult_19', 'Professions/Business_Female_01', 'Professions/Business_Female_03', 'Professions/Business_Male_02',
   'Professions/Business_Male_04', 'Professions/Medical_Female_01', 'Professions/Construction_Male_02', 'Children/Female_Child_01',
   'Children/Male_Child_01',
+  // the villa neighbourhood: more passers-by, joggers, and two adults in swimwear for the pool
+  'Adults/Female_Adult_17', 'Adults/Female_Adult_13', 'Adults/Male_Adult_04', 'Adults/Male_Adult_13', 'Children/Male_Child_02',
+  'Professions/Sports_Female_02', 'Professions/Sports_Male_04', 'Professions/Sports_Female_01', 'Professions/Sports_Male_01',
 ];
 const ANIMS = {
   f_walk: 'all_animations_max_motextr_xy/f_walk_neutral',
@@ -49,6 +52,16 @@ const ANIMS = {
   m_run: 'all_animations_max_motextr_xy/m_run_neutral',
   f_idle: 'all_animations_max_motextr_static/f_idle_neutral_01',
   m_idle: 'all_animations_max_motextr_static/m_idle_neutral_01',
+  f_sit: 'all_animations_max_motextr_static/f_sit_chair_idle_relaxed_01',
+  m_sit: 'all_animations_max_motextr_static/m_sit_chair_idle_relaxed_01',
+  f_talk: 'all_animations_max_motextr_static/f_gestic_talk_relaxed_01',
+  m_talk: 'all_animations_max_motextr_static/m_gestic_talk_relaxed_01',
+  f_laugh: 'all_animations_max_motextr_static/f_gestic_laugh_loud',
+  m_laugh: 'all_animations_max_motextr_static/m_gestic_laugh_loud',
+  f_phone: 'all_animations_max_motextr_xyz/f_cell_phone_talk_01',
+  m_phone: 'all_animations_max_motextr_static/m_cell_phone_talk_01',
+  f_cheer: 'all_animations_max_motextr_static/f_cheer_01',
+  m_cheer: 'all_animations_max_motextr_static/m_cheer_01',
 };
 
 await MeshoptEncoder.ready;
@@ -66,6 +79,7 @@ async function texture(doc, file, size, alpha) {
 }
 
 for (const a of AVATARS) {
+  if (fs.existsSync(path.join(OUT, `${slugOf(a)}.glb`))) continue; // already built
   const name = a.split('/')[1];
   const dir = path.join(RB, 'Assets/Avatars', a);
   const raw = path.join(TMP, name);
@@ -91,6 +105,7 @@ for (const a of AVATARS) {
 }
 
 for (const [key, file] of Object.entries(ANIMS)) {
+  if (fs.existsSync(path.join(OUT, 'anim', `${key}.glb`))) continue;
   const raw = path.join(TMP, key);
   fbx(path.join(RB, 'Assets/Animations', `${file}.max.fbx`), raw);
   const doc = await io.read(raw + '.glb');

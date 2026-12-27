@@ -71,6 +71,8 @@ export function facadeGeometry(w: number, d: number, y0: number, h: number, floo
 
 /** Shared night level for every photo façade (lit windows), driven once per frame. */
 const NIGHT = { value: 0 };
+/** For pages with their own clock (the villa neighbourhood), which do not mount FacadeNight. */
+export const FACADE_NIGHT = NIGHT;
 
 /** Mount once inside the canvas: eases the façades' lit windows with day/night and the weather. */
 export function FacadeNight() {

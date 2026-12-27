@@ -1,10 +1,13 @@
 'use client';
 import { Suspense, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Instanced, mat4, useTreeParts, type Variant } from '@/three/world/Foliage';
 import { facadeGeometry, useFacadeMaterial } from '@/three/district/facade';
 import { claddingMaterial } from './housing';
+import { dimmed, glowing, litWindows, numberBoxes, shopWindow } from './night';
+import { LampPatches } from './NightSky';
+import { POOL_AREA } from './poolPlan';
 import { BLVD, LOT_D, LOT_W, NORTH_ROAD, RING, rng, ROAD, SOUTH, SOUTH_ROAD, STREETS, streetZ } from './layout';
 import { BLOCKS, BUILDINGS, CORE_N, CORE_S, kerbs, ALL_LOTS, medians, PARK, POCKET, roads, SHOPS, sidewalks, type Lot, type Rect } from './city';
 import { box } from './Villas';
@@ -22,7 +25,7 @@ import { plaque, useCanvasTexture } from './tex';
 const M = {
   asphalt: new THREE.MeshStandardMaterial({ color: '#3a3d42', roughness: 0.92 }),
   paving: new THREE.MeshStandardMaterial({ color: '#c9c4ba', roughness: 0.88 }),
-  paint: new THREE.MeshBasicMaterial({ color: '#e9e6dc' }),
+  paint: new THREE.MeshStandardMaterial({ color: '#e9e6dc', roughness: 0.8 }),
   kerb: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8 }),
   lawn: new THREE.MeshStandardMaterial({ color: '#6f9a4a', roughness: 1 }),
   yard: new THREE.MeshStandardMaterial({ color: '#5e8442', roughness: 1 }),
@@ -31,7 +34,7 @@ const M = {
   stone: new THREE.MeshStandardMaterial({ color: '#d8cdb6', roughness: 0.9 }),
   wall: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.88 }),
   roof: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.88 }),
-  glass: new THREE.MeshStandardMaterial({ color: '#1f2c3b', roughness: 0.08, metalness: 0.85, envMapIntensity: 1.5 }),
+  glass: litWindows(new THREE.MeshStandardMaterial({ color: '#1f2c3b', roughness: 0.08, metalness: 0.85, envMapIntensity: 1.5 }), 0.55, 1.1),
   frame: new THREE.MeshStandardMaterial({ color: '#f3f1ec', roughness: 0.6 }),
   shutter: new THREE.MeshStandardMaterial({ color: '#d9d6cf', roughness: 0.7 }),
   door: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.55 }),
@@ -49,8 +52,9 @@ const M = {
   blue: new THREE.MeshStandardMaterial({ color: '#2f7fc1', roughness: 0.5 }),
   sail: new THREE.MeshStandardMaterial({ color: '#e9f1ee', roughness: 0.9, side: THREE.DoubleSide }),
   binGreen: new THREE.MeshStandardMaterial({ color: '#2f6b3a', roughness: 0.7 }),
-  shopGlass: new THREE.MeshStandardMaterial({ color: '#7fa3b8', roughness: 0.05, metalness: 0.6, emissive: '#fff1d6', emissiveIntensity: 0.18 }),
-  lamp: new THREE.MeshStandardMaterial({ color: '#fff7e6', emissive: '#ffe2a8', emissiveIntensity: 0.6 }),
+  shopGlass: shopWindow(new THREE.MeshStandardMaterial({ color: '#7fa3b8', roughness: 0.05, metalness: 0.6 })),
+  busGlass: new THREE.MeshStandardMaterial({ color: '#7fa3b8', roughness: 0.05, metalness: 0.6, transparent: true, opacity: 0.4 }),
+  lamp: glowing(new THREE.MeshStandardMaterial({ color: '#fff7e6', emissive: '#ffcf8a' }), 0.3, 5),
 };
 
 const unit = new THREE.BoxGeometry(1, 1, 1);
@@ -169,25 +173,41 @@ function palmParts() {
     pos.setX(i, pos.getX(i) + (y / 7.2) ** 2 * 0.55);
   }
   trunk.computeVertexNormals();
-  const fronds: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 11; i++) {
-    // a frond: a long leaf that rises, then droops, wider in the middle
-    const g = new THREE.PlaneGeometry(1, 3.4, 1, 6);
-    const p = g.attributes.position as THREE.BufferAttribute;
-    for (let k = 0; k < p.count; k++) {
-      const t = (p.getY(k) + 1.7) / 3.4;
-      const w = Math.sin(Math.PI * Math.min(1, t * 1.15)) * 0.55 + 0.05;
-      p.setX(k, p.getX(k) * w);
-      p.setZ(k, -Math.sin(t * 2.4) * 0.9 + t * t * 1.1);
-      p.setY(k, t * 3.3);
+  // the crown: fronds that rise from the heart and arch over, each a rib with rows of hanging leaflets
+  const at: number[] = [];
+  const r = rng(6);
+  const N = 18;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2 + r() * 0.25;
+    const len = 2.7 + r() * 0.7;
+    const lift = i % 3 === 0 ? 1.9 : i % 3 === 1 ? 1.2 : 0.45;
+    const rib = (t: number): [number, number] => [len * t * (1 - 0.12 * t), lift * t * 1.5 - (1.5 + lift * 0.75) * t * t];
+    const c = Math.cos(a);
+    const d = Math.sin(a);
+    // out along the frond, up, across it
+    const put = (o: number, y: number, w: number) => at.push(0.55 + o * c - w * d, 7.15 + y, o * d + w * c);
+    const M_ = 13;
+    for (let k = 0; k < M_; k++) {
+      const [o0, y0] = rib(k / M_);
+      const [o1, y1] = rib((k + 1) / M_);
+      put(o0, y0, -0.025);
+      put(o1, y1, 0);
+      put(o0, y0, 0.025);
+      const t = (k + 0.5) / M_;
+      const l = 0.62 * Math.sin(Math.PI * Math.min(1, 0.18 + t * 0.82)) + 0.1;
+      for (const side of [-1, 1])
+        for (const h of [0, 0.5]) {
+          const [oa, ya] = rib((k + h) / M_);
+          put(oa, ya, 0);
+          put(oa + 0.13, ya - 0.01, side * 0.02);
+          put(oa + l * 0.55, ya - l * (0.42 + 0.2 * r()), side * l);
+        }
     }
-    g.rotateX(-Math.PI / 2 + 0.55);
-    g.rotateY((i / 11) * Math.PI * 2 + (i % 2) * 0.2);
-    g.translate(0.55, 7.15, 0);
-    fronds.push(g);
   }
-  const crown = merge(fronds);
+  const crown = new THREE.BufferGeometry();
+  crown.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
   crown.computeVertexNormals();
+  crown.computeBoundingSphere();
   return { trunk, crown };
 }
 
@@ -325,7 +345,7 @@ function houseType(kind: number) {
     for (let x = 1.2; x < 5.4; x += 0.22) trim.push(box(x, x + 0.08, 3.7, 6, -0.75, -0.7));
     doors.push(box(1.9, 3, 0.05, 2.3, 1.5, 1.57));
   }
-  return { walls: merge(walls), roofs: merge(roofs), glass: merge(parts.glass), frame: merge(parts.frame), doors: merge(doors), trim: merge(trim) };
+  return { walls: merge(walls), roofs: merge(roofs), glass: numberBoxes(merge(parts.glass), 36), frame: merge(parts.frame), doors: merge(doors), trim: merge(trim) };
 }
 
 const WALLS = ['#f4efe5', '#ece0c8', '#efe5d3', '#e2ddd3', '#f2e8db', '#e4e7e9', '#efe9e0'];
@@ -464,12 +484,22 @@ const lightTrunk = (() => {
   return g;
 })();
 const lightCanopy = (() => {
-  const g = new THREE.IcosahedronGeometry(0.3, 1);
-  g.scale(1, 0.85, 1);
-  g.translate(0, 0.66, 0);
-  return g;
+  // a few overlapping clumps with a rough outline, softly shaded
+  const clump = (x: number, y: number, z: number, r: number) => {
+    const g = mergeVertices(new THREE.IcosahedronGeometry(r, 2).deleteAttribute('uv').deleteAttribute('normal'));
+    const p = g.getAttribute('position');
+    const v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const k = 1 + 0.13 * Math.sin(v.x * 47 + x * 90) * Math.sin(v.y * 53 + 1.7) * Math.sin(v.z * 43 + z * 70) + 0.07 * Math.sin((v.x - v.z) * 88 + v.y * 71);
+      p.setXYZ(i, v.x * k, v.y * k, v.z * k);
+    }
+    g.computeVertexNormals();
+    return g.translate(x, y, z);
+  };
+  return mergeGeometries([clump(0, 0.72, 0, 0.24), clump(0.15, 0.57, 0.06, 0.18), clump(-0.13, 0.6, -0.1, 0.19)])!;
 })();
-const lightLeaf = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, flatShading: true });
+const lightLeaf = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 });
 const lightBark = new THREE.MeshStandardMaterial({ color: '#5a4632', roughness: 1 });
 
 /** About 100 triangles a tree: a round canopy on a trunk, for the city beyond the neighbourhood. */
@@ -596,6 +626,18 @@ function TowerMesh({ geo }: { geo: THREE.BufferGeometry }) {
   return <mesh geometry={geo} material={mat} castShadow receiveShadow raycast={() => null} />;
 }
 
+let lampGeo: { lampPole: THREE.BufferGeometry; lampHead: THREE.BufferGeometry } | null = null;
+function lampGeos() {
+  if (!lampGeo) {
+    const lampPole = new THREE.CylinderGeometry(0.07, 0.1, 4.6, 8);
+    lampPole.translate(0, 2.3, 0);
+    const lampHead = new THREE.SphereGeometry(0.26, 14, 10);
+    lampHead.translate(0, 4.7, 0);
+    lampGeo = { lampPole, lampHead };
+  }
+  return lampGeo;
+}
+
 /* ───────────── the park, with a playground ───────────── */
 
 function Park({ low }: { low: boolean }) {
@@ -610,34 +652,40 @@ function Park({ low }: { low: boolean }) {
       const x = x0 + 2 + r() * (x1 - x0 - 4);
       const z = z0 + 2 + r() * (z1 - z0 - 4);
       // keep the playground, the lawn in the middle and the paths clear
-      if (Math.hypot(x - (cx + 8), z - cz) < 13 || Math.abs(z - cz) < 2.2 || Math.abs(x - cx) < 2.2) continue;
+      if (x < POOL_AREA[1] + 2.5 || Math.hypot(x - (cx + 8), z - cz) < 13 || Math.abs(z - cz) < 2.2 || Math.abs(x - cx) < 2.2) continue;
       trees.push({ v: (['oak_a', 'oak_b', 'ash', 'pine'] as Variant[])[Math.floor(r() * 4)], m: mat4(x, 0, z, 7 + r() * 4, r() * 6.28) });
     }
     for (const [x, z, ry] of [
-      [cx - 6, cz - 2.6, 0],
-      [cx - 14, cz - 2.6, 0],
-      [cx - 6, cz + 2.6, Math.PI],
-      [cx - 14, cz + 2.6, Math.PI],
+      [cx + 14, cz - 19, 0],
+      [cx + 21, cz - 2.6, 0],
+      [cx + 21, cz + 2.6, Math.PI],
       [cx + 8, cz - 11.5, 0],
       [cx + 8, cz + 11.5, Math.PI],
     ] as [number, number, number][])
       benches.push(mat4(x, 0, z, 1, ry));
-    return { trees, benches };
+    // lamps along the two paths and round the playground
+    const spots: [number, number][] = [[-42, 45.6], [-31, 42.4], [-21, 45.6], [-24, 59], [-44, 67], [-28, 68]];
+    return { trees, benches, spots, lamps: spots.map(([x, z]) => mat4(x, 0, z, 1)) };
   }, [x0, x1, z0, z1, cx, cz]);
   const bench = useMemo(() => merge([box(-0.9, 0.9, 0.42, 0.48, -0.22, 0.22), box(-0.9, 0.9, 0.5, 0.9, -0.26, -0.2), box(-0.8, -0.7, 0, 0.42, -0.2, 0.2), box(0.7, 0.8, 0, 0.42, -0.2, 0.2)]), []);
   const px = cx + 8;
+  const { lampPole, lampHead } = lampGeos();
   return (
     <group>
-      <mesh position={[cx, 0.02, cz]} receiveShadow material={M.parkLawn} raycast={() => null}>
-        <boxGeometry args={[x1 - x0, 0.04, z1 - z0]} />
+      <mesh position={[(POOL_AREA[1] + x1) / 2, 0.02, cz]} receiveShadow material={M.parkLawn} raycast={() => null}>
+        <boxGeometry args={[x1 - POOL_AREA[1], 0.04, z1 - z0]} />
       </mesh>
       {/* paths across the park */}
-      <mesh position={[cx, 0.05, cz]} receiveShadow material={M.paving} raycast={() => null}>
-        <boxGeometry args={[x1 - x0, 0.05, 2.4]} />
+      <mesh position={[(POOL_AREA[1] + x1) / 2, 0.05, cz]} receiveShadow material={M.paving} raycast={() => null}>
+        <boxGeometry args={[x1 - POOL_AREA[1], 0.05, 2.4]} />
       </mesh>
-      <mesh position={[cx, 0.05, cz]} receiveShadow material={M.paving} raycast={() => null}>
-        <boxGeometry args={[2.4, 0.05, z1 - z0]} />
+      {/* from the plaza to the pool's gate */}
+      <mesh position={[(POOL_AREA[1] + x1) / 2, 0.05, 44]} receiveShadow material={M.paving} raycast={() => null}>
+        <boxGeometry args={[x1 - POOL_AREA[1], 0.05, 2.4]} />
       </mesh>
+      <Boxes mats={data.lamps} geo={lampPole} material={M.metal} />
+      <Boxes mats={data.lamps} geo={lampHead} material={M.lamp} />
+      <LampPatches spots={data.spots} />
       {/* the playground: a soft red floor, a slide tower, swings, a sandpit, a shade sail */}
       <mesh position={[px, 0.06, cz]} receiveShadow material={M.rubber} raycast={() => null}>
         <cylinderGeometry args={[10, 10, 0.08, 40]} />
@@ -778,6 +826,12 @@ export function shopBays(): [number, number, number][] {
   return out;
 }
 
+/** The café's tables on the arcade: x, z. */
+export function shopTables(): [number, number][] {
+  const sw = (SHOPS[1] - SHOPS[0] - 6) / SHOP_NAMES.length;
+  return [0, 1, 2, 3].map((i) => [SHOPS[0] + 3 + sw * 1.5 - 1.4 + (i % 2) * 2.8, SHOP_FRONT + 2.2 + Math.floor(i / 2) * 2.3]);
+}
+
 function ShopSign({ i, x, y, z }: { i: number; x: number; y: number; z: number }) {
   const [name, sub, color] = SHOP_NAMES[i];
   const tex = useCanvasTexture(() => plaque(name, sub, color), [name, sub, color]);
@@ -785,7 +839,7 @@ function ShopSign({ i, x, y, z }: { i: number; x: number; y: number; z: number }
   return (
     <mesh position={[x, y, z]}>
       <planeGeometry args={[5.6, 1.17]} />
-      <meshBasicMaterial map={tex} toneMapped={false} />
+      <meshBasicMaterial ref={dimmed(0.75)} map={tex} toneMapped={false} />
     </mesh>
   );
 }
@@ -798,11 +852,16 @@ function Shops({ low }: { low: boolean }) {
   const title = useCanvasTexture(() => plaque('מרכז מסחרי', 'מכולת · קפה · מאפייה · בית מרקחת', '#f59e0b'), []);
   const n = SHOP_NAMES.length;
   const sw = (bx1 - bx0) / n;
-  const tables = useMemo(() => {
+  const { tables, seats } = useMemo(() => {
     const out: THREE.Matrix4[] = [];
-    for (let i = 0; i < 4; i++) out.push(mat4(bx0 + sw * 1.5 - 1.4 + (i % 2) * 2.8, 0.14, front + 2.2 + Math.floor(i / 2) * 2.3, 1));
-    return out;
-  }, [bx0, sw, front]);
+    const seats: THREE.Matrix4[] = [];
+    for (const [x, z] of shopTables()) {
+      out.push(mat4(x, 0.14, z, 1));
+      for (const s of [-1, 1]) seats.push(mat4(x + s * 0.72, 0.14, z, 1, s > 0 ? -Math.PI / 2 : Math.PI / 2));
+    }
+    return { tables: out, seats };
+  }, []);
+  const seat = useMemo(() => merge([box(-0.22, 0.22, 0.42, 0.46, -0.22, 0.22), box(-0.22, 0.22, 0.6, 0.9, -0.24, -0.2), ...[-0.2, 0.2].flatMap((x) => [box(x - 0.02, x + 0.02, 0, 0.9, -0.23, -0.19), box(x - 0.02, x + 0.02, 0, 0.42, 0.17, 0.21)])]), []);
   const table = useMemo(() => merge([box(-0.4, 0.4, 0.72, 0.76, -0.4, 0.4), box(-0.03, 0.03, 0, 0.72, -0.03, 0.03), box(-0.04, 0.04, 0.76, 2.3, -0.04, 0.04)]), []);
   const umbrella = useMemo(() => {
     const g = new THREE.ConeGeometry(1.25, 0.45, 8);
@@ -853,6 +912,7 @@ function Shops({ low }: { low: boolean }) {
       ))}
       {/* the café's tables under umbrellas */}
       <Boxes mats={tables} geo={table} material={M.metal} />
+      <Boxes mats={seats} geo={seat} material={M.wood} />
       <Boxes mats={tables} geo={umbrella} material={M.sail} shadow={!low} />
       {/* the sign on a pylon at the car park's entrance */}
       <group position={[x1 - 2, 0, CORE_S - 1.5]}>
@@ -862,7 +922,7 @@ function Shops({ low }: { low: boolean }) {
         {title && (
           <mesh position={[0, 5.4, 0.28]}>
             <planeGeometry args={[4.8, 1]} />
-            <meshBasicMaterial map={title} toneMapped={false} />
+            <meshBasicMaterial ref={dimmed(0.75)} map={title} toneMapped={false} />
           </mesh>
         )}
       </group>
@@ -899,7 +959,7 @@ function Furniture({ low }: { low: boolean }) {
       }
       for (let z = SOUTH + 2; z < CORE_S; z += 12) lamps.push(mat4(s * (BLVD + 2.2), 0, z, 1));
     }
-    return { poles, stops, bollards, lamps };
+    return { poles, stops, bollards, lamps, spots: lamps.map((m) => [m.elements[12], m.elements[14]] as [number, number]) };
   }, []);
   const geos = useMemo(() => {
     const pole = new THREE.CylinderGeometry(0.04, 0.04, 2.6, 6);
@@ -910,11 +970,7 @@ function Furniture({ low }: { low: boolean }) {
     face.rotateZ(Math.PI / 8);
     const bollard = new THREE.CylinderGeometry(0.1, 0.12, 0.9, 10);
     bollard.translate(0, 0.45, 0);
-    const lampPole = new THREE.CylinderGeometry(0.07, 0.1, 4.6, 8);
-    lampPole.translate(0, 2.3, 0);
-    const lampHead = new THREE.SphereGeometry(0.26, 14, 10);
-    lampHead.translate(0, 4.7, 0);
-    return { pole, face, bollard, lampPole, lampHead };
+    return { pole, face, bollard, ...lampGeos() };
   }, []);
   return (
     <>
@@ -923,6 +979,7 @@ function Furniture({ low }: { low: boolean }) {
       <Boxes mats={data.bollards} geo={geos.bollard} material={M.metal} shadow={!low} />
       <Boxes mats={data.lamps} geo={geos.lampPole} material={M.metal} shadow={!low} />
       <Boxes mats={data.lamps} geo={geos.lampHead} material={M.lamp} />
+      <LampPatches spots={data.spots} />
       <BusStop />
     </>
   );
@@ -937,7 +994,7 @@ function BusStop() {
       <mesh position={[0.5, 2.5, 0]} castShadow material={M.metal}>
         <boxGeometry args={[1.5, 0.1, 4]} />
       </mesh>
-      <mesh position={[1.2, 1.25, 0]} material={M.shopGlass}>
+      <mesh position={[1.2, 1.25, 0]} material={M.busGlass}>
         <boxGeometry args={[0.05, 2.4, 3.8]} />
       </mesh>
       {[-1.9, 1.9].map((zz) => (
@@ -951,7 +1008,7 @@ function BusStop() {
       {sign && (
         <mesh position={[1.17, 2.05, 0]} rotation={[0, -Math.PI / 2, 0]}>
           <planeGeometry args={[3, 0.62]} />
-          <meshBasicMaterial map={sign} toneMapped={false} />
+          <meshBasicMaterial ref={dimmed(0.7)} map={sign} toneMapped={false} />
         </mesh>
       )}
     </group>

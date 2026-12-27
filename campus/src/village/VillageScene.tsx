@@ -17,6 +17,11 @@ import Walk from './Walk';
 import Surroundings from './Surroundings';
 import Traffic from './Traffic';
 import Walkers, { Residents } from './VillagePeople';
+import StreetLife from './Standers';
+import Pool from './Pool';
+import { POOL_AT, POOL_HOLE } from './poolPlan';
+import { dimmed, glowing, NIGHT } from './night';
+import NightSky, { LampPatches, MOON, NearLamps } from './NightSky';
 import { plaque, useCanvasTexture } from './tex';
 
 type Shots = ReturnType<typeof useShots>;
@@ -26,7 +31,7 @@ const ROBOT = asset('/models/robot.glb');
 
 const ASPHALT = new THREE.MeshStandardMaterial({ color: '#3a3d42', roughness: 0.92 });
 const PAVING = new THREE.MeshStandardMaterial({ color: '#c9c4ba', roughness: 0.88 });
-const PAINT = new THREE.MeshBasicMaterial({ color: '#f1efe6' });
+const PAINT = new THREE.MeshStandardMaterial({ color: '#f1efe6', roughness: 0.8 });
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
 unitBox.translate(0, 0.5, 0);
 
@@ -99,7 +104,7 @@ function StreetName({ street, half, names, color }: { street: number; half: 1 | 
     <>
       <mesh position={[half * 22, 0.06, zs]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[14, 2.9]} />
-        <meshBasicMaterial map={tex} transparent toneMapped={false} />
+        <meshBasicMaterial ref={dimmed(0.35)} map={tex} transparent toneMapped={false} />
       </mesh>
       <group position={[half * (BLVD + 2.2), 0, zs + ROAD + 1.4]}>
         <mesh position={[0, 1.6, 0]} material={MAT.trim}>
@@ -107,7 +112,7 @@ function StreetName({ street, half, names, color }: { street: number; half: 1 | 
         </mesh>
         <mesh position={[0, 3, 0.04]}>
           <planeGeometry args={[2.6, 0.54]} />
-          <meshBasicMaterial map={tex} toneMapped={false} side={THREE.DoubleSide} />
+          <meshBasicMaterial ref={dimmed(0.6)} map={tex} toneMapped={false} side={THREE.DoubleSide} />
         </mesh>
       </group>
     </>
@@ -174,7 +179,7 @@ function Gardens({ low }: { low: boolean }) {
   );
 }
 
-function InstancedBoxes({ geo, mats, material, shadow = false }: { geo: THREE.BufferGeometry; mats: THREE.Matrix4[]; material: THREE.Material; shadow?: boolean }) {
+function InstancedBoxes({ geo, mats, material, shadow = false }: { geo: THREE.BufferGeometry; mats: readonly THREE.Matrix4[]; material: THREE.Material; shadow?: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   useLayoutEffect(() => {
     const m = ref.current!;
@@ -204,13 +209,19 @@ function Trees({ trees }: { trees: { v: Variant; m: THREE.Matrix4 }[] }) {
   );
 }
 
-/** Street lamps along every sidewalk. */
+/** Street lamps along every sidewalk, down the boulevard and round the plaza. */
 function Lamps() {
-  const mats = useMemo(() => {
+  const [mats, spots] = useMemo(() => {
     const out: THREE.Matrix4[] = [];
     for (let k = 0; k < STREETS; k++)
       for (let x = BLVD + 14; x < EAST; x += 15) for (const s of [-1, 1]) for (const side of [-1, 1]) out.push(mat4(s * x, 0, streetZ(k) + side * (ROAD + 0.35), 1));
-    return out;
+    // the boulevard: between its trees, clear of the corners
+    for (let z = NORTH + 11.5; z < PLAZA_Z - 18; z += 22) {
+      if (STREET_HALVES.some((h) => Math.abs(z - streetZ(h.street)) < ROAD + 3)) continue;
+      for (const s of [-1, 1]) out.push(mat4(s * (BLVD + 0.45), 0, z, 1));
+    }
+    for (let k = 0; k < 8; k++) out.push(mat4(Math.sin(((k + 0.5) * Math.PI) / 4) * 13.5, 0.14, PLAZA_Z + Math.cos(((k + 0.5) * Math.PI) / 4) * 13.5, 1));
+    return [out, out.map((m) => [m.elements[12], m.elements[14]] as [number, number])] as const;
   }, []);
   const pole = useMemo(() => {
     const g = new THREE.CylinderGeometry(0.07, 0.1, 4.6, 8);
@@ -222,11 +233,12 @@ function Lamps() {
     g.translate(0, 4.7, 0);
     return g;
   }, []);
-  const glow = useMemo(() => new THREE.MeshStandardMaterial({ color: '#fff7e6', emissive: '#ffe2a8', emissiveIntensity: 0.6 }), []);
+  const glow = useMemo(() => glowing(new THREE.MeshStandardMaterial({ color: '#fff7e6', emissive: '#ffcf8a' }), 0.3, 5), []);
   return (
     <>
       <InstancedBoxes geo={pole} mats={mats} material={MAT.trim} shadow />
       <InstancedBoxes geo={head} mats={mats} material={glow} />
+      <LampPatches spots={spots} />
     </>
   );
 }
@@ -265,11 +277,11 @@ function Plaza() {
           <>
             <mesh position={[0, 5, 0.32]}>
               <planeGeometry args={[8, 1.66]} />
-              <meshBasicMaterial map={title} transparent toneMapped={false} />
+              <meshBasicMaterial ref={dimmed(0.7)} map={title} transparent toneMapped={false} />
             </mesh>
             <mesh position={[0, 5, -0.32]} rotation={[0, Math.PI, 0]}>
               <planeGeometry args={[8, 1.66]} />
-              <meshBasicMaterial map={title} transparent toneMapped={false} />
+              <meshBasicMaterial ref={dimmed(0.7)} map={title} transparent toneMapped={false} />
             </mesh>
           </>
         )}
@@ -344,12 +356,28 @@ function LiveScreen() {
 
 /* ───────────── light and camera ───────────── */
 
+const DAY_SKY = new THREE.Color('#dfe9ff');
+const NIGHT_SKY = new THREE.Color('#5b74b8');
+const DAY_EARTH = new THREE.Color('#7d8a5a');
+const NIGHT_EARTH = new THREE.Color('#4a3a2c');
+
 function Sun({ low }: { low: boolean }) {
   const ref = useRef<THREE.DirectionalLight>(null);
   const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3 } | null;
-  const dir = useMemo(() => new THREE.Vector3(0.45, 0.8, 0.4).normalize(), []);
+  const sky = useRef<THREE.HemisphereLight>(null);
+  const day = useMemo(() => new THREE.Vector3(0.45, 0.8, 0.4).normalize(), []);
   useFrame(() => {
     const l = ref.current;
+    // by night the same light is the moon's: it goes out at dusk and comes back from the other side
+    const n = NIGHT.value;
+    const dir = n > 0.5 ? MOON : day;
+    if (l && sky.current) {
+      l.intensity = n > 0.5 ? (n - 0.5) * 2 * 1.05 : 3 * (1 - n * 2);
+      l.color.set(n > 0.5 ? '#a9c2ff' : '#fff1dc');
+      sky.current.intensity = 0.65 + (0.55 - 0.65) * n;
+      sky.current.color.lerpColors(DAY_SKY, NIGHT_SKY, n);
+      sky.current.groundColor.lerpColors(DAY_EARTH, NIGHT_EARTH, n);
+    }
     const t = controls?.target;
     if (!l || !t) return;
     l.target.position.set(t.x, 0, t.z);
@@ -358,7 +386,7 @@ function Sun({ low }: { low: boolean }) {
   });
   return (
     <>
-      <hemisphereLight args={['#dfe9ff', '#7d8a5a', 0.65]} />
+      <hemisphereLight ref={sky} args={['#dfe9ff', '#7d8a5a', 0.65]} />
       <directionalLight
         ref={ref}
         intensity={3}
@@ -381,7 +409,8 @@ function Sun({ low }: { low: boolean }) {
 export const OVERVIEW = { pos: new THREE.Vector3(58, 92, 118), target: new THREE.Vector3(0, 0, -78) };
 
 /** Where the camera goes: the whole neighbourhood, a villa from above its front garden, or a room. */
-function viewFor(sel: number | null, room: string | null) {
+function viewFor(sel: number | null, room: string | null, place: string | null) {
+  if (sel === null && place === 'pool') return { pos: new THREE.Vector3(POOL_AT[0] + 13.5, 8.5, POOL_AT[2] + 21.5), target: new THREE.Vector3(POOL_AT[0] - 0.5, 0, POOL_AT[2] - 0.5) };
   if (sel === null) return { pos: OVERVIEW.pos.clone(), target: OVERVIEW.target.clone() };
   const v = VILLAS[sel];
   const r = ROOMS.find((x) => x.id === room);
@@ -396,6 +425,7 @@ function CameraFly({ reduced }: { reduced: boolean }) {
   const selected = useVillage((s) => s.selected);
   const room = useVillage((s) => s.room);
   const walk = useVillage((s) => s.walk);
+  const place = useVillage((s) => s.place);
   const fly = useRef<{ from: THREE.Vector3; to: THREE.Vector3; tFrom: THREE.Vector3; tTo: THREE.Vector3; k: number; lift: number } | null>(null);
   useEffect(() => {
     if (!controls) return;
@@ -404,7 +434,7 @@ function CameraFly({ reduced }: { reduced: boolean }) {
       fly.current = null;
       return;
     }
-    const { pos, target } = viewFor(selected, room);
+    const { pos, target } = viewFor(selected, room, place);
     const inside = room !== null;
     // inside a room the view turns around where you stand, outside it circles the villa
     controls.minDistance = inside ? 0.6 : 4;
@@ -420,7 +450,7 @@ function CameraFly({ reduced }: { reduced: boolean }) {
     }
     const d = camera.position.distanceTo(pos);
     fly.current = { from: camera.position.clone(), to: pos, tFrom: controls.target.clone(), tTo: target, k: 0, lift: inside ? 0 : Math.min(30, d * 0.18) };
-  }, [selected, room, walk, controls, camera, reduced]);
+  }, [selected, room, place, walk, controls, camera, reduced]);
   useFrame((_, dt) => {
     const f = fly.current;
     if (!f || !controls) return;
@@ -451,8 +481,10 @@ export default function VillageScene({ shots, low, reduced }: { shots: Shots; lo
     >
       <Suspense fallback={null}>
         <Sky />
-        <Ground />
+        <Ground hole={POOL_HOLE} />
       </Suspense>
+      <NightSky />
+      <NearLamps n={low ? 2 : 4} />
       <Sun low={low} />
       <Streets />
       <Gardens low={low} />
@@ -463,8 +495,14 @@ export default function VillageScene({ shots, low, reduced }: { shots: Shots; lo
       <Villas shots={shots} />
       {selected !== null && <OpenVilla key={selected} v={VILLAS[selected]} shots={shots} />}
       <Suspense fallback={null}>
-        <Walkers n={low ? 10 : 26} />
+        <Walkers low={low} />
         <Residents />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Pool low={low} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <StreetLife low={low} />
       </Suspense>
       <OrbitControls makeDefault enableDamping maxPolarAngle={Math.PI * 0.46} minDistance={4} maxDistance={420} target={OVERVIEW.target.toArray()} />
       <CameraFly reduced={reduced} />
