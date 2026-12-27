@@ -70,17 +70,45 @@ function useGrass(repeat: number) {
   }, [src, nrm, repeat]);
 }
 
-export function Ground() {
+/** The grass to the horizon; `hole` (x0, x1, z0, z1) leaves out a rectangle, for something dug into it. */
+export function Ground({ hole }: { hole?: [number, number, number, number] } = {}) {
   const [map, normalMap] = useGrass(1500);
   const mat = useMemo(
     () => addGroundVariation(new THREE.MeshStandardMaterial({ map, normalMap, normalScale: new THREE.Vector2(0.6, 0.6), color: '#a9b47e', roughness: 1 }), 0.45),
     [map, normalMap],
   );
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={mat}>
-      <planeGeometry args={[9000, 9000]} />
-    </mesh>
-  );
+  const geo = useMemo(() => {
+    if (!hole) return new THREE.PlaneGeometry(9000, 9000);
+    const [x0, x1, z0, z1] = hole;
+    // a grid with lines on the hole's edges, finer near the middle (huge triangles lose depth precision)
+    const base = [-4500, -2000, -900, -450, -220, -110, 0, 110, 220, 450, 900, 2000, 4500];
+    const lines = (a: number, b: number) => [...base.filter((v) => v < a - 1 || v > b + 1), a, b].sort((m, n) => m - n);
+    const xs = lines(x0, x1);
+    const zs = lines(z0, z1);
+    const pos: number[] = [];
+    const uv: number[] = [];
+    const idx: number[] = [];
+    for (const z of zs)
+      for (const x of xs) {
+        pos.push(x, -z, 0);
+        uv.push((x + 4500) / 9000, (4500 - z) / 9000);
+      }
+    for (let j = 0; j + 1 < zs.length; j++)
+      for (let i = 0; i + 1 < xs.length; i++) {
+        if (xs[i] === x0 && zs[j] === z0) continue;
+        const a = j * xs.length + i;
+        const b = a + xs.length;
+        idx.push(b, b + 1, a + 1, b, a + 1, a);
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, k) => (k % 3 === 2 ? 1 : 0)), 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    return g;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a fixed place
+  }, []);
+  return <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={mat} geometry={geo} />;
 }
 
 /** Street lights: a galvanised pole with an arm and a lamp head, instanced. */

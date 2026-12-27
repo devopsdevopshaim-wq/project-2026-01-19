@@ -56,9 +56,15 @@ const ROCKETBOX = [
   'female-adult-15', 'male-adult-18', 'female-party-02', 'male-adult-19', 'female-child-01', 'male-child-01',
 ].map((n) => asset(`/models/people/${n}.glb`));
 const isRocketbox = (url: string) => url.includes('/models/people/');
-const rocketboxClips = (url: string) => {
+/** More of them, for the villa neighbourhood only (the campus crowd is cast by HUMAN_MODELS below). */
+export const NEIGHBOURS = [
+  ...ROCKETBOX,
+  ...['female-adult-13', 'male-adult-04', 'female-adult-17', 'male-adult-13'].map((n) => asset(`/models/people/${n}.glb`)),
+];
+export const person = (name: string) => asset(`/models/people/${name}.glb`);
+const rocketboxClips = (url: string, extra: string[] = []) => {
   const g = /\/(female|male)-/.exec(url)?.[1] === 'female' ? 'f' : 'm';
-  return ['walk', 'idle', 'run'].map((c) => asset(`/models/people/anim/${g}_${c}.glb`));
+  return ['walk', 'idle', 'run', ...extra].map((c) => asset(`/models/people/anim/${g}_${c}.glb`));
 };
 /** Every walking person model; humanFor spreads them over the seeds (the Mixamo two among them). */
 export const HUMAN_MODELS = [...ROCKETBOX.slice(0, 12), MICHELLE, ...ROCKETBOX.slice(12), SOLDIER];
@@ -161,13 +167,18 @@ const retargetCache = new Map<string, THREE.AnimationClip[]>();
  */
 const biped = new Map<string, THREE.AnimationClip[]>();
 function bipedClips(url: string, model: THREE.Object3D, sources: THREE.AnimationClip[][]) {
-  const hit = biped.get(url);
+  const key = url + sources.map(([c]) => c.name).join();
+  const hit = biped.get(key);
   if (hit) return hit;
   let restY = 0;
   model.traverse((o) => {
     if (o.name === 'Bip01') restY = o.position.y;
   });
-  const out = sources.map(([c]) => {
+  // how high the clips' own actor carries the hips when standing (the second source is the idle)
+  const stand = sources[1]?.[0].tracks.find((t) => t.name === 'Bip01.position');
+  let standY = 0;
+  if (stand) for (let k = 1; k < stand.values.length; k += 3) standY += stand.values[k] / (stand.values.length / 3);
+  const out = sources.map(([c], i) => {
     const tracks: THREE.KeyframeTrack[] = [];
     for (const t of c.tracks) {
       if (t.name.endsWith('.quaternion')) tracks.push(t);
@@ -176,7 +187,8 @@ function bipedClips(url: string, model: THREE.Object3D, sources: THREE.Animation
         const n = v.length / 3;
         let my = 0;
         for (let k = 0; k < n; k++) my += v[k * 3 + 1];
-        const ratio = restY / (my / n || restY);
+        // walking and standing clips are fitted to the rest height; a seat's height is real
+        const ratio = restY / ((i > 2 ? standY : my / n) || restY);
         const dx = (v[(n - 1) * 3] - v[0]) / Math.max(1, n - 1);
         const dz = (v[(n - 1) * 3 + 2] - v[2]) / Math.max(1, n - 1);
         const x0 = v[0];
@@ -191,7 +203,7 @@ function bipedClips(url: string, model: THREE.Object3D, sources: THREE.Animation
     }
     return new THREE.AnimationClip(c.name, c.duration, tracks);
   });
-  biped.set(url, out);
+  biped.set(key, out);
   return out;
 }
 
@@ -281,9 +293,22 @@ function measureGait(url: string, model: THREE.Object3D, clips: THREE.AnimationC
  * materials and its own animation mixer.
  */
 export function useCharacter(url: string, seed: number, recolor = false) {
+  const { scene, clips, gait } = useRig(url, seed, recolor);
+  const { actions } = useAnimations(clips, scene);
+  return { scene, actions, gait };
+}
+
+const NONE: string[] = [];
+/** Starts a person's downloads ahead of time, so a crowd loads together and not one after the other. */
+export function preloadPerson(url: string, extra: string[] = NONE) {
+  useGLTF.preload(url, false, true);
+  if (isRocketbox(url)) useGLTF.preload(rocketboxClips(url, extra), false, true);
+}
+/** The character without a running mixer: its scene, clips and gait. `extra`: more Rocketbox clips (sit, talk…). */
+export function useRig(url: string, seed: number, recolor = false, extra: string[] = NONE) {
   const gltf = useGLTF(url, false, true);
   // a Rocketbox person brings its clip files; anyone else asks for the library again (already loaded)
-  const sources = useGLTF(isRocketbox(url) ? rocketboxClips(url) : [CLIPS], false, true);
+  const sources = useGLTF(isRocketbox(url) ? rocketboxClips(url, extra) : [CLIPS], false, true);
   const library = useGLTF(CLIPS, false, true);
   const scene = useMemo(() => {
     const s = cloneSkinned(gltf.scene) as THREE.Object3D;
@@ -325,13 +350,12 @@ export function useCharacter(url: string, seed: number, recolor = false) {
     () => (isRocketbox(url) ? bipedClips(url, gltf.scene, sources.map((x) => x.animations)) : clipsForModel(url, gltf.scene, gltf.animations, library)),
     [url, gltf, library, sources],
   );
-  const { actions } = useAnimations(clips, scene);
   const gait = useMemo(() => {
     const g = measureGait(url, gltf.scene, clips);
     const k = scene.scale.x;
     return { walk: g.walk * k, run: g.run * k };
   }, [url, gltf, clips, scene]);
-  return { scene, actions, gait };
+  return { scene, clips, gait };
 }
 
 /**

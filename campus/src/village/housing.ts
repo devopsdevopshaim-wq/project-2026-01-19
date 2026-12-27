@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { NIGHT } from './night';
 
 /**
  * Israeli apartment-block façades, drawn once on a canvas: Jerusalem-stone or plaster walls,
@@ -160,12 +161,72 @@ function drawBalcony(g: CanvasRenderingContext2D, c: Cladding, x: number, y: num
   }
 }
 
+/** The same tile seen at night: only the glass, glowing (white; the shader chooses which and how). */
+function glowTexture(c: Cladding, seed: number) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = S / 2;
+  const g = cv.getContext('2d')!;
+  g.scale(0.5, 0.5);
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, S, S);
+  for (let fl = 0; fl < 6; fl++)
+    for (let b = 0; b < 6; b++) {
+      const top = OY - (fl + 1) * CELL;
+      const wide = b % 3 === 1;
+      wrapped(g, OX + b * CELL, top, (x, y) => {
+        const soft = g.createLinearGradient(0, y + 30, 0, y + CELL - 20);
+        soft.addColorStop(0, '#ffffff');
+        soft.addColorStop(1, '#8a8a8a');
+        g.fillStyle = soft;
+        if (c.balconies.includes(b)) {
+          // the balcony door and window, and a little light on the recess around them
+          g.fillStyle = '#1c1c1c';
+          g.fillRect(x + 8, y + 18, CELL - 16, CELL - 80);
+          g.fillStyle = soft;
+          g.fillRect(x + 22, y + 34, 58, CELL - 96);
+          g.fillRect(x + 92, y + 44, 56, 62);
+          return;
+        }
+        const w = wide ? 112 : 78;
+        const ht = wide ? 92 : 98;
+        const h = hash(b * 7, fl + seed);
+        const down = Math.floor(h * h * 0.85 * ht);
+        const wx = x + (CELL - w) / 2;
+        g.fillRect(wx, y + 36 + down, w / 2 - 2, ht - down);
+        g.fillRect(wx + w / 2 + 2, y + 36 + down, w / 2 - 2, ht - down);
+      });
+    }
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+
 const cache = new Map<number, THREE.MeshStandardMaterial>();
 /** One material per cladding, shared by every building that wears it. */
 export function claddingMaterial(i: number) {
   let m = cache.get(i);
   if (!m) {
-    m = new THREE.MeshStandardMaterial({ map: claddingTexture(CLADDINGS[i], i * 17 + 3), roughness: 0.88, metalness: 0 });
+    m = new THREE.MeshStandardMaterial({ map: claddingTexture(CLADDINGS[i], i * 17 + 3), roughness: 0.88, metalness: 0, emissive: '#ffffff', emissiveMap: glowTexture(CLADDINGS[i], i * 17 + 3) });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uNight = NIGHT;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vAt;\nuniform float uNight;\nfloat wh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }')
+        .replace(
+          '#include <emissivemap_fragment>',
+          `{
+            // one flat's window: the cell on the wall, and which stretch of street it stands on
+            vec2 cell = floor(vMapUv * 6.0 - vec2(${(OX / CELL).toFixed(4)}, ${((S - OY) / CELL).toFixed(4)}));
+            vec3 id = vec3(cell, floor((vAt.x + vAt.z) / 90.0));
+            float r = wh(id);
+            vec3 lamp = mix(vec3(1.0, 0.6, 0.27), vec3(1.0, 0.86, 0.66), wh(id + 5.0));
+            if (r > 0.40) lamp = vec3(0.4, 0.58, 1.0);
+            totalEmissiveRadiance = lamp * texture2D(emissiveMap, vEmissiveMapUv).g * step(r, 0.44) * uNight * (0.45 + 0.8 * wh(id + 9.0));
+          }`,
+        );
+    };
+    m.customProgramCacheKey = () => 'cladding-night';
     cache.set(i, m);
   }
   return m;

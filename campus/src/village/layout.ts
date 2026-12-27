@@ -186,9 +186,12 @@ interface VillageState {
   /** while walking: the room you are in (null: the garden), the picture in front of you */
   here: RoomId | null;
   facing: RoomId | null;
+  /** looking at a place that is not a villa */
+  place: 'pool' | null;
 }
-export const useVillage = create<VillageState>(() => ({ selected: null, room: null, hovered: null, zoom: null, walk: false, here: null, facing: null }));
-export const selectVilla = (i: number | null) => useVillage.setState({ selected: i, room: null, zoom: null, walk: false, facing: null });
+export const useVillage = create<VillageState>(() => ({ selected: null, room: null, hovered: null, zoom: null, walk: false, here: null, facing: null, place: null }));
+export const visitPool = () => useVillage.setState({ selected: null, room: null, zoom: null, walk: false, facing: null, place: 'pool' });
+export const selectVilla = (i: number | null) => useVillage.setState({ place: null, selected: i, room: null, zoom: null, walk: false, facing: null });
 export const setWalk = (walk: boolean) => useVillage.setState({ walk, room: null, zoom: null, facing: null, here: walk ? 'lobby' : null });
 export const stepVilla = (dir: 1 | -1) => {
   const s = useVillage.getState().selected;

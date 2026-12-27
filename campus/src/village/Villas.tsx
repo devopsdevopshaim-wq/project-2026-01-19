@@ -6,6 +6,7 @@ import { Html } from '@react-three/drei';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { shotUrl, type useShots } from '@/lib/shots';
 import { DOOR, DOOR_OPEN, H, HOUSE, NV, rng, selectVilla, streetName, useVillage, VILLAS, type Villa } from './layout';
+import { dimmed, glowing, litWindows, numberBoxes } from './night';
 import { gateSign, useCanvasTexture, useShotTexture } from './tex';
 
 type Shots = ReturnType<typeof useShots>;
@@ -28,10 +29,10 @@ export const MAT = {
   plaster: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.86 }),
   trim: new THREE.MeshStandardMaterial({ color: '#2f343c', roughness: 0.55, metalness: 0.35 }),
   wood: new THREE.MeshStandardMaterial({ color: '#9a6a43', roughness: 0.7 }),
-  window: new THREE.MeshStandardMaterial({ color: '#1c2a3a', roughness: 0.06, metalness: 0.9, envMapIntensity: 1.6 }),
+  window: litWindows(new THREE.MeshStandardMaterial({ color: '#1c2a3a', roughness: 0.06, metalness: 0.9, envMapIntensity: 1.6 }), 0.68, 1.25),
   rail: new THREE.MeshStandardMaterial({ color: '#cfe3f0', roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.32, depthWrite: false }),
   stone: new THREE.MeshStandardMaterial({ color: '#d6d0c4', roughness: 0.9 }),
-  accent: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4, emissive: '#ffffff', emissiveIntensity: 0.25 }),
+  accent: glowing(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4, emissive: '#ffffff' }), 0.25, 0.1),
 };
 
 /** Where the upper floor sits, by villa style: left, right, or the full width set back. */
@@ -61,7 +62,7 @@ function shellParts(style: number) {
     box(-5.7, -0.3, 0.2, 0.3, HOUSE.z1, HOUSE.z1 + 0.12),
     box(4.1, 5.7, 0.8, 0.9, HOUSE.z1, HOUSE.z1 + 0.12),
   ]);
-  const win = merge([
+  const win = numberBoxes(merge([
     box(-5.6, -0.4, 0.3, 2.95, HOUSE.z1, HOUSE.z1 + 0.05), // the living room's glass front
     box(4.2, 5.6, 0.9, 2.6, HOUSE.z1, HOUSE.z1 + 0.05),
     box(6, 6.05, 0.9, 2.6, -5.5, -3.5),
@@ -71,7 +72,7 @@ function shellParts(style: number) {
     box(1.5, 4.5, 0.9, 2.6, -7.05, -7),
     box(ux0 - 0.05, ux0, U0 + 0.6, U1 - 0.5, uz0 + 1, uz1 - 1),
     box(ux1, ux1 + 0.05, U0 + 0.6, U1 - 0.5, uz0 + 1, uz1 - 1),
-  ]);
+  ]), 24);
   const wood = merge([box(-0.4, 0.4, 0, H, HOUSE.z1, HOUSE.z1 + 0.08), box(ux0 + 0.2, ux1 - 0.2, U1 - 0.45, U1 - 0.05, uz1, uz1 + 0.06)]);
   // glass railing around the roof terrace, and the coloured fascia that tells the tower
   const rail = merge([box(-6.3, 6.3, U0, U0 + 1, 1.83, 1.88), box(6.25, 6.3, U0, U0 + 1, -7.3, 1.88), box(-6.3, -6.25, U0, U0 + 1, -7.3, 1.88)]);
@@ -209,17 +210,17 @@ function Front({ v, shots }: { v: Villa; shots: Shots }) {
     <>
       <group matrixAutoUpdate={false} matrix={matrix}>
         <mesh geometry={panelGeo} position={[st.panel[0], PANEL.y, st.panel[1] + 0.075]}>
-          <meshBasicMaterial key={tex?.uuid ?? 'none'} map={tex} color={tex ? '#ffffff' : '#111827'} toneMapped={false} />
+          <meshBasicMaterial key={tex?.uuid ?? 'none'} map={tex} ref={tex ? dimmed(0.7) : undefined} color={tex ? '#ffffff' : '#111827'} toneMapped={false} />
         </mesh>
         {sign && (
           <mesh geometry={signGeo} position={[5.2, 0.62, 8.92]}>
-            <meshBasicMaterial map={sign} toneMapped={false} />
+            <meshBasicMaterial ref={dimmed(0.6)} map={sign} toneMapped={false} />
           </mesh>
         )}
       </group>
       {sign && (
         <mesh geometry={roofGeo} position={roof} rotation={[-Math.PI / 2, 0, 0]}>
-          <meshBasicMaterial map={sign} toneMapped={false} />
+          <meshBasicMaterial ref={dimmed(0.5)} map={sign} toneMapped={false} />
         </mesh>
       )}
     </>
