@@ -1,5 +1,45 @@
 [
  {
+  "sha": "f7c0b82298543c4f89a67b7ef93f5958bdd85ba8",
+  "title": "כלי תכנון אדריכלי: סקיל, Pascal Editor ווילה ראשונה (#30)",
+  "date": "2026-12-28 09:46",
+  "diff": {
+   "nodes_before": 10223,
+   "nodes_after": 10226,
+   "edges_before": 21352,
+   "edges_after": 21354,
+   "edges_added": 2,
+   "edges_removed": 0,
+   "nodes_added": [
+    {
+     "label": ".mcp.json",
+     "file": ".mcp.json",
+     "community": "pascal"
+    },
+    {
+     "label": "npx",
+     "file": ".mcp.json",
+     "community": "pascal"
+    },
+    {
+     "label": "pascal",
+     "file": ".mcp.json",
+     "community": "pascal"
+    }
+   ],
+   "nodes_removed": [],
+   "nodes_added_count": 3,
+   "nodes_removed_count": 0,
+   "files_added": [
+    ".mcp.json"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    ".mcp.json"
+   ]
+  }
+ },
+ {
   "sha": "3d8d2c748fe289cc5ae215173e31983cd01dd803",
   "title": "שכונת האתרים: לילה אמיתי, בריכה עם קופצים ורחובות חיים (#29)",
   "date": "2026-12-27 10:53",
