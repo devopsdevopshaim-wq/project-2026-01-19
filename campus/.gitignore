@@ -4,3 +4,4 @@ out
 next-env.d.ts
 *.tsbuildinfo
 .tree-gen.html
+design/*/output/
