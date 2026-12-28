@@ -71,7 +71,9 @@ for (const m of d.meshes) {
   // the floor finishes lie a millimetre over the slab: more, so that no screen mixes them up
   const up = kind === 'wood' ? 0.003 : kind === 'tile' || kind === 'stonefloor' ? 0.006 : 0;
   for (let i = 0; i < count; i++) {
-    o.p.push(p[i * 3] + DX, p[i * 3 + 1] + up, p[i * 3 + 2] + DZ);
+    // the upper walls reach a little into the lower ones, or dots of the slab show along the seam
+    const seam = m.g === 'F.full' && Math.abs(p[i * 3 + 1] - 3.2) < 1e-4 ? 0.01 : 0;
+    o.p.push(p[i * 3] + DX, p[i * 3 + 1] + up - seam, p[i * 3 + 2] + DZ);
     o.n.push(n[i * 3], n[i * 3 + 1], n[i * 3 + 2]);
     o.u.push(u[i * 2], u[i * 2 + 1]);
     o.l.push(light ? light[i * 2] : 0, light ? 1 - light[i * 2 + 1] : 0);
@@ -126,7 +128,7 @@ const design = JSON.parse(fs.readFileSync(path.join(ROOT, 'design/villa/design.j
 const rooms = design.levels.flatMap((l, f) =>
   l.rooms.map((r) => {
     const cut = r.cutouts ?? [];
-    return { name: r.alt_name, floor: f, rect: [lx(r.rect[0]), lx(r.rect[2]), lz(r.rect[3]), lz(r.rect[1])], cut: cut.map((c) => [lx(c[0]), lx(c[2]), lz(c[3]), lz(c[1])]), at: [lx(r.label_at[0]), lz(r.label_at[1])] };
+    return { name: r.alt_name, floor: f, rect: [lx(r.rect[0]), lx(r.rect[2]), lz(r.rect[3]), lz(r.rect[1])], cut: cut.map((c) => [lx(c[0]), lx(c[2]), lz(c[3]), lz(c[1])]), at: cut.length ? [lx(r.label_at[0]), lz(r.label_at[1])] : [lx((r.rect[0] + r.rect[2]) / 2), lz((r.rect[1] + r.rect[3]) / 2)] };
   }),
 );
 const lamps = JSON.parse(fs.readFileSync(path.join(ROOT, 'design/villa/lamps.json'))).map(([x, y, f]) => [lx(x), f, lz(y)]);

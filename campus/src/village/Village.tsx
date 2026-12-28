@@ -556,7 +556,7 @@ export default function Village() {
       <ShowWalkHud pad={<Pad />} />
       <Lightbox shots={shots} />
       <Announcer />
-      <JarvisPanel examples={EXAMPLES} />
+      <JarvisPanel examples={EXAMPLES} atTop />
       <LiveAvatarPanel />
       {plain && <PlainView shots={shots} onClose={() => setPlain(false)} />}
     </main>
