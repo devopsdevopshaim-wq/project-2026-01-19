@@ -5,7 +5,9 @@ import { useFrame, useThree } from '@react-three/fiber';
 import type { OrbitControls as OrbitImpl } from 'three-stdlib';
 import { DOOR, HOUSE, LOT_D, LOT_W, MID_Z, ROOMS, toWorld, useVillage, VILLAS, type RoomId } from './layout';
 import { FURNITURE, wallBoxes } from './OpenVilla';
-import { PAD, WALK_DRAG } from './walkState';
+import { groundAt, roomIn, SHOW_START, showBlockers } from './showPlan';
+import { SHOW_LOT } from './city';
+import { PAD, WALK_DRAG, WALKER } from './walkState';
 
 /*
  * Walking through the open villa in first person. Keys: W / ↑ forward, S / ↓ back, A / D a step
@@ -33,7 +35,7 @@ function roomAt(x: number, z: number): RoomId | null {
   return x > 0 ? 'phone' : 'study';
 }
 
-function push(p: THREE.Vector2, boxes: [number, number, number, number][]) {
+function push(p: THREE.Vector2, boxes: [number, number, number, number][], back = HOUSE.z0 + 0.3) {
   for (const [x0, x1, z0, z1] of boxes) {
     // the nearest point of the rectangle to the walker
     const cx = Math.max(x0, Math.min(p.x, x1));
@@ -58,17 +60,18 @@ function push(p: THREE.Vector2, boxes: [number, number, number, number][]) {
   }
   // stay in the garden
   p.x = Math.max(-LOT_W / 2 + 0.7, Math.min(LOT_W / 2 - 0.7, p.x));
-  p.y = Math.max(HOUSE.z0 + 0.3, Math.min(LOT_D / 2 - 0.7, p.y));
+  p.y = Math.max(back, Math.min(LOT_D / 2 - 0.7, p.y));
 }
 
 export default function Walk({ reduced }: { reduced: boolean }) {
   const walk = useVillage((s) => s.walk);
   const sel = useVillage((s) => s.selected);
+  const show = useVillage((s) => s.place === 'show');
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
   const controls = useThree((s) => s.controls) as unknown as OrbitImpl | null;
   const boxes = useMemo(blockers, []);
-  const me = useRef({ p: new THREE.Vector2(), yaw: 0, pitch: 0, bob: 0 });
+  const me = useRef({ p: new THREE.Vector2(), yaw: 0, pitch: 0, bob: 0, y: 0, eye: 0 });
   const keys = useRef(new Set<string>());
   // tests (?debug): put the walker somewhere (villa frame) and read where they are
   useEffect(() => {
@@ -77,15 +80,18 @@ export default function Walk({ reduced }: { reduced: boolean }) {
 
   // start just inside the front door, facing the lobby
   useEffect(() => {
-    if (!walk || sel === null) return;
-    me.current.p.set(DOOR.x, HOUSE.z1 - 0.8);
+    if (!walk || (sel === null && !show)) return;
+    // (the show villa: on the garden path, its door opens as you come near)
+    if (show) me.current.p.set(...SHOW_START);
+    else me.current.p.set(DOOR.x, HOUSE.z1 - 0.8);
+    me.current.y = me.current.eye = 0;
     me.current.yaw = 0;
     me.current.pitch = -0.04;
     if (controls) controls.enabled = false;
     return () => {
       if (controls) controls.enabled = true;
     };
-  }, [walk, sel, controls]);
+  }, [walk, sel, show, controls]);
 
   // keys and drag-to-look, only while walking
   useEffect(() => {
@@ -146,11 +152,13 @@ export default function Walk({ reduced }: { reduced: boolean }) {
   }, [walk, gl]);
 
   const fwd = useMemo(() => new THREE.Vector2(), []);
+  const was = useMemo(() => new THREE.Vector2(), []);
   useFrame((_, dt) => {
     const s = useVillage.getState();
-    if (!s.walk || s.selected === null) return;
+    const inShow = s.place === 'show';
+    if (!s.walk || (s.selected === null && !inShow)) return;
     dt = Math.min(dt, 0.1);
-    const v = VILLAS[s.selected];
+    const v = inShow ? SHOW_LOT : VILLAS[s.selected!];
     const k = keys.current;
     const m = me.current;
     const has = (...c: string[]) => c.some((x) => k.has(x));
@@ -164,14 +172,38 @@ export default function Walk({ reduced }: { reduced: boolean }) {
     const moving = ahead !== 0 || side !== 0;
     if (moving) {
       const n = Math.hypot(ahead, side);
-      m.p.x += ((fwd.x * ahead - fwd.y * side) / n) * speed * dt;
-      m.p.y += ((fwd.y * ahead + fwd.x * side) / n) * speed * dt;
-      push(m.p, boxes);
+      const dx = ((fwd.x * ahead - fwd.y * side) / n) * speed * dt;
+      const dz = ((fwd.y * ahead + fwd.x * side) / n) * speed * dt;
+      if (inShow) {
+        // one axis at a time, so that you slide along the stair's open sides instead of falling off
+        for (const [ax, az] of [[dx, 0], [0, dz]]) {
+          was.copy(m.p);
+          m.p.x += ax;
+          m.p.y += az;
+          push(m.p, showBlockers(m.y), -LOT_D / 2 + 0.6);
+          const g = groundAt(m.p.x, m.p.y, m.y);
+          if (Math.abs(g - m.y) > 0.45) m.p.copy(was);
+          else m.y = g;
+        }
+      } else {
+        m.p.x += dx;
+        m.p.y += dz;
+        push(m.p, boxes);
+      }
       m.bob += dt * speed * 5.5;
     }
     const bob = reduced ? 0 : Math.sin(m.bob) * 0.025;
-    toWorld(v, m.p.x, EYE + bob, m.p.y, camera.position);
+    m.eye += (m.y - m.eye) * Math.min(1, dt * 10);
+    toWorld(v, m.p.x, EYE + bob + m.eye, m.p.y, camera.position);
     camera.rotation.set(m.pitch, m.yaw + v.ry, 0, 'YXZ');
+
+    if (inShow) {
+      WALKER.x = m.p.x;
+      WALKER.z = m.p.y;
+      const name = roomIn(m.p.x, m.p.y, m.y);
+      if (name !== s.showRoom) useVillage.setState({ showRoom: name });
+      return;
+    }
 
     // which room you are in, and the picture you are looking at (near, in front of you, same room)
     const here = roomAt(m.p.x, m.p.y);

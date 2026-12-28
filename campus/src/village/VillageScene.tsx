@@ -10,7 +10,7 @@ import { asset } from '@/lib/utils';
 import { useLiveAvatar } from '@/lib/liveAvatar';
 import { Effects, Ground, Sky } from '@/real/World';
 import { Instanced, mat4, useTreeParts, type Variant } from '@/three/world/Foliage';
-import { BLVD, DOOR, EAST, HOUSE, LOT_D, LOT_W, NORTH, PLAZA_Z, rng, SOUTH, ROAD, ROOMS, STREET_HALVES, STREETS, streetZ, toWorld, useVillage, VILLAS } from './layout';
+import { BLVD, DOOR, EAST, HOUSE, LOT_D, LOT_W, NORTH, PLAZA_Z, rng, SOUTH, ROAD, ROOMS, STREET_HALVES, STREETS, streetZ, toWorld, useVillage, VILLAS, type ShowFloor } from './layout';
 import Villas, { MAT } from './Villas';
 import OpenVilla from './OpenVilla';
 import Walk from './Walk';
@@ -19,6 +19,7 @@ import Traffic from './Traffic';
 import Walkers, { Residents } from './VillagePeople';
 import StreetLife from './Standers';
 import Pool from './Pool';
+import ShowVilla, { showView } from './ShowVilla';
 import { POOL_AT, POOL_HOLE } from './poolPlan';
 import { dimmed, glowing, NIGHT } from './night';
 import NightSky, { LampPatches, MOON, NearLamps } from './NightSky';
@@ -409,7 +410,8 @@ function Sun({ low }: { low: boolean }) {
 export const OVERVIEW = { pos: new THREE.Vector3(58, 92, 118), target: new THREE.Vector3(0, 0, -78) };
 
 /** Where the camera goes: the whole neighbourhood, a villa from above its front garden, or a room. */
-function viewFor(sel: number | null, room: string | null, place: string | null) {
+function viewFor(sel: number | null, room: string | null, place: string | null, floor: ShowFloor) {
+  if (sel === null && place === 'show') return showView(floor);
   if (sel === null && place === 'pool') return { pos: new THREE.Vector3(POOL_AT[0] + 13.5, 8.5, POOL_AT[2] + 21.5), target: new THREE.Vector3(POOL_AT[0] - 0.5, 0, POOL_AT[2] - 0.5) };
   if (sel === null) return { pos: OVERVIEW.pos.clone(), target: OVERVIEW.target.clone() };
   const v = VILLAS[sel];
@@ -426,6 +428,7 @@ function CameraFly({ reduced }: { reduced: boolean }) {
   const room = useVillage((s) => s.room);
   const walk = useVillage((s) => s.walk);
   const place = useVillage((s) => s.place);
+  const floor = useVillage((s) => s.floor);
   const fly = useRef<{ from: THREE.Vector3; to: THREE.Vector3; tFrom: THREE.Vector3; tTo: THREE.Vector3; k: number; lift: number } | null>(null);
   useEffect(() => {
     if (!controls) return;
@@ -434,7 +437,7 @@ function CameraFly({ reduced }: { reduced: boolean }) {
       fly.current = null;
       return;
     }
-    const { pos, target } = viewFor(selected, room, place);
+    const { pos, target } = viewFor(selected, room, place, floor);
     const inside = room !== null;
     // inside a room the view turns around where you stand, outside it circles the villa
     controls.minDistance = inside ? 0.6 : 4;
@@ -450,7 +453,7 @@ function CameraFly({ reduced }: { reduced: boolean }) {
     }
     const d = camera.position.distanceTo(pos);
     fly.current = { from: camera.position.clone(), to: pos, tFrom: controls.target.clone(), tTo: target, k: 0, lift: inside ? 0 : Math.min(30, d * 0.18) };
-  }, [selected, room, place, walk, controls, camera, reduced]);
+  }, [selected, room, place, floor, walk, controls, camera, reduced]);
   useFrame((_, dt) => {
     const f = fly.current;
     if (!f || !controls) return;
@@ -500,6 +503,9 @@ export default function VillageScene({ shots, low, reduced }: { shots: Shots; lo
       </Suspense>
       <Suspense fallback={null}>
         <Pool low={low} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ShowVilla low={low} />
       </Suspense>
       <Suspense fallback={null}>
         <StreetLife low={low} />
