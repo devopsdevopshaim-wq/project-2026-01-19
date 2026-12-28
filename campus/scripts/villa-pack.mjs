@@ -68,8 +68,10 @@ for (const m of d.meshes) {
   if (!parts.has(key)) parts.set(key, { p: [], n: [], u: [], l: [], c: [] });
   const o = parts.get(key);
   const col = d.mats[m.m].color;
+  // the floor finishes lie a millimetre over the slab: more, so that no screen mixes them up
+  const up = kind === 'wood' ? 0.003 : kind === 'tile' || kind === 'stonefloor' ? 0.006 : 0;
   for (let i = 0; i < count; i++) {
-    o.p.push(p[i * 3] + DX, p[i * 3 + 1], p[i * 3 + 2] + DZ);
+    o.p.push(p[i * 3] + DX, p[i * 3 + 1] + up, p[i * 3 + 2] + DZ);
     o.n.push(n[i * 3], n[i * 3 + 1], n[i * 3 + 2]);
     o.u.push(u[i * 2], u[i * 2 + 1]);
     o.l.push(light ? light[i * 2] : 0, light ? 1 - light[i * 2 + 1] : 0);
@@ -93,7 +95,7 @@ for (const [key, o] of [...parts].sort((a, b) => a[0].localeCompare(b[0]))) {
 await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
 // texture coordinates run past 1 on the floors, so they stay floats; the light's need 14 bits
-await doc.transform(weld(), prune({ keepAttributes: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizeTexcoord: 14, quantizeColor: 12 }));
+await doc.transform(weld(), prune({ keepAttributes: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16, quantizeTexcoord: 14, quantizeColor: 12 }));
 await io.write(path.join(OUT, 'villa.glb'), doc);
 
 const webp = (src, out, q, size) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, ...(size ? ['-vf', `scale=${size}:${size}`] : []), '-c:v', 'libwebp', '-quality', String(q), path.join(OUT, out)]);

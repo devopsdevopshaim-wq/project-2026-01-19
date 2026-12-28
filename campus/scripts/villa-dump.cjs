@@ -16,6 +16,16 @@ const PAGE = path.resolve(__dirname, '../design/villa/output/model/index.html');
   html = html.replace('var S = window.SCENE;', `var S = window.SCENE;
     S.boxes = S.boxes.filter(function (b) { return !(b[7] === 'F.cut' && b[5] < 3.21); });
     S.boxes.forEach(function (b) { if (b[7] === 'F.cut' && b[2] < 3.2) b[2] = 3.2; });
+    // a room's floor finish comes in pieces that overlap by a few centimetres: trim them, or they shade each other
+    S.quads.forEach(function (q, i) {
+      S.quads.slice(0, i).forEach(function (p) {
+        if (p[4] !== q[4] || p[5] !== q[5] || p[6] !== q[6]) return;
+        var ox = Math.min(p[2], q[2]) - Math.max(p[0], q[0]), oy = Math.min(p[3], q[3]) - Math.max(p[1], q[1]);
+        if (ox <= 0 || oy <= 0 || Math.min(ox, oy) > 0.2) return;
+        if (ox < oy) { if (q[0] < p[0]) q[2] = p[0]; else q[0] = p[2]; }
+        else if (q[1] < p[1]) q[3] = p[1]; else q[1] = p[3];
+      });
+    });
     // the floors' slabs come in pieces with a gap between them, seen from below: close it, except at the facades
     S.boxes.forEach(function (b) {
       if (b[6] !== 'slab' || b[7] === 'R') return;

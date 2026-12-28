@@ -41,6 +41,7 @@ const LIGHT = { day: 3.2, night: 7.5 };
 /** Which way each wall of a cutaway faces: the ones toward the camera are cut low. */
 const SIDES: Record<string, [number, number]> = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] };
 
+const CEILING = box(-5.8, 5.8, 6.06, 6.19, -6.8, 1.3);
 const GLOBE = glowing(new THREE.MeshStandardMaterial({ color: '#fff6e6', emissive: '#ffdcae' }), 0.35, 1.6);
 
 function useParts(low: boolean) {
@@ -69,7 +70,7 @@ function useParts(low: boolean) {
     };
     const glass = std({ color: '#a8c9d8', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.2, depthWrite: false });
     const outside = std({ vertexColors: true, roughness: 0.93 }); // the roof
-    const front = std({ color: '#5b3b26', roughness: 0.5 });
+    const front = std({ color: '#5b3b26', roughness: 0.5, emissive: '#5b3b26', emissiveIntensity: 0.22 });
     const lit: Record<string, THREE.MeshStandardMaterial> = {};
     const cut: Record<string, THREE.MeshStandardMaterial> = {};
     for (const [k, o] of Object.entries(kinds)) {
@@ -77,6 +78,7 @@ function useParts(low: boolean) {
       // the cut walls of a lifted floor are not in the bake: an even glow instead
       cut[k] = std({ ...o, emissive: '#ffd9ae' });
     }
+    cut.ceiling = std({ color: '#f1efea', roughness: 0.95, emissive: '#ffd9ae' });
     const root = gltf.scene.clone(true);
     const groups: Record<string, THREE.Object3D[]> = {};
     const meshes: THREE.Mesh[] = [];
@@ -104,6 +106,11 @@ function useParts(low: boolean) {
       hinge.attach(leaf);
     }
     // the lamps themselves, seen only with the ceilings on
+    // the upper floor's ceiling, a little under the roof slab: the moon's shadows leave a bright edge there
+    const ceiling = new THREE.Mesh(CEILING, cut.ceiling);
+    ceiling.raycast = () => null;
+    root.add(ceiling);
+    (groups['F.full'] ||= []).push(ceiling);
     const globe = new THREE.SphereGeometry(0.14, 20, 14);
     const stem = new THREE.CylinderGeometry(0.012, 0.012, 0.4, 6).translate(0, 0.32, 0);
     for (const [x, f, z] of SHOW_LAMPS) {
