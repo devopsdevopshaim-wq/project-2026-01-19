@@ -1,5 +1,481 @@
 [
  {
+  "sha": "afede553eb41441a8fe2191ba31ca4afd9d176dd",
+  "title": "וילה לדוגמה בשכונה: שתי קומות שאפשר להיכנס אליהן (#31)",
+  "date": "2026-12-28 10:27",
+  "diff": {
+   "nodes_before": 10226,
+   "nodes_after": 10313,
+   "edges_before": 21354,
+   "edges_after": 21549,
+   "edges_added": 196,
+   "edges_removed": 1,
+   "nodes_added": [
+    {
+     "label": "villa_light.py",
+     "file": "campus/blender/villa_light.py",
+     "community": "swimmer_textures.py"
+    },
+    {
+     "label": "mesh_of()",
+     "file": "campus/blender/villa_light.py",
+     "community": "swimmer_textures.py"
+    },
+    {
+     "label": "png()",
+     "file": "campus/blender/villa_light.py",
+     "community": "swimmer_textures.py"
+    },
+    {
+     "label": "Step 2 of the show villa: bakes the light of its own ceiling lamps into one…",
+     "file": "campus/blender/villa_light.py",
+     "community": "swimmer_textures.py"
+    },
+    {
+     "label": "design/README.md",
+     "file": "campus/design/README.md",
+     "community": "תכנון מבנים"
+    },
+    {
+     "label": "איך מעדכנים את הווילה לדוגמה",
+     "file": "campus/design/README.md",
+     "community": "תכנון מבנים"
+    },
+    {
+     "label": "תכנון מבנים",
+     "file": "campus/design/README.md",
+     "community": "תכנון מבנים"
+    },
+    {
+     "label": "villa-dump.cjs",
+     "file": "campus/scripts/villa-dump.cjs",
+     "community": "ref_node_fs"
+    },
+    {
+     "label": "{ chromium }",
+     "file": "campus/scripts/villa-dump.cjs",
+     "community": "ref_node_fs"
+    },
+    {
+     "label": "fs",
+     "file": "campus/scripts/villa-dump.cjs",
+     "community": "ref_node_fs"
+    },
+    {
+     "label": "OUT",
+     "file": "campus/scripts/villa-dump.cjs",
+     "community": "ref_node_fs"
+    },
+    {
+     "label": "PAGE",
+     "file": "campus/scripts/villa-dump.cjs",
+     "community": "ref_node_fs"
+    },
+    {
+     "label": "path",
+     "file": "campus/scripts/villa-dump.cjs",
+     "community": "ref_node_fs"
+    },
+    {
+     "label": "villa-pack.mjs",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "BAKED",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "buf",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "d",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "design",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "doc",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "f32()",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "IN",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "io",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "kindOf()",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "lamps",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "LOT",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "lx()",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "lz()",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "OUT",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "parts",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "r3()",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "rooms",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "ROOT",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "scene",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "solid",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "uv1",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "uv1File",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "webp()",
+     "file": "campus/scripts/villa-pack.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "SHOW_LOT",
+     "file": "campus/src/village/city.ts",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "ShowFloor",
+     "file": "campus/src/village/layout.ts",
+     "community": "react"
+    },
+    {
+     "label": "visitShow()",
+     "file": "campus/src/village/layout.ts",
+     "community": "react"
+    },
+    {
+     "label": "walkShow()",
+     "file": "campus/src/village/layout.ts",
+     "community": "react"
+    },
+    {
+     "label": "ShowCard.tsx",
+     "file": "campus/src/village/ShowCard.tsx",
+     "community": "react"
+    },
+    {
+     "label": "ABOUT",
+     "file": "campus/src/village/ShowCard.tsx",
+     "community": "react"
+    },
+    {
+     "label": "FLOORS",
+     "file": "campus/src/village/ShowCard.tsx",
+     "community": "react"
+    },
+    {
+     "label": "PLANS",
+     "file": "campus/src/village/ShowCard.tsx",
+     "community": "react"
+    },
+    {
+     "label": "Plans()",
+     "file": "campus/src/village/ShowCard.tsx",
+     "community": "react"
+    },
+    {
+     "label": "ShowCard()",
+     "file": "campus/src/village/ShowCard.tsx",
+     "community": "react"
+    },
+    {
+     "label": "ShowWalkHud()",
+     "file": "campus/src/village/ShowCard.tsx",
+     "community": "react"
+    },
+    {
+     "label": "showPlan.ts",
+     "file": "campus/src/village/showPlan.ts",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "Box",
+     "file": "campus/src/village/showPlan.ts",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "cache",
+     "file": "campus/src/village/showPlan.ts",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "CAR",
+     "file": "campus/src/village/showPlan.ts",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "groundAt()",
+     "file": "campus/src/village/showPlan.ts",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "inside()",
+     "file": "campus/src/village/showPlan.ts",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "roomIn()",
+     "file": "campus/src/village/showPlan.ts",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "SHOW_LAMPS",
+     "file": "campus/src/village/showPlan.ts",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "SHOW_ROOMS",
+     "file": "campus/src/village/showPlan.ts",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "SHOW_START",
+     "file": "campus/src/village/showPlan.ts",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "showBlockers()",
+     "file": "campus/src/village/showPlan.ts",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "solids",
+     "file": "campus/src/village/showPlan.ts",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "ShowVilla.tsx",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "at()",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "CEILING",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "GLOBE",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "HIT",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "House()",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "LAMP",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "LAMPS",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "LAWN",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "LAWN_GEO",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "LIGHT",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "Lot()",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "Marks()",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "react"
+    },
+    {
+     "label": "out()",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "react"
+    },
+    {
+     "label": "MODEL",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "PAVE",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "PAVING",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "RING",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "SHOW_COLOR",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "showView()",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "ShowVilla()",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "SIDES",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "SIGN",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "useParts()",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "WALLS",
+     "file": "campus/src/village/ShowVilla.tsx",
+     "community": "VillageScene.tsx"
+    },
+    {
+     "label": "Pad()",
+     "file": "campus/src/village/Village.tsx",
+     "community": "react"
+    },
+    {
+     "label": "WALKER",
+     "file": "campus/src/village/walkState.ts",
+     "community": "VillageScene.tsx"
+    }
+   ],
+   "nodes_removed": [],
+   "nodes_added_count": 87,
+   "nodes_removed_count": 0,
+   "files_added": [
+    "campus/blender/villa_light.py",
+    "campus/design/README.md",
+    "campus/scripts/villa-dump.cjs",
+    "campus/scripts/villa-pack.mjs",
+    "campus/src/village/ShowCard.tsx",
+    "campus/src/village/ShowVilla.tsx",
+    "campus/src/village/showPlan.ts"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    "campus/blender/villa_light.py",
+    "campus/design/README.md",
+    "campus/scripts/villa-dump.cjs",
+    "campus/scripts/villa-pack.mjs",
+    "campus/src/village/ShowCard.tsx",
+    "campus/src/village/ShowVilla.tsx",
+    "campus/src/village/Village.tsx",
+    "campus/src/village/city.ts",
+    "campus/src/village/layout.ts",
+    "campus/src/village/showPlan.ts",
+    "campus/src/village/walkState.ts"
+   ]
+  }
+ },
+ {
   "sha": "f7c0b82298543c4f89a67b7ef93f5958bdd85ba8",
   "title": "כלי תכנון אדריכלי: סקיל, Pascal Editor ווילה ראשונה (#30)",
   "date": "2026-12-28 09:46",
