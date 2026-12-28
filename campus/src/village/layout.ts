@@ -142,7 +142,7 @@ export const villaOf = (key: string) => {
 };
 
 /** A point of villa v's frame in the world. */
-export function toWorld(v: Villa, x: number, y: number, z: number, out = new THREE.Vector3()) {
+export function toWorld(v: { x: number; z: number; ry: number }, x: number, y: number, z: number, out = new THREE.Vector3()) {
   const c = Math.cos(v.ry);
   const s = Math.sin(v.ry);
   return out.set(v.x + x * c + z * s, y, v.z - x * s + z * c);
@@ -187,10 +187,18 @@ interface VillageState {
   here: RoomId | null;
   facing: RoomId | null;
   /** looking at a place that is not a villa */
-  place: 'pool' | null;
+  place: 'pool' | 'show' | null;
+  /** the show villa: from outside, or with the floors above one lifted off */
+  floor: ShowFloor;
+  /** walking in the show villa: the room's name (null: the garden) */
+  showRoom: string | null;
 }
-export const useVillage = create<VillageState>(() => ({ selected: null, room: null, hovered: null, zoom: null, walk: false, here: null, facing: null, place: null }));
+export type ShowFloor = 'out' | 'ground' | 'first';
+export const useVillage = create<VillageState>(() => ({ selected: null, room: null, hovered: null, zoom: null, walk: false, here: null, facing: null, place: null, floor: 'out', showRoom: null }));
 export const visitPool = () => useVillage.setState({ selected: null, room: null, zoom: null, walk: false, facing: null, place: 'pool' });
+/** The show villa: the designed house, with its plans, furniture and an upper floor to walk up to. */
+export const visitShow = (floor: ShowFloor = 'out') => useVillage.setState({ selected: null, room: null, zoom: null, walk: false, facing: null, showRoom: null, place: 'show', floor });
+export const walkShow = () => useVillage.setState({ selected: null, room: null, zoom: null, facing: null, here: null, showRoom: null, place: 'show', floor: 'out', walk: true });
 export const selectVilla = (i: number | null) => useVillage.setState({ place: null, selected: i, room: null, zoom: null, walk: false, facing: null });
 export const setWalk = (walk: boolean) => useVillage.setState({ walk, room: null, zoom: null, facing: null, here: walk ? 'lobby' : null });
 export const stepVilla = (dir: 1 | -1) => {

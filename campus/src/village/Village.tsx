@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { create } from 'zustand';
-import { Accessibility, ArrowDown, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, DoorOpen, ExternalLink, Footprints, Home, LogOut, RotateCcw, RotateCw, LayoutGrid, List, Maximize2, Search, X, ZoomIn, Moon, Sun, Waves } from 'lucide-react';
+import { Accessibility, ArrowDown, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, DoorOpen, ExternalLink, Footprints, Home, LogOut, RotateCcw, RotateCw, LayoutGrid, List, Maximize2, Search, X, ZoomIn, Moon, Sun, Waves, House } from 'lucide-react';
 import JarvisPanel from '@/hud/JarvisPanel';
 import LiveAvatarPanel from '@/hud/LiveAvatarPanel';
 import { setSiteNavigator } from '@/lib/jarvis/brain';
@@ -9,9 +9,10 @@ import { getStatus, requestCheck, statusText, STATUS_COLOR, useStatusStore } fro
 import { shotSet, useShots } from '@/lib/shots';
 import { asset } from '@/lib/utils';
 import VillageScene from './VillageScene';
+import { ShowCard, ShowWalkHud } from './ShowCard';
 import { PAD } from './walkState';
 import { useNight } from './night';
-import { enterRoom, NV, ROOMS, selectVilla, setWalk, stepVilla, streetName, useVillage, visitPool, villaOf, VILLAS, type RoomId } from './layout';
+import { enterRoom, NV, ROOMS, selectVilla, setWalk, stepVilla, streetName, useVillage, visitPool, visitShow, villaOf, VILLAS, type RoomId } from './layout';
 
 type Shots = ReturnType<typeof useShots>;
 const EXAMPLES = ['קח אותי לטוטו', 'איזה אתר לחשבונות הבית?', 'הבא', 'מה המצב בבורסה?'];
@@ -203,6 +204,28 @@ function VillaCard({ shots }: { shots: Shots }) {
   );
 }
 
+/** The walking pad for touch screens (and anyone without the keys). */
+function Pad() {
+  return (
+    <div className="absolute bottom-32 end-3 z-30 grid grid-cols-3 gap-1.5" role="group" aria-label="כפתורי הליכה">
+      <span />
+      <PadButton k="fwd" label="קדימה">
+        <ArrowUp className="size-6" />
+      </PadButton>
+      <span />
+      <PadButton k="right" label="סיבוב ימינה">
+        <RotateCw className="size-6" />
+      </PadButton>
+      <PadButton k="back" label="אחורה">
+        <ArrowDown className="size-6" />
+      </PadButton>
+      <PadButton k="left" label="סיבוב שמאלה">
+        <RotateCcw className="size-6" />
+      </PadButton>
+    </div>
+  );
+}
+
 /** A held on-screen button: walks while pressed (mouse, touch or keyboard). */
 function PadButton({ k, label, children }: { k: keyof typeof PAD; label: string; children: React.ReactNode }) {
   const on = () => void (PAD[k] = true);
@@ -266,22 +289,7 @@ function WalkHud() {
           <LogOut className="size-4" aria-hidden /> יציאה מההליכה
         </button>
       </section>
-      <div className="absolute bottom-32 end-3 z-30 grid grid-cols-3 gap-1.5" role="group" aria-label="כפתורי הליכה">
-        <span />
-        <PadButton k="fwd" label="קדימה">
-          <ArrowUp className="size-6" />
-        </PadButton>
-        <span />
-        <PadButton k="right" label="סיבוב ימינה">
-          <RotateCw className="size-6" />
-        </PadButton>
-        <PadButton k="back" label="אחורה">
-          <ArrowDown className="size-6" />
-        </PadButton>
-        <PadButton k="left" label="סיבוב שמאלה">
-          <RotateCcw className="size-6" />
-        </PadButton>
-      </div>
+      <Pad />
     </>
   );
 }
@@ -339,6 +347,24 @@ function PlainView({ shots, onClose }: { shots: Shots; onClose: () => void }) {
             חזרה לתלת ממד
           </button>
         </div>
+        <section aria-label="וילה לדוגמה" className="mb-5 rounded-xl border border-amber-300/40 bg-white/5 p-3">
+          <h3 className="text-lg font-bold">וילה לדוגמה</h3>
+          <p className="text-sm text-slate-200">שתי קומות, 204 מ&quot;ר: סלון ופינת אוכל, מטבח, שלושה חדרי שינה, שני חדרי רחצה ושירותי אורחים.</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <a href={asset('/models/villa/drawings.pdf')} target="_blank" rel="noreferrer" className="rounded-lg border border-white/20 px-3 py-2 hover:bg-white/10">
+              השרטוטים (PDF, לשונית חדשה)
+            </a>
+            <button
+              onClick={() => {
+                visitShow();
+                onClose();
+              }}
+              className="rounded-lg border border-white/20 px-3 py-2 hover:bg-white/10"
+            >
+              לווילה בתלת ממד
+            </button>
+          </div>
+        </section>
         {[...new Set(VILLAS.map(streetName))].map((street) => (
           <section key={street} aria-label={street} className="mb-5">
             <h3 className="mb-2 text-lg font-bold">{street}</h3>
@@ -391,7 +417,12 @@ function Announcer() {
   const walk = useVillage((s) => s.walk);
   const here = useVillage((s) => s.here);
   const facing = useVillage((s) => s.facing);
+  const place = useVillage((s) => s.place);
+  const floor = useVillage((s) => s.floor);
+  const showRoom = useVillage((s) => s.showRoom);
   let text = 'מבט על כל השכונה';
+  if (place === 'show') text = walk ? `הליכה בווילה לדוגמה. ${showRoom ? `אתה ב${showRoom}` : 'אתה בגינה'}.` : `וילה לדוגמה: ${floor === 'out' ? 'מבט מבחוץ' : floor === 'ground' ? 'קומת הקרקע' : 'הקומה הראשונה'}.`;
+  else if (place === 'pool') text = 'בריכת השכונה';
   if (sel !== null && walk) {
     const h = ROOMS.find((x) => x.id === here);
     const f = ROOMS.find((x) => x.id === facing);
@@ -428,6 +459,7 @@ export default function Village() {
     for (const v of VILLAS) requestCheck(v.site.url);
     const site = new URLSearchParams(location.search).get('site');
     if (site && villaOf(site) >= 0) selectVilla(villaOf(site));
+    else if (new URLSearchParams(location.search).get('place') === 'show') visitShow();
     setSiteNavigator({
       select: (key) => selectVilla(key === null ? null : villaOf(key) >= 0 ? villaOf(key) : null),
       step: stepVilla,
@@ -448,6 +480,7 @@ export default function Village() {
       if (e.key === 'Escape') {
         if (s.zoom) useVillage.setState({ zoom: null });
         else if (s.room) enterRoom(null);
+        else if (s.place === 'show' && s.floor !== 'out') visitShow();
         else selectVilla(null);
       } else if (e.key === 'ArrowLeft') stepVilla(1);
       else if (e.key === 'ArrowRight') stepVilla(-1);
@@ -483,6 +516,10 @@ export default function Village() {
             <List className="size-4" aria-hidden /> <span className="hidden lg:inline">רשימה</span>
             <span className="sr-only lg:hidden">רשימת האתרים</span>
           </button>
+          <button onClick={() => visitShow()} className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-amber-300/50 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
+            <House className="size-4 text-amber-300" aria-hidden /> <span className="hidden lg:inline">וילה לדוגמה</span>
+            <span className="sr-only lg:hidden">לווילה לדוגמה</span>
+          </button>
           <button onClick={visitPool} className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-cyan-300/50 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
             <Waves className="size-4 text-cyan-300" aria-hidden /> <span className="hidden lg:inline">בריכה</span>
             <span className="sr-only lg:hidden">לבריכת השכונה</span>
@@ -515,9 +552,11 @@ export default function Village() {
       )}
       <VillaCard shots={shots} />
       <WalkHud />
+      <ShowCard />
+      <ShowWalkHud pad={<Pad />} />
       <Lightbox shots={shots} />
       <Announcer />
-      <JarvisPanel examples={EXAMPLES} />
+      <JarvisPanel examples={EXAMPLES} atTop />
       <LiveAvatarPanel />
       {plain && <PlainView shots={shots} onClose={() => setPlain(false)} />}
     </main>

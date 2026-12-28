@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LOT_OFF, RING, rng, ROAD, STREETS, streetZ, VILLAS } from './layout';
-import { ALL_LOTS, BLOCKS, CORE_N, CORE_S, GAP } from './city';
+import { ALL_LOTS, BLOCKS, CORE_N, CORE_S, GAP, SHOW_LOT } from './city';
 import { makeCars, stepTraffic } from './trafficSim';
 import { shopBays } from './Surroundings';
 import { box } from './Villas';
@@ -159,6 +159,7 @@ function parkedSpots(low: boolean): Spot[] {
   const drive = (l: { x: number; z: number; ry: number }, fz: number): Spot => [l.x - 5.05 * Math.cos(l.ry) + fz * Math.sin(l.ry), l.z + 5.05 * Math.sin(l.ry) + fz * Math.cos(l.ry), l.ry + Math.PI];
   for (const l of ALL_LOTS) if (l.car) out.push(drive(l, 5.4));
   for (const v of VILLAS) if (r() < 0.5) out.push(drive(v, 5.6));
+  out.push([SHOW_LOT.x - 4, SHOW_LOT.z + 5.7, SHOW_LOT.ry + Math.PI]);
   // the outer side of the ring roads, beside the city
   const streets = Array.from({ length: STREETS }, (_, k) => streetZ(k));
   for (const sx of [-1, 1])

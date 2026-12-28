@@ -26,13 +26,17 @@ const slotX = (half: number, slot: number) => half * (15 + slot * LOT_W);
 
 /* ───────────── the core: lots ───────────── */
 
+/** The show villa's lot (ShowVilla.tsx): the east end of the first street, facing south. */
+export const SHOW_LOT = { x: slotX(1, 3), z: streetZ(0) - LOT_OFF, ry: 0 };
+
 function lots() {
   const taken = new Set(VILLAS.map((v) => `${Math.round(v.x)}:${Math.round(v.z)}`));
   const out: Lot[] = [];
   const r = rng(91);
   const add = (x: number, z: number, ry: number) => {
     if (taken.has(`${Math.round(x)}:${Math.round(z)}`)) return;
-    out.push({ x, z, ry, kind: Math.floor(r() * 4), seed: Math.floor(r() * 1e6), car: r() < 0.65 });
+    const lot = { x, z, ry, kind: Math.floor(r() * 4), seed: Math.floor(r() * 1e6), car: r() < 0.65 };
+    if (x !== SHOW_LOT.x || z !== SHOW_LOT.z) out.push(lot);
   };
   for (let k = 0; k < STREETS; k++)
     for (const half of [-1, 1])

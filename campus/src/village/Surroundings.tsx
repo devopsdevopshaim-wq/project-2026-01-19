@@ -9,7 +9,7 @@ import { dimmed, glowing, litWindows, numberBoxes, shopWindow } from './night';
 import { LampPatches } from './NightSky';
 import { POOL_AREA } from './poolPlan';
 import { BLVD, LOT_D, LOT_W, NORTH_ROAD, RING, rng, ROAD, SOUTH, SOUTH_ROAD, STREETS, streetZ } from './layout';
-import { BLOCKS, BUILDINGS, CORE_N, CORE_S, kerbs, ALL_LOTS, medians, PARK, POCKET, roads, SHOPS, sidewalks, type Lot, type Rect } from './city';
+import { BLOCKS, BUILDINGS, CORE_N, CORE_S, kerbs, ALL_LOTS, medians, PARK, POCKET, roads, SHOPS, SHOW_LOT, sidewalks, type Lot, type Rect } from './city';
 import { box } from './Villas';
 import { plaque, useCanvasTexture } from './tex';
 
@@ -424,6 +424,13 @@ function LotGardens({ low }: { low: boolean }) {
           const f2 = lotPoint(l, -1, hd - 3.5);
           trees.push({ v: r() < 0.5 ? 'oak_a' : 'aspen', m: mat4(f2.x, 0, f2.z, 4.5 + r() * 2, r() * 6.28) });
         }
+      }
+    }
+    if (!low) {
+      // the show villa's garden, where its site plan has them
+      for (const [v, x, z, h] of [['aspen', -0.1, 5.8, 6.2], ['oak_a', 5.7, 5.4, 6.6], ['bush_a', 5.9, -7.9, 1.5], ['bush_b', -6.6, 8, 1.2], ['bush_a', 6.6, 1.6, 1.3]] as const) {
+        const p = lotPoint(SHOW_LOT, x, z);
+        trees.push({ v, m: mat4(p.x, 0, p.z, h, x * 7) });
       }
     }
     return { lawn, paved, hedge, wall, bins, binLids, trees };
