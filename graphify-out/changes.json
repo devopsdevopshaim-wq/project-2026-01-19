@@ -1,5 +1,910 @@
 [
  {
+  "sha": "3d8d2c748fe289cc5ae215173e31983cd01dd803",
+  "title": "שכונת האתרים: לילה אמיתי, בריכה עם קופצים ורחובות חיים (#29)",
+  "date": "2026-12-27 10:53",
+  "diff": {
+   "nodes_before": 10053,
+   "nodes_after": 10223,
+   "edges_before": 20912,
+   "edges_after": 21352,
+   "edges_added": 450,
+   "edges_removed": 10,
+   "nodes_added": [
+    {
+     "label": "bpy",
+     "file": "",
+     "community": "math"
+    },
+    {
+     "label": "pool_clips.py",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "apply()",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "both()",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "crawl()",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "head()",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "leg()",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "lounge()",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "Pool motions, keyframed in Blender on the Rocketbox (Biped) skeleton: a…",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "Front crawl, upright frame (the page lays the body flat): up is ahead, forward…",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "On a sunbed with its back raised: the page lays the hips on the bed, legs ahead.",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "pose: {bone: (forward, left, up)}; bones left out keep their rest direction…",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "The same limb directions on both sides, mirrored left-right.",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "hip: thigh lifted forward from straight down; knee: how far the shin folds back…",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "torso()",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "tread()",
+     "file": "campus/blender/pool_clips.py",
+     "community": "math"
+    },
+    {
+     "label": "pool_scene.py",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "add()",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "bake()",
+     "file": "campus/blender/pool_scene.py",
+     "community": "swimmer_textures.py"
+    },
+    {
+     "label": "box()",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "fence()",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "ground()",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "join()",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "lamp()",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "material()",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "mesh()",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "parasol()",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "quad()",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "The neighbourhood pool, modelled in Blender and lit with Cycles: a teak deck, a…",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "An upright box; rot = (angle, 'x'|'y'|'z') about its centre, axes of the page.",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "One face, drawn exactly where given (for deck and basin: no hidden sides to…",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "Feet to the pool; the back is raised by 49 degrees, hinged at |x| = 8.75.",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "rod()",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "sunbed()",
+     "file": "campus/blender/pool_scene.py",
+     "community": "pool_scene.py"
+    },
+    {
+     "label": "pool_textures.py",
+     "file": "campus/blender/pool_textures.py",
+     "community": "swimmer_textures.py"
+    },
+    {
+     "label": "Baked light (linear .npy from pool_scene.py) -> WebP, sRGB, each scaled so its…",
+     "file": "campus/blender/pool_textures.py",
+     "community": "swimmer_textures.py"
+    },
+    {
+     "label": "swimmer_textures.py",
+     "file": "campus/blender/swimmer_textures.py",
+     "community": "swimmer_textures.py"
+    },
+    {
+     "label": "Other people from the two swimwear avatars: new swimwear colours, skin tones…",
+     "file": "campus/blender/swimmer_textures.py",
+     "community": "swimmer_textures.py"
+    },
+    {
+     "label": "save()",
+     "file": "campus/blender/swimmer_textures.py",
+     "community": "swimmer_textures.py"
+    },
+    {
+     "label": "prepare-pool.mjs",
+     "file": "campus/scripts/prepare-pool.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "{ ALL_EXTENSIONS }",
+     "file": "campus/scripts/prepare-pool.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "io",
+     "file": "campus/scripts/prepare-pool.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "{ meshopt, prune, resample, weld }",
+     "file": "campus/scripts/prepare-pool.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "{ MeshoptEncoder, MeshoptDecoder }",
+     "file": "campus/scripts/prepare-pool.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "{ NodeIO }",
+     "file": "campus/scripts/prepare-pool.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "OUT",
+     "file": "campus/scripts/prepare-pool.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "require",
+     "file": "campus/scripts/prepare-pool.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "save()",
+     "file": "campus/scripts/prepare-pool.mjs",
+     "community": "המרת דמויות אנשים"
+    },
+    {
+     "label": "FACADE_NIGHT",
+     "file": "campus/src/three/district/facade.ts",
+     "community": "useCampus"
+    },
+    {
+     "label": "NEIGHBOURS",
+     "file": "campus/src/three/world/People.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "NONE",
+     "file": "campus/src/three/world/People.tsx",
+     "community": "People.tsx"
+    },
+    {
+     "label": "person()",
+     "file": "campus/src/three/world/People.tsx",
+     "community": "three"
+    },
+    {
+     "label": "preloadPerson()",
+     "file": "campus/src/three/world/People.tsx",
+     "community": "People.tsx"
+    },
+    {
+     "label": "useRig()",
+     "file": "campus/src/three/world/People.tsx",
+     "community": "People.tsx"
+    },
+    {
+     "label": "actor.ts",
+     "file": "campus/src/village/actor.ts",
+     "community": "three"
+    },
+    {
+     "label": "ball",
+     "file": "campus/src/village/actor.ts",
+     "community": "three"
+    },
+    {
+     "label": "dress()",
+     "file": "campus/src/village/actor.ts",
+     "community": "three"
+    },
+    {
+     "label": "of()",
+     "file": "campus/src/village/actor.ts",
+     "community": "three"
+    },
+    {
+     "label": "evening",
+     "file": "campus/src/village/actor.ts",
+     "community": "three"
+    },
+    {
+     "label": "eveningCopy()",
+     "file": "campus/src/village/actor.ts",
+     "community": "three"
+    },
+    {
+     "label": "frustum",
+     "file": "campus/src/village/actor.ts",
+     "community": "three"
+    },
+    {
+     "label": "inView()",
+     "file": "campus/src/village/actor.ts",
+     "community": "three"
+    },
+    {
+     "label": "POOL_CLIPS",
+     "file": "campus/src/village/actor.ts",
+     "community": "three"
+    },
+    {
+     "label": "preloadPoolClips()",
+     "file": "campus/src/village/actor.ts",
+     "community": "three"
+    },
+    {
+     "label": "SEEN",
+     "file": "campus/src/village/actor.ts",
+     "community": "three"
+    },
+    {
+     "label": "useActor()",
+     "file": "campus/src/village/actor.ts",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "viewProj",
+     "file": "campus/src/village/actor.ts",
+     "community": "three"
+    },
+    {
+     "label": "glowTexture()",
+     "file": "campus/src/village/housing.ts",
+     "community": "housing.ts"
+    },
+    {
+     "label": "visitPool()",
+     "file": "campus/src/village/layout.ts",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "night.ts",
+     "file": "campus/src/village/night.ts",
+     "community": "three"
+    },
+    {
+     "label": "applyNight()",
+     "file": "campus/src/village/night.ts",
+     "community": "three"
+    },
+    {
+     "label": "dimmed()",
+     "file": "campus/src/village/night.ts",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "glowing()",
+     "file": "campus/src/village/night.ts",
+     "community": "three"
+    },
+    {
+     "label": "items",
+     "file": "campus/src/village/night.ts",
+     "community": "three"
+    },
+    {
+     "label": "litWindows()",
+     "file": "campus/src/village/night.ts",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "NIGHT",
+     "file": "campus/src/village/night.ts",
+     "community": "three"
+    },
+    {
+     "label": "numberBoxes()",
+     "file": "campus/src/village/night.ts",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "onNight()",
+     "file": "campus/src/village/night.ts",
+     "community": "three"
+    },
+    {
+     "label": "shopWindow()",
+     "file": "campus/src/village/night.ts",
+     "community": "three"
+    },
+    {
+     "label": "useNight",
+     "file": "campus/src/village/night.ts",
+     "community": "three"
+    },
+    {
+     "label": "NightSky.tsx",
+     "file": "campus/src/village/NightSky.tsx",
+     "community": "three"
+    },
+    {
+     "label": "addLamps()",
+     "file": "campus/src/village/NightSky.tsx",
+     "community": "three"
+    },
+    {
+     "label": "DAY_FOG",
+     "file": "campus/src/village/NightSky.tsx",
+     "community": "three"
+    },
+    {
+     "label": "Lamp",
+     "file": "campus/src/village/NightSky.tsx",
+     "community": "three"
+    },
+    {
+     "label": "LampPatches()",
+     "file": "campus/src/village/NightSky.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "LAMPS",
+     "file": "campus/src/village/NightSky.tsx",
+     "community": "three"
+    },
+    {
+     "label": "lightPatch()",
+     "file": "campus/src/village/NightSky.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": ".set()",
+     "file": "campus/src/village/NightSky.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "MOON",
+     "file": "campus/src/village/NightSky.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "NearLamps()",
+     "file": "campus/src/village/NightSky.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "NIGHT_FOG",
+     "file": "campus/src/village/NightSky.tsx",
+     "community": "three"
+    },
+    {
+     "label": "NightSky()",
+     "file": "campus/src/village/NightSky.tsx",
+     "community": "three"
+    },
+    {
+     "label": "spotTexture()",
+     "file": "campus/src/village/NightSky.tsx",
+     "community": "three"
+    },
+    {
+     "label": "Pool.tsx",
+     "file": "campus/src/village/Pool.tsx",
+     "community": "three"
+    },
+    {
+     "label": "baked()",
+     "file": "campus/src/village/Pool.tsx",
+     "community": "three"
+    },
+    {
+     "label": "BODIES",
+     "file": "campus/src/village/Pool.tsx",
+     "community": "three"
+    },
+    {
+     "label": "MODEL",
+     "file": "campus/src/village/Pool.tsx",
+     "community": "three"
+    },
+    {
+     "label": "Pool()",
+     "file": "campus/src/village/Pool.tsx",
+     "community": "three"
+    },
+    {
+     "label": "RINGS",
+     "file": "campus/src/village/Pool.tsx",
+     "community": "three"
+    },
+    {
+     "label": "Spray()",
+     "file": "campus/src/village/Pool.tsx",
+     "community": "three"
+    },
+    {
+     "label": "TIME",
+     "file": "campus/src/village/Pool.tsx",
+     "community": "three"
+    },
+    {
+     "label": "waterMaterial()",
+     "file": "campus/src/village/Pool.tsx",
+     "community": "three"
+    },
+    {
+     "label": "waves()",
+     "file": "campus/src/village/Pool.tsx",
+     "community": "three"
+    },
+    {
+     "label": "PoolPeople.tsx",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "Body()",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "BUSY",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "ease()",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "EXTRA",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "F()",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "Jumper()",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "Lapper()",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "LAST_JUMP",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "Look",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "Lounger()",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "M()",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "P",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "PoolPeople()",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "routeToSpot()",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "Spot",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "SPOTS",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "toward()",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "useSwimmer()",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "Wader()",
+     "file": "campus/src/village/PoolPeople.tsx",
+     "community": "three"
+    },
+    {
+     "label": "poolPlan.ts",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "three"
+    },
+    {
+     "label": "BEDS",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "three"
+    },
+    {
+     "label": "chair()",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "three"
+    },
+    {
+     "label": "DECK",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "three"
+    },
+    {
+     "label": "deckAt()",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "three"
+    },
+    {
+     "label": "floorAt()",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "three"
+    },
+    {
+     "label": "POOL_AREA",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "three"
+    },
+    {
+     "label": "POOL_AT",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "three"
+    },
+    {
+     "label": "POOL_HOLE",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "splash()",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "three"
+    },
+    {
+     "label": "SPLASHES",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "three"
+    },
+    {
+     "label": "SWIMMERS",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "three"
+    },
+    {
+     "label": "TABLES",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "three"
+    },
+    {
+     "label": "WATER",
+     "file": "campus/src/village/poolPlan.ts",
+     "community": "three"
+    },
+    {
+     "label": "Standers.tsx",
+     "file": "campus/src/village/Standers.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Chat()",
+     "file": "campus/src/village/Standers.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "KIDS",
+     "file": "campus/src/village/Standers.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "PHONE",
+     "file": "campus/src/village/Standers.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "SIT",
+     "file": "campus/src/village/Standers.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Stander()",
+     "file": "campus/src/village/Standers.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "StanderProps",
+     "file": "campus/src/village/Standers.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "Standing()",
+     "file": "campus/src/village/Standers.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "StreetLife()",
+     "file": "campus/src/village/Standers.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "gate()",
+     "file": "campus/src/village/Standers.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "TALK",
+     "file": "campus/src/village/Standers.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "lampGeos()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "shopTables()",
+     "file": "campus/src/village/Surroundings.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "BEAM",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "beamGeo",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "beamTexture()",
+     "file": "campus/src/village/Traffic.tsx",
+     "community": "village/layout.ts"
+    },
+    {
+     "label": "adult()",
+     "file": "campus/src/village/VillagePeople.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "Beside()",
+     "file": "campus/src/village/VillagePeople.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "Jogger()",
+     "file": "campus/src/village/VillagePeople.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "Lead",
+     "file": "campus/src/village/VillagePeople.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "NO_CLIPS",
+     "file": "campus/src/village/VillagePeople.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "Party",
+     "file": "campus/src/village/VillagePeople.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "PHONE",
+     "file": "campus/src/village/VillagePeople.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "near()",
+     "file": "campus/src/village/VillagePeople.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "DAY_EARTH",
+     "file": "campus/src/village/VillageScene.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "DAY_SKY",
+     "file": "campus/src/village/VillageScene.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "NIGHT_EARTH",
+     "file": "campus/src/village/VillageScene.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "NIGHT_SKY",
+     "file": "campus/src/village/VillageScene.tsx",
+     "community": "Villas.tsx"
+    },
+    {
+     "label": "cv2",
+     "file": "",
+     "community": "swimmer_textures.py"
+    },
+    {
+     "label": "mathutils",
+     "file": "",
+     "community": "math"
+    },
+    {
+     "label": "numpy",
+     "file": "",
+     "community": "swimmer_textures.py"
+    },
+    {
+     "label": "pil",
+     "file": "",
+     "community": "swimmer_textures.py"
+    },
+    {
+     "label": "random",
+     "file": "",
+     "community": "pool_scene.py"
+    }
+   ],
+   "nodes_removed": [],
+   "nodes_added_count": 170,
+   "nodes_removed_count": 0,
+   "files_added": [
+    "campus/blender/pool_clips.py",
+    "campus/blender/pool_scene.py",
+    "campus/blender/pool_textures.py",
+    "campus/blender/swimmer_textures.py",
+    "campus/scripts/prepare-pool.mjs",
+    "campus/src/village/NightSky.tsx",
+    "campus/src/village/Pool.tsx",
+    "campus/src/village/PoolPeople.tsx",
+    "campus/src/village/Standers.tsx",
+    "campus/src/village/actor.ts",
+    "campus/src/village/night.ts",
+    "campus/src/village/poolPlan.ts"
+   ],
+   "files_removed": [],
+   "files_touched": [
+    "campus/blender/pool_clips.py",
+    "campus/blender/pool_scene.py",
+    "campus/blender/pool_textures.py",
+    "campus/blender/swimmer_textures.py",
+    "campus/scripts/prepare-pool.mjs",
+    "campus/src/three/district/facade.ts",
+    "campus/src/three/world/People.tsx",
+    "campus/src/village/NightSky.tsx",
+    "campus/src/village/Pool.tsx",
+    "campus/src/village/PoolPeople.tsx",
+    "campus/src/village/Standers.tsx",
+    "campus/src/village/Surroundings.tsx",
+    "campus/src/village/Traffic.tsx",
+    "campus/src/village/VillagePeople.tsx",
+    "campus/src/village/VillageScene.tsx",
+    "campus/src/village/actor.ts",
+    "campus/src/village/housing.ts",
+    "campus/src/village/layout.ts",
+    "campus/src/village/night.ts",
+    "campus/src/village/poolPlan.ts"
+   ]
+  }
+ },
+ {
   "sha": "9d919162c6e7de14b49aebe2a450eb7141b25347",
   "title": "שכונת האתרים: רחובות ושכונות שלמות, במראה חי (#28)",
   "date": "2026-12-23 19:36",
