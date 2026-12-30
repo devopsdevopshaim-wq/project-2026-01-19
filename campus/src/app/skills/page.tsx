@@ -14,7 +14,13 @@ function installed(): InstalledSkill[] {
       const f = join(dir, name, 'SKILL.md');
       if (!existsSync(f)) continue;
       const head = readFileSync(f, 'utf8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
-      const field = (k: string) => head.match(new RegExp(`^${k}:\\s*"?(.*?)"?\\s*$`, 'm'))?.[1] ?? '';
+      const field = (k: string) => {
+        const line = head.match(new RegExp(`^${k}:[ \\t]*(.*)((?:\\n[ \\t]+.*)*)`, 'm'));
+        if (!line) return '';
+        // YAML block text ("description: >-") continues on the indented lines below the key
+        const first = /^[>|][+-]?\d?$/.test(line[1].trim()) ? '' : line[1];
+        return `${first} ${line[2]}`.replace(/\s+/g, ' ').trim().replace(/^(["'])([\s\S]*)\1$/, '$2');
+      };
       out.push({ name: field('name') || name, description: field('description'), kind: 'skill', where: `.claude/skills/${name}/SKILL.md` });
     }
   try {

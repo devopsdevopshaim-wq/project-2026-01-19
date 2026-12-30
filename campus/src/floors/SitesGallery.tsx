@@ -49,7 +49,7 @@ function Card({ s, shot, shotUrl }: { s: RealSite; shot?: Shot; shotUrl?: string
   const { features, tech } = useMemo(() => details(s), [s]);
   const embed = !!s.url && canEmbed(s.url);
   return (
-    <article className="flex flex-col rounded-2xl border bg-white/[0.03] p-4" style={{ borderColor: s.color + '55' }}>
+    <article className="flex min-w-0 flex-col rounded-2xl border bg-white/[0.03] p-4" style={{ borderColor: s.color + '55' }}>
       <div className="flex items-start gap-2">
         <span className="mt-1 h-8 w-1.5 shrink-0 rounded-full" style={{ background: s.color }} />
         <div className="min-w-0 flex-1">
@@ -111,7 +111,7 @@ function Card({ s, shot, shotUrl }: { s: RealSite; shot?: Shot; shotUrl?: string
           ))}
         </div>
       )}
-      <p className="mt-2 truncate text-[11px] text-slate-500" dir="ltr">
+      <p className="mt-2 truncate text-xs text-slate-400" dir="ltr">
         {s.url ? hostOf(s.url) : 'אין עדיין כתובת'}
       </p>
       <div className="mt-auto flex gap-2 pt-3">
@@ -119,17 +119,17 @@ function Card({ s, shot, shotUrl }: { s: RealSite; shot?: Shot; shotUrl?: string
           href={s.url || undefined}
           target="_blank"
           rel="noreferrer"
-          className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-950', !s.url && 'pointer-events-none opacity-40')}
+          className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 min-h-10 text-sm font-bold text-slate-950', !s.url && 'pointer-events-none opacity-40')}
           style={{ background: s.color }}
         >
           <ExternalLink className="size-4" /> פתח
         </a>
         {embed && (
-          <button onClick={() => setLive(!live)} className="rounded-lg border border-white/15 px-2.5 py-1.5 text-sm hover:bg-white/10" aria-pressed={live} title={live ? 'הסתר תצוגה חיה' : 'תצוגה חיה'}>
+          <button onClick={() => setLive(!live)} className="grid size-10 cursor-pointer place-items-center rounded-lg border border-white/15 hover:bg-white/10" aria-pressed={live} aria-label={`תצוגה חיה של ${s.name}`} title={live ? 'הסתר תצוגה חיה' : 'תצוגה חיה'}>
             {live ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         )}
-        <a href={asset(`/real/?site=${encodeURIComponent(s.key)}`)} target="_top" className="rounded-lg border border-white/15 px-2.5 py-1.5 text-sm hover:bg-white/10" title="הראה במפה">
+        <a href={asset(`/real/?site=${encodeURIComponent(s.key)}`)} target="_top" className="grid size-10 place-items-center rounded-lg border border-white/15 hover:bg-white/10" aria-label={`${s.name} במפה`} title="הראה במפה">
           <MapPin className="size-4" />
         </a>
       </div>
@@ -162,11 +162,11 @@ export default function SitesGallery() {
       color="#60a5fa"
       actions={
         <>
-          <a href={asset('/villas/')} className="flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3 py-1.5 text-sm font-bold text-slate-950 hover:bg-emerald-300">
-            <House className="size-4" /> שכונת הווילות
+          <a href={asset('/villas/')} aria-label="שכונת הווילות" title="שכונת הווילות" className="flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-400 px-3 text-sm font-bold text-slate-950 hover:bg-emerald-300 max-sm:px-0">
+            <House className="size-4" /> <span className="max-sm:hidden">שכונת הווילות</span>
           </a>
-          <a href={asset('/hall/')} className="flex items-center gap-1.5 rounded-lg bg-sky-400 px-3 py-1.5 text-sm font-bold text-slate-950 hover:bg-sky-300">
-            <Box className="size-4" /> אולם בתלת ממד
+          <a href={asset('/hall/')} aria-label="אולם בתלת ממד" title="אולם בתלת ממד" className="flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-sky-400 px-3 text-sm font-bold text-slate-950 hover:bg-sky-300 max-sm:px-0">
+            <Box className="size-4" /> <span className="max-sm:hidden">אולם בתלת ממד</span>
           </a>
         </>
       }
@@ -182,19 +182,20 @@ export default function SitesGallery() {
             className="w-full rounded-xl border border-white/15 bg-white/5 py-2 pe-3 ps-9 outline-none focus:border-sky-400"
           />
         </div>
-        <label className="flex cursor-pointer items-center gap-1.5 text-sm text-slate-300">
+        <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm text-slate-300">
           <input type="checkbox" checked={onlyUp} onChange={(e) => setOnlyUp(e.target.checked)} className="accent-emerald-400" /> רק פעילים
         </label>
       </div>
-      <div className="mb-5 flex flex-wrap gap-1.5">
-        <button onClick={() => setGroup(null)} className={cn('rounded-full border px-3 py-1 text-xs', !group ? 'border-white bg-white text-slate-900' : 'border-white/15 hover:bg-white/10')}>
+      <div className="mb-5 flex gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-1 sm:flex-wrap" style={{ scrollbarWidth: 'none' }}>
+        <button onClick={() => setGroup(null)} aria-pressed={!group} className={cn('min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-3.5 text-[13px]', !group ? 'border-white bg-white text-slate-900' : 'border-white/15 hover:bg-white/10')}>
           הכל ({SITES.length})
         </button>
         {groups.map((g) => (
           <button
             key={g.id}
             onClick={() => setGroup(group === g.id ? null : g.id)}
-            className={cn('rounded-full border px-3 py-1 text-xs', group === g.id ? 'text-slate-900' : 'hover:bg-white/10')}
+            aria-pressed={group === g.id}
+            className={cn('min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-3.5 text-[13px]', group === g.id ? 'text-slate-900' : 'hover:bg-white/10')}
             style={{ borderColor: g.color, background: group === g.id ? g.color : undefined }}
           >
             {g.name} ({SITES.filter((s) => s.groupId === g.id).length})
@@ -202,7 +203,7 @@ export default function SitesGallery() {
         ))}
       </div>
       {shown.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((s) => (
             <Card key={s.key} s={s} shot={shots?.shots[s.key]} shotUrl={shots?.shots[s.key] ? `${shots.base}${shots.shots[s.key].file}?v=${shots.v}` : undefined} />
           ))}

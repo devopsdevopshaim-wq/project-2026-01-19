@@ -82,7 +82,7 @@ function SettingsBox({ onClose }: { onClose: () => void }) {
 }
 
 /** examples: the suggestion chips (the map page offers questions about the sites). */
-export default function JarvisPanel({ examples = EXAMPLES, atTop = false }: { examples?: string[]; /** on a phone: under the header, where cards along the bottom don't meet it */ atTop?: boolean }) {
+export default function JarvisPanel({ examples = EXAMPLES, atTop = false, inDock = false }: { examples?: string[]; /** the page has its own Jarvis button in the dock: phones need no second one over the cards */ inDock?: boolean; /** on a phone: under the header, where cards along the bottom don't meet it */ atTop?: boolean }) {
   const { open, mood, partial, log, muted } = useJarvis();
   const [text, setText] = useState('');
   const [settings, setSettings] = useState(false);
@@ -132,7 +132,7 @@ export default function JarvisPanel({ examples = EXAMPLES, atTop = false }: { ex
         whileTap={{ scale: 0.95 }}
         onClick={() => useJarvis.getState().setOpen(true)}
         aria-label="פתח את ג׳רוויס"
-        className={`pointer-events-auto fixed ${atTop ? 'top-48' : 'bottom-[84px]'} left-3 z-30 flex items-center gap-2 rounded-full border border-sky-300/60 bg-slate-950/85 py-2 pe-4 ps-2 text-sm font-extrabold text-sky-100 shadow-[0_0_28px_-4px_#38bdf8] backdrop-blur cursor-pointer md:bottom-auto md:left-4 md:top-20`}
+        className={`pointer-events-auto fixed ${atTop ? 'top-48' : 'bottom-[84px]'} left-3 z-30 flex items-center gap-2 rounded-full border border-sky-300/60 bg-slate-950/85 py-2 pe-4 ps-2 text-sm font-extrabold text-sky-100 shadow-[0_0_28px_-4px_#38bdf8] backdrop-blur cursor-pointer md:bottom-auto md:left-4 md:top-20 ${inDock ? 'max-md:hidden' : ''}`}
       >
         <span className="relative grid size-9 place-items-center rounded-full bg-sky-400/25">
           <span className="absolute inset-0 animate-ping rounded-full bg-sky-400/30" aria-hidden />

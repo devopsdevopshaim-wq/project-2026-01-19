@@ -15,6 +15,22 @@ import { concreteSet, hedgeSet } from './textures';
 /* ───────────────────────────── wind ───────────────────────────── */
 
 /**
+ * Cut-out leaves thin out with distance: smaller mipmaps average the leaf with the empty space around it, so
+ * most pixels fall under alphaTest and far trees look bare. Raising alpha with the mip level keeps the crown full.
+ */
+const KEEP_COVERAGE = `
+#if defined(USE_MAP) && defined(USE_ALPHATEST)
+  {
+    vec2 leafTexel = vMapUv * vec2(textureSize(map, 0));
+    vec2 leafDx = dFdx(leafTexel);
+    vec2 leafDy = dFdy(leafTexel);
+    float leafMip = max(0.0, 0.5 * log2(max(dot(leafDx, leafDx), dot(leafDy, leafDy)) + 1e-6));
+    diffuseColor.a *= 1.0 + leafMip * 0.25;
+  }
+#endif
+`;
+
+/**
  * Adds wind sway to any lit or depth material. Displacement grows with height²,
  * so trunks stay planted while canopies and flower heads move; each instance gets
  * its own phase from its world position. `flutter` adds small high-frequency leaf motion.
@@ -22,6 +38,7 @@ import { concreteSet, hedgeSet } from './textures';
 export function applyWind(mat: THREE.Material, strength: number, flutter = 0) {
   // depth materials (shadows) have no normals: they get the sway but not the flutter
   const hasNormals = !(mat as THREE.MeshDepthMaterial).isMeshDepthMaterial;
+  const cutout = mat.alphaTest > 0;
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = TIME;
     shader.uniforms.uWind = { value: strength };
@@ -44,8 +61,9 @@ export function applyWind(mat: THREE.Material, strength: number, flutter = 0) {
         transformed.z += sway * 0.55;
         ${hasNormals ? 'transformed += objectNormal * sin(uTime * 7.0 + position.x * 37.0 + position.z * 29.0 + wPhase) * uFlutter * wH;' : ''}`,
       );
+    if (cutout) shader.fragmentShader = shader.fragmentShader.replace('#include <alphatest_fragment>', KEEP_COVERAGE + '#include <alphatest_fragment>');
   };
-  mat.customProgramCacheKey = () => `wind-${strength}-${flutter}-${hasNormals}`;
+  mat.customProgramCacheKey = () => `wind-${strength}-${flutter}-${hasNormals}-${cutout}`;
   return mat;
 }
 
