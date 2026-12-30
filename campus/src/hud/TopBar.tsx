@@ -68,8 +68,9 @@ export default function TopBar() {
         )}
         {b && cell && (
           <>
-            <ChevronLeft className="size-4 shrink-0 text-slate-500" aria-hidden />
-            <Crumb label={cell.room.name} active onClick={() => {}} />
+            <ChevronLeft className="size-4 shrink-0 text-slate-500 max-sm:hidden" aria-hidden />
+            {/* phones: the panel below names the room, the bar keeps the way back to the building */}
+            <Crumb label={cell.room.name} active onClick={() => {}} className="max-sm:hidden" />
           </>
         )}
       </nav>
@@ -233,6 +234,8 @@ const WEATHER = {
 
 /** Weather & time: live (the viewer's real conditions) or a manual choice. */
 function Conditions() {
+  // phones: inside a building the bar gives this place to the building's name
+  const inBuilding = useCampus((st) => !!st.buildingId);
   const live = useCampus((s) => s.live);
   const info = useCampus((s) => s.liveInfo);
   const err = useCampus((s) => s.liveError);
@@ -262,7 +265,7 @@ function Conditions() {
     </button>
   );
   return (
-    <div ref={box} className="relative">
+    <div ref={box} className={cn('relative', inBuilding && 'max-sm:hidden')}>
       <Tip label={live ? 'מזג האוויר והשעה כמו אצלך עכשיו. לחץ לבחירה ידנית' : 'מצב ידני. לחץ כדי לחזור למזג האוויר האמיתי'} side="bottom">
         <Button variant="outline" className="glass gap-1.5 px-3" onClick={() => setOpen((v) => !v)} aria-label="מזג אוויר ושעה" aria-expanded={open}>
           <Icon className={time === 'night' ? 'text-indigo-300' : W.cls} />

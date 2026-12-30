@@ -128,7 +128,7 @@ export default function CampusApp() {
         <HealthBoard />
         <DigestPanel />
         <MailPanel />
-        <JarvisPanel />
+        <JarvisPanel inDock={!walking} />
       </main>
     </TooltipProvider>
   );
