@@ -508,29 +508,29 @@ export default function Village() {
       <header className="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start gap-2 p-3">
         <div className="panel pointer-events-auto rounded-xl border border-white/10 bg-slate-950/85 px-3 py-2 backdrop-blur">
           <h1 className="text-lg font-extrabold">שכונת האתרים</h1>
-          <p className="text-sm text-slate-300">{NV} וילות, וילה לכל אתר · לחץ על בית, או בחר מהרשימה</p>
+          <p className="text-sm text-slate-300 md:max-xl:hidden">{NV} וילות, וילה לכל אתר · לחץ על בית, או בחר מהרשימה</p>
         </div>
         <span className="flex-1" />
         <div className="pointer-events-auto relative flex flex-wrap justify-end gap-2 text-sm">
           <button onClick={() => setListOpen((o) => !o)} aria-expanded={listOpen} aria-controls="village-list" className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
-            <List className="size-4" aria-hidden /> <span className="hidden lg:inline">רשימה</span>
-            <span className="sr-only lg:hidden">רשימת האתרים</span>
+            <List className="size-4" aria-hidden /> <span className="hidden xl:inline">רשימה</span>
+            <span className="sr-only xl:hidden">רשימת האתרים</span>
           </button>
           <button onClick={() => visitShow()} className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-amber-300/50 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
-            <House className="size-4 text-amber-300" aria-hidden /> <span className="hidden lg:inline">וילה לדוגמה</span>
-            <span className="sr-only lg:hidden">לווילה לדוגמה</span>
+            <House className="size-4 text-amber-300" aria-hidden /> <span className="hidden xl:inline">וילה לדוגמה</span>
+            <span className="sr-only xl:hidden">לווילה לדוגמה</span>
           </button>
           <button onClick={visitPool} className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-cyan-300/50 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
-            <Waves className="size-4 text-cyan-300" aria-hidden /> <span className="hidden lg:inline">בריכה</span>
-            <span className="sr-only lg:hidden">לבריכת השכונה</span>
+            <Waves className="size-4 text-cyan-300" aria-hidden /> <span className="hidden xl:inline">בריכה</span>
+            <span className="sr-only xl:hidden">לבריכת השכונה</span>
           </button>
           <button onClick={() => setPrefs({ night: !night })} className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
-            {night ? <Sun className="size-4 text-amber-300" aria-hidden /> : <Moon className="size-4 text-indigo-300" aria-hidden />} <span className="hidden lg:inline">{night ? 'יום' : 'לילה'}</span>
-            <span className="sr-only lg:hidden">{night ? 'מעבר ליום' : 'מעבר ללילה'}</span>
+            {night ? <Sun className="size-4 text-amber-300" aria-hidden /> : <Moon className="size-4 text-indigo-300" aria-hidden />} <span className="hidden xl:inline">{night ? 'יום' : 'לילה'}</span>
+            <span className="sr-only xl:hidden">{night ? 'מעבר ליום' : 'מעבר ללילה'}</span>
           </button>
           <button onClick={() => setPlain(true)} className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
-            <LayoutGrid className="size-4" aria-hidden /> <span className="hidden lg:inline">תצוגה פשוטה</span>
-            <span className="sr-only lg:hidden">תצוגה פשוטה ללא תלת ממד</span>
+            <LayoutGrid className="size-4" aria-hidden /> <span className="hidden xl:inline">תצוגה פשוטה</span>
+            <span className="sr-only xl:hidden">תצוגה פשוטה ללא תלת ממד</span>
           </button>
           <button onClick={() => setMenu((m) => !m)} aria-expanded={menu} className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-sky-300/50 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
             <Accessibility className="size-4 text-sky-300" aria-hidden /> נגישות
@@ -539,8 +539,8 @@ export default function Village() {
             <Maximize2 className="size-4" aria-hidden /> אולם
           </a>
           <a href={asset('/')} target="_top" className="panel flex min-h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-slate-950/85 px-3 py-2 hover:bg-white/10">
-            <ArrowRight className="size-4" aria-hidden /> <span className="hidden lg:inline">לקמפוס</span>
-            <span className="sr-only lg:hidden">חזרה לקמפוס</span>
+            <ArrowRight className="size-4" aria-hidden /> <span className="hidden xl:inline">לקמפוס</span>
+            <span className="sr-only xl:hidden">חזרה לקמפוס</span>
           </a>
           {menu && <PrefsMenu onClose={() => setMenu(false)} />}
         </div>

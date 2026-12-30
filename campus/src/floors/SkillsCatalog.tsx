@@ -30,6 +30,17 @@ const HE: Record<string, string> = {
   'speckit-checklist': 'Spec Kit: רשימת בדיקה מותאמת לפיצ׳ר.',
   'speckit-constitution': 'Spec Kit: עקרונות הפרויקט שכל שלב מכבד.',
   'speckit-converge': 'Spec Kit: משווה את הקוד למפרט ומוסיף משימות למה שחסר.',
+  'architectural-concept-design': 'הופך תיאור של בית לחבילת תכנון ראשונית: תוכניות קומה, חזיתות וחתך (DXF, PDF, PNG), מודל תלת־ממד מרוהט וטבלת שטחים.',
+  'banner-design': 'עיצוב באנרים לרשתות חברתיות, למודעות, לאתרים ולדפוס.',
+  brand: 'זהות מותג: טון דיבור, מראה, מסרים ושמירה על אחידות.',
+  design: 'עיצוב כולל: זהות מותג, לוגו וחומרים שיווקיים.',
+  'design-system': 'בניית מערכת עיצוב: משתני צבע, ריווח וטיפוגרפיה ומפרטי רכיבים.',
+  'design-taste-frontend': 'כללי טעם לעיצוב אתרים, כדי שלא ייראו כמו תבנית גנרית של AI.',
+  'frontend-design': 'הנחיות לעיצוב ממשק עם אופי ברור ומכוון.',
+  impeccable: 'עיצוב, ביקורת וליטוש של ממשקים: פריסה, טיפוגרפיה, נגישות והתאמה לנייד.',
+  slides: 'בניית מצגות HTML.',
+  'ui-styling': 'עיצוב ממשקים יפים ונגישים.',
+  'ui-ux-pro-max': 'מאגר ידע לעיצוב ממשק וחוויית משתמש, לאתרים ולמובייל.',
   rtk: 'מקצר את הפלט של פקודות טרמינל לפני ש־Claude קורא אותו: אותו מידע, הרבה פחות טוקנים.',
   ponytail: 'תוסף ל־Claude Code שמותקן לכל הפרויקט דרך settings.json.',
 };
@@ -132,9 +143,11 @@ export default function SkillsCatalog({ installed }: { installed: InstalledSkill
                 <h3 className="font-mono font-bold" dir="ltr">
                   {s.kind === 'skill' ? `/${s.name}` : s.name}
                 </h3>
-                <span className="ms-auto rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] text-emerald-300">{s.kind === 'skill' ? 'סקיל' : s.kind === 'plugin' ? 'תוסף' : 'כלי'} · מותקן</span>
+                <span className="ms-auto shrink-0 whitespace-nowrap rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] text-emerald-300">{s.kind === 'skill' ? 'סקיל' : s.kind === 'plugin' ? 'תוסף' : 'כלי'} · מותקן</span>
               </div>
-              <p className="mt-2 text-sm text-slate-200">{HE[s.name] ?? s.description}</p>
+              <p dir="auto" className="mt-2 line-clamp-4 text-sm text-slate-200" title={HE[s.name] ? undefined : s.description}>
+                {HE[s.name] ?? s.description}
+              </p>
               {HE[s.name] && s.description && (
                 <p className="mt-1 line-clamp-2 text-xs text-slate-500" dir="ltr">
                   {s.description}

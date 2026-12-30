@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Activity, Bell, Mail, Building2, Check, ChevronLeft, Cloud, CloudRain, Gauge, House, MapPin, Moon, Radio, Search, Snowflake, Sun, SunMedium } from 'lucide-react';
+import { Activity, Bell, Mail, Building2, Check, ChevronLeft, Cloud, Ellipsis, LayoutGrid, CloudRain, Gauge, House, MapPin, Moon, Radio, Search, Snowflake, Sun, SunMedium } from 'lucide-react';
 import { floors } from '@/data/floors';
 import { districts } from '@/data/districts';
 import { motion } from 'framer-motion';
@@ -59,7 +59,7 @@ export default function TopBar() {
             <House className="size-4.5" />
           </button>
         </Tip>
-        <Crumb label="המתחם הראשי" active={!b} onClick={goCampus} className={b ? 'max-sm:hidden' : undefined} />
+        <Crumb label="המתחם הראשי" active={!b} onClick={goCampus} className="max-sm:hidden" />
         {b && (
           <>
             <ChevronLeft className="size-4 shrink-0 text-slate-500 max-sm:hidden" aria-hidden />
@@ -100,22 +100,22 @@ export default function TopBar() {
         </Tip>
         <HealthButton />
         <Tip label="תיבת הדואר: כל התיקיות, ההודעות והאחסון" side="bottom">
-          <Button variant="outline" size="icon" className="glass lg:hidden" onClick={() => useMailbox.getState().setOpen(true)} aria-label="תיבת הדואר">
+          <Button variant="outline" size="icon" className="glass max-sm:hidden lg:hidden" onClick={() => useMailbox.getState().setOpen(true)} aria-label="תיבת הדואר">
             <Mail className="text-sky-300" />
           </Button>
         </Tip>
         <DigestBell />
         <Compass />
         <Tip label="שכונת הווילות: וילה לכל אתר, עם חדרים ותמונות מהאתר ואנשים שנכנסים ויוצאים" side="bottom">
-          <a href={asset('/villas/')} className="glass inline-flex h-9 items-center gap-1.5 rounded-md border border-emerald-300/40 px-2.5 text-xs font-bold text-white" aria-label="שכונת הווילות">
+          <a href={asset('/villas/')} className="glass inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md border border-emerald-300/40 max-sm:hidden px-2.5 text-xs font-bold text-white" aria-label="שכונת הווילות">
             <House className="size-4 text-emerald-300" />
-            <span className="hidden sm:inline">שכונת הווילות</span>
+            <span className="max-xl:hidden">שכונת הווילות</span>
           </a>
         </Tip>
         <Tip label="בניינים אמיתיים: עמק הסיליקון בתלת-ממד מ-OpenStreetMap, חינם, עם האתרים שלך" side="bottom">
-          <a href={asset('/real/')} className="glass inline-flex h-9 items-center gap-1.5 rounded-md border border-white/10 px-2.5 text-xs font-bold text-white" aria-label="בניינים אמיתיים">
+          <a href={asset('/real/')} className="glass inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md border border-white/10 max-sm:hidden px-2.5 text-xs font-bold text-white" aria-label="בניינים אמיתיים">
             <Building2 className="size-4 text-sky-300" />
-            <span className="hidden sm:inline">בניינים אמיתיים</span>
+            <span className="max-xl:hidden">בניינים אמיתיים</span>
           </a>
         </Tip>
         <Conditions />
@@ -123,15 +123,74 @@ export default function TopBar() {
           <Button
             variant="outline"
             size="icon"
-            className={cn('glass', quality === 'high' && 'text-sky-300')}
+            className={cn('glass max-sm:hidden', quality === 'high' && 'text-sky-300')}
             onClick={() => setQuality(quality === 'high' ? 'low' : 'high')}
             aria-label="איכות גרפיקה"
           >
             <Gauge />
           </Button>
         </Tip>
+        <MoreMenu />
       </div>
     </motion.header>
+  );
+}
+
+/** Phones: everything that does not fit in the bar, by name, in one menu. */
+function MoreMenu() {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const quality = useCampus((s) => s.quality);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    // capture + stop: Esc closes the menu only, it does not also step the campus one level up
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setOpen(false);
+      box.current?.querySelector('button')?.focus();
+    };
+    window.addEventListener('pointerdown', close);
+    window.addEventListener('keydown', esc, true);
+    return () => {
+      window.removeEventListener('pointerdown', close);
+      window.removeEventListener('keydown', esc, true);
+    };
+  }, [open]);
+  const row = 'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-start text-sm hover:bg-white/8 [&_svg]:size-4.5 [&_svg]:shrink-0';
+  const run = (fn: () => void) => () => {
+    fn();
+    setOpen(false);
+  };
+  return (
+    <div ref={box} className="relative sm:hidden">
+      <Button variant="outline" size="icon" className="glass" onClick={() => setOpen((v) => !v)} aria-label="עוד" aria-expanded={open}>
+        <Ellipsis />
+      </Button>
+      {open && (
+        <div className="absolute end-0 top-12 z-40 w-60 rounded-2xl border border-white/15 bg-slate-950/95 p-2 shadow-2xl">
+          <a href={asset('/gallery/')} className={row}>
+            <LayoutGrid className="text-violet-300" /> גלריית האתרים
+          </a>
+          <a href={asset('/villas/')} className={row}>
+            <House className="text-emerald-300" /> שכונת הווילות
+          </a>
+          <a href={asset('/real/')} className={row}>
+            <Building2 className="text-sky-300" /> בניינים אמיתיים
+          </a>
+          <button className={row} onClick={run(() => useMailbox.getState().setOpen(true))}>
+            <Mail className="text-sky-300" /> תיבת הדואר
+          </button>
+          <button className={row} onClick={run(() => useDigest.getState().setOpen(true))}>
+            <Bell className="text-emerald-300" /> הדו״ח היומי
+          </button>
+          <button className={row} onClick={run(() => useCampus.getState().setQuality(quality === 'high' ? 'low' : 'high'))}>
+            <Gauge className={quality === 'high' ? 'text-sky-300' : undefined} /> {quality === 'high' ? 'מעבר למצב חסכוני' : 'מעבר לאיכות גבוהה'}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -275,7 +334,7 @@ function DigestBell() {
   const waiting = status === 'locked' || status === 'wrong' || status === 'badkey' || status === 'none';
   return (
     <Tip label={status === 'ready' ? (urgent ? `${urgent} התראות דחופות בדו״ח היומי` : 'הדו״ח היומי: הכל רגוע') : 'הדו״ח היומי (הודעת מערכת בגינה)'} side="bottom">
-      <Button variant="outline" size="icon" className="glass relative lg:hidden" onClick={() => useDigest.getState().setOpen(true)} aria-label="הדו״ח היומי">
+      <Button variant="outline" size="icon" className="glass relative max-sm:hidden lg:hidden" onClick={() => useDigest.getState().setOpen(true)} aria-label="הדו״ח היומי">
         <Bell className={status === 'ready' && urgent ? 'text-rose-300' : 'text-emerald-300'} />
         {status === 'ready' && urgent > 0 && (
           <span className="absolute -top-1 -end-1 grid min-w-4.5 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">{urgent}</span>
