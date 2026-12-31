@@ -1,12 +1,13 @@
 // Who and what can join a picture. The video model creates each one inside the picture itself: same style, same light, touching the people.
 // What was learned from real clips: the guest must be large and apart from the hair, and the people keep facing the camera, or their faces change.
+// It comes up from behind and stays there: one that flies or walks in from the front ends up over a face. Asking to keep what is in the hands gave extra hands.
 const PEOPLE = 'while the people stay in front, fully seen and never covered, keep facing the camera with the same faces and smile warmly, their arms still';
 const HOW = {
   hug: (a) => `one big friendly ${a} rises up right behind them, its head in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it stays there, lays its two front paws gently on their shoulders, looks at the camera and blinks happily`,
   head: (a) => `one big friendly ${a} rises up right behind them, its head in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it stays behind them, looks at the camera, blinks and moves its ears`,
   side: (a) => `one friendly ${a} walks in from the side, large and fully in view, stops right beside them, leans against them and looks up at the camera`,
-  climb: (a) => `one cute ${a} climbs up onto a shoulder, sits there large and clear, holds on and looks around curiously, then at the camera`,
-  land: (a) => `one ${a} flies in from the side, lands on a shoulder in the open space beside a head, folds its wings at once and sits there still, seen from head to tail, then turns its head to the camera`,
+  climb: (a) => `one cute little ${a} pops up from behind a shoulder in the open space beside a head, small enough to sit on the shoulder, climbs onto the shoulder and stays there, its whole face seen, it looks around curiously, then at the camera`,
+  land: (a) => `one ${a} comes up from behind a shoulder in the open space beside a head, small enough to sit on the shoulder, stands on the shoulder with folded wings and stays there, its whole head seen, it turns its head and blinks`,
   sea: (a) => `one big friendly ${a} leaps up beside them out of a splash of sparkling water, large and fully in view, and dives back, drops of water shine in the light`,
   tame: (a) => `one big friendly ${a} comes in slowly beside them, large and fully in view, and looks at the camera, calm and playful`,
 };
@@ -71,5 +72,5 @@ export const GIMMICKS = {
 };
 export const JOIN = Object.assign({}, ...Object.values(GUESTS), ...Object.values(GIMMICKS));
 /** The same directions for a picture of one person: the guest takes the side of the head that has room. side: 'left' or 'right' of the picture. */
-export const forOne = (t, side = 'left') => t.replaceAll('in the open space above and between their heads', `in the open space on the ${side} side of the picture, beside the head of the person`).replaceAll('high between their heads', `high on the ${side} side of the picture, beside the head of the person`).replaceAll('on a shoulder in the open space beside a head', `on the shoulder on the ${side} side of the picture`)
+export const forOne = (t, side = 'left') => t.replaceAll('in the open space above and between their heads', `in the open space on the ${side} side of the picture, beside the head of the person`).replaceAll('high between their heads', `high on the ${side} side of the picture, beside the head of the person`).replaceAll('behind a shoulder in the open space beside a head', `behind the shoulder on the ${side} side of the picture, in the open space beside the head`)
   .replaceAll('the people stay in front, fully seen and never covered, keep facing the camera with the same faces and smile warmly, their arms still', 'the person stays in front, fully seen and never covered, keeps facing the camera with the same face and smiles warmly, both arms still').replaceAll('gently on their shoulders', 'gently on the shoulders of the person').replaceAll('behind them', 'behind the person').replaceAll('beside them', 'beside the person');
