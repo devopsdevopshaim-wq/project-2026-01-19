@@ -46,16 +46,19 @@ progress{width:100%;accent-color:var(--accent)}
   <span id="job" role="status"></span><button id="cancel" hidden>בטל</button>
 </header>
 <main>
-  <section id="setup" aria-labelledby="t-setup"><h2 id="t-setup">הכנה</h2><div id="packs"></div>
+  <section id="setup" aria-labelledby="t-setup"><h2 id="t-setup">הכנה</h2><div id="packs"></div><div id="tools"></div><p class="dim">ההנפשה במנוע Wan2GP נעשית בעזרת WanGP מאת DeepBeepMeep, תוכנה נפרדת שמותקנת במחשב שלך.</p>
     <details><summary>הגדרות חיבור</summary><div class="two" style="margin-top:10px">
       <label class="f">כתובת ComfyUI (ריק = זיהוי אוטומטי)<input type="text" id="comfy_url" dir="ltr" placeholder="http://127.0.0.1:8188"></label>
-      <label class="f">תיקיית models (ריק = זיהוי אוטומטי)<input type="text" id="models_dir" dir="ltr"></label></div></details>
+      <label class="f">תיקיית models (ריק = זיהוי אוטומטי)<input type="text" id="models_dir" dir="ltr"></label>
+      <label class="f">תיקיית Wan2GP (ריק = זיהוי אוטומטי)<input type="text" id="wan_dir" dir="ltr" placeholder="C:\Users\user\Wan2GP"></label></div></details>
   </section>
   <section><div class="row">
     <label class="file main">הוסף תמונות<input type="file" id="photos" accept="image/*" multiple></label>
     <button id="new">סצנה מתיאור כתוב</button><span class="grow"></span>
     <label class="f">צורת הסרט<select id="format"><option value="wide">לרוחב 16:9</option><option value="tall">לאורך 9:16</option></select></label>
-    <label class="f">איכות ההנפשה<select id="engine"></select></label></div>
+    <label class="f">מנוע ההנפשה<select id="engine"></select></label>
+    <button id="all" class="main">הכן הכול והרכב סרט</button></div>
+    <label class="row" id="rtxrow" style="margin-top:10px"><input type="checkbox" id="rtx">גימור NVIDIA RTX: חידוד והגדלה ל־1080p, ותנועה חלקה יותר</label>
     <p class="dim" style="margin:10px 0 0">תמונה הופכת לאיור, והאיור מונפש. סגנון קולנוע ריאליסטי זמין לדמויות בדיוניות, בסצנה מתיאור כתוב.</p>
   </section>
   <div id="scenes" style="display:grid;gap:24px"></div>
@@ -90,7 +93,7 @@ function card(id){
   c.title=el('h2');c.err=el('p',{className:'bad',role:'alert'});c.get=el('button',{className:'main',hidden:true,onclick:()=>post('/api/download',{pack:c.need})});
   c.photo=el('div',{className:'pic'});c.image=el('div',{className:'pic'});c.clip=el('div',{className:'pic'});
   c.desc=el('textarea',{onchange:e=>u('desc',e.target.value)});c.motion_text=el('textarea',{placeholder:'לא חובה, עדיף באנגלית. מחליף את התנועה שנבחרה',onchange:e=>u('motion_text',e.target.value)});
-  c.draw=el('button',{className:'main',onclick:()=>post('/api/illustrate',{id})});c.go=el('button',{className:'main',onclick:()=>post('/api/animate',{id})});
+  c.draw=el('button',{className:'main',onclick:()=>post('/api/illustrate',{id})});c.go=el('button',{onclick:()=>post('/api/animate',{id})});c.pro=el('button',{className:'main',onclick:()=>post('/api/pro',{id})});
   c.desclabel=el('span');
   c.root=el('article',{},el('div',{className:'row',style:'margin-bottom:12px'},c.title,el('span',{className:'grow'}),
       el('button',{textContent:'הקדם',onclick:()=>post('/api/scene/move',{id,by:-1})}),el('button',{textContent:'אחר',onclick:()=>post('/api/scene/move',{id,by:1})}),
@@ -99,12 +102,12 @@ function card(id){
       el('div',{className:'stage'},c.photo,field(c.desclabel,c.desc)),
       el('div',{className:'stage'},c.image,field('סגנון',sel('style')),c.draw),
       el('div',{className:'stage'},c.clip,el('div',{className:'two'},field('תנועה',sel('motion')),field('מצלמה',sel('camera'))),
-        field('אורך',sel('seconds')),field('תנועה חופשית',c.motion_text),c.go)),c.err,c.get);
+        field('אורך',sel('seconds')),field('תנועה חופשית',c.motion_text),el('div',{className:'row'},c.pro,c.go))),c.err,c.get);
   cards.set(id,c);return c}
 function render(){
   const {state,comfy,download:d,job,options:o,waiting}=S;
   $('comfy').textContent=comfy.ok?'מחובר ל־ComfyUI':comfy.error;$('comfy').className=comfy.ok?'good':'bad';
-  $('job').textContent=job.label?`${job.label}… ${Math.floor(job.seconds/60)}:${String(job.seconds%60).padStart(2,'0')}${waiting?` · ${waiting} בתור`:''}`:'';$('cancel').hidden=!job.label;
+  $('job').textContent=job.label?`${job.label}${job.detail?` (${job.detail})`:''}… ${Math.floor(job.seconds/60)}:${String(job.seconds%60).padStart(2,'0')}${waiting?` · ${waiting} בתור`:''}`:'';$('cancel').hidden=!job.label;
   const packs=[['image','איורים מתמונות ומתיאור'],['light','הנפשה רגילה'],['quality','הנפשה באיכות גבוהה (רשות)']];
   const key=JSON.stringify([comfy.ok,comfy.missing,d.active,d.file,d.error,Math.round(d.done/2e7)]);
   if($('packs').dataset.key!==key){$('packs').dataset.key=key;
@@ -113,6 +116,11 @@ function render(){
       :[el('p',{textContent:'פתח את ComfyUI במחשב הזה. החיבור יזוהה לבד.'})]),
       d.active?el('div',{},el('span',{className:'dim',textContent:`מוריד ${d.file} · ${(d.done/1e9).toFixed(1)} מתוך ${(d.total/1e9).toFixed(1)}GB`}),el('progress',{max:d.total||1,value:d.done})):'',
       d.error?el('p',{className:'bad',textContent:d.error}):'')}
+  const names={wan2gp:'Wan2GP: מנוע ההנפשה',nvidia:'NVIDIA RTX Video: גימור ל־1080p (הורדה של כ־440MB)',blender:'Blender: אנימציות תלת־ממד, לשונית 3D בעורך (כ־400MB)'},I=S.installing,tk=JSON.stringify([S.pro,I]);
+  if($('tools').dataset.key!==tk){$('tools').dataset.key=tk;$('tools').replaceChildren(...Object.entries(S.pro).map(([k,t])=>el('div',{className:'row',style:'margin-bottom:8px'},el('span',{textContent:names[k]}),
+      t.ok?el('span',{className:'good',textContent:'מוכן'}):el('button',{textContent:I.name===k?'מתקין…':'התקן',disabled:!!I.name,onclick:()=>post('/api/install',{name:k})}),
+      !t.ok&&t.text?el('span',{className:'dim',textContent:t.text}):'')),I.error?el('p',{className:'bad',textContent:I.error}):'')}
+  $('rtx').checked=state.rtx&&S.pro.nvidia.ok;$('rtx').disabled=!S.pro.nvidia.ok;$('all').disabled=!state.scenes.length||!!job.label;set($('wan_dir'),state.wan_dir);
   set($('comfy_url'),state.comfy_url);set($('models_dir'),state.models_dir);
   options($('engine'),o.engines,state.engine);set($('format'),state.format);set($('look'),state.look);
   $('scenes').className=state.format==='tall'?'tall':'';
@@ -121,12 +129,12 @@ function render(){
     if($('scenes').children[i]!==c.root)$('scenes').insertBefore(c.root,$('scenes').children[i]||null);
     c.title.textContent=`סצנה ${i+1}`;c.photo.hidden=!photo;if(photo)media(c.photo,s.photo,false,'התמונה המקורית');
     media(c.image,s.image,false,'כאן יופיע האיור');media(c.clip,s.clip,true,'כאן תופיע ההנפשה');
-    c.desc.placeholder=photo?'a man with a short grey beard; a woman with long brown hair; a toddler girl':'';c.desclabel.textContent=photo?'מי בתמונה? מומלץ, משפר את הדמיון':'תאר דמויות בדיוניות, מקום ואור. עדיף באנגלית';
+    c.desc.placeholder=photo?'a man with a short grey beard; a woman with long brown hair; a toddler girl':'';for(const x of [c.desc,c.motion_text])x.parentElement.style.display=photo?'none':'';c.desclabel.textContent=photo?'מי בתמונה? מומלץ, משפר את הדמיון':'תאר דמויות בדיוניות, מקום ואור. עדיף באנגלית';
     options(c.style,photo?o.styles:{...o.styles,...o.fiction},s.style);options(c.motion,o.motions,s.motion);options(c.camera,o.cameras,s.camera);
     options(c.seconds,{2:'2 שניות',3:'3 שניות',4:'4 שניות',5:'5 שניות'},s.seconds);set(c.desc,s.desc);set(c.motion_text,s.motion_text);
     const busy=!!s.status,word=s.status==='queued'?'בתור…':'עובד…';
     c.draw.disabled=busy;c.draw.textContent=busy?word:s.image?'צור איור חדש':'צור איור';
-    c.go.disabled=busy||!s.image;c.go.textContent=busy?word:s.clip?'הנפש מחדש':'הנפש';
+    c.pro.disabled=busy;c.pro.textContent=busy?word:'הנפשה מקצועית בלחיצה';c.go.disabled=busy||!s.image;c.go.textContent=busy?word:s.clip?'הנפש מחדש':'הנפש';
     const lack=s.need?comfy.missing[s.need]||[]:[],gb=lack.reduce((a,x)=>a+x.gb,0).toFixed(1);c.need=s.need;c.get.hidden=!lack.length;c.get.disabled=d.active;
     c.get.textContent=d.active?`מוריד… ${d.total?Math.floor(100*d.done/d.total)+'% מהקובץ הנוכחי':''}`:`הורד את המודלים (${gb}GB) והמשך לבד`;
     c.err.textContent=lack.length?'חסרים המודלים לשלב הזה. זו הורדה חד־פעמית, ובסיומה העבודה תתחיל לבד.':s.need?'':s.error});
@@ -137,7 +145,8 @@ async function refresh(){try{S=await(await fetch('/api/state')).json();render()}
 $('photos').onchange=async e=>{for(const f of [...e.target.files]){try{await post('/api/photo',await toJpeg(f))}catch{toast(`לא ניתן לקרוא את ${f.name}. נסה JPG או PNG.`)}}e.target.value=''};
 $('music').onchange=e=>{const f=e.target.files[0];if(f)post('/api/music',f,{'X-Name':encodeURIComponent(f.name)});e.target.value=''};
 $('new').onclick=()=>post('/api/scene/new');$('cancel').onclick=()=>post('/api/cancel');$('build').onclick=()=>post('/api/movie');$('nomusic').onclick=()=>post('/api/settings',{music:''});
-for(const k of ['format','engine','look','comfy_url','models_dir'])$(k).onchange=e=>post('/api/settings',{[k]:e.target.value});
+$('all').onclick=()=>post('/api/all');$('rtx').onchange=e=>post('/api/settings',{rtx:e.target.checked});
+for(const k of ['format','engine','look','comfy_url','models_dir','wan_dir'])$(k).onchange=e=>post('/api/settings',{[k]:e.target.value});
 (async function loop(){await refresh();setTimeout(loop,2000)})();
 </script>
 </body>

@@ -3,7 +3,7 @@
    c.fam until their animation is ready, so the work continues after the window is closed and opened again. */
 const FAM={files:[],run:false},FAMMAX=3;
 const FAMSTY={human:'איור אנושי, פרופורציות טבעיות','3d':'אנימציה תלת־ממדית',anime:'אנימה',watercolor:'צבעי מים',comic:'קומיקס',clay:'פלסטלינה',oil:'ציור שמן'};
-const FAMMO={smile:'חיוך ומצמוץ',wave:'נפנוף לשלום',talk:'שיחה',dance:'ריקוד',wind:'רוח ואווירה'};
+const FAMMO={alive:'חי ועדין (הכי יציב)',smile:'חיוך ומצמוץ',wave:'נפנוף לשלום',talk:'שיחה',dance:'ריקוד',wind:'רוח ואווירה'};
 $('.hcards').insertAdjacentHTML('beforeend','<button class="hc" data-h="fam" style="grid-column:1/-1"><div class="ico" style="font-size:24px">👪</div><span class="tag">חדש</span><b>סרט משפחתי</b><span>מעלים תמונות וסרטונים קצרים. מקבלים סרט: התמונות המקוריות, הדמויות המאוירות שלכם בתנועה, והסרטונים האמיתיים, עם כותרת ומוזיקה.</span></button>');
 document.body.insertAdjacentHTML('beforeend',`<style>
 #fam .card{width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto}
@@ -27,7 +27,7 @@ document.body.insertAdjacentHTML('beforeend',`<style>
 function famRows(){
   const vis=k=>FAM.files.filter(x=>x.kind===k).length;
   $('#famlist').innerHTML=FAM.files.map((x,i)=>`<div class="frow"><i${x.kind==='image'?` style="background-image:url(${x.url})"`:''}>${x.kind==='video'?'🎬':x.kind==='audio'?'🎵':''}</i><div>${
-    x.kind==='image'&&LOCAL?`<label><input type="checkbox" data-ill="${i}"${x.ill?' checked':''}>להפוך גם לדמויות מאוירות שזזות</label><input type="text" data-desc="${i}" maxlength="400" dir="auto" aria-label="מי בתמונה" placeholder="מי בתמונה? באנגלית: a man with a short beard; a woman with a bun" value="${esc(x.desc)}"${x.ill?'':' hidden'}>`
+    x.kind==='image'&&LOCAL?`<label><input type="checkbox" data-ill="${i}"${x.ill?' checked':''}>להפוך גם לדמויות מאוירות שזזות</label>`
     :`<small>${esc(x.f.name)}</small>`}</div><button data-del="${i}" aria-label="הסר">✕</button></div>`).join('');
   document.querySelectorAll('.famill').forEach(e=>{e.hidden=!LOCAL;e.style.display=LOCAL?'':'none'});
   $('#famnote').textContent=!LOCAL?'בדפדפן הסרט נבנה מהתמונות ומהסרטונים. הדמויות המאוירות זמינות בתוכנה המותקנת.'
@@ -37,7 +37,7 @@ function famRows(){
 function famAdd(list){
   for(const f of list){const t=mimeOf(f),kind=['image','video','audio'].find(k=>t.startsWith(k));if(!kind){toast('סוג קובץ לא נתמך: '+f.name);continue}
     if(kind==='audio')FAM.files=FAM.files.filter(x=>x.kind!=='audio');
-    FAM.files.push({f,kind,url:kind==='image'?URL.createObjectURL(f):'',desc:'',ill:kind==='image'&&LOCAL&&FAM.files.filter(x=>x.ill).length<FAMMAX})}
+    FAM.files.push({f,kind,url:kind==='image'?URL.createObjectURL(f):'',ill:kind==='image'&&LOCAL&&FAM.files.filter(x=>x.ill).length<FAMMAX})}
   famRows();
 }
 $('#home').addEventListener('click',e=>{if(e.target.closest('[data-h="fam"]')){e.stopPropagation();modal('#home',false);famRows();modal('#fam',true)}},true);
@@ -45,7 +45,7 @@ $('#famx').onclick=()=>modal('#fam',false);
 $('#famfile').onchange=e=>{famAdd([...e.target.files]);e.target.value=''};
 $('#famdrop').ondragover=e=>e.preventDefault();$('#famdrop').ondrop=e=>{e.preventDefault();e.stopPropagation();famAdd([...e.dataTransfer.files])};
 $('#famlist').onclick=e=>{const b=e.target.closest('[data-del]');if(b){FAM.files.splice(+b.dataset.del,1);famRows()}};
-$('#famlist').oninput=e=>{const d=e.target.dataset;if(d.desc)FAM.files[+d.desc].desc=e.target.value;
+$('#famlist').oninput=e=>{const d=e.target.dataset;
   if(d.ill){if(e.target.checked&&FAM.files.filter(x=>x.ill).length>=FAMMAX){e.target.checked=false;toast(`אפשר עד ${FAMMAX} תמונות מאוירות בסרט`);return}FAM.files[+d.ill].ill=e.target.checked;famRows()}};
 $('#famgo').onclick=()=>busy($('#famgo'),'בונה את הסרט…',famBuild);
 
@@ -64,7 +64,7 @@ async function famBuild(){
     S.clips.push(c);t+=d;return c};
   const text=(s,a,d,name)=>S.clips.push(mkClip(Object.assign({track:'t',kind:'text',start:+a.toFixed(3),dur:+d.toFixed(3),name},TEXTDEF,{text:s,font:'Frank Ruhl Libre',weight:700,size:asp==='16:9'?92:84,y:.3,anim:'rise'})));
   pics.forEach(({m},i)=>add({kind:'image',m:m.id,name:m.name,motion:i%2?'zoomout':'zoomin'},i?3:4));
-  for(const {x,m} of pics)if(x.ill&&LOCAL)add({kind:'image',m:m.id,name:'🎨 דמויות מאוירות (בהכנה)',motion:'zoomin',fam:{id:'',sty,mo,desc:x.desc.trim()}},3);
+  for(const {x,m} of pics)if(x.ill&&LOCAL)add({kind:'image',m:m.id,name:'🎨 דמויות מאוירות (בהכנה)',motion:'zoomin',fam:{id:'',sty,mo}},3);
   const tv=t;for(const {m} of vids)add({kind:'video',m:m.id,name:m.name},Math.min(m.dur,6));
   const D=t,last=S.clips.filter(c=>c.track==='v').pop();last.tout='fade';
   if(t1)text(t1,.4,Math.min(3.2,D-.5),'כותרת פתיחה');
@@ -94,7 +94,7 @@ async function famLoop(){
   while(left().length){
     const c=left()[0],f=c.fam,n=left().length;
     try{
-      if(!f.id){famBar('🎨 שולח את התמונה לסטודיו האיורים');const r=await post('/api/illus/make',JSON.stringify({img:await famPhoto(media.get(c.m)),style:f.sty,motion:f.mo,desc:f.desc,tall:S.aspect==='9:16'}),J);f.id=(await r.json()).id;save()}
+      if(!f.id){famBar('🎨 שולח את התמונה לסטודיו האיורים');const r=await post('/api/illus/make',JSON.stringify({img:await famPhoto(media.get(c.m)),style:f.sty,motion:f.mo,tall:S.aspect==='9:16'}),J);f.id=(await r.json()).id;save()}
       const r=await fetch('/api/illus/scene?id='+f.id,{cache:'no-store'});if(r.status===404)throw new Error('הסצנה נמחקה מהסטודיו');if(!r.ok)throw new Error('הסטודיו לא ענה');const s=await r.json();
       if(s.image&&s.image!==f.pic){await famSwap(c,s.image,false);f.pic=s.image;save()}
       if(s.clip){await famSwap(c,s.clip,true);delete c.fam;ok++;save();continue}

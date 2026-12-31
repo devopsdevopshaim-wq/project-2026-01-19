@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-VERSION = "2026.12.24"
+VERSION = "2026.12.31.2"
 
 SERVER = [
     ("import cutout  # noqa: E402\n", "import cutout  # noqa: E402\nimport illus  # noqa: E402\n"),
@@ -107,6 +107,7 @@ EXTRA = {
     "hyperframes.files": "hyperframes.files.txt", "install-skills.bat": "install-skills.bat.txt",
     "tools-shell.bat": "tools-shell.bat.txt", "bin/yt-dlp.bat": "yt-dlp.bat.txt",
     "studio-ai/lmovie.py": "studio-lmovie.py.txt", "studio-ai/ui.html": "studio-ui.html.txt",
+    "studio-ai/pro.py": "studio-pro.py.txt", "studio-ai/rtx.py": "studio-rtx.py.txt",
     "skill-alive/SKILL.md": "skill-alive.md.txt",
 }
 AS_IS = {"README.txt", "THIRD_PARTY_NOTICES.txt", "icon.ico", "icon.png"}
@@ -114,7 +115,7 @@ AS_IS = {"README.txt", "THIRD_PARTY_NOTICES.txt", "icon.ico", "icon.png"}
 PAGE = [
     # A framed product photo must end below the headline of the ad, also after the slow zoom.
     ("  const lift=v===1?H*L.ph*.1:", "  if(!src.cut&&!L.wide){const k=(by-H*(.62+L.mid))/ph;if(k<1){ph*=k;pw*=k}}\n  const lift=!src.cut&&!L.wide?-H*.02:v===1?H*L.ph*.1:"),
-    ("['icon.png','icon.png']];", "['icon.png','icon.png']," + ",".join(f"['{a}','{b}']" for a, b in EXTRA.items()) + "];"),
+    ("['icon.png','icon.png'],", "['icon.png','icon.png']," + ",".join(f"['{a}','{b}']" for a, b in EXTRA.items()) + ","),
     ("ייבוא מיוטיוב, אנימציות תלת-ממד ב-Blender ושמירה ישירה",
      "ייבוא מיוטיוב, אנימציות תלת-ממד ב-Blender, סטודיו שהופך תמונות לאיורים מונפשים, התקנת סקילים ל-Claude Code ושמירה ישירה"),
     ("חיוך אמיתי, מבט אחד לשני, נפנוף וצחוק דורשים מודל וידאו גנרטיבי.", "חיוך, מבט אחד לשני, נפנוף וצחוק של הדמויות המאוירות דורשים מודל וידאו גנרטיבי."),
@@ -125,7 +126,7 @@ PAGE = [
     ("  try{\n    const body={img:await aiJpeg(media.get(c.m),W,H)",
      "  try{\n    if(['scene','pspin','ppush','plight'].includes(c.aiPre)){await faceAll([pm]);if(pm.face&&!pm.face.none)c.aiPre='alive'}\n"
      "    const body={img:await aiJpeg(media.get(c.m),W,H)"),
-    ("const LMV='2026.12.22.3'", f"const LMV='{VERSION}'"),
+    ("const LMV='2026.12.31'", f"const LMV='{VERSION}'"),
     ("function localUI(){", "function localUI(){illusUI();famLoop();"),
     ("/* ---------- boot ---------- */", STUDIO_JS + (HERE / "family.js").read_text("utf-8") + "/* ---------- boot ---------- */"),
     ("starting:'⏳ מכין',", "starting:'⏳ מכין',illustrate:'🎨 הופך את האנשים לדמויות מאוירות',"),
@@ -137,7 +138,7 @@ PAGE = [
     ("'תנועה אמיתית: נשימה, מצמוץ, חיוך ומבט. רץ ברקע אחרי העריכה, דרך '", "'האנשים הופכים לדמויות מאוירות שזזות. רץ ברקע אחרי העריכה, דרך '"),
 ]
 INSTALL = [
-    ("(version 2026.12.19)", f"(version {VERSION})"),
+    ("(version 2026.12.31)", f"(version {VERSION})"),
     ("for %%K in (numpy edge-tts", "for %%K in (imageio-ffmpeg numpy edge-tts"),
     ("lm_blender.py aivid.py", "lm_blender.py illus.py skills.py install_tools.py hyperframes.files install-skills.bat tools-shell.bat aivid.py"),
     ('xcopy /e /i /y /q "mp" "C:\\Lmovie\\mp" >nul || set "CPERR=1"\n',
@@ -158,9 +159,19 @@ README = """
   "הוסף לטיימליין" מכניס את התוצאות לעורך.
 - "סרט משפחתי" במסך הפתיחה: מעלים תמונות וסרטונים קצרים. הסרט נבנה מיד, והדמויות המאוירות נכנסות אליו לבד כשהן מוכנות.
 - צריך ComfyUI פתוח. בפעם הראשונה לוחצים "הורד את המודלים והמשך לבד" (כ-10GB לאיור, ועוד כ-11.5GB להנפשה קלה).
-- מומלץ לכתוב באנגלית מי בתמונה. זה משפר מאוד את הדמיון.
+- אנשים מתמונה זזים בתנועות מרשימה קבועה. תיאור חופשי זמין לסצנות שנכתבות מאפס.
 - שינוי בהנפשת AI של העורך: אנשים מתמונה הופכים קודם לדמויות מאוירות, והאיור הוא שמונפש. נוף ומוצרים כמו קודם.
   מה שכתוב למעלה על תנועה אמיתית של אנשים מהתמונה כבר לא נכון בגרסה הזו.
+
+הנפשה מקצועית: Wan2GP, NVIDIA ו-Blender
+========================================
+- "הנפשה מקצועית בלחיצה" בסטודיו: איור, הנפשה ב-Wan2GP, וגימור NVIDIA RTX ל-1080p. "הכן הכול והרכב סרט" עושה את זה לכל הסצנות.
+- אם Wan2GP כבר מותקן במחשב, התוכנה מוצאת אותו לבד. אם לא, מדביקים את התיקייה שלו בהגדרות החיבור.
+  כדאי לסגור את החלון של Wan2GP לפני הנפשה, כדי לא לחלק את זיכרון הכרטיס.
+- גימור NVIDIA צריך כרטיס RTX ודרייבר 570.65 ומעלה. Wan2GP עם CUDA 13 צריך דרייבר 580 ומעלה.
+- Blender משמש את לשונית ה-3D של העורך: קרוסלות, כותרות ותמונות בתלת-ממד. הוא לא מנפיש דמויות.
+- ההנפשה נעשית בעזרת WanGP מאת DeepBeepMeep (github.com/deepbeepmeep/Wan2GP), תוכנה נפרדת ברישיון WanGP Community License.
+  NVIDIA RTX Video (nvidia-vfx) הוא רכיב קנייני של NVIDIA ומורד מהאתר שלה. שניהם לא כלולים בחבילה הזו.
 
 סקילים וכלים
 ============
@@ -197,14 +208,14 @@ def build(editor, output, page=None):
         shutil.copytree(HERE / "bin", app / "bin")
         shutil.copytree(HERE / ".claude" / "skills" / "alive", app / "skill-alive")
         (app / "studio-ai").mkdir()
-        for name in ("lmovie.py", "ui.html"):
+        for name in ("lmovie.py", "ui.html", "pro.py", "rtx.py"):
             shutil.copy(HERE / name, app / "studio-ai" / name)
         if page:
             (page / "app").mkdir(parents=True, exist_ok=True)
             shutil.copy(app / "index.html", page / "index.html")
             for file in app.rglob("*"):
                 name = file.relative_to(app).as_posix()
-                if file.is_file() and name.split("/")[0] not in ("fonts", "mp", "b3d"):
+                if file.is_file() and name.split("/")[0] not in ("fonts", "mp", "b3d", "vendor"):
                     shutil.copy(file, page / "app" / (name if name in AS_IS else EXTRA.get(name) or name + ".txt"))
         with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as pack:
             for file in sorted(app.rglob("*")):

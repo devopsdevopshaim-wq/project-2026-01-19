@@ -1,33 +1,33 @@
-# Graph Report - project-2026-01-19  (2026-12-24)
+# Graph Report - project-2026-01-19  (2026-12-31)
 
 ## Corpus Check
-- 855 files · ~1,668,801 words
+- 857 files · ~1,671,021 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 248 file(s) not represented in the graph (top: .glb 107, .csv 54, .ttf 54)
 
 ## Summary
-- 10068 nodes · 20937 edges · 452 communities (374 shown, 78 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 720 edges (avg confidence: 0.85)
+- 10117 nodes · 21066 edges · 439 communities (358 shown, 81 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 729 edges (avg confidence: 0.85)
 - Token cost: 167,653 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `06b3365f`
+- Built from commit: `08075fa4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - טוטו: אפליקציה ראשית
 - Tour
-- time
+- toto-data.yml
 - עיצוב: ליבת האפליקציה
 - brain.ts
 - עיצוב: עורך תמונות
 - useJarvis.ts
-- react
+- three
 - טוטו: מנוע תחזיות
 - משחק: ממשק משתמש
 - json
-- Village.tsx
+- generate_design_system
 - עיצוב: ריהוט חדרים
 - HallScene.tsx
 - Spec Kit: סקריפטים
@@ -38,21 +38,20 @@
 - live-browser.js
 - סטודיו האדריכלות: סצנת התלת־ממד
 - lib
-- icon/generate.py
-- Villas.tsx
+- pro.py
+- generate-slide.py
 - DesignSystemGenerator
 - useCampus
-- SitesGallery.tsx
+- pick.mjs
 - עמק הסיליקון: איסוף OSM
 - עיצוב: עורך פריטים
 - package.json
 - Workflow: פריסת קמפוס
 - סטודיו: AI (Gemini)
-- Neighborhood.tsx
+- Foliage.tsx
 - runWidth
 - סטודיו ועיצוב: תיעוד ותכונות
 - Workflow: בדיקת טוטו
-- fromGmail
 - ref_node_child_process
 - lmovie.py
 - VillageScene.tsx
@@ -60,7 +59,7 @@
 - People.tsx
 - Walkthrough.tsx
 - אוטומציה: נתוני קרנות
-- TestStyleTaxonomy
+- orb-sphere/effect.js
 - ג׳רוויס: הולוגרמה תלת־ממדית
 - משחק: לוגיקת משחק
 - עיצוב: תכנון חדרים
@@ -74,7 +73,7 @@
 - סטודיו: קריאת תוכנית דירה
 - חוקה ותיעוד קמפוס
 - Workflow: עדכון מפת הקוד
-- Foliage.tsx
+- World.tsx
 - Design System: ARCHI Studio
 - ref_fs
 - resumeSession
@@ -82,29 +81,28 @@
 - טוטו: תוצאות חיות
 - נתוני בורסה: איסוף
 - validate_data.py
-- format_ascii_box
+- ShadcnInstaller
 - consistency.mjs
 - Workflow: תקציר
 - reno.js
 - טוטו: כדורסל
 - ג׳רוויס: קרנות פנסיה וגמל
 - studio/js/app.js
-- skills.py
+- TestShadcnInstaller
 - קמפוס: פרסום תקציר
 - shutil
 - עיצוב: הדפסה וייצוא
 - טוטו: שמות קבוצות
 - scenes/lib.js
-- architecture.tsx
 - Workflow: שלבי נתוני טוטו
 - photos.mjs
 - connectSSE
-- three
+- rtx.py
 - el
 - תהליך איסוף הקישורים בין האתרים
-- test_design_system_preview.py
+- format_preview_html
 - דף הבית: כלי וידאו
-- Plaza.tsx
+- BM25
 - עיצוב: דירה
 - דפי HTML: משחק וטוטו
 - icons.mjs
@@ -130,16 +128,17 @@
 - effects.mjs
 - start.mjs
 - fx.js
-- OpenVilla.tsx
+- Copy
 - SkillsCatalog.tsx
 - print3d.js
+- TailwindConfigGenerator
 - slide_search_core.py
 - copy-lint.mjs
 - סקריפטים
 - object
 - mountPrint
 - photo.js
-- generate_design_system
+- design_system.py
 - Tailwind CSS Utility Reference
 - bake.mjs
 - applyEditing
@@ -163,7 +162,7 @@
 - Tailwind CSS Responsive Design
 - loop
 - Typography Specifications
-- color
+- frag
 - html-token-validator.py
 - Logo Usage Rules
 - Component Specifications
@@ -198,18 +197,17 @@
 - animate.md
 - onboard.md
 - Tailwind CSS Customization
-- _infer_chinese_lang
+- test_chinese_script_locale.py
 - sleep
 - norm
 - The Toolkit
 - Routing by Task Type
 - Product
-- liveAvatar.ts
 - fontSize
 - palette
 - .pause
 - soft-light-bars/effect.js
-- live.ts
+- prism-dispersion/effect.js
 - Extract Flow
 - Operate mode depth (and Read notes)
 - mountSvelteComponentVariant
@@ -244,7 +242,6 @@
 - Copy registers
 - Generate Report
 - audit.native.md
-- ShadcnInstaller
 - tour.js
 - sync-brand-to-tokens.cjs
 - CIP Design Reference
@@ -254,10 +251,10 @@
 - product-render/auto.js
 - mountProduct
 - withLoop
-- cip/core.py
+- spotlight-cone/effect.js
 - critique.md
 - Handle `generate`
-- new-work-world.md
+- new-work.md
 - Copywriting Formulas
 - .test_node_check_parses_generated_config
 - CatalogRefreshTest
@@ -313,11 +310,9 @@
 - god-rays/effect.js
 - ruled-grounds/effect.js
 - product-turntable/object.js
-- Android platform
 - clarify.md
 - Nielsen's 10 Heuristics
 - quieter.md
-- gradient-mesh/effect.js
 - gemini.ts
 - BM25
 - search
@@ -326,7 +321,6 @@
 - Component Tokens
 - button
 - duration
-- test_skill_script_paths.py
 - Product render (`assets/objects/product-render`)
 - _scenes/lint-glsl.mjs
 - s
@@ -335,7 +329,6 @@
 - tasteskill 2.5
 - Cognitive Load Assessment
 - Slide Strategies
-- painterly-landscape/effect.js
 - mail.ts
 - scripts/core.py
 - _normalize
@@ -344,7 +337,6 @@
 - BM25
 - BM25
 - fx-map/component.js
-- film-light-leak/effect.js
 - Objects (`assets/objects/print-*`)
 - Copy voice
 - Effects usage
@@ -352,25 +344,20 @@
 - Common Cognitive Load Violations
 - iOS platform
 - Shape
-- .test_full_configuration_typescript
-- TestChineseTypographySelection
 - .render
 - edge-glow/effect.js
-- colorize.md
 - Photo prints
 - _scenes/auto.js
 - Diagrams
 - sections-library.md
 - Sections for a kind of content
 - Photographs, rooms, services and people
-- Scan mode
 - Persona-Based Design Testing
 - Init flow
 - refsOf
 - _row_identities
 - Slides Reference
 - HTML Slide Template
-- .add_plugins
 - silk-folds/effect.js
 - print-globe/object.js
 - Copy tells
@@ -384,8 +371,6 @@
 - HTML Slide Template
 - Slides
 - TestThresholdGate
-- TestMapGuidance
-- site-links.ts
 - _print-core/auto.js
 - Scene objects (`assets/objects/<id>`, runtime in `_scenes`)
 - Backgrounds
@@ -395,7 +380,6 @@
 - TestBm25CoreBehavior
 - TestTokenizer
 - TokenCliTest
-- TestMetricMath
 - $type
 - $type
 - picture-develops/moment.js
@@ -408,14 +392,12 @@
 - applyFlags
 - browserChecks
 - TestStackFlagWithDesignSystem
-- $impeccable doctor
 - staticChecks
 - 50
 - 800
 - Performance budget
 - Closes
 - Command guidance
-- Adaptation Strategies
 - opt
 - destructive
 - foreground
@@ -431,7 +413,6 @@
 - create.md
 - { color, normalizePalette, readPalette, GLSL_LIB }
 - RtlCliTest
-- TestFixtureValidation
 
 ## God Nodes (most connected - your core abstractions)
 1. `lib()` - 148 edges
@@ -446,10 +427,10 @@
 10. `sel()` - 48 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `The frontmatter: token schema` --references--> `hsl()`  [INFERRED]
-  .agents/skills/impeccable/reference/document.md → studio/design/js/tour3d.js
 - `Color Format` --references--> `hsl()`  [INFERRED]
   .agents/skills/ui-styling/references/shadcn-theming.md → studio/design/js/tour3d.js
+- `The frontmatter: token schema` --references--> `hsl()`  [INFERRED]
+  .agents/skills/impeccable/reference/document.md → studio/design/js/tour3d.js
 - `Google Fonts runtime stylesheet (IBM Plex Sans Hebrew)` --conceptually_related_to--> `Principle III: Static and Public (no CDN, no secrets)`  [AMBIGUOUS]
   studio/design/index.html → .specify/memory/constitution.md
 - `Google Fonts runtime stylesheet (Heebo, Playfair Display)` --conceptually_related_to--> `Principle III: Static and Public (no CDN, no secrets)`  [AMBIGUOUS]
@@ -465,15 +446,15 @@
 - **Pages still loading fonts from Google Fonts CDN (vs. principle III)** — game_index_google_fonts_link, studio_design_index_google_fonts_link, studio_index_google_fonts_link, _specify_memory_constitution_static_and_public [INFERRED 0.75]
 - **Toto honest-numbers spec to implementation flow** — specs_002_toto_honest_numbers_spec_toto_honest_numbers, specs_002_toto_honest_numbers_plan_plan, specs_002_toto_honest_numbers_tasks_tasks, specs_002_toto_honest_numbers_plan_renderhome, specs_002_toto_honest_numbers_plan_setstatus, specs_002_toto_honest_numbers_plan_toto_e2e, toto_index_toto_smart_page [INFERRED 0.85]
 
-## Communities (452 total, 78 thin omitted)
+## Communities (439 total, 81 thin omitted)
 
 ### Community 0 - "טוטו: אפליקציה ראשית"
 Cohesion: 0.05
 Nodes (130): accOf(), addEntry(), analysis(), autofill(), autoSaveForm(), badge(), bestPick(), bind() (+122 more)
 
-### Community 2 - "time"
-Cohesion: 0.06
-Nodes (26): concurrency, cancel-in-progress, group, name, on, schedule, workflow_dispatch, permissions (+18 more)
+### Community 2 - "toto-data.yml"
+Cohesion: 0.18
+Nodes (10): concurrency, cancel-in-progress, group, name, on, schedule, workflow_dispatch, permissions (+2 more)
 
 ### Community 3 - "עיצוב: ליבת האפליקציה"
 Cohesion: 0.09
@@ -484,16 +465,16 @@ Cohesion: 0.12
 Nodes (38): analysisText(), esc(), FINAL, findBuilding(), findSites(), forms(), GENERIC, has() (+30 more)
 
 ### Community 5 - "עיצוב: עורך תמונות"
-Cohesion: 0.08
-Nodes (56): copy(), EZ, models, pub(), root, applyFilter(), assignSelect(), bindStage() (+48 more)
+Cohesion: 0.10
+Nodes (51): applyFilter(), assignSelect(), bindStage(), cloneDab(), closeEditor(), composite(), dab(), db() (+43 more)
 
 ### Community 6 - "useJarvis.ts"
-Cohesion: 0.14
-Nodes (21): EXAMPLES, JarvisPanel(), JarvisScene, MOOD_TEXT, SettingsBox(), Reply, Visual, Quote (+13 more)
+Cohesion: 0.16
+Nodes (17): JarvisPanel(), JarvisScene, Reply, Visual, canListen(), canSpeak(), Ctor(), hebrewVoice() (+9 more)
 
-### Community 7 - "react"
-Cohesion: 0.05
-Nodes (63): canEmbed(), PlacedBuilding, SiteStatus, Building(), BuildingInterior(), Room(), CampusEntry(), onDone() (+55 more)
+### Community 7 - "three"
+Cohesion: 0.03
+Nodes (131): @react-three/drei@^10.7.9, three@^0.187.0, SiteStatus, asset(), Antenna(), Architecture(), Arena(), Bushes() (+123 more)
 
 ### Community 8 - "טוטו: מנוע תחזיות"
 Cohesion: 0.09
@@ -504,20 +485,20 @@ Cohesion: 0.13
 Nodes (42): afterCombat(), attackDialog(), back(), bindInput(), briefing(), buildDialog(), closeModal(), deselect() (+34 more)
 
 ### Community 10 - "json"
-Cohesion: 0.04
-Nodes (35): build_cip_prompt(), check_logo_required(), generate_cip_set(), generate_with_nano_banana(), load_env(), load_logo_image(), main(), generate_html() (+27 more)
+Cohesion: 0.02
+Nodes (57): build_cip_prompt(), check_logo_required(), generate_cip_set(), generate_with_nano_banana(), load_env(), load_logo_image(), main(), generate_html() (+49 more)
 
-### Community 11 - "Village.tsx"
-Cohesion: 0.15
-Nodes (28): Page(), Village, LiveAvatarPanel(), getStatus(), useStatusStore, StatusDot(), enterRoom(), selectVilla() (+20 more)
+### Community 11 - "generate_design_system"
+Cohesion: 0.06
+Nodes (18): build_design_tokens(), _css_font_family(), format_tokens_css(), format_tokens_dtcg(), generate_design_system(), persist_design_system(), _root_block(), safe_slug() (+10 more)
 
 ### Community 12 - "עיצוב: ריהוט חדרים"
 Cohesion: 0.07
 Nodes (15): buildItem(), bedroom(), dimCache, dims(), dining(), extents(), FURNISH_STYLES, living() (+7 more)
 
 ### Community 13 - "HallScene.tsx"
-Cohesion: 0.08
-Nodes (56): Hall, Page(), Hall(), HALL_EXAMPLES, SiteCard(), SiteList(), bracketGeo, CameraFly() (+48 more)
+Cohesion: 0.06
+Nodes (57): livekit-client@^2.26.3, bracketGeo, CameraFly(), CROWD, dotGeo, frameGeo, GroupArcs(), GUIDE (+49 more)
 
 ### Community 14 - "Spec Kit: סקריפטים"
 Cohesion: 0.12
@@ -529,7 +510,7 @@ Nodes (37): args, inputs, integration, spec, speckit_review_plan_verdict, specki
 
 ### Community 16 - "קומת הבורסה ונתוני השוק"
 Cohesion: 0.15
-Nodes (25): metadata, Page(), COLS, MarketFloor(), load(), n1(), pctClass(), Pick() (+17 more)
+Nodes (26): metadata, Page(), COLS, MarketFloor(), load(), n1(), pctClass(), Pick() (+18 more)
 
 ### Community 17 - "סטודיו: חומרים וטקסטורות"
 Cohesion: 0.15
@@ -551,25 +532,25 @@ Nodes (5): clamp(), isShown(), newId(), passive(), Studio
 Cohesion: 0.06
 Nodes (135): lib(), add(), arrive(), audit(), backdrop(), barRoot(), beneath(), bordered() (+127 more)
 
-### Community 22 - "icon/generate.py"
+### Community 22 - "pro.py"
 Cohesion: 0.12
-Nodes (12): apply_color(), apply_viewbox_size(), extract_svgs(), _finish_reason(), generate_batch(), generate_icon(), generate_sizes(), load_env() (+4 more)
+Nodes (17): animate(), blender(), explain(), finish(), install_blender(), install_nvidia(), install_wan2gp(), main() (+9 more)
 
-### Community 23 - "Villas.tsx"
-Cohesion: 0.09
-Nodes (35): RealSite, rng(), Villa, CACHE, canvas(), cardTexture(), done(), fit() (+27 more)
+### Community 23 - "generate-slide.py"
+Cohesion: 0.14
+Nodes (10): _e(), generate_chart_slide(), generate_cta_slide(), generate_deck(), generate_metrics_slide(), generate_problem_slide(), generate_solution_slide(), generate_testimonial_slide() (+2 more)
 
 ### Community 24 - "DesignSystemGenerator"
 Cohesion: 0.04
-Nodes (28): _button_outline_text_color(), _collect_dial_conflicts(), DesignSystemGenerator, _palette_is_dark(), _pattern_is_landing(), _resolve_dial(), resolve_preview_locale(), _style_is_blur_heavy() (+20 more)
+Nodes (23): _button_outline_text_color(), _collect_dial_conflicts(), _contrast_ratio(), _derive_dark_palette(), DesignSystemGenerator, _filter_anti_patterns_for_mode(), format_master_md(), _light_mode_search_query() (+15 more)
 
 ### Community 25 - "useCampus"
 Cohesion: 0.05
-Nodes (103): zustand@^5.1.0, Page(), Button, ButtonProps, buttonVariants, Tip(), TooltipProvider, districtById (+95 more)
+Nodes (100): Page(), Button, ButtonProps, buttonVariants, Tip(), TooltipProvider, districtById, districts (+92 more)
 
-### Community 26 - "SitesGallery.tsx"
-Cohesion: 0.27
-Nodes (10): metadata, Page(), FloorShell(), Card(), details(), hostOf(), Preview(), SitesGallery() (+2 more)
+### Community 26 - "pick.mjs"
+Cohesion: 0.19
+Nodes (11): DARK, deal(), FLAT_TYPES, HERE, OWN_LOUD, random(), roleOf(), strHash() (+3 more)
 
 ### Community 27 - "עמק הסיליקון: איסוף OSM"
 Cohesion: 0.05
@@ -591,9 +572,9 @@ Nodes (27): concurrency, cancel-in-progress, group, runs-on, steps, timeout-minu
 Cohesion: 0.16
 Nodes (27): AIError, analyzePlan(), availableModels(), BLOCKED, call(), dataURLtoPart(), discoverModels(), fallbackModel() (+19 more)
 
-### Community 32 - "Neighborhood.tsx"
-Cohesion: 0.06
-Nodes (52): districts, forecourtLen(), inDistrict(), onBoulevard(), planterSpots(), Minimap(), tx(), tz() (+44 more)
+### Community 32 - "Foliage.tsx"
+Cohesion: 0.03
+Nodes (161): districtToWorld(), forecourtLen(), planterSpots(), darkMetal, G, Hardscape(), LaneDashes(), Lawn() (+153 more)
 
 ### Community 33 - "runWidth"
 Cohesion: 0.12
@@ -607,21 +588,17 @@ Nodes (25): ARCHI Studio – interior design, 3D and AI renders, Blender 4.x GLB
 Cohesion: 0.08
 Nodes (23): runs-on, steps, timeout-minutes, jobs, e2e, name, on, pull_request (+15 more)
 
-### Community 36 - "fromGmail"
-Cohesion: 0.67
-Nodes (3): fromGmail(), b64(), html()
-
 ### Community 37 - "ref_node_child_process"
 Cohesion: 0.04
-Nodes (33): files, here, fragments, index, LAST, names, ORDER, prev (+25 more)
+Nodes (38): files, here, fragments, index, LAST, names, ORDER, prev (+30 more)
 
 ### Community 38 - "lmovie.py"
 Cohesion: 0.05
-Nodes (53): _already_illustrated(), _find(), illustrate(), make(), needs_illustration(), open_studio(), prepare(), _quietly() (+45 more)
+Nodes (58): _already_illustrated(), _find(), illustrate(), make(), needs_illustration(), open_studio(), prepare(), _quietly() (+50 more)
 
 ### Community 39 - "VillageScene.tsx"
-Cohesion: 0.05
-Nodes (75): BLVD, BLVD_WALK, built, DOOR, DOOR_OPEN, H, halfOf(), HOUSE (+67 more)
+Cohesion: 0.03
+Nodes (156): shotsBase(), shotSet(), shotUrl(), useShots(), BLVD, BLVD_WALK, built, DOOR (+148 more)
 
 ### Community 40 - "משחק: מנוע תלת־ממד"
 Cohesion: 0.06
@@ -629,19 +606,23 @@ Nodes (24): ASSETS, BUILD, BUILDINGS, canvasTex(), fromAsset(), GEO, geo(), make
 
 ### Community 41 - "People.tsx"
 Cohesion: 0.06
-Nodes (60): advance(), buildNet(), cell(), Net, Pedestrian(), Pedestrians(), Place, placeNear() (+52 more)
+Nodes (52): advance(), buildNet(), cell(), Net, Pedestrian(), Pedestrians(), Place, placeNear() (+44 more)
 
 ### Community 42 - "Walkthrough.tsx"
 Cohesion: 0.05
-Nodes (70): angleOf(), BOULEVARD, DB, District, FacadeStyle, levelY(), names, STYLES (+62 more)
+Nodes (70): angleOf(), BOULEVARD, DB, District, FacadeStyle, inDistrict(), levelY(), names (+62 more)
 
 ### Community 43 - "אוטומציה: נתוני קרנות"
 Cohesion: 0.06
 Nodes (24): data, funds, SOURCES, concurrency, cancel-in-progress, group, jobs, update (+16 more)
 
+### Community 44 - "orb-sphere/effect.js"
+Cohesion: 0.38
+Nodes (10): clamp(), fallback(), lc(), lin(), mount(), noLavender(), params, placeOrb() (+2 more)
+
 ### Community 45 - "ג׳רוויס: הולוגרמה תלת־ממדית"
-Cohesion: 0.15
-Nodes (21): CYAN, DOWN, Dust(), fmtVal(), FundBars(), FundsPodium(), HIGH_RISK, Hologram() (+13 more)
+Cohesion: 0.16
+Nodes (20): CYAN, DOWN, Dust(), fmtVal(), FundBars(), FundsPodium(), HIGH_RISK, Hologram() (+12 more)
 
 ### Community 46 - "משחק: לוגיקת משחק"
 Cohesion: 0.13
@@ -691,9 +672,9 @@ Nodes (7): Project Constitution v1.0.0, Spec Kit workflow (specify, plan, tasks,
 Cohesion: 0.09
 Nodes (21): concurrency, cancel-in-progress, group, jobs, update, name, on, push (+13 more)
 
-### Community 58 - "Foliage.tsx"
-Cohesion: 0.09
-Nodes (45): districtToWorld(), rand(), addGroundVariation(), canvasTex(), glassTextures(), houseWallTexture(), seeded(), shingleTexture() (+37 more)
+### Community 58 - "World.tsx"
+Cohesion: 0.22
+Nodes (18): rand(), addGroundVariation(), canvasTex(), glassTextures(), houseWallTexture(), seeded(), shingleTexture(), CAR_COLOURS (+10 more)
 
 ### Community 59 - "Design System: ARCHI Studio"
 Cohesion: 0.11
@@ -720,12 +701,8 @@ Cohesion: 0.07
 Nodes (29): all(), chart(), data, FX, INDICES, pct(), quote(), STOCKS (+21 more)
 
 ### Community 65 - "validate_data.py"
-Cohesion: 0.05
-Nodes (49): apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action(), read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance (+41 more)
-
-### Community 66 - "format_ascii_box"
-Cohesion: 0.18
-Nodes (7): ansi_ljust(), _char_display_width(), display_width(), add_wrapped(), wrap_text(), _split_word_to_width(), TestAnsiDisplayWidth
+Cohesion: 0.04
+Nodes (52): apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action(), read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance (+44 more)
 
 ### Community 67 - "consistency.mjs"
 Cohesion: 0.03
@@ -751,17 +728,13 @@ Nodes (17): avg(), fundsReply(), pc(), COMPANIES, companyRe(), Fund, FundQuery, 
 Cohesion: 0.06
 Nodes (91): hasKey(), nearestRatio(), aptStyle(), areaCard(), autosave, buildAptUI(), buildFromRaw(), buildItemList() (+83 more)
 
-### Community 73 - "skills.py"
-Cohesion: 0.09
-Nodes (21): format_output(), _require_design_system(), validate_args(), editly(), ffmpeg(), get_zip(), main(), pip() (+13 more)
-
 ### Community 74 - "קמפוס: פרסום תקציר"
 Cohesion: 0.20
 Nodes (7): b64url(), cipher, enc, htmlOf(), iv, q, salt
 
 ### Community 75 - "shutil"
-Cohesion: 0.05
-Nodes (36): _run(), test_creates_default_output_directory_when_missing(), test_dark_base_color_does_not_collapse_shades_to_black(), test_discovered_css_without_tokens_does_not_block_sync(), test_force_allows_sync_with_existing_css_token_source(), test_ignores_commented_root_custom_properties(), test_ignores_custom_properties_outside_root(), test_ignores_external_css_imports() (+28 more)
+Cohesion: 0.03
+Nodes (58): _run(), test_creates_default_output_directory_when_missing(), test_dark_base_color_does_not_collapse_shades_to_black(), test_discovered_css_without_tokens_does_not_block_sync(), test_force_allows_sync_with_existing_css_token_source(), test_ignores_commented_root_custom_properties(), test_ignores_custom_properties_outside_root(), test_ignores_external_css_imports() (+50 more)
 
 ### Community 76 - "עיצוב: הדפסה וייצוא"
 Cohesion: 0.35
@@ -775,10 +748,6 @@ Nodes (10): ALIAS, DISC, GENERIC, HE, HE_KEYS, heName(), keySimilarity(), STOP (
 Cohesion: 0.07
 Nodes (52): destroy(), cloudCanvas(), mount(), mount(), mount(), mount(), mount(), mount() (+44 more)
 
-### Community 79 - "architecture.tsx"
-Cohesion: 0.12
-Nodes (33): Antenna(), Architecture(), Arena(), Bushes(), Cantilever(), DataCenter(), DesignProps, Dish() (+25 more)
-
 ### Community 80 - "Workflow: שלבי נתוני טוטו"
 Cohesion: 0.14
 Nodes (14): PREV_DIRS, jobs, update, env, name, run, uses, with (+6 more)
@@ -791,9 +760,9 @@ Nodes (69): ALIAS, argv, byId, cmdPath(), craftFits(), craftOf(), CRAFTS, credit
 Cohesion: 0.09
 Nodes (67): applyLiveBarPreference(), beginNewLiveConfiguration(), buildInsertPlaceholderSnapshotFromDom(), cancelEditing(), cancelEditingToPicking(), cancelInsertConfigure(), cleanup(), cleanupAcceptedSession() (+59 more)
 
-### Community 83 - "three"
-Cohesion: 0.04
-Nodes (80): @react-three/drei@^10.7.9, @react-three/postprocessing@^3.2.2, findRoom(), asset(), BASE_PATH, CameraRig(), computeView(), fitDistance() (+72 more)
+### Community 83 - "rtx.py"
+Cohesion: 0.27
+Nodes (4): frames(), main(), probe(), steady()
 
 ### Community 84 - "el"
 Cohesion: 0.07
@@ -803,17 +772,13 @@ Nodes (63): actionLabel(), applyConfigureBarChrome(), bindConfigureCountPillTool
 Cohesion: 0.09
 Nodes (21): concurrency, cancel-in-progress, group, jobs, update, name, on, schedule (+13 more)
 
-### Community 86 - "test_design_system_preview.py"
-Cohesion: 0.09
-Nodes (7): _parse(), _run_search(), _TagCollector, TestPreviewCli, TestPreviewContrast, TestPreviewEscaping, TestPreviewStructure
+### Community 86 - "format_preview_html"
+Cohesion: 0.04
+Nodes (26): resolve_preview_locale(), _write_persisted_file(), _attr(), _css_color(), _css_font(), format_preview_html(), _format_ratio(), _google_fonts_href() (+18 more)
 
 ### Community 87 - "דף הבית: כלי וידאו"
 Cohesion: 0.54
 Nodes (7): addToFileList(), createSampleVideo(), downloadAgain(), downloadDirect(), formatFileSize(), showStatus(), Direct video downloader page (root index.html)
-
-### Community 88 - "Plaza.tsx"
-Cohesion: 0.09
-Nodes (42): darkMetal, G, Hardscape(), LaneDashes(), Lawn(), Paths(), pbr(), Plaza() (+34 more)
 
 ### Community 89 - "עיצוב: דירה"
 Cohesion: 0.08
@@ -828,8 +793,8 @@ Cohesion: 0.08
 Nodes (54): ALIAS, argv, CACHE, checkCmd(), clean(), colours(), contentBox(), fetchCached() (+46 more)
 
 ### Community 92 - "RealCity.tsx"
-Cohesion: 0.10
-Nodes (48): Page(), RealCity, host(), LinkChips(), NavPanel(), areaButton(), SiteCard(), StatusDot() (+40 more)
+Cohesion: 0.05
+Nodes (90): metadata, Page(), Hall, Page(), Page(), RealCity, canEmbed(), Card() (+82 more)
 
 ### Community 93 - "משחק: מסך פתיחה"
 Cohesion: 0.47
@@ -844,12 +809,12 @@ Cohesion: 0.09
 Nodes (21): concurrency, cancel-in-progress, group, jobs, shoot, name, on, schedule (+13 more)
 
 ### Community 96 - "modern-screenshot.umd.js"
-Cohesion: 0.06
-Nodes (64): DARK, deal(), FLAT_TYPES, HERE, OWN_LOUD, random(), roleOf(), strHash() (+56 more)
+Cohesion: 0.09
+Nodes (53): ae(), be(), bt(), Ce(), Ct(), de(), dt(), _e() (+45 more)
 
 ### Community 98 - "dotted-globe/effect.js"
-Cohesion: 0.07
-Nodes (59): mount(), params, tones(), uniforms(), CITIES, earthSampler(), easeInOut(), easeOut() (+51 more)
+Cohesion: 0.08
+Nodes (54): CITIES, earthSampler(), easeInOut(), easeOut(), fib(), hueIn(), LAKES, LAND (+46 more)
 
 ### Community 99 - "build.js"
 Cohesion: 0.08
@@ -860,12 +825,12 @@ Cohesion: 0.24
 Nodes (11): campus-deploy.yml GitHub Actions workflow, Campus README (קמפוס דיגיטלי), Living world (trees, people, water, day/night), npm run sync from devops-hub/portfolio/projects.json, SPIDER tower – one floor per portfolio site, npm run validate pre-build check, Digital Campus – 3D management system, Locked weekly predictions (toto/data/frozen/) (+3 more)
 
 ### Community 119 - "Actions.tsx"
-Cohesion: 0.08
-Nodes (32): sites, errors, ids, warnings, buildings, campusLayout, ActionDef, Archetype (+24 more)
+Cohesion: 0.07
+Nodes (34): decode(), get(), hub, main(), norm(), siteOf(), sites, siteUrls (+26 more)
 
 ### Community 120 - "MailPanel.tsx"
-Cohesion: 0.11
-Nodes (31): Bars(), CalendarView(), Card(), day(), DriveView(), FileList(), hour(), MailPanel() (+23 more)
+Cohesion: 0.06
+Nodes (48): zustand@^5.1.0, copy(), Bars(), CalendarView(), Card(), day(), DriveView(), FileList() (+40 more)
 
 ### Community 121 - "initPageChat"
 Cohesion: 0.08
@@ -887,21 +852,21 @@ Nodes (45): ALIAS, allTypes, args, axisOrder(), axisVal(), block(), buttonInk(),
 Cohesion: 0.07
 Nodes (46): BASE_UNIFORMS, CALM_SPOTS, clamp(), compose(), cssToHex(), DEFAULT_PALETTE, enforceBudget(), FOCAL (+38 more)
 
-### Community 126 - "OpenVilla.tsx"
-Cohesion: 0.12
-Nodes (23): shotSet(), B, ceilingGeo, FURNITURE, furniture(), legs(), GLASS, glassGeo (+15 more)
+### Community 126 - "Copy"
+Cohesion: 0.22
+Nodes (8): Banned, Contacts the brief does not give, Copy, Five rules, Headlines and text, Plain versions, The copy layer, What may be assumed
 
 ### Community 127 - "SkillsCatalog.tsx"
-Cohesion: 0.18
-Nodes (12): installed(), metadata, Page(), ANTHROPIC, Catalog, CATALOG, CopyCmd(), DOCS (+4 more)
+Cohesion: 0.17
+Nodes (13): installed(), metadata, Page(), FloorShell(), ANTHROPIC, Catalog, CATALOG, CopyCmd() (+5 more)
 
 ### Community 128 - "print3d.js"
 Cohesion: 0.06
 Nodes (41): EFFECT_LABEL, PAPERS, atlas, CELL, clamp(), colMajor(), COMMON_PARAMS, config (+33 more)
 
 ### Community 130 - "slide_search_core.py"
-Cohesion: 0.07
-Nodes (20): format_context(), format_result(), main(), BM25, calculate_pattern_break(), detect_domain(), get_background_config(), get_color_for_emotion() (+12 more)
+Cohesion: 0.09
+Nodes (19): format_context(), format_result(), main(), calculate_pattern_break(), detect_domain(), get_background_config(), get_color_for_emotion(), get_layout_for_goal() (+11 more)
 
 ### Community 131 - "copy-lint.mjs"
 Cohesion: 0.07
@@ -923,9 +888,9 @@ Nodes (45): acquire(), cssHex(), ease(), finishProgram(), glyphAtlas(), groundPa
 Cohesion: 0.06
 Nodes (43): FLAT, inks(), mount(), params, analyse(), analyses, BASE, bestSrc() (+35 more)
 
-### Community 136 - "generate_design_system"
-Cohesion: 0.02
-Nodes (55): build_design_tokens(), _contrast_ratio(), _css_font_family(), _derive_dark_palette(), _derive_light_palette(), _detect_page_type(), _filter_anti_patterns_for_mode(), _flatten_tokens() (+47 more)
+### Community 136 - "design_system.py"
+Cohesion: 0.03
+Nodes (35): ansi_ljust(), _char_display_width(), _derive_light_palette(), _detect_page_type(), display_width(), _flatten_tokens(), format_ascii_box(), add_wrapped() (+27 more)
 
 ### Community 137 - "Tailwind CSS Utility Reference"
 Cohesion: 0.05
@@ -940,8 +905,8 @@ Cohesion: 0.07
 Nodes (42): addManualContextText(), applyEditing(), buildLocatorForLeaf(), canRestoreManualEditElement(), collectEditableTextRows(), visit(), collectManualContextPieces(), walk() (+34 more)
 
 ### Community 140 - "impeccable/SKILL.md"
-Cohesion: 0.07
-Nodes (29): Assess Adaptation Challenge, Implement & Verify, Craft (deprecated alias), Impeccable Documenter, Input Contract, Output Contract, Workflow, Seed mode (+21 more)
+Cohesion: 0.05
+Nodes (35): Adaptation Strategies, Assess Adaptation Challenge, Implement & Verify, Orientation & foldables, Phone → Tablet (iPad / large screens), Platform → platform (iOS ↔ Android), Web → native (porting a website or web app), Android platform (+27 more)
 
 ### Community 141 - "diagram.js"
 Cohesion: 0.09
@@ -988,8 +953,8 @@ Cohesion: 0.12
 Nodes (31): argv, buildIndex(), chrome(), cmdMake(), cmdProbe(), cmdShoot(), COSTS, decodePNG() (+23 more)
 
 ### Community 152 - "ui/ui.js"
-Cohesion: 0.08
-Nodes (42): addPause(), AGAIN, bakeDpr(), bakeDraw(), bakeOne(), bakeQueue, BASE, boxes (+34 more)
+Cohesion: 0.09
+Nodes (36): addPause(), AGAIN, bakeDpr(), bakeDraw(), bakeOne(), bakeQueue, BASE, boxes (+28 more)
 
 ### Community 153 - "moments/lib.js"
 Cohesion: 0.08
@@ -1019,13 +984,13 @@ Nodes (19): init(), words(), init(), init(), init(), init(), init(), init() (+11
 Cohesion: 0.06
 Nodes (30): Accessibility, Base System, Best Practices, Clean & Modern, Common Font Pairings, Contrast Requirements, CSS Implementation, Editorial (+22 more)
 
-### Community 160 - "color"
-Cohesion: 0.09
-Nodes (32): at(), L(), mount(), params, tones(), uniforms(), mount(), params (+24 more)
+### Community 160 - "frag"
+Cohesion: 0.11
+Nodes (29): at(), L(), mount(), params, tones(), uniforms(), mount(), params (+21 more)
 
 ### Community 161 - "html-token-validator.py"
-Cohesion: 0.08
-Nodes (20): get_context(), is_allowed_exception(), is_allowed_rgba(), is_inside_block(), load_css_variables(), main(), print_result(), print_summary() (+12 more)
+Cohesion: 0.12
+Nodes (12): get_context(), is_allowed_exception(), is_allowed_rgba(), is_inside_block(), load_css_variables(), main(), print_result(), print_summary() (+4 more)
 
 ### Community 162 - "Logo Usage Rules"
 Cohesion: 0.07
@@ -1036,8 +1001,8 @@ Cohesion: 0.07
 Nodes (28): Alert, Anatomy, Anatomy, Anatomy, Anatomy, Anatomy, Badge, Button (+20 more)
 
 ### Community 164 - "rng"
-Cohesion: 0.14
-Nodes (28): BAYER4, fallbackCSS(), hash2(), makeNoise(), mountAscii(), buildAtlas(), draw(), layout() (+20 more)
+Cohesion: 0.13
+Nodes (27): BAYER4, fallbackCSS(), hash2(), makeNoise(), mountAscii(), buildAtlas(), draw(), layout() (+19 more)
 
 ### Community 165 - "scripts/shoot.mjs"
 Cohesion: 0.09
@@ -1048,8 +1013,8 @@ Cohesion: 0.08
 Nodes (21): allIds, args, boxIds, by, child, defaultProfile(), fails, guard (+13 more)
 
 ### Community 167 - "live.md"
-Cohesion: 0.07
-Nodes (25): Step 1: Parse the request, Step 2: Reuse the page, then start, Step 3: Generate, Step 4: Accept and close, Cleanup, Exit, Handle `accept`, Handle `discard` (+17 more)
+Cohesion: 0.06
+Nodes (32): Apply at system scale, Audit before choosing, Choose a strategy, Contrast and perception, Live-mode signature params, Verify, Visitor mode, Step 1: Parse the request (+24 more)
 
 ### Community 168 - "initGlobalBar"
 Cohesion: 0.11
@@ -1072,8 +1037,8 @@ Cohesion: 0.14
 Nodes (26): actionbar(), DAY_NAMES, DAYS, daySet(), faq(), forms(), glowOnHover(), GROUNDS (+18 more)
 
 ### Community 173 - "Impeccable Asset Producer"
-Cohesion: 0.07
-Nodes (22): Act on the receipt, Assemble and review, Plan and asset review, Plan, capture, serve, Core Rule, Decision Comps, Impeccable Asset Producer, Input Contract (+14 more)
+Cohesion: 0.15
+Nodes (11): Act on the receipt, Assemble and review, Plan and asset review, Plan, capture, serve, Core Rule, Decision Comps, Impeccable Asset Producer, Input Contract (+3 more)
 
 ### Community 174 - "Asset Approval Checklist"
 Cohesion: 0.08
@@ -1120,12 +1085,12 @@ Cohesion: 0.08
 Nodes (23): Best Practices, Chart.js Integration, Command, Component Spec Pattern, Contextual Decision Flow, Decision System CSVs, Design System, Integration (+15 more)
 
 ### Community 187 - "shader"
-Cohesion: 0.14
-Nodes (26): fallback(), mount(), params, tones(), uniforms(), lit(), mount(), params (+18 more)
+Cohesion: 0.10
+Nodes (35): mount(), params, tones(), uniforms(), violet(), lit(), mount(), params (+27 more)
 
 ### Community 188 - "color"
-Cohesion: 0.19
-Nodes (22): makeLayer(), mount(), calmAt(), colours(), count(), draw(), drawGrid(), drawPulse() (+14 more)
+Cohesion: 0.18
+Nodes (23): color, makeLayer(), mount(), calmAt(), colours(), count(), draw(), drawGrid() (+15 more)
 
 ### Community 189 - "shadcn/ui Accessibility Patterns"
 Cohesion: 0.07
@@ -1155,9 +1120,9 @@ Nodes (22): Assess Onboarding Needs, Context Over Ceremony, Contextual Help, Des
 Cohesion: 0.09
 Nodes (22): @apply Directive, Best Practices, Color Customization, Complete Tailwind Config, Configuration Examples, Content Configuration, Custom Color Palette, Custom Font Sizes (+14 more)
 
-### Community 196 - "_infer_chinese_lang"
-Cohesion: 0.25
-Nodes (3): _chinese_script(), _infer_chinese_lang(), TestChineseScriptInference
+### Community 196 - "test_chinese_script_locale.py"
+Cohesion: 0.12
+Nodes (5): _chinese_script(), _infer_chinese_lang(), TestChineseScriptInference, TestChineseTypographySelection, TestTraditionalChineseAliases
 
 ### Community 197 - "sleep"
 Cohesion: 0.22
@@ -1179,10 +1144,6 @@ Nodes (19): Banner Design Tasks, Brand Identity Tasks, Component Creation, Corpo
 Cohesion: 0.17
 Nodes (11): Accessibility & Inclusion, Brand Commitments, Capabilities and Constraints, Evidence on Hand, Operating Context, Platform, Positioning, Product (+3 more)
 
-### Community 202 - "liveAvatar.ts"
-Cohesion: 0.23
-Nodes (11): api(), b64(), LiveAvatar, LiveState, queue, REASON, SIGN_IN, signedIn() (+3 more)
-
 ### Community 203 - "fontSize"
 Cohesion: 0.11
 Nodes (20): $type, $value, $type, $value, $type, $value, $type, $value (+12 more)
@@ -1199,13 +1160,13 @@ Nodes (17): Adding an effect, Commands, Effects, Mount, Random pick, The list, G
 Cohesion: 0.24
 Nodes (19): alpha(), banned(), blendsClean(), companion(), darkLight(), fallback(), guard(), hueGap() (+11 more)
 
-### Community 207 - "live.ts"
-Cohesion: 0.31
-Nodes (10): describe(), FALLBACK, geolocate(), hhmm(), placeName(), savedLoc(), saveLoc(), sunPosition() (+2 more)
+### Community 207 - "prism-dispersion/effect.js"
+Cohesion: 0.50
+Nodes (7): hd(), layout(), mount(), params, spectrumCentre(), tones(), uniforms()
 
 ### Community 208 - "Extract Flow"
-Cohesion: 0.09
-Nodes (17): Before you finish, Scope is sovereign, The amplification, The skeleton test, Why it reads flat, Extract Flow, Step 1: Discover the Design System, Step 2: Identify Patterns (+9 more)
+Cohesion: 0.08
+Nodes (20): Before you finish, Scope is sovereign, The amplification, The skeleton test, Why it reads flat, Extract Flow, Step 1: Discover the Design System, Step 2: Identify Patterns (+12 more)
 
 ### Community 209 - "Operate mode depth (and Read notes)"
 Cohesion: 0.10
@@ -1224,8 +1185,8 @@ Cohesion: 0.19
 Nodes (17): createLiveBrowserSessionState(), clearHandled(), clearScrollY(), clearSession(), isHandled(), loadSession(), markHandled(), nextCheckpointRevision() (+9 more)
 
 ### Community 213 - "tour3d.js"
-Cohesion: 0.13
-Nodes (14): Color Format, CSS Variable System, canvasTex(), FINISH, FINISH_HEX, hsl(), modelFor(), MODELS (+6 more)
+Cohesion: 0.14
+Nodes (13): The frontmatter: token schema, canvasTex(), FINISH, FINISH_HEX, hsl(), modelFor(), MODELS, productOf() (+5 more)
 
 ### Community 215 - "Asset Organization Guide"
 Cohesion: 0.11
@@ -1288,8 +1249,8 @@ Cohesion: 0.23
 Nodes (16): mount(), params, makeTexture(), photoGL(), adapt(), bindTextures(), draw(), finish() (+8 more)
 
 ### Community 230 - "shadcn/ui Theming & Customization"
-Cohesion: 0.11
-Nodes (17): Base Color Presets, Best Practices, Color Customization, Component Customization, Customize Styles, Customize Variants, Dark Mode Setup, Method 1: Update CSS Variables (+9 more)
+Cohesion: 0.10
+Nodes (19): Base Color Presets, Best Practices, Color Customization, Color Format, Component Customization, CSS Variable System, Customize Styles, Customize Variants (+11 more)
 
 ### Community 232 - "card"
 Cohesion: 0.15
@@ -1339,10 +1300,6 @@ Nodes (15): 1. Accessibility (A11y), 2. Performance, 3. Theming, 4. Responsive D
 Cohesion: 0.12
 Nodes (15): 1. Accessibility (VoiceOver / TalkBack), 2. Performance, 3. Appearance & Theming, 4. Platform Conformance (CRITICAL), 5. Adaptivity, Audit Health Score, Detailed Findings by Severity, Diagnostic Scan (+7 more)
 
-### Community 244 - "ShadcnInstaller"
-Cohesion: 0.04
-Nodes (4): main(), ShadcnInstaller, test_main_survives_non_utf8_stdout(), TestShadcnInstaller
-
 ### Community 245 - "tour.js"
 Cohesion: 0.20
 Nodes (19): roomAt(), roomGraph(), roomRect(), furnishApartment(), apartmentTour(), area(), byId(), clampIn() (+11 more)
@@ -1379,9 +1336,9 @@ Nodes (15): mountProduct(), clearInner(), done(), layout(), measureStill(), moun
 Cohesion: 0.20
 Nodes (10): init(), init(), DATA, init(), PREV, isStill(), withLoop(), init() (+2 more)
 
-### Community 254 - "cip/core.py"
-Cohesion: 0.10
-Nodes (11): detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv(), detect_domain(), _load_csv() (+3 more)
+### Community 254 - "spotlight-cone/effect.js"
+Cohesion: 0.67
+Nodes (5): mount(), params, poolX(), tones(), uniforms()
 
 ### Community 255 - "critique.md"
 Cohesion: 0.13
@@ -1391,9 +1348,9 @@ Nodes (14): Ask the User, Assessment A: Design Review, Assessment B: Detector an
 Cohesion: 0.13
 Nodes (15): 1. Read the screenshot (if present), 2. Wrap the element, 3. Load the action's reference, 4. Plan three variants: identity first, then mode, then axes, 5. Apply the freeform prompt (if present), 6. Deliver variants, 7. Parameters (composition-sized, 0-4 per variant), 8. Signal done (+7 more)
 
-### Community 257 - "new-work-world.md"
-Cohesion: 0.13
-Nodes (11): Comps, Directions, Operate, Comps, Directions, Persuade and Experience, Comps, Directions (+3 more)
+### Community 257 - "new-work.md"
+Cohesion: 0.04
+Nodes (38): Craft (deprecated alias), Impeccable Documenter, Input Contract, Output Contract, Workflow, Scan mode, Seed mode, Step 1: Find the design assets (+30 more)
 
 ### Community 258 - "Copywriting Formulas"
 Cohesion: 0.13
@@ -1512,8 +1469,8 @@ Cohesion: 0.17
 Nodes (4): init(), init(), init(), POINTER_SVG
 
 ### Community 293 - "Cards"
-Cohesion: 0.14
-Nodes (14): loadAll(), plan(), startAll(), Cards, Edges and fades, Effects that are not backgrounds, Grounds, Motion (+6 more)
+Cohesion: 0.11
+Nodes (20): fetchText(), link(), load(), loadAll(), plan(), script(), start(), startAll() (+12 more)
 
 ### Community 294 - "Copy moves"
 Cohesion: 0.17
@@ -1587,10 +1544,6 @@ Nodes (10): clean(), fallback(), geometry(), inBand(), lightAt(), mount(), param
 Cohesion: 0.24
 Nodes (10): CAM, cross(), dot(), fitCamera(), FORMS, LABELS, NAMES, norm() (+2 more)
 
-### Community 314 - "Android platform"
-Cohesion: 0.25
-Nodes (8): Android platform, Color & theming, Components & motion, Layout & structure, The Android slop test, Touch targets, Typography, Verifying the build
-
 ### Community 315 - "clarify.md"
 Cohesion: 0.18
 Nodes (10): Actions and navigation, Audit the language, Errors and permissions, Forms, Help and instructional text, Loading, empty, and success states, Rewrite by function, Set the message hierarchy (+2 more)
@@ -1603,21 +1556,17 @@ Nodes (11): 10. Help and Documentation, 1. Visibility of System Status, 2. Match
 Cohesion: 0.18
 Nodes (10): Assess Current State, Color Refinement, Composition Refinement, Motion Reduction, Plan Refinement, Refine the Design, Simplification, Verify Quality (+2 more)
 
-### Community 318 - "gradient-mesh/effect.js"
-Cohesion: 0.33
-Nodes (9): ADD, at(), DEAL, L(), mount(), params, sat(), tones() (+1 more)
-
 ### Community 319 - "gemini.ts"
-Cohesion: 0.36
-Nodes (9): answerWith(), geminiKey(), gen(), keySource(), MODELS, readJson(), route(), Routed (+1 more)
+Cohesion: 0.26
+Nodes (13): EXAMPLES, MOOD_TEXT, SettingsBox(), answerWith(), geminiKey(), gen(), keySource(), MODELS (+5 more)
 
 ### Community 321 - "search"
 Cohesion: 0.20
 Nodes (6): _contains_phrase(), detect_domain(), _normalize_rtl_level(), _rtl_row_filter(), search(), _style_search_destination()
 
 ### Community 322 - "sys"
-Cohesion: 0.03
-Nodes (26): GeminiModelIdTests, _load_module(), main(), luminance(), StarterColorsTest, test_hardcoded_font_is_flagged(), read_ambient_rows(), TestAmbientMotionPresets (+18 more)
+Cohesion: 0.02
+Nodes (32): detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv(), detect_domain(), _load_csv() (+24 more)
 
 ### Community 323 - "Slide Strategies"
 Cohesion: 0.20
@@ -1634,10 +1583,6 @@ Nodes (10): fg, font-size, hover-bg, button, $type, $value, $type, $value (+2 mo
 ### Community 326 - "duration"
 Cohesion: 0.20
 Nodes (10): fast, normal, slow, $type, $value, $type, $value, duration (+2 more)
-
-### Community 327 - "test_skill_script_paths.py"
-Cohesion: 0.38
-Nodes (3): resolve(), shipped_invocations(), SkillScriptPathsTest
 
 ### Community 328 - "Product render (`assets/objects/product-render`)"
 Cohesion: 0.20
@@ -1667,13 +1612,9 @@ Nodes (9): Cognitive Load Assessment, Cognitive Load Checklist, Critique rubric,
 Cohesion: 0.20
 Nodes (9): Common Structures, Duarte Sparkline Pattern, Matching Strategy to Context, Product Demo (6 slides), Sales Pitch (9 slides), Search Commands, Slide Strategies, Strategy Selection (+1 more)
 
-### Community 336 - "painterly-landscape/effect.js"
-Cohesion: 0.42
-Nodes (8): at(), grainLayer(), L(), mount(), params, sat(), tones(), uniforms()
-
 ### Community 337 - "mail.ts"
-Cohesion: 0.36
-Nodes (10): matonBase(), matonKey(), cleanFrom(), fetchList(), gmail(), hasMail(), MailError, searchMail() (+2 more)
+Cohesion: 0.35
+Nodes (10): matonBase(), matonKey(), cleanFrom(), fetchList(), gmail(), JMail, MailError, searchMail() (+2 more)
 
 ### Community 338 - "scripts/core.py"
 Cohesion: 0.24
@@ -1688,16 +1629,12 @@ Cohesion: 0.22
 Nodes (6): _exact_stack_identifier(), _project_row(), _search_csv(), _search_csv_detailed(), search_stack(), _valid_max_results()
 
 ### Community 341 - "TestPortugueseProductSearchAliases"
-Cohesion: 0.21
+Cohesion: 0.24
 Nodes (3): _portuguese_keys(), TestPortugueseProductSearchAliases, _top_product()
 
 ### Community 344 - "fx-map/component.js"
 Cohesion: 0.28
 Nodes (8): el(), init(), draw(), fallback(), LAYERS, NICE, PARAMS, readData()
-
-### Community 345 - "film-light-leak/effect.js"
-Cohesion: 0.50
-Nodes (7): guard(), isWarm(), mount(), params, pickEdge(), tones(), uniforms()
 
 ### Community 346 - "Objects (`assets/objects/print-*`)"
 Cohesion: 0.22
@@ -1708,8 +1645,8 @@ Cohesion: 0.22
 Nodes (8): 1. The fact sheet, from the brief, 2. The voice card, 3. Shape from the reader's questions, 4. Draft, 5. The device budget, per page, 6. Check, Copy voice, Why model copy reads as model copy
 
 ### Community 349 - "Effects usage"
-Cohesion: 0.22
-Nodes (8): Deal the effect, never by taste, Deal the moments and the scene, Effects usage, Never, Tech budget, The gate (house rule 8), What each kind gets, Where things sit
+Cohesion: 0.20
+Nodes (9): Deal the effect, never by taste, Deal the moments and the scene, Effects usage, Motion and cost, Never, Tech budget, The gate (house rule 8), What each kind gets (+1 more)
 
 ### Community 350 - "Features"
 Cohesion: 0.22
@@ -1735,10 +1672,6 @@ Nodes (4): clamp(), ease(), spread(), unease()
 Cohesion: 0.46
 Nodes (7): clearOfViolet(), crossesViolet(), mount(), neighbour(), params, tones(), uniforms()
 
-### Community 358 - "colorize.md"
-Cohesion: 0.25
-Nodes (7): Apply at system scale, Audit before choosing, Choose a strategy, Contrast and perception, Live-mode signature params, Verify, Visitor mode
-
 ### Community 359 - "Photo prints"
 Cohesion: 0.25
 Nodes (7): Cost, Credit, Mount, Photo prints, The photograph, When it cannot draw, Where a print goes, and where not
@@ -1762,10 +1695,6 @@ Nodes (8): booking-form, calendar-frame, client-slots, integrations-grid, menu-i
 ### Community 364 - "Photographs, rooms, services and people"
 Cohesion: 0.25
 Nodes (8): line-up, peek-list, people-row, photo-band, photo-pair, Photographs, rooms, services and people, rooms-list, services-list
-
-### Community 365 - "Scan mode"
-Cohesion: 0.29
-Nodes (7): Scan mode, Step 1: Find the design assets, Step 2: Auto-extract tokens and stage frontmatter, Step 3: Ask the user for qualitative language, Step 4: Write DESIGN.md, Step 4b: Write `.impeccable/design.json` sidecar (extensions only), Step 5: Confirm and refine
 
 ### Community 367 - "Persona-Based Design Testing"
 Cohesion: 0.25
@@ -1831,10 +1760,6 @@ Nodes (6): Animation Classes, Background Images, Base Structure, Chart.js Integr
 Cohesion: 0.29
 Nodes (6): References (Knowledge Base), Routing, Script Paths, Slides, Subcommands, When to Use
 
-### Community 388 - "site-links.ts"
-Cohesion: 0.36
-Nodes (8): decode(), get(), hub, main(), norm(), siteOf(), sites, siteUrls
-
 ### Community 389 - "_print-core/auto.js"
 Cohesion: 0.47
 Nodes (5): claimed, json(), mountAll(), placeOf(), prints
@@ -1895,10 +1820,6 @@ Nodes (6): applyFlags(), fileAt(), findPage(), isUrl(), kindArg(), slash()
 Cohesion: 0.40
 Nodes (6): browserChecks(), copyChecks(), errLine(), left(), parseJson(), rmProfile()
 
-### Community 415 - "$impeccable doctor"
-Cohesion: 0.33
-Nodes (6): $impeccable doctor, Monorepo notes, Opting out of the boot check, Step 1: Run the pass, Step 2: Act by severity, Step 3: Finding-specific rules
-
 ### Community 416 - "staticChecks"
 Cohesion: 0.40
 Nodes (6): codeOnly(), hashOf(), kitIndex(), kitTwin(), norm(), staticChecks()
@@ -1922,10 +1843,6 @@ Nodes (4): close-photo, close-type, close-word, Closes
 ### Community 421 - "Command guidance"
 Cohesion: 0.50
 Nodes (3): Command guidance, No-argument routing: the context-aware menu, Workflow questions
-
-### Community 422 - "Adaptation Strategies"
-Cohesion: 0.40
-Nodes (5): Adaptation Strategies, Orientation & foldables, Phone → Tablet (iPad / large screens), Platform → platform (iOS ↔ Android), Web → native (porting a website or web app)
 
 ### Community 423 - "opt"
 Cohesion: 0.33
@@ -1973,14 +1890,14 @@ Nodes (3): white, $type, $value
 
 ## Knowledge Gaps
 - **20 isolated node(s):** `{ color, normalizePalette, readPalette, GLSL_LIB }`, `graphify knowledge-graph usage rules`, `rtk condensed command output`, `Living world (trees, people, water, day/night)`, `Locked weekly predictions (toto/data/frozen/)` (+15 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3915 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **78 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3936 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **81 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `three` connect `three` to `react`, `עיצוב: ריהוט חדרים`, `HallScene.tsx`, `סטודיו: חומרים וטקסטורות`, `Villas.tsx`, `package.json`, `Neighborhood.tsx`, `VillageScene.tsx`, `משחק: מנוע תלת־ממד`, `People.tsx`, `Walkthrough.tsx`, `ג׳רוויס: הולוגרמה תלת־ממדית`, `Foliage.tsx`, `מנוע העיר האמיתית: גאומטריה`, `studio/js/app.js`, `architecture.tsx`, `Plaza.tsx`, `עיצוב: דירה`, `RealCity.tsx`, `OpenVilla.tsx`, `tour3d.js`, `tour.js`?**
-  _High betweenness centrality (0.088) - this node is a cross-community bridge._
+- **Why does `three` connect `three` to `עיצוב: ריהוט חדרים`, `HallScene.tsx`, `סטודיו: חומרים וטקסטורות`, `useCampus`, `package.json`, `Foliage.tsx`, `VillageScene.tsx`, `משחק: מנוע תלת־ממד`, `People.tsx`, `Walkthrough.tsx`, `ג׳רוויס: הולוגרמה תלת־ממדית`, `World.tsx`, `מנוע העיר האמיתית: גאומטריה`, `studio/js/app.js`, `עיצוב: דירה`, `RealCity.tsx`, `tour3d.js`, `tour.js`?**
+  _High betweenness centrality (0.117) - this node is a cross-community bridge._
 - **Are the 51 inferred relationships involving `lib()` (e.g. with `arrive()` and `audit()`) actually correct?**
   _`lib()` has 51 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `{ color, normalizePalette, readPalette, GLSL_LIB }`, `graphify knowledge-graph usage rules`, `rtk condensed command output` to the rest of the system?**
@@ -1988,7 +1905,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `טוטו: אפליקציה ראשית` be split into smaller, more focused modules?**
   _Cohesion score 0.05251520176893311 - nodes in this community are weakly interconnected._
 - **Why does `w()` connect `VillageScene.tsx` to `consistency.mjs`, `bake.mjs`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

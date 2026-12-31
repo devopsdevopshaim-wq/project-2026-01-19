@@ -82,7 +82,7 @@ def make(body):
     name = f"photo_{uuid.uuid4().hex[:8]}.jpg"
     (lmovie.MEDIA / name).write_bytes(raw)
     created = lmovie.new_scene("photo", name)
-    lmovie.update_scene(dict(id=created["id"], style=body.get("style", "human"), motion=body.get("motion", "smile"),
+    lmovie.update_scene(dict(id=created["id"], style=body.get("style", "human"), motion=body.get("motion", "alive"),
                              camera="still", desc=body.get("desc", "")))
     lmovie.update_settings({"format": "tall" if body.get("tall") else "wide"})
     lmovie.save()
@@ -95,7 +95,10 @@ def _find(scene_id):
 
 def scene(scene_id):
     found = _find(scene_id)
-    return found and {key: found[key] for key in ("status", "error", "need", "image", "clip")}
+    if not found:
+        return None
+    # while a scene is at work its clip may still be the raw one, before the NVIDIA finish
+    return {key: found[key] for key in ("status", "error", "need", "image")} | {"clip": "" if found["status"] else found["clip"]}
 
 
 def run(scene_id):

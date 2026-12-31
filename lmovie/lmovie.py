@@ -24,6 +24,8 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import pro
+
 ROOT = Path(__file__).resolve().parent
 DATA = Path(os.environ.get("LMOVIE_DATA", ROOT / "data"))
 MEDIA = DATA / "media"
@@ -75,6 +77,11 @@ STYLES = {
 FICTION_STYLES = {"cinema": ("קולנוע ריאליסטי", "cinematic film still, 35mm film look, shallow depth of field, natural film grain, motivated dramatic lighting")}
 
 MOTIONS = {
+    "alive": ("חי ועדין (הכי יציב)", "the characters breathe, blink and shift their weight slightly, a small smile grows, hair and clothes "
+              "follow the movement with a soft delay"),
+    "laugh": ("צחוק משותף", "the characters share a gentle laugh, shoulders bounce lightly, eyes narrow with joy, then they settle into a smile"),
+    "hero": ("רגע קולנועי", "the characters stand proudly and breathe deeply, light slowly sweeps across their faces, hair and clothes "
+             "ripple in the breeze"),
     "smile": ("חיוך ומצמוץ", "the characters blink, breathe naturally and break into a warm smile"),
     "wave": ("נפנוף לשלום", "the characters smile and wave one hand at the viewer"),
     "talk": ("שיחה", "the characters chat with each other, lively gestures, mouths moving"),
@@ -90,8 +97,12 @@ CAMERAS = {
     "orbit": ("סיבוב סביב הדמות", "slow cinematic orbit around the characters"),
 }
 NEGATIVE = ("static, still picture, blurry, low quality, jpeg artifacts, subtitles, text, watermark, deformed, "
-            "disfigured, extra fingers, extra limbs, fused fingers, bad hands, bad face, flicker")
+            "disfigured, extra fingers, extra limbs, fused fingers, bad hands, bad face, flicker, nude, naked, nudity, underwear, revealing clothes, sexual, gore")
+# Large head turns and fast hands are what small video models get wrong most often.
+DIRECTION = ("Professional film direction: movement eases in and out, natural weight, faces keep their exact features and stay toward the camera, "
+             "consistent characters.")
 ENGINES = {
+    "wan2gp": dict(label="Wan2GP (מומלץ, המהיר ביותר)", pack="", fps=24, size=(832, 480), steps=3),
     "draft": dict(label="טיוטה מהירה", pack="light", fps=16, size=(512, 288), steps=12),
     "light": dict(label="רגיל (מומלץ ל־6GB)", pack="light", fps=16, size=(832, 480), steps=20),
     "quality": dict(label="איכות גבוהה (איטי, ניסיוני ב־6GB)", pack="quality", fps=24, size=(960, 544), steps=20),
@@ -114,16 +125,20 @@ lock = threading.RLock()
 
 
 def default_state():
-    return dict(comfy_url="", models_dir="", format="wide", engine="light", look="film", music="", movie="", scenes=[])
+    return dict(comfy_url="", models_dir="", format="wide", engine="light", look="film", music="", movie="", wan_dir="", rtx=True, scenes=[])
 
 
 def load_state():
     state = default_state()
+    saved = {}
     if STATE_FILE.exists():
         try:
-            state.update(json.loads(STATE_FILE.read_text("utf-8")))
+            saved = json.loads(STATE_FILE.read_text("utf-8"))
+            state.update(saved)
         except ValueError:
             shutil.copy(STATE_FILE, STATE_FILE.with_suffix(".broken.json"))
+    if "rtx" not in saved and pro.status()["wan2gp"]["ok"]:  # first start of a version that knows Wan2GP
+        state["engine"] = "wan2gp"
     for scene in state["scenes"]:
         if scene.get("status") in ("queued", "working"):
             scene["status"] = ""
@@ -162,7 +177,7 @@ def scene_by_id(scene_id):
 
 
 def new_scene(kind, photo=""):
-    scene = dict(id=uuid.uuid4().hex[:8], kind=kind, photo=photo, desc="", style="human", motion="smile", camera="in",
+    scene = dict(id=uuid.uuid4().hex[:8], kind=kind, photo=photo, desc="", style="human", motion="alive", camera="in",
                  motion_text="", seconds=3, image="", clip="", status="", error="", need="", retry="")
     with lock:
         STATE["scenes"].append(scene)
@@ -418,7 +433,7 @@ def photo_prompt(style, people):
 def illustrate(scene):
     names = need_models("image")
     style = styles_for(scene)[scene["style"]][1]
-    extra = scene["desc"].strip()
+    extra = "" if scene["kind"] == "photo" else scene["desc"].strip()  # photos of people: fixed looks only
     if scene["kind"] == "photo":
         prompt = photo_prompt(style, extra)
         graph = image_graph(names, prompt, frame(STILL), random.getrandbits(48), upload_image(MEDIA / scene["photo"]))
@@ -436,14 +451,57 @@ def animate(scene):
     if not scene["image"]:
         raise UserError("קודם צור איור, ואז אפשר להנפיש אותו")
     engine = STATE["engine"]
+    action = (scene["motion_text"].strip() if scene["kind"] != "photo" else "") or MOTIONS[scene["motion"]][1]
+    prompt = f"{styles_for(scene)[scene['style']][1]}. {action}. {CAMERAS[scene['camera']][1]}. {DIRECTION}"
+    if engine == "wan2gp":
+        return animate_wan(scene, prompt)
     names = need_models(ENGINES[engine]["pack"])
-    action = scene["motion_text"].strip() or MOTIONS[scene["motion"]][1]
-    prompt = f"{styles_for(scene)[scene['style']][1]}. {action}. {CAMERAS[scene['camera']][1]}. Smooth natural motion, consistent characters."
     graph = video_graph(names, engine, prompt, frame(ENGINES[engine]["size"]), scene["seconds"], random.getrandbits(48),
                         upload_image(MEDIA / scene["image"]))
-    name = run_graph(graph, scene["id"] + "_clip")
+    keep_clip(scene, run_graph(graph, scene["id"] + "_clip"))
+
+
+def progress(line):
+    JOB["detail"] = line[:90]
+
+
+def free_comfy():
+    """ComfyUI keeps its models in the graphics memory; WanGP needs that memory."""
+    try:
+        http(comfy_url() + "/api/free", json.dumps({"unload_models": True, "free_memory": True}).encode(),
+             {"Content-Type": "application/json"}).close()
+    except (OSError, UserError):
+        pass
+
+
+def animate_wan(scene, prompt):
+    free_comfy()
+    name = f"{scene['id']}_clip_{uuid.uuid4().hex[:6]}.mp4"
+    pro.animate(STATE["wan_dir"], MEDIA / scene["image"], prompt, NEGATIVE, frame(ENGINES["wan2gp"]["size"]), scene["seconds"],
+                random.getrandbits(31), MEDIA / name, cancel, progress)
+    keep_clip(scene, name)
+
+
+def keep_clip(scene, name):
+    """The raw clip counts as the result before the NVIDIA finish, so a failed finish loses nothing."""
     with lock:
         scene["clip"] = name
+    if STATE["rtx"] and pro.rtx_ready():
+        free_comfy()
+        JOB.update(label=LABELS["finish"], detail="")
+        better = f"{Path(name).stem}_rtx.mp4"
+        pro.finish(STATE["wan_dir"], ffmpeg(), MEDIA / name, MEDIA / better, frame((1920, 1080)), cancel, progress)
+        with lock:
+            scene["clip"] = better
+
+
+def professional(scene):
+    """One click: the illustration if there is none yet, then the animation and the NVIDIA finish."""
+    if not scene["image"]:
+        JOB["label"] = LABELS["illustrate"]
+        illustrate(scene)
+        JOB["label"] = LABELS["animate"]
+    animate(scene)
 
 
 def ffmpeg():
@@ -494,8 +552,8 @@ def make_movie():
 
 
 jobs = queue.Queue()
-JOB = {"label": "", "started": 0, "error": ""}
-LABELS = {"illustrate": "יוצר איור", "animate": "מנפיש", "movie": "מרכיב סרט"}
+JOB = {"label": "", "started": 0, "error": "", "detail": ""}
+LABELS = {"illustrate": "יוצר איור", "animate": "מנפיש", "movie": "מרכיב סרט", "pro": "הנפשה מקצועית", "finish": "גימור NVIDIA"}
 
 
 def enqueue(kind, scene=None):
@@ -511,15 +569,15 @@ def worker():
         kind, scene = jobs.get()
         if cancel.is_set() and jobs.empty():
             cancel.clear()
-        JOB.update(label=LABELS[kind], started=time.time(), error="")
+        JOB.update(label=LABELS[kind], started=time.time(), error="", detail="")
         try:
             if scene is not None and scene not in STATE["scenes"]:
                 continue
             if scene is not None:
                 scene["status"] = "working"
-            {"illustrate": illustrate, "animate": animate}[kind](scene) if scene is not None else make_movie()
+            {"illustrate": illustrate, "animate": animate, "pro": professional}[kind](scene) if scene is not None else make_movie()
         except Exception as err:  # noqa: BLE001 - the worker must survive any failed job
-            if not isinstance(err, UserError):
+            if not isinstance(err, (UserError, pro.ProError)):
                 traceback.print_exc()
             text = str(err) or type(err).__name__
             if scene is not None:
@@ -532,7 +590,7 @@ def worker():
             cancel.clear()
             if scene is not None:
                 scene["status"] = ""
-            JOB["label"] = ""
+            JOB.update(label="", detail="")
             save()
 
 
@@ -630,7 +688,7 @@ def public_state():
     except (UserError, OSError, ValueError) as err:
         comfy["error"] = str(err) if isinstance(err, UserError) else "אין תשובה מ־ComfyUI"
     with lock:
-        return dict(state=STATE, comfy=comfy, download=DOWNLOAD, waiting=jobs.qsize(),
+        return dict(state=STATE, comfy=comfy, download=DOWNLOAD, waiting=jobs.qsize(), pro=pro.status(STATE["wan_dir"]), installing=pro.INSTALL,
                     job={**JOB, "seconds": int(time.time() - JOB["started"]) if JOB["label"] else 0},
                     options=dict(styles={k: v[0] for k, v in STYLES.items()},
                                  fiction={k: v[0] for k, v in FICTION_STYLES.items()},
@@ -667,6 +725,10 @@ def update_settings(body):
         _found["url"] = ""
     if "models_dir" in body:
         STATE["models_dir"] = str(body["models_dir"]).strip().strip('"')
+    if "wan_dir" in body:
+        STATE["wan_dir"] = str(body["wan_dir"]).strip().strip('"')
+    if "rtx" in body:
+        STATE["rtx"] = bool(body["rtx"])
     if body.get("music") == "":
         STATE["music"] = ""
 
@@ -684,10 +746,17 @@ def handle_action(path, body):
         scenes.insert(max(0, index + (1 if body.get("by", 0) > 0 else -1)), scenes.pop(index))
     elif path == "/api/settings":
         update_settings(body)
-    elif path in ("/api/illustrate", "/api/animate"):
+    elif path in ("/api/illustrate", "/api/animate", "/api/pro"):
         enqueue(path.rsplit("/", 1)[1], scene_by_id(body["id"]))
     elif path == "/api/movie":
         enqueue("movie")
+    elif path == "/api/all":  # everything that is still missing, then the movie
+        for scene in STATE["scenes"]:
+            if not scene["clip"] and not scene["status"]:
+                enqueue("pro", scene)
+        enqueue("movie")
+    elif path == "/api/install":
+        pro.start_install(body.get("name"), STATE["wan_dir"])
     elif path == "/api/cancel":
         cancel_all()
     elif path == "/api/download":
@@ -777,7 +846,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not handle_action(path, json.loads(raw or b"{}")):
                         return self.reply(404, {"error": "not found"})
             return self.reply(200, {"ok": True})
-        except UserError as err:
+        except (UserError, pro.ProError) as err:
             return self.reply(400, {"error": str(err)})
         except (KeyError, ValueError, TypeError) as err:
             return self.reply(400, {"error": f"בקשה לא תקינה: {err}"})
@@ -819,7 +888,7 @@ def command_line():
     source.add_argument("--text", help="description of a fictional scene")
     make.add_argument("--people", default="", help="who is in the photo, in English; improves likeness")
     make.add_argument("--style", default="human", choices=[*STYLES, *FICTION_STYLES])
-    make.add_argument("--motion", default="smile", choices=list(MOTIONS))
+    make.add_argument("--motion", default="alive", choices=list(MOTIONS))
     make.add_argument("--motion-text", default="")
     make.add_argument("--camera", default="in", choices=list(CAMERAS))
     make.add_argument("--seconds", type=int, default=3, choices=range(2, 6))
@@ -851,7 +920,7 @@ def command_line():
             print("clip:", MEDIA / scene["clip"])
     except MissingModels as err:
         sys.exit(f"{err}\nפתח את LMOVIE ולחץ על הורדת המודלים.")
-    except UserError as err:
+    except (UserError, pro.ProError) as err:
         sys.exit(str(err))
     return None
 

@@ -8,6 +8,7 @@ if not defined PY if exist "python.txt" set /p PY=<"python.txt"
 if not defined PY goto nopython
 if not exist "%PY%" goto nopython
 set "PYTHONUTF8=1"
+if exist "studio-ai\pro.py" "%PY%" studio-ai\pro.py
 "%PY%" install_tools.py
 "%PY%" skills.py
 echo.
