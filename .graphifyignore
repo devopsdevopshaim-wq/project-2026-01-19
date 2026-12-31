@@ -17,3 +17,6 @@ toto/data/
 LICENSE*
 **/CREDITS.md
 **/ASSETS.md
+# Event video: models and rendered plates
+event-video/models/
+event-video/assets/
