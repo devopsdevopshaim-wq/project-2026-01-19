@@ -26,9 +26,9 @@ export const MOVES = {
 };
 /** Somebody or something that joins the picture, drawn by the video model in the style of the picture. */
 export const GUESTS = {
-  'דינוזאור קטן מציץ מאחור': 'a cute small green baby dinosaur pops up behind them, looks at them with big curious eyes and smiles, and they turn to it in surprise and laugh',
-  'אריה מצטרף': 'a big friendly lion with a thick golden mane walks in from the side, comes close and gently rests its head next to them, and they turn to it and smile with delight',
-  'שחקני כדורגל ברקע': 'behind them two football players in red and blue shirts run in, dribble and kick a football to each other, and they turn to watch and cheer',
+  'דינוזאור קטן מציץ מאחור': 'a cute green baby tyrannosaurus rex with a large head, round snout and small teeth rises up behind them, high between their heads, tilts its head and roars happily, and they look at it surprised, then back at the camera and laugh',
+  'אריה מצטרף': 'a giant friendly lion rises up behind them, its big head with a golden mane high above and between their heads, clearly separate from their hair, it opens its mouth in a big happy roar and shakes its mane, while they stay in front, keep facing the camera and laugh',
+  'שחקני כדורגל ברקע': 'two soccer players in red and blue jerseys and shorts run in and pass a round black and white soccer ball to each other with their feet, while they stay in place, keep facing the camera and cheer',
   'פיל קטן משפריץ מים': 'a baby elephant walks in from the side, lifts its trunk and sprays a little water into the air, and they laugh',
   'תוכי נוחת על הכתף': 'a colourful parrot flies in, lands on a shoulder and flaps its wings, and they look at it and laugh',
   'כלבלב קופץ פנימה': 'a happy puppy jumps into the picture and licks a cheek, tail wagging, and they laugh',
