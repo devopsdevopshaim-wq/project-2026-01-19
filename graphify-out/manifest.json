@@ -6276,15 +6276,15 @@
     "semantic_hash": ""
   },
   "event-video/js/live.js": {
-    "mtime": 1798728329.0594609,
-    "seen": 1798728514.5788867,
-    "ast_hash": "752088134408126412f38407f9e19c07",
+    "mtime": 1798732657.76614,
+    "seen": 1798732848.9542432,
+    "ast_hash": "5f8aa5a62798d7ee43572775c3b4a36f",
     "semantic_hash": ""
   },
   "event-video/js/main.js": {
-    "mtime": 1798730953.2669957,
-    "seen": 1798731285.8360379,
-    "ast_hash": "fae094605947887f192605ebf3368552",
+    "mtime": 1798732657.770418,
+    "seen": 1798732848.9542449,
+    "ast_hash": "854b3322865e96f0e5b47cbd218af547",
     "semantic_hash": ""
   },
   "event-video/js/media.js": {
@@ -6360,9 +6360,9 @@
     "semantic_hash": ""
   },
   "event-video/index.html": {
-    "mtime": 1798730754.774628,
-    "seen": 1798730759.5406127,
-    "ast_hash": "1acc582b7883c9fd32d6b97963c56fa5",
+    "mtime": 1798732173.73926,
+    "seen": 1798732848.9546378,
+    "ast_hash": "76fa1f424a1d6479b4c4c9dfc178b07c",
     "semantic_hash": ""
   },
   "event-video/js/host.js": {
