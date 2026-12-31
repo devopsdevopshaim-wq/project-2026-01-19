@@ -67,7 +67,7 @@ void main(){
       vec3 c = lin(ph(i, clamp(q.xy,.001,.999))); b *= mix(vec3(1.), c*1.04, m); o = vec4(srgb(b), 0.); return; } }
   if (refl >= 0){ vec3 q = h[3]*vec3(u,1.); q.xy /= q.z;
     if (q.x > -.03 && q.x < 1.03 && q.y > -.03 && q.y < 1.03){ vec3 c = vec3(0.); for(int k=0;k<9;k++) c += lin(ph(0, clamp(q.xy+vec2(float(k%3)-1., float(k/3)-1.)*.012,.001,.999)));
-      b = max(b - lin(vec3(raw))*(1.-c/9.), b*.12*c/9.); } }
+      vec3 r9 = vec3(0.); for(int k=0;k<9;k++) r9 += lin(vec3(P(u+vec2(float(k%3)-1., float(k/3)-1.)*vec2(.006,.004),1.).r)); b = mix(b, max(b - r9/9.*(1.-c/9.), b*(.1+.9*c/9.)), smoothstep(0.,.02,r9.r/9.)); } }
   o = vec4(srgb(b), 0.);
 }`;
 

@@ -58,14 +58,18 @@ const MOVE = ['push', 'left', 'pull', 'orbit', 'right', 'rise'];
  */
 export function autoEdit(P, media, music) {
   const ev = EVENTS[P.event], len = Math.min(MAX_LEN, P.length), beat = 60 / (music?.bpm || 100);
-  const pics = media.filter((m) => m.kind === 'image'), clips = media.filter((m) => m.kind === 'video');
+  const pics = media.filter((m) => m.kind === 'image'), clips = media.filter((m) => m.kind === 'video' && !m.of), live = new Map(media.filter((m) => m.of).map((m) => [m.of, m]));
   const shots = [], S = (o) => { shots.push({ id: uid(), trans: 'fade', text: '', sub: '', pos: 'bottom', amt: 1, w: 1, ...o }); };
   const openT = P.names || ev.open[0], openS = P.names ? [ev.open[0], P.date].filter(Boolean).join(' · ') : P.date, close = ev.close[0];
   const [s1, s2, s3] = ev.scene, photo = (m, i, o = {}) => S({ kind: 'photo', media: [m.id], motion: MOVE[i % MOVE.length], ...o });
   // How many shots of about two seconds and up the length can hold
   const room = Math.max(3, Math.floor(len / Math.max(1.7, beat * 2)));
   let left = 0;
-  if (!pics.length) {
+  if (pics.filter((m) => live.has(m.id)).length > 2) {      // the people move: they are the film, in the order of the photos
+    const all = [...pics.map((m) => live.get(m.id) || m), ...clips], n = Math.min(all.length, room); left = all.length - n;
+    all.slice(0, n).forEach((m, i) => { const o = { text: i ? '' : openT, sub: i ? '' : openS, w: i ? 2 : 2.3 }; m.kind === 'video' ? S({ kind: 'clip', media: [m.id], from: 0, mute: !!m.of, ...o }) : photo(m, i, { ...o, w: 1.2 }); }); shots.at(-1).text ||= close;
+    if (len - shots.reduce((a, s) => a + (s.kind === 'clip' ? media.find((m) => m.id === s.media[0]).dur : 5), 0) > 2) S({ kind: 'scene', scene: ev.scene.find((x) => SCENES[x].slots === 3) || 'polaroid', media: pics.slice(0, 3).map((x) => x.id), w: 2 });
+  } else if (!pics.length) {
     clips.forEach((c, i) => S({ kind: 'clip', media: [c.id], from: 0, w: 2, text: i ? '' : openT, sub: i ? '' : openS }));
   } else if (pics.length === 1) {       // a whole film from one picture
     const m = pics[0], f = m.faces?.length;
@@ -96,6 +100,7 @@ export function autoEdit(P, media, music) {
     if (trio[1]) S({ kind: 'scene', scene: 'gallery', media: trio[1].map((x) => x.id), w: 2 });
     photo(hero, 0, { motion: 'pull', w: 1.5, text: close, trans: 'light' });
   }
+  for (const s of shots) if (s.kind === 'photo' && live.has(s.media[0])) { const c = live.get(s.media[0]); live.delete(s.media[0]); Object.assign(s, { kind: 'clip', media: [c.id], from: 0, mute: true, w: 2.4 }); }
   shots.forEach((s, i) => { if (i) s.trans = s.kind === 'photo' && shots[i - 1].kind === 'photo' && ev.trans.includes('depth') && i % 2 ? 'depth' : ev.trans[i % ev.trans.length]; else s.trans = 'cut'; });
   quantize(shots, len, beat, media);
   return { shots, left };
