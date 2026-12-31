@@ -1,9 +1,9 @@
 // Who and what can join a picture. The video model creates each one inside the picture itself: same style, same light, touching the people.
 // What was learned from real clips: the guest must be large and apart from the hair, and the people keep facing the camera, or their faces change.
-const PEOPLE = 'while the people stay in front, keep facing the camera with the same faces and smile warmly, their hands and arms resting exactly where they are';
+const PEOPLE = 'while the people stay in front, fully seen and never covered, keep holding everything that is in their hands, keep facing the camera with the same faces and smile warmly, their hands and arms exactly where they are';
 const HOW = {
   hug: (a) => `one big friendly ${a} rises up right behind them, its head in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it stays there, lays its two front paws gently on their shoulders, looks at the camera and blinks happily`,
-  head: (a) => `one big friendly ${a} walks in close behind them and stops, its head in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it turns its head to the camera, blinks and gently nudges them`,
+  head: (a) => `one big friendly ${a} rises up right behind them, its head in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it stays behind them, looks at the camera, blinks and moves its ears`,
   side: (a) => `one friendly ${a} walks in from the side, large and fully in view, stops right beside them, leans against them and looks up at the camera`,
   climb: (a) => `one cute ${a} climbs up onto a shoulder, sits there large and clear, holds on and looks around curiously, then at the camera`,
   land: (a) => `one ${a} flies in with wide flapping wings, lands on a shoulder, folds its wings and turns its head to the camera`,
@@ -15,7 +15,7 @@ export const GUESTS = {
   'חיות בר': make([
     ['אריה', 'a friendly lion with a golden mane rises up right behind them, its head in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it shakes its mane softly, blinks and looks at the camera, gentle and calm, mouth closed'],
     ['טיגריס', 'hug', 'tiger with orange and black stripes'], ['נמר', 'hug', 'spotted leopard'],
-    ['פיל', 'one big friendly elephant walks in close behind them and stops, its head with wide ears in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it raises its trunk and curls it over them'],
+    ['פיל', 'one big friendly grey elephant stands a few steps behind them, its whole head seen above them with two wide ears, two eyes and tusks, it flaps its ears and raises its trunk high into the air'],
     ['ג׳ירפה', 'one tall friendly giraffe bends its long spotted neck down from above, its head stops in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, and it blinks and nuzzles them'],
     ['זברה', 'head', 'black and white zebra'], ['היפופוטם', 'tame', 'hippopotamus that opens its huge mouth in a yawn'], ['קרנף', 'tame', 'rhinoceros'],
     ['גורילה', 'hug', 'gorilla'], ['קוף', 'climb', 'little brown monkey'], ['אורנגאוטן', 'hug', 'orange orangutan'],
@@ -71,4 +71,4 @@ export const GIMMICKS = {
 };
 export const JOIN = Object.assign({}, ...Object.values(GUESTS), ...Object.values(GIMMICKS));
 /** The same directions for a picture of one person: the guest stands beside the head, since there is no gap between two. */
-export const forOne = (t) => t.replaceAll('in the open space above and between their heads', 'right beside the head of the person, close and at the same height').replaceAll('high between their heads', 'high beside the head of the person').replaceAll('the people stay in front, keep facing the camera with the same faces and smile', 'the person stays in front, keeps facing the camera with the same face and smiles').replaceAll('gently on their shoulders', 'gently on the shoulders of the person');
+export const forOne = (t) => t.replaceAll('in the open space above and between their heads', 'over the shoulder of the person, in the empty space beside the head').replaceAll('high between their heads', 'high beside the head of the person').replaceAll('the people stay in front, fully seen and never covered, keep holding everything that is in their hands, keep facing the camera with the same faces and smile', 'the person stays in front, fully seen and never covered, keeps holding everything that is in the hands, keeps facing the camera with the same face and smiles').replaceAll('gently on their shoulders', 'gently on the shoulders of the person');
