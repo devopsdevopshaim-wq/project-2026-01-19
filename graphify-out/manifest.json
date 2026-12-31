@@ -6258,15 +6258,15 @@
     "semantic_hash": ""
   },
   "event-video/js/audio.js": {
-    "mtime": 1798723052.7557096,
-    "seen": 1798726057.902429,
-    "ast_hash": "9f11862134370eb103b935ddb4e256e7",
+    "mtime": 1798731141.659213,
+    "seen": 1798731285.8360295,
+    "ast_hash": "fc7cf74603eba878728f4ec05c6db3b3",
     "semantic_hash": ""
   },
   "event-video/js/engine.js": {
-    "mtime": 1798730673.0867853,
-    "seen": 1798730759.5402155,
-    "ast_hash": "aee7be1d3af58c3847211fd63aa0f2ca",
+    "mtime": 1798731051.228355,
+    "seen": 1798731285.836033,
+    "ast_hash": "ce6c4b03670e20f246ebf6b1eff586c5",
     "semantic_hash": ""
   },
   "event-video/js/export.js": {
@@ -6282,9 +6282,9 @@
     "semantic_hash": ""
   },
   "event-video/js/main.js": {
-    "mtime": 1798730497.6709478,
-    "seen": 1798730759.5402248,
-    "ast_hash": "7e22deda84da646f1cd8e5b9e2efd1e6",
+    "mtime": 1798730953.2669957,
+    "seen": 1798731285.8360379,
+    "ast_hash": "fae094605947887f192605ebf3368552",
     "semantic_hash": ""
   },
   "event-video/js/media.js": {
@@ -6300,15 +6300,15 @@
     "semantic_hash": ""
   },
   "event-video/js/model.js": {
-    "mtime": 1798730488.9506986,
-    "seen": 1798730759.540229,
-    "ast_hash": "78d2923b69ae2308252bff156f35aa36",
+    "mtime": 1798731156.466395,
+    "seen": 1798731285.8360415,
+    "ast_hash": "80afa46c29a0be1cb803fa92fc54d6ec",
     "semantic_hash": ""
   },
   "event-video/js/shaders.js": {
-    "mtime": 1798730519.944909,
-    "seen": 1798730759.5402308,
-    "ast_hash": "25a4d6e7e2e9965271efbecf267288de",
+    "mtime": 1798731051.227592,
+    "seen": 1798731285.8360424,
+    "ast_hash": "29cd54b594e38c502e814086bf62db03",
     "semantic_hash": ""
   },
   "event-video/js/store.js": {
@@ -6354,9 +6354,9 @@
     "semantic_hash": ""
   },
   "event-video/README.md": {
-    "mtime": 1798728507.7509396,
-    "seen": 1798728514.5793104,
-    "ast_hash": "15d819390517abb1d74bdce240bbcbcb",
+    "mtime": 1798731156.469477,
+    "seen": 1798731285.8364413,
+    "ast_hash": "b6c4d34e8898919f7dcb7743ee350eaa",
     "semantic_hash": ""
   },
   "event-video/index.html": {
@@ -6369,6 +6369,12 @@
     "mtime": 1798729201.4046547,
     "seen": 1798729567.953729,
     "ast_hash": "3baa7df7d00875edf2120f6ab2ef18b1",
+    "semantic_hash": ""
+  },
+  "event-video/js/camera.js": {
+    "mtime": 1798731105.904727,
+    "seen": 1798731285.836031,
+    "ast_hash": "c4835eb4598dd2de96e0e870741b5517",
     "semantic_hash": ""
   },
   "campus/package-lock.json": {
