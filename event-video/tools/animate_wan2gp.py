@@ -11,7 +11,7 @@ MODELS = ['ti2v_2_2_fastwan', 'minimax_h3_fl2va_pruned_pi_dwd_4step', 'minimax_h
 
 def same_colours(src, dst):
     """The fast Wan model drifts to stronger colours. Pull every frame back to the colours of the first one, which is the photo.
-    Only the half of the picture that changed least is measured, so an animal that joins does not tint the people."""
+    Only the two thirds of the picture that changed least are measured, so an animal that joins does not tint the people."""
     import cv2, imageio, numpy as np
     rd = cv2.VideoCapture(str(src)); fps = rd.get(cv2.CAP_PROP_FPS) or 24; stats = []
     def frames():
@@ -22,7 +22,7 @@ def same_colours(src, dst):
             yield cv2.cvtColor(f.astype(np.float32) / 255, cv2.COLOR_BGR2LAB)
     first = None
     for lab in frames():
-        q = cv2.GaussianBlur(lab, (0, 0), 6)[::4, ::4]; first = q if first is None else first; d = np.linalg.norm(q - first, axis=2); keep = d <= np.median(d)
+        q = cv2.GaussianBlur(lab, (0, 0), 6)[::4, ::4]; first = q if first is None else first; d = np.linalg.norm(q - first, axis=2); keep = d <= np.percentile(d, 65)
         stats.append((q[keep].mean(0), q[keep].std(0), first[keep].mean(0), first[keep].std(0)))
     if not stats: raise ValueError('empty video')
     m, d, m0, d0 = (np.array([x[c] for x in stats]) for c in range(4)); d, d0 = d + 1, d0 + 1; i = np.arange(len(m))

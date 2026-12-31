@@ -1,6 +1,6 @@
 // Who and what can join a picture. The video model creates each one inside the picture itself: same style, same light, touching the people.
 // What was learned from real clips: the guest must be large and apart from the hair, and the people keep facing the camera, or their faces change.
-const PEOPLE = 'while the people stay in front, keep facing the camera with the same faces and laugh with joy';
+const PEOPLE = 'while the people stay in front, keep facing the camera with the same faces and smile warmly';
 const HOW = {
   hug: (a) => `one big friendly ${a} rises up right behind them, its head in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it stays there, lays its two front paws gently on their shoulders, looks at the camera and blinks happily`,
   head: (a) => `one big friendly ${a} walks in close behind them and stops, its head in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it turns its head to the camera, blinks and gently nudges them`,
@@ -71,4 +71,4 @@ export const GIMMICKS = {
 };
 export const JOIN = Object.assign({}, ...Object.values(GUESTS), ...Object.values(GIMMICKS));
 /** The same directions for a picture of one person: the guest stands beside the head, since there is no gap between two. */
-export const forOne = (t) => t.replaceAll('in the open space above and between their heads', 'right beside the head of the person, close and at the same height').replaceAll('high between their heads', 'high beside the head of the person').replaceAll('the people stay in front, keep facing the camera with the same faces and laugh', 'the person stays in front, keeps facing the camera with the same face and laughs').replaceAll('gently on their shoulders', 'gently on the shoulders of the person');
+export const forOne = (t) => t.replaceAll('in the open space above and between their heads', 'right beside the head of the person, close and at the same height').replaceAll('high between their heads', 'high beside the head of the person').replaceAll('the people stay in front, keep facing the camera with the same faces and smile', 'the person stays in front, keeps facing the camera with the same face and smiles').replaceAll('gently on their shoulders', 'gently on the shoulders of the person');
