@@ -1,6 +1,6 @@
 // Who and what can join a picture. The video model creates each one inside the picture itself: same style, same light, touching the people.
 // What was learned from real clips: the guest must be large and apart from the hair, and the people keep facing the camera, or their faces change.
-const PEOPLE = 'while the people stay in front, keep facing the camera with the same faces and smile warmly';
+const PEOPLE = 'while the people stay in front, keep facing the camera with the same faces and smile warmly, their hands and arms resting exactly where they are';
 const HOW = {
   hug: (a) => `one big friendly ${a} rises up right behind them, its head in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it stays there, lays its two front paws gently on their shoulders, looks at the camera and blinks happily`,
   head: (a) => `one big friendly ${a} walks in close behind them and stops, its head in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it turns its head to the camera, blinks and gently nudges them`,
@@ -13,7 +13,7 @@ const HOW = {
 const make = (l) => Object.fromEntries(l.map(([he, how, en]) => [he, `${HOW[how] ? HOW[how](en) : how}, ${PEOPLE}`]));
 export const GUESTS = {
   'חיות בר': make([
-    ['אריה', 'a friendly lion with a golden mane rises up right behind them, its head in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it opens its mouth in a big happy roar and shakes its mane'],
+    ['אריה', 'a friendly lion with a golden mane rises up right behind them, its head in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it shakes its mane softly, blinks and looks at the camera, gentle and calm, mouth closed'],
     ['טיגריס', 'hug', 'tiger with orange and black stripes'], ['נמר', 'hug', 'spotted leopard'],
     ['פיל', 'one big friendly elephant walks in close behind them and stops, its head with wide ears in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, it raises its trunk and curls it over them'],
     ['ג׳ירפה', 'one tall friendly giraffe bends its long spotted neck down from above, its head stops in the open space above and between their heads, its whole face seen, both eyes, nose and mouth, never hidden behind a head, and it blinks and nuzzles them'],
