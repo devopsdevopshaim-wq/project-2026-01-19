@@ -1,7 +1,7 @@
 # Graph Report - project-2026-01-19  (2026-12-31)
 
 ## Corpus Check
-- 897 files · ~1,730,723 words
+- 897 files · ~1,730,742 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 264 file(s) not represented in the graph (top: .glb 129, .csv 54, .ttf 54)
 
@@ -11,7 +11,7 @@
 - Token cost: 167,653 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ee2dc537`
+- Built from commit: `4307600f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -439,8 +439,8 @@
 3. `Studio` - 72 edges
 4. `react` - 69 edges
 5. `three` - 62 edges
-6. `TailwindConfigGenerator` - 60 edges
-7. `DesignSystemGenerator` - 60 edges
+6. `DesignSystemGenerator` - 60 edges
+7. `TailwindConfigGenerator` - 60 edges
 8. `shader()` - 60 edges
 9. `asset()` - 57 edges
 10. `Tour` - 56 edges
@@ -2000,15 +2000,15 @@ Nodes (6): freshProfile(), inProject(), opt(), profileBase(), roundsArg(), str()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `three` connect `shared.ts` to `Villas.tsx`, `Foliage.tsx`, `Surroundings.tsx`, `עיצוב: ריהוט חדרים`, `HallScene.tsx`, `סטודיו: חומרים וטקסטורות`, `useCampus`, `Traffic.tsx`, `@react-three/fiber`, `Neighborhood.tsx`, `People.tsx`, `CampusCanvas.tsx`, `משחק: מנוע תלת־ממד`, `Walkthrough.tsx`, `Walk.tsx`, `SmartBuilding.tsx`, `studio/js/app.js`, `three`, `VillagePeople.tsx`, `עיצוב: דירה`, `RealCity.tsx`, `VillageScene.tsx`, `tour3d.js`, `village/layout.ts`, `housing.ts`, `JarvisScene.tsx`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
+  _High betweenness centrality (0.089) - this node is a cross-community bridge._
 - **Are the 51 inferred relationships involving `lib()` (e.g. with `arrive()` and `audit()`) actually correct?**
   _`lib()` has 51 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `{ color, normalizePalette, readPalette, GLSL_LIB }`, `npx`, `graphify knowledge-graph usage rules` to the rest of the system?**
   _21 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `טוטו: אפליקציה ראשית` be split into smaller, more focused modules?**
   _Cohesion score 0.05251520176893311 - nodes in this community are weakly interconnected._
-- **Why does `hsl()` connect `tour3d.js` to `shadcn/ui Theming & Customization`, `.load`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **Why does `w()` connect `VillagePeople.tsx` to `consistency.mjs`, `VillageScene.tsx`, `bake.mjs`?**
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
