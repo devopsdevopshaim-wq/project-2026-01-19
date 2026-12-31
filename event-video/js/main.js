@@ -7,6 +7,7 @@ import { exportVideo, joinInto } from './export.js';
 import * as store from './store.js';
 import { zip } from './zip.js';
 import { ACTIONS, veoClip, localKit } from './live.js';
+import { connect } from './host.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -279,4 +280,5 @@ addEventListener('keydown', (e) => { if ($('#editor').hidden || dlg.open || /INP
 new ResizeObserver(fitCanvas).observe($('#screen')); addEventListener('pagehide', save);
 document.fonts.load('700 40px Assistant', 'א'); for (const [f] of Object.values(FONTS)) document.fonts.load(`700 40px "${f}"`, 'אב').then(() => (dirty = true), () => {});
 musicList().then((l) => { songs = l; if (tab === 'music') drawPanel(); }, () => {}); drawStart(); drawProjects(); loop();
+connect(async (f) => { await take(f); drawStart(); }); addEventListener('host-hidden', () => { if (playing) pause(); $('#demo').pause(); save(); });
 if (location.hash === '#test') globalThis.PC = { get P() { return P; }, set P(v) { P = v; }, get media() { return media; }, get en() { return en; }, exportVideo, joinInto, analyse, makeArt, get analysing() { return analysing; }, seek(x) { t = x; dirty = true; }, drawEditor, loadMedia };
