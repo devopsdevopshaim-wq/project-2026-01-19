@@ -1,6 +1,9 @@
 // What a project is, the event presets, and the automatic edit.
 export const MAX_LEN = 30;
 export const ASPECTS = { '9:16': [1080, 1920, 'סטורי / רילס'], '4:5': [1080, 1350, 'פוסט'], '1:1': [1080, 1080, 'ריבוע'], '16:9': [1920, 1080, 'מסך ויוטיוב'] };
+/** Scenes that also have a landscape background (used for 16:9 and 1:1). */
+const WIDE = ['wedding'];
+export const sceneFits = (k, aspect) => !['16:9', '1:1'].includes(aspect) || WIDE.includes(k);
 export const SCENES = {
   wedding: { name: 'טבעות ונרות', slots: 1 }, polaroid: { name: 'תמונות על השולחן', slots: 3 }, gallery: { name: 'קיר גלריה', slots: 3 },
   birthday: { name: 'בלונים וקונפטי', slots: 1 }, stage: { name: 'במה ואורות', slots: 1 },
@@ -101,9 +104,16 @@ export function autoEdit(P, media, music) {
     photo(hero, 0, { motion: 'pull', w: 1.5, text: close, trans: 'light' });
   }
   for (const s of shots) if (s.kind === 'photo' && live.has(s.media[0])) { const c = live.get(s.media[0]); live.delete(s.media[0]); Object.assign(s, { kind: 'clip', media: [c.id], from: 0, mute: true, w: 2.4 }); }
+  if (ev === EVENTS.wedding) for (const s of shots) if (s.kind === 'scene' && SCENES[s.scene].slots === 1) s.scene = 'wedding';
+  unfit(shots, P.aspect);
   shots.forEach((s, i) => { if (i) s.trans = s.kind === 'photo' && shots[i - 1].kind === 'photo' && ev.trans.includes('depth') && i % 2 ? 'depth' : ev.trans[i % ev.trans.length]; else s.trans = 'cut'; });
   quantize(shots, len, beat, media);
   return { shots, left };
+}
+/** Scenes without a background in this shape become full-screen photos. */
+export function unfit(shots, aspect) {
+  for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i]; if (s.kind !== 'scene' || sceneFits(s.scene, aspect)) continue;
+    const ids = [...new Set(s.media)]; shots.splice(i, 1, ...ids.map((id, j) => ({ ...s, id: j ? uid() : s.id, kind: 'photo', scene: undefined, media: [id], motion: MOVE[(i + j) % MOVE.length], text: j ? '' : s.text, sub: j ? '' : s.sub, trans: j ? 'fade' : s.trans, ...(s.w ? { w: s.w / Math.sqrt(ids.length) } : {}), ...(s.dur ? { dur: s.dur / ids.length } : {}) }))); }
 }
 /** Share len between the shots by weight, in whole beats. */
 export function quantize(shots, len, beat, media = []) {
