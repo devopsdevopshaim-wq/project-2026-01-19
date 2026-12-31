@@ -4,6 +4,12 @@
 
 Site: https://devopsdevopshaim-wq.github.io/project-2026-01-19/
 
+## 🎞️ פריים קליפ – סרטון לאירוע מתמונות
+
+**לפתוח:** https://devopsdevopshaim-wq.github.io/project-2026-01-19/event-video/
+
+סרטון של עד 30 שניות מתמונה אחת או מכמה: תנועת תלת־ממד לפי עומק, סצנות Blender, כיתוב, מוזיקה, וייצוא MP4 או שילוב בתוך סרטון קיים. פרטים: [`event-video/README.md`](event-video/README.md).
+
 ## 🛋️ ARCHI Studio – עיצוב פנים, תלת־ממד והדמיות AI
 
 **לפתוח:** https://devopsdevopshaim-wq.github.io/project-2026-01-19/studio/
