@@ -10,7 +10,8 @@ HERE = Path(__file__).resolve().parent
 MODELS = ['ti2v_2_2_fastwan', 'minimax_h3_fl2va_pruned_pi_dwd_4step', 'minimax_h3_fl2va_pruned', 'ti2v_2_2']
 
 def same_colours(src, dst):
-    """The fast Wan model drifts to stronger colours. Pull every frame back to the colours of the first one, which is the photo."""
+    """The fast Wan model drifts to stronger colours. Pull every frame back to the colours of the first one, which is the photo.
+    Only the half of the picture that changed least is measured, so an animal that joins does not tint the people."""
     import cv2, imageio, numpy as np
     rd = cv2.VideoCapture(str(src)); fps = rd.get(cv2.CAP_PROP_FPS) or 24; stats = []
     def frames():
@@ -19,14 +20,17 @@ def same_colours(src, dst):
             ok, f = rd.read()
             if not ok: return
             yield cv2.cvtColor(f.astype(np.float32) / 255, cv2.COLOR_BGR2LAB)
-    for lab in frames(): stats.append((lab[::4, ::4].mean((0, 1)), lab[::4, ::4].std((0, 1))))
+    first = None
+    for lab in frames():
+        q = cv2.GaussianBlur(lab, (0, 0), 6)[::4, ::4]; first = q if first is None else first; d = np.linalg.norm(q - first, axis=2); keep = d <= np.median(d)
+        stats.append((q[keep].mean(0), q[keep].std(0), first[keep].mean(0), first[keep].std(0)))
     if not stats: raise ValueError('empty video')
-    m, d = np.array([a for a, _ in stats]), np.array([b for _, b in stats]) + 1e-3; i = np.arange(len(m))
-    w = np.exp(-.5 * ((i[:, None] - i[None]) / 4.) ** 2); w /= w.sum(1, keepdims=True); ms, ds = w @ m, w @ d      # smooth over time: no flicker
+    m, d, m0, d0 = (np.array([x[c] for x in stats]) for c in range(4)); d, d0 = d + 1, d0 + 1; i = np.arange(len(m))
+    w = np.exp(-.5 * ((i[:, None] - i[None]) / 4.) ** 2); w /= w.sum(1, keepdims=True); ms, ds, m0, d0 = w @ m, w @ d, w @ m0, w @ d0      # smooth over time: no flicker
     out = imageio.get_writer(str(dst), fps=fps, codec='libx264', quality=9, macro_block_size=8)
     try:
         for n, lab in enumerate(frames()):
-            k = .85 * min(1, n / 5); fixed = (lab - ms[n]) * np.clip(d[0] / ds[n], .55, 1.15) + m[0]
+            k = .85 * min(1, n / 5); fixed = (lab - ms[n]) * np.clip(d0[n] / ds[n], .55, 1.15) + m0[n]
             rgb = cv2.cvtColor((lab * (1 - k) + fixed * k).astype(np.float32), cv2.COLOR_LAB2RGB); out.append_data((np.clip(rgb, 0, 1) * 255).round().astype(np.uint8))
     finally: out.close(); rd.release()
 
@@ -49,7 +53,7 @@ def main():
     want = [sys.argv[sys.argv.index('--model') + 1]] if '--model' in sys.argv else MODELS
     model = next((m for m in want if m in known or s.get_model_def(m)), None)
     if not model: sys.exit('None of these models is in this Wan2GP version: ' + ', '.join(want))
-    print('Model:', model); bad = []
+    print('Model:', model); bad = []; spent = []
     for n, j in enumerate(todo, 1):
         print(f'\n=== {n}/{len(todo)}  {j["name"]}'); t = time.time(); c = s.get_default_settings(model)
         c.update(model_type=model, prompt=j['prompt'], image_start=str(HERE / 'photos' / (j['name'] + '.jpg')), image_prompt_type='S',
@@ -62,8 +66,10 @@ def main():
                 same_colours(files[-1], part); shutil.move(part, out)
             except LookupError: shutil.copy(files[-1], out)
             except Exception as e: print('Colours were left as they are:', e); shutil.copy(files[-1], out)
-            print(f'Ready after {(time.time() - t) / 60:.1f} minutes')
+            spent.append(time.time() - t); left = (len(todo) - n) * sum(spent) / len(spent)
+            print(f'Ready after {spent[-1] / 60:.1f} minutes.' + (f' {len(todo) - n} left, about {left / 60:.0f} minutes, until {time.strftime("%H:%M", time.localtime(time.time() + left))}' if n < len(todo) else ''))
         else: bad.append(j['name']); print('FAILED:', '; '.join(map(str, r.errors)) or 'no video file')
+    if spent: print(f'\nAll done in {sum(spent) / 60:.0f} minutes, {sum(spent) / len(spent) / 60:.1f} for one clip on average')
     print('\nClips are in', clips)
     if bad: sys.exit('Not made: ' + ', '.join(bad))
 
